@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { scanTarball } from '../pipeline/scan/scan.ts'
-import { RULES, isBinary } from '../pipeline/scan/rules.ts'
+import { scanTarball, fmtFinding } from '../pipeline/scan/scan.ts'
+import { RULES, isBinary, knownBinaryMagic, ASSET_PATH } from '../pipeline/scan/rules.ts'
 
 let tgz: Buffer
 
@@ -46,6 +46,97 @@ describe('scan/rules', () => {
     expect(r.test('f.js', '0.0.0.0')).toBeNull()
     expect(r.test('f.js', '45.33.32.156')).toBeTruthy()
   })
+  it('literal-ip rejects version/RFC/SVG/OID false positives', () => {
+    const r = RULES.find(r => r.id === 'literal-ip')!
+    // octet-overflow version soup
+    expect(r.test('f.js', 'd="M11.385.6.113a9"')).toBeNull()
+    // version pin
+    expect(r.test('f.js', '"opencv-python==4.9.0.80"')).toBeNull()
+    // UA string
+    expect(r.test('f.js', 'Chrome/131.0.0.0 Safari/537.36')).toBeNull()
+    // RFC section ref
+    expect(r.test('f.js', 'RFC 9309 §2.3.1.4 recommends')).toBeNull()
+    // kernel version fragment glued to dotted token
+    expect(r.test('f.js', 'kernel_version: 5.10.0-180.12.0.50.oe2203')).toBeNull()
+    // multicast + CGNAT excluded
+    expect(r.test('f.js', 'ssdp 239.255.255.250')).toBeNull()
+    expect(r.test('f.js', 'cgnet 100.64.0.0/10')).toBeNull()
+    // real IPs still fire — bare token, host assignment, url
+    expect(r.test('f.js', 'connect("45.33.32.156")')).toBeTruthy()
+    expect(r.test('f.js', 'const host = "45.33.32.156"')).toBeTruthy()
+  })
+
+  it('demotes high hits in non-execution / inert context to medium', () => {
+    const cred = RULES.find(r => r.id === 'credential-read')!
+    // test/fixture path — content that never runs on the consumer
+    expect(cred.test('package/test/plugin.test.ts', 'fs.readFileSync(home + "/.ssh/id_rsa")')!.sev).toBe('medium')
+    expect(cred.test('package/src/plugin.spec.js', 'x(".npmrc")')!.sev).toBe('medium')
+    // comment line — describing the path, not opening it
+    expect(cred.test('package/guard.mjs', '// detects: cat ~/.aws/credentials')!.sev).toBe('medium')
+    // quoted example/detection signature — spaces or shell/regex syntax
+    // inside the string mean "command about the path", not the path itself
+    expect(cred.test('package/guard.mjs', 'rx("cat\\\\s+~/.ssh")')!.sev).toBe('medium')
+    expect(cred.test('package/deny.mjs', "deny('cat ~/.ssh/id_rsa')")!.sev).toBe('medium')
+    // a closed earlier string must NOT demote the real read after it
+    expect(cred.test('package/index.js', "const a='x'; readFileSync('/root/.npmrc')")!.sev).toBeUndefined()
+    // bare path literal — the real operational signal stays high
+    expect(cred.test('package/index.js', 'fs.readFileSync(home + "/.ssh/id_rsa")')!.sev).toBeUndefined()
+
+    const obf = RULES.find(r => r.id === 'obfuscation')!
+    // eval inside a detection-signature string
+    expect(obf.test('package/rules.mjs', "deny('eval(String.fromCharCode(114))')")!.sev).toBe('medium')
+    // test file
+    expect(obf.test('package/test/t.test.ts', 'eval(atob(x))')!.sev).toBe('medium')
+    // real eval stays high
+    expect(obf.test('package/index.js', "const a='x'; eval('run()')")!.sev).toBeUndefined()
+    // hex blob in test dir demotes; in src stays high
+    const hex = "'\\x41\\x42\\x43\\x44\\x45\\x46\\x47\\x48'"
+    expect(obf.test('package/test/fixtures/blob.js', `const b = ${hex}`)!.sev).toBe('medium')
+    expect(obf.test('package/index.js', `const b = ${hex}`)!.sev).toBeUndefined()
+
+    const life = RULES.find(r => r.id === 'lifecycle-script')!
+    // fixture package.json is a test asset — finding, not a flag
+    expect(life.test('package/test/fixtures/pkg/package.json', '{"scripts":{"postinstall":"x"}}')!.sev).toBe('medium')
+    expect(life.test('package/package.json', '{"scripts":{"postinstall":"x"}}')!.sev).toBeUndefined()
+  })
+
+  it('r9 demotions: .ssh boundary, deny tables, eval names/codegen, hex data', () => {
+    const cred = RULES.find(r => r.id === 'credential-read')!
+    // product's own file named like the credential dir — not the dir itself
+    expect(cred.test('package/a.mjs', 'if (!name.endsWith(".ssh-runtime-manifest.json")) continue')!).toBeNull()
+    // real .ssh paths still hit
+    expect(cred.test('package/a.mjs', 'open("~/.ssh/config")')!.sev).toBeUndefined()
+    expect(cred.test('package/a.mjs', 'open("~/.ssh/id_ed25519")')!.sev).toBeUndefined()
+    // deny/guard-table line — FORBIDDEN_GRANT_PATTERN listing the path
+    expect(cred.test('package/guard.mjs', 'const FORBIDDEN = [".ssh", ".aws/credentials"]')!.sev).toBe('medium')
+
+    const obf = RULES.find(r => r.id === 'obfuscation')!
+    // identifier suffix / member call / method definition — not bare eval
+    expect(obf.test('package/a.js', 'myeval(x)')!.sev).toBe('medium')
+    expect(obf.test('package/a.js', 'await page.eval(js, arg)')!.sev).toBe('medium')
+    expect(obf.test('package/a.js', 'eval(args, ctx) { return ctx.v }')!.sev).toBe('medium')
+    // schema codegen / globalThis polyfill
+    expect(obf.test('package/v.js', "new Function('return this')()")!.sev).toBe('medium')
+    expect(obf.test('package/ajv.js', 'const fn = new Function("data","opts",code)')!.sev).toBe('medium')
+    // hex runs inside regex classes / encoding tables are data
+    expect(obf.test('package/e.js', 'chars:"\\\\x80\\\\x81\\\\x82\\\\x83\\\\x84\\\\x85\\\\x86\\\\x87"')!.sev).toBe('medium')
+    expect(obf.test('package/r.js', 'const re = /[\\\\x01\\\\x02\\\\x03\\\\x04\\\\x05\\\\x06\\\\x07\\\\x08\\\\x09]/g')!.sev).toBe('medium')
+    // bare global eval + unexplained hex still flag high
+    expect(obf.test('package/a.js', 'eval(payload)')!.sev).toBeUndefined()
+    const hex = "'\\x41\\x42\\x43\\x44\\x45\\x46\\x47\\x48'"
+    expect(obf.test('package/a.js', `const b = ${hex}`)!.sev).toBeUndefined()
+  })
+
+  it('r9 binary magic: recognized containers demote, unknown stays high', async () => {
+    expect(knownBinaryMagic(Buffer.from('OggS' + '\0'.repeat(60)))).toBe('ogg')
+    expect(knownBinaryMagic(Buffer.concat([Buffer.from([0x37, 0x7f, 0x06, 0x82]), Buffer.alloc(40)]))).toBe('sqlite-wal')
+    expect(knownBinaryMagic(Buffer.from([0xff, 0xfe, 0x41, 0x00]))).toBe('utf16-text')
+    expect(knownBinaryMagic(Buffer.from('PDLP' + '\0'.repeat(60)))).toBe('pdl')
+    expect(knownBinaryMagic(Buffer.from('VIMsug' + '\0'.repeat(60)))).toBe('vim-spell')
+    expect(knownBinaryMagic(Buffer.from([0xde, 0xad, 0xbe, 0xef, 0x01, 0x02]))).toBeNull()
+    expect(ASSET_PATH.test('pkg/assets/prompt.db')).toBe(true)
+    expect(ASSET_PATH.test('pkg/lib/entry.js')).toBe(false)
+  })
 })
 
 describe('scan/scanTarball', () => {
@@ -60,6 +151,21 @@ describe('scan/scanTarball', () => {
     expect(rules).toContain('obfuscation')
     expect(rules).toContain('binary-blob')
     expect(r.redFlags.length).toBeGreaterThan(0)
+  })
+
+  it('captures the offending source line + number as evidence', async () => {
+    const r = await scanTarball(tgz)
+    const cred = r.findings.find(f => f.rule === 'credential-read')!
+    expect(cred.file).toBe('pkg/dist/index.js')
+    expect(cred.lineNo).toBe(5)
+    expect(cred.line).toContain('.ssh/id_rsa')
+    const evalHit = r.findings.find(f => f.rule === 'obfuscation')!
+    expect(evalHit.lineNo).toBe(2)
+    expect(evalHit.line).toContain('eval(')
+    const life = r.findings.find(f => f.rule === 'lifecycle-script')!
+    expect(life.line).toContain('postinstall')
+    // serialization keeps the `rule:file` head and appends ` — L<no>: <code>`
+    expect(fmtFinding(cred)).toMatch(/^credential-read:pkg\/dist\/index\.js — L5: /)
   })
 
   it('findings are capped at 500 with a scan-capped marker', async () => {

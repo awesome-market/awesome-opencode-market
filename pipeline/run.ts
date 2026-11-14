@@ -3,10 +3,10 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { discoverNpm } from './discover/npm.ts'
 import { discoverGithub, normalizeRepoUrl } from './discover/github.ts'
-import { preAdmit, looksLikeTemplateSpam, hasPluginEvidence, hasRepoEvidence, hasSkillPath } from './discover/filter.ts'
+import { preAdmit, looksLikeTemplateSpam, hasPluginEvidence, hasRepoEvidence, hasSkillPath, foreignHostDeclared } from './discover/filter.ts'
 import { fetchPackument, fetchTarball, fetchDownloads30d, fetchDownloadsMonth, compatStrings, type PackumentResult } from './fetch/npm.ts'
 import { fetchRepoMeta, fetchMarketMeta, fetchRepoTree, fetchRepoPackage, fetchRepoPackageName, unsafeRepoDir, type RepoMetaStatus } from './fetch/github.ts'
-import { scanTarball } from './scan/scan.ts'
+import { scanTarball, fmtFinding } from './scan/scan.ts'
 import { RULESET_VERSION } from './scan/rules.ts'
 import { buildIndex, OPENCODE_VERSION } from './publish/merge.ts'
 import { loadVerdicts, loadDigestState, applyMatureVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, vkey, tombEpochs, candidateSlot } from './verdicts.ts'
@@ -548,7 +548,7 @@ export async function run(opts: RunOptions = {}) {
     // (reject → 'filtered' tombstone)
     if (pk && pk.latest !== null && e.approval !== 'pending') {
       caps = { ...caps, findings: caps.findings.filter(x => !x.startsWith('sec:evidence-regressed')) }
-      const evOk = hasPluginEvidence({ keywords: pk.keywords, main: pk.main ?? undefined, exports: pk.exports, readme: pk.readme ?? undefined }).ok
+      const evOk = hasPluginEvidence({ name: pk.name, keywords: pk.keywords, main: pk.main ?? undefined, exports: pk.exports, readme: pk.readme ?? undefined }).ok
       if (!evOk) caps = addFinding(caps, `sec:evidence-regressed@${pk.latest}`)
     }
     const claimedCats = (marketMeta?.category ?? sub?.category ?? [])
@@ -675,7 +675,7 @@ export async function run(opts: RunOptions = {}) {
         }
         return
       }
-      const ev = hasPluginEvidence({ keywords: pk.keywords, main: pk.main ?? undefined, exports: pk.exports, readme: pk.readme ?? undefined })
+      const ev = hasPluginEvidence({ name: pk.name, keywords: pk.keywords, main: pk.main ?? undefined, exports: pk.exports, readme: pk.readme ?? undefined })
       // the gate reads LATEST-version metadata — a regression (author drops
       // the opencode keyword, renames main) must not tombstone an existing
       // entry's still-valid approved slot. Keep the entry, surface the
@@ -795,12 +795,12 @@ export async function run(opts: RunOptions = {}) {
                 puCaps = {
                   scannedAt: now,
                   rulesetVersion: RULESET_VERSION,
-                  findings: [...new Set([...r.findings.map(x => `${x.rule}:${x.file}`), ...keepFindings(heldPin.capabilities)])],
+                  findings: [...new Set([...r.findings.map(x => fmtFinding(x)), ...keepFindings(heldPin.capabilities)])],
                   // a confirmed re-tag stays flagged even after the fresh
                   // scan — "bytes changed under a stable version" is the
                   // signal a reviewer must see; keepFlags unions back the
                   // persistent identity/delta flags nothing re-derives
-                  redFlags: [...new Set([...r.redFlags.map(x => `${x.rule}:${x.file}`), ...keepFlags(heldPin.capabilities), ...(puDrift ? [DRIFT_FLAG] : [])])],
+                  redFlags: [...new Set([...r.redFlags.map(x => fmtFinding(x)), ...keepFlags(heldPin.capabilities), ...(puDrift ? [DRIFT_FLAG] : [])])],
                 }
                 puIntegrity = regSha ?? puIntegrity  // anchor the bytes just scanned
               } catch (e) {
@@ -885,8 +885,8 @@ export async function run(opts: RunOptions = {}) {
           scan = {
             scannedAt: now,
             rulesetVersion: RULESET_VERSION,
-            findings: r.findings.map(x => `${x.rule}:${x.file}`),
-            redFlags: r.redFlags.map(x => `${x.rule}:${x.file}`),
+            findings: r.findings.map(x => fmtFinding(x)),
+            redFlags: r.redFlags.map(x => fmtFinding(x)),
           }
         } catch (e) {
           const msg = (e as Error).message
@@ -1249,7 +1249,7 @@ export async function run(opts: RunOptions = {}) {
       // visible counter (and a finding on the admitted entry), instead of a
       // silent 'evidence-rejected' against partial information
       if (treeRes.truncated) ghStats.truncated++
-      const ev = hasRepoEvidence(treeRes.paths, cand.topics)
+      const ev = hasRepoEvidence(treeRes.paths, cand.topics, cand.fullName, cand.description)
       if (!ev.ok) {
         // mirror the npm-side rule (hasPluginEvidence above): an APPROVED
         // slot's pinned commit still describes reviewed bytes — HEAD losing
@@ -1285,15 +1285,18 @@ export async function run(opts: RunOptions = {}) {
       let scan = { scannedAt: null as string | null, rulesetVersion: undefined as string | undefined, findings: [] as string[], redFlags: [] as string[] }
       let scanFiles: string[] = []
       try {
-        const tgz = await fetchTarball(`https://codeload.github.com/${cand.fullName}/tar.gz/${treeRes.sha ?? 'HEAD'}`, { fetchFn: f })
+        // github repo archives carry the whole tree (docs/assets/vendored
+        // bits) — 3× the npm cap is routine, and MAX_UNPACKED still bounds
+        // what actually inflates in memory
+        const tgz = await fetchTarball(`https://codeload.github.com/${cand.fullName}/tar.gz/${treeRes.sha ?? 'HEAD'}`, { fetchFn: f, maxBytes: 192 * 1024 * 1024 })
         const r = await scanTarball(tgz)
         const strip = (p: string) => p.replace(/^[^/]+\//, '')   // owner-repo-sha/ prefix
         scanFiles = r.files.map(strip)
         scan = {
           scannedAt: now,
           rulesetVersion: RULESET_VERSION,
-          findings: r.findings.map(x => `${x.rule}:${strip(x.file)}`),
-          redFlags: r.redFlags.map(x => `${x.rule}:${strip(x.file)}`),
+          findings: r.findings.map(x => fmtFinding(x, strip)),
+          redFlags: r.redFlags.map(x => fmtFinding(x, strip)),
         }
       } catch (e) {
         const msg = (e as Error).message
@@ -1301,8 +1304,10 @@ export async function run(opts: RunOptions = {}) {
         ghStats.scanFailed++
         // oversize repos fail deterministically — stamp the ruleset so the
         // incremental-reuse check above skips re-fetching them every run
-        // (retries resume naturally when pushedAt changes)
-        if (/too large/.test(msg)) { scan.rulesetVersion = RULESET_VERSION; ghStats.scanOversize++ }
+        // (retries resume naturally when pushedAt changes). Mark WHY in
+        // findings: 'scan failed' alone leaves the issue/diagnose material
+        // blind to the cause.
+        if (/too large/.test(msg)) { scan.rulesetVersion = RULESET_VERSION; ghStats.scanOversize++; scan.findings.push('scan:oversize-repo') }
       }
       ghStats.admitted++
       // an admitted entry built on a truncated tree says so — deep paths the
@@ -1460,7 +1465,9 @@ export async function run(opts: RunOptions = {}) {
   // sweep a ruleset upgrade would leave them judged by retired rules forever.
   // Failed scans stay retryable (undefined rulesetVersion is stale by
   // definition); the oversize stamp exempts itself since it IS current-rules.
-  let rescanBudget = 20
+  // CATALOG_RESCAN_BUDGET lets a manual dispatch run a bulk sweep instead of
+  // grinding through thousands of stale entries at 20/hour.
+  let rescanBudget = Math.max(0, Number(process.env.CATALOG_RESCAN_BUDGET ?? 20) || 20)
   const staleCaps = (c: PluginEntry['capabilities'] | undefined) =>
     c !== undefined && c.rulesetVersion !== RULESET_VERSION
   const rescanStaleNpm = async (e: PluginEntry, pk: { tarballOf: Record<string, string | undefined>; integrityOf: Record<string, string | undefined> } | null): Promise<PluginEntry> => {
@@ -1483,10 +1490,10 @@ export async function run(opts: RunOptions = {}) {
           const r = await scanTarball(await fetchTarball(url, { fetchFn: f }))
           return {
             scannedAt: now, rulesetVersion: RULESET_VERSION,
-            findings: [...new Set([...r.findings.map(x => `${x.rule}:${x.file}`), ...keepFindings(c)])],
+            findings: [...new Set([...r.findings.map(x => fmtFinding(x)), ...keepFindings(c)])],
             // union the persistent flags — sec:repo-recreated/sec-delta:* are
             // re-derived by NO layer once repoId/findings converge (keepFlags)
-            redFlags: [...new Set([...r.redFlags.map(x => `${x.rule}:${x.file}`), ...keepFlags(c)])],
+            redFlags: [...new Set([...r.redFlags.map(x => fmtFinding(x)), ...keepFlags(c)])],
           }
         } catch { return c }
       }
@@ -1540,7 +1547,7 @@ export async function run(opts: RunOptions = {}) {
       const tgz = await fetchTarball(`https://codeload.github.com/${repo}/tar.gz/${tree.sha ?? 'HEAD'}`, { fetchFn: f })
       const r = await scanTarball(tgz)
       const strip = (p: string) => p.replace(/^[^/]+\//, '')
-      const redFlags = r.redFlags.map(x => `${x.rule}:${strip(x.file)}`)
+      const redFlags = r.redFlags.map(x => fmtFinding(x, strip))
       // an aged-out entry never sees ghWorker — mirror its drift flags here
       // or a moved HEAD re-anchors source.version silently (reviewed commit →
       // unreviewed pin with nothing for the flag/docket surfaces to catch)
@@ -1581,7 +1588,7 @@ export async function run(opts: RunOptions = {}) {
           // exception — it describes THIS probe's completeness, so it
           // re-derives fresh below instead of carrying a stale marker
           findings: [...new Set([
-            ...r.findings.map(x => `${x.rule}:${strip(x.file)}`),
+            ...r.findings.map(x => fmtFinding(x, strip)),
             ...keepFindings(e.capabilities).filter(f => f !== 'sec:tree-truncated'),
             ...(tree.truncated ? ['sec:tree-truncated'] : []),
           ])],
@@ -1614,7 +1621,24 @@ export async function run(opts: RunOptions = {}) {
         entries.push(e)
         return
       }
-      if (status === 'ok' && !rejectedNpm.has(lower)) { entries.push(await rescanStaleNpm(e, pk)); return }
+      if (status === 'ok' && !rejectedNpm.has(lower)) {
+        // kept-entry re-gate: keyword windows can't hold every package
+        // (keywords:opencode alone answers 10k+ hits against a 2.5k page
+        // budget), so an aged-out entry never re-sees the admission gate —
+        // a gate tightening (foreign-host demotion) would never reach it.
+        // The name/desc/repo-slug prefilter is free; a self-declared
+        // foreign host costs one full packument so the real gate's
+        // keywords/readme arms decide (abbreviated has neither field).
+        const descText = `${e.description?.en ?? ''} ${e.description?.zh ?? ''}`
+        if (foreignHostDeclared({ name: e.name, text: descText })
+            || foreignHostDeclared({ name: e.source.repo ?? '' })) {
+          const { pk: full } = await fetchPackument(e.name, { fetchFn: f })
+          const evOk = full ? hasPluginEvidence({ name: full.name, keywords: full.keywords, main: full.main ?? undefined, exports: full.exports, readme: full.readme ?? undefined }).ok : null
+          if (evOk === false && e.approval === 'pending') { reason = 'filtered' }
+          else if (evOk === false) { entries.push({ ...e, capabilities: addFinding(e.capabilities, `sec:evidence-regressed@${pk?.latest ?? 'kept'}`) }); return }
+          else { entries.push(await rescanStaleNpm(e, pk)); return }
+        } else { entries.push(await rescanStaleNpm(e, pk)); return }
+      }
       reason = status === 'not-found' ? 'npm-404' : 'filtered'
     }
     // github-kind entries never pass through the candidate filters — but a
@@ -1628,7 +1652,20 @@ export async function run(opts: RunOptions = {}) {
         entries.push(e)
         return
       }
-      if (status === 'ok' && !rejectedGh.has(lower)) { entries.push(await rescanStaleGh(e, meta?.pushedAt ?? null)); return }
+      if (status === 'ok' && !rejectedGh.has(lower)) {
+        // same kept-entry re-gate as the npm arm — repo topics/name/desc
+        // declare the foreign host for free; only those cost a tree fetch
+        // so the real gate's .opencode/ + opencode.json arms can decide
+        const repo = e.source.repo ?? e.name
+        const descText = `${e.description?.en ?? ''} ${e.description?.zh ?? ''}`
+        if (foreignHostDeclared({ topics: meta?.topics, name: repo, text: descText })) {
+          const tree = await fetchRepoTree(repo, 'HEAD', { token: opts.ghToken, fetchFn: f })
+          const evOk = tree.paths ? hasRepoEvidence(tree.paths, meta?.topics ?? [], repo, descText).ok : null
+          if (evOk === false && e.approval === 'pending') { reason = 'filtered' }
+          else if (evOk === false) { entries.push({ ...e, capabilities: addFinding(e.capabilities, `sec:evidence-regressed@${(tree.sha ?? 'HEAD').slice(0, 12)}`) }); return }
+          else { entries.push(await rescanStaleGh(e, meta?.pushedAt ?? null)); return }
+        } else { entries.push(await rescanStaleGh(e, meta?.pushedAt ?? null)); return }
+      }
       reason = status === 'not-found' ? 'repo-404' : 'filtered'
     }
     removedNow.push({
@@ -1640,6 +1677,13 @@ export async function run(opts: RunOptions = {}) {
     })
   }
   const missing = (old?.plugins ?? []).filter(e => !freshNames.has(e.name.toLowerCase()))
+  // flagged-first order: entries carrying red flags are what actually gate
+  // the human review queue — under a new ruleset their flags may demote,
+  // so they must not queue behind thousands of clean entries for the same
+  // 20-per-run budget
+  const flagN = (e: PluginEntry) =>
+    (e.capabilities?.redFlags.length ?? 0) + (candidateSlot(e)?.capabilities?.redFlags.length ?? 0)
+  missing.sort((a, b) => flagN(b) - flagN(a))
   await pool(missing, goneCheck)
   if (removedNow.length) {
     console.log(`removed: ${removedNow.length} (${removedNow.map(r => `${r.name}:${r.reason}`).join(', ')})`)

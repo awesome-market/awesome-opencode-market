@@ -66,6 +66,12 @@ export interface DocketTarget {
   redFlags?: number
   /** the slot was never scanned — same human-only posture as red flags */
   unscanned?: boolean
+  /** scan stamp for the "0 findings" case — an empty result must still show
+   *  WHEN it was scanned or the reviewer can't tell clean from never-ran */
+  scannedAt?: string | null
+  /** ruleset the scan ran under — an empty r4 result is weaker evidence
+   *  than an empty r9 one (demotions only landed recently) */
+  rulesetVersion?: string
   heldAt?: string
   publishedAt?: string | undefined
   /** verdict line's pinned tarball sha vs the slot's live integrity anchor —
@@ -189,13 +195,17 @@ export function docketTargets(
     // render their own complete section (红旗清单) — a signal printed in
     // both sections is the same triplication this file exists to kill
     const flagSet = new Set(slot.capabilities.redFlags)
-    const preview = [...new Set(slot.capabilities.findings.filter(f => !flagSet.has(f)))].slice(0, 4)
+    // 8 items ≈ cover the typical findings set in-issue — the reviewer's
+    // standard is judging from evidence lines without downloading the pkg
+    const preview = [...new Set(slot.capabilities.findings.filter(f => !flagSet.has(f)))].slice(0, 8)
     const meta: SlotMeta = {
       findings: slot.capabilities.findings.length,
       redFlags: slot.capabilities.redFlags.length,
       // 没扫到 ≠ 安全: a null scannedAt means the scanner never ran — the
       // reviewer must decide blind, same human-only posture as red flags
       ...(slot.capabilities.scannedAt === null ? { unscanned: true } : {}),
+      ...(slot.capabilities.scannedAt !== null ? { scannedAt: slot.capabilities.scannedAt } : {}),
+      ...(slot.capabilities.rulesetVersion ? { rulesetVersion: slot.capabilities.rulesetVersion } : {}),
       verification: slot.verification.status,
       ...(e.slug ? { slug: e.slug } : {}),
       ...(held ? { heldAt: held } : {}),
@@ -243,6 +253,8 @@ export function docketTargets(
           redFlagList: e.capabilities.redFlags,
           sitePage: true, // flag targets exist only on non-pending entries
           ...(e.capabilities.scannedAt === null ? { unscanned: true } : {}),
+          ...(e.capabilities.scannedAt !== null ? { scannedAt: e.capabilities.scannedAt } : {}),
+          ...(e.capabilities.rulesetVersion ? { rulesetVersion: e.capabilities.rulesetVersion } : {}),
           ...(e.slug ? { slug: e.slug } : {}),
           ...(e.publishedAt ? { publishedAt: e.publishedAt } : {}),
           // a pre-signal verdict is CONTEXT, not a decision — the body
@@ -600,8 +612,13 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   L.push(`- 验证状态：${VERI_ZH[vs] ?? vs}${VERI_ZH[vs] ? `（${vs}）` : ''}`)
   if (t.unscanned) {
     L.push('- 静态扫描：**未运行**（findings/redFlags 为空是缺数据，不是无发现）')
-  } else if ((t.redFlags ?? 0) > 0 || (t.findings ?? 0) > 0) {
-    L.push(`- 静态扫描：redFlags ${t.redFlags ?? 0} / findings ${t.findings ?? 0}`)
+  } else {
+    // 0/0 must render too — "clean scan" and "never scanned" are different
+    // facts and the AGENTS rule says 没扫到 ≠ 安全 has to be spelled out.
+    // The stamp lets the reviewer see a stale-ruleset empty result for what
+    // it is rather than reading it as fresh evidence.
+    const scanAt = t.scannedAt ? `（${t.scannedAt.slice(0, 10)}${t.rulesetVersion ? ` · ${t.rulesetVersion}` : ''} 扫过）` : ''
+    L.push(`- 静态扫描：redFlags ${t.redFlags ?? 0} / findings ${t.findings ?? 0}${scanAt}${(t.redFlags ?? 0) + (t.findings ?? 0) === 0 ? '——零命中，**没扫到不等于安全**' : ''}`)
   }
   const detailPage = t.slug && opts.pagesBase && t.sitePage
   // the flags ARE the case file for a flagged target — show the whole list
@@ -609,7 +626,7 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   // embedded twice inside the bilingual reason text
   if (t.redFlagList?.length) {
     L.push(`- 红旗清单（${t.redFlagList.length} 条）：`)
-    for (const f of t.redFlagList.slice(0, 20)) L.push(`  - ${clean(f, 160)}`)
+    for (const f of t.redFlagList.slice(0, 20)) L.push(`  - ${clean(f, 300)}`)
     if (t.redFlagList.length > 20) L.push(`  - …另 ${t.redFlagList.length - 20} 条见 index.json`)
   }
   if (t.scanPreview?.length) {
@@ -618,6 +635,13 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   }
   if (t.verdictSha && t.integrity && t.verdictSha !== t.integrity) {
     L.push('- ⚠️ 裁决钉的字节与当前槽位完整性指纹不一致——疑似同版本换包（re-tag）：放行闸会拒绝按此裁决生效，等 drift 复审或人工重判')
+  } else if (t.verdictSha) {
+    // always name the pinned bytes — "AI said pass" is unverifiable prose
+    // until the reviewer can see WHICH commit/tarball it judged. github
+    // entries (name = owner/repo, sha = commit) get a tree link so the
+    // exact judged source opens in a browser tab, no download needed.
+    const gh = !t.name.startsWith('@') && t.name.includes('/')
+    L.push(`- 裁决钉版：\`${t.verdictSha.slice(0, 12)}\`——${t.integrity ? '与槽位指纹一致' : '判词覆盖的字节'}${gh ? `（[浏览这份源码](https://github.com/${t.name}/tree/${t.verdictSha})）` : ''}`)
   }
   if (t.heldAt) {
     L.push(`- 在押自：${t.heldAt.slice(0, 10)}${t.publishedAt ? `；npm 发布于 ${t.publishedAt.slice(0, 10)}` : ''}`)
@@ -736,6 +760,15 @@ export async function main(
   // exactly what the assignee push exists for
   const urgent = (t: DocketTarget) =>
     t.verdict === 'flag' || t.verdict === 'concern' || (paused && t.name === NONE_BACKLOG)
+  // flagged/unscanned slot carrying only an AI pass — the release gate refuses
+  // AI authority on it (same first-blocker check as the body 放行闸 line), so
+  // the issue can ONLY converge via a human verdict:pass. A covering human
+  // pass releases under the human's authority; a human concern is already
+  // decided — neither still needs a human.
+  const humanRequired = (t: DocketTarget) =>
+    t.verdict === 'pass'
+    && t.humanVerdict?.verdict !== 'pass' && t.humanVerdict?.verdict !== 'concern'
+    && ((t.redFlags ?? 0) > 0 || !!t.unscanned)
   const assignBestEffort = async (issue: string | number, only?: string[]) => {
     if (!assignees.length) return
     const want = only ?? assignees
@@ -789,6 +822,7 @@ export async function main(
       console.log(`[docket] create ${title}`)
       const args = ['issue', 'create', '-R', repo, '--title', title,
         '--label', 'review:pending', ...(t.verdict === 'pass' || t.verdict === 'concern' ? ['--label', `ai:${t.verdict}`] : []),
+        ...(humanRequired(t) ? ['--label', 'review:human'] : []),
         '--body', issueBody(t, { repo, pagesBase, paused })]
       if (dry) { created.push(title); continue }
       ops.push({ kind: 'create', title, run: async () => {
@@ -828,6 +862,11 @@ export async function main(
     for (const l of staleAi) edit.push('--remove-label', l)
     if (missingAi) edit.push('--add-label', missingAi)
     if (!curLabels.has('review:pending')) edit.push('--add-label', 'review:pending')
+    // same drift rule as ai:* — a rescan clearing the flags (or a landing
+    // human verdict) retires the human-only gate, so the label must follow
+    const wantHuman = humanRequired(t)
+    if (wantHuman && !curLabels.has('review:human')) edit.push('--add-label', 'review:human')
+    if (!wantHuman && curLabels.has('review:human')) edit.push('--remove-label', 'review:human')
     // a wanted issue must not keep the terminal decided label — a reopened
     // or hand-labeled issue would otherwise carry pending+decided at once
     // (the close path converges to decided; the update path mirrors it)
@@ -927,6 +966,7 @@ export async function main(
       const cur = new Set((i.labels ?? []).map(l => l.name))
       const largs: string[] = []
       if (cur.has('review:pending')) largs.push('--remove-label', 'review:pending')
+      if (cur.has('review:human')) largs.push('--remove-label', 'review:human')
       if (!cur.has('review:decided')) largs.push('--add-label', 'review:decided')
       for (const l of cur) if (l.startsWith('verdict:')) largs.push('--remove-label', l)
       if (largs.length) await ghFn(['issue', 'edit', '-R', repo, String(i.number), ...largs])

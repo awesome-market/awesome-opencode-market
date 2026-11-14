@@ -1261,7 +1261,18 @@ export async function main(
   // counts an emit that runs after its own log line (the LLM path).
   const tag = (i: number, projected = 0) =>
     ` [批 ${i + 1}/${works.length} · 剩 ${works.length - i - 1} · 队剩 ${Math.max(0, uncovered.size - emitted.size - projected)}]`
+  // mid-run pause: `ai-diagnose.sh pause` writes diagnose.paused into the
+  // catalog worktree BEFORE the push lands — the wrapper passes it via
+  // --pause-file because --verdicts is a mktemp view, never the worktree.
+  // Polling the local file lets a hotkey stop the queue at the next item
+  // boundary even while the push is still in flight (and offline). Emitted
+  // verdicts still push; the rest wait for resume. Cheap stat per item.
+  const pauseFlagPath = arg('--pause-file') ?? join(dirname(verdictsPath), 'diagnose.paused')
   for (const [wi, w] of works.entries()) {
+    if (existsSync(pauseFlagPath)) {
+      console.log(`[diagnose] pause flag appeared mid-run — stopping queue at item ${wi}/${works.length}; resume removes it`)
+      break
+    }
     const { e, ver } = w
     // 0. sha reuse
     if (w.twin) {
@@ -1291,7 +1302,13 @@ export async function main(
     //    (auto-retry may flip it) and gets a real review instead. Harness
     //    rows are also excluded: the package was never measured (infra ≠ package).
     if (terminalFailed(w.vf)) {
-      const excerpt = (w.vf.logExcerpt ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) || '(无日志摘录)'
+      // prefer the first error-looking line over a raw head slice — a load
+      // log that opens with the plugin's own config dump otherwise puts
+      // hundreds of chars of JSON into the reason instead of the failure
+      const vlog = w.vf.logExcerpt ?? ''
+      const errLine = vlog.split(/\n+/).map(l => l.trim())
+        .find(l => /error|failed|cannot|exception|ENOENT|not found|denied|SyntaxError|TypeError/i.test(l))
+      const excerpt = (errLine ?? vlog.replace(/\s+/g, ' ').trim()).slice(0, 300) || '(无日志摘录)'
       emit(w, verdictRecord(e, 'concern',
         `装测失败（verify ${w.vf.level ?? 'install'} 级）：${excerpt}`,
         { reasonEn: `install/load verification failed at ${w.vf.level ?? 'install'}: ${excerpt === '(无日志摘录)' ? 'no log excerpt' : excerpt}`, sha: w.sha }))
