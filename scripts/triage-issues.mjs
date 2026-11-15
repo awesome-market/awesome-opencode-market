@@ -14,6 +14,10 @@ import { join } from 'node:path'
 
 const APPLY = process.argv.includes('--apply')
 const IDX = JSON.parse(readFileSync('/tmp/idx.json', 'utf8'))
+// the pinned verification host — read from the single source of truth so a
+// host bump doesn't silently stale this script's "current evidence" rule
+const CURRENT_HOST = readFileSync(new URL('../pipeline/publish/merge.ts', import.meta.url), 'utf8')
+  .match(/OPENCODE_VERSION\s*=\s*'([^']+)'/)?.[1] ?? 'unknown'
 const VKEY = (n, v) => `${n.toLowerCase()}${v ?? ''}`
 const VERDICTS = readFileSync('/tmp/verdicts.jsonl', 'utf8').trim().split('\n')
   .filter(Boolean).map(l => { try { return JSON.parse(l) } catch { return null } }).filter(Boolean)
@@ -61,11 +65,20 @@ for (const i of issues) {
   // Hard package failures — host-independent signals only:
   //  - install-level: no plugin entrypoint at all
   //  - 'must export a default definition': fails the plugin contract on ANY host
+  //  - load-level failed ON THE CURRENT HOST: serve explicitly reported the
+  //    plugin failed / it never activated after a forced session — re-measured
+  //    evidence, not a stale-host artifact (older-host evidence still waits
+  //    for its amnesty re-measure)
   const excerpt = p.verification?.logExcerpt ?? ''
   const hard = excerpt.includes('must export a default definition')
-  if (vs === 'failed' && (lv === 'install' || hard)) {
+  const host = p.verification?.opencodeVersion
+  const currentHostFail = vs === 'failed' && lv === 'load' && host === CURRENT_HOST
+  if (vs === 'failed' && (lv === 'install' || hard || currentHostFail)) {
+    const why = hard ? '缺 default{id,setup|effect} 导出契约，非可装插件'
+      : currentHostFail ? `宿主 ${host} 装测确认加载失败（serve 报错或插件未激活）`
+      : '包无插件入口，确认非可装插件'
     plan.push({ n: i.number, title: i.title, slot, cls: `fail-${lv ?? '?'}-hard`, act: 'concern', entry: p,
-      reason: `装测失败（${lv ?? 'load'} 级）：${hard ? '缺 default{id,setup|effect} 导出契约，非可装插件' : '包无插件入口，确认非可装插件'} → 维持 concern 刹车` })
+      reason: `装测失败（${lv ?? 'load'} 级）：${why} → 维持 concern 刹车` })
     continue
   }
   if (vs === 'failed') { plan.push({ n: i.number, title: i.title, slot, cls: `fail-${lv ?? '?'}`, act: 'review', entry: p }); continue }
