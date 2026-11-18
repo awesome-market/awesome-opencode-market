@@ -9,7 +9,7 @@
  *  2. halfState/halvesToSync — per-half semantics: a missing half is not
  *     resurrected by an update; a current plugin half never masks a stale
  *     skill half; an undeliverable half is never reported "outdated".
- *  3. gitPinRef — lowercase-hex sha pins; absent → HEAD (legacy); a
+ *  3. gitPinRef — lowercase-hex sha pins; absent → fail closed; a
  *     MALFORMED pin is index corruption and throws (a branch name must not
  *     slide past the scan).
  *  4. integrityMatches — sha512 SRI: match → true, mismatch → false (reject
@@ -92,10 +92,9 @@ describe('gitPinRef — the github skill byte anchor', () => {
     expect(gitPinRef('a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2')).toBe('a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2')
     expect(gitPinRef('a1b2c3d')).toBe('a1b2c3d')   // short sha pins too
   })
-  it('absent pin falls back to HEAD — documented legacy behavior', () => {
-    expect(gitPinRef(null)).toBe('HEAD')
-    expect(gitPinRef('')).toBe('HEAD')
-    expect(gitPinRef(undefined)).toBe('HEAD')
+  it('absent pin fails closed — a floating ref installs unreviewed bytes', () => {
+    for (const missing of [null, '', undefined])
+      expect(() => gitPinRef(missing)).toThrow('no source pin')
   })
   it('a MALFORMED pin is corruption — a branch name must not slide past the scan', () => {
     expect(() => gitPinRef('main')).toThrow('invalid source pin')

@@ -979,12 +979,11 @@ describe('audit-round-3 fixes', () => {
     expect(resolveIndexUrl({ indexUrl: 'http://localhost:8123/index.json' })).toBe('http://localhost:8123/index.json')
     expect(resolveIndexUrl({ indexUrl: 'http://insecure.example.com/i.json' })).toBe(DEFAULT_INDEX_URL)
   })
-  it('gitPinRef: hex pins pass, missing → HEAD, malformed fails closed', async () => {
+  it('gitPinRef: hex pins pass, missing/malformed fail closed', async () => {
     const { gitPinRef } = await import('../src/catalog.ts')
     expect(gitPinRef('0123456789abcdef0123456789abcdef01234567')).toBe('0123456789abcdef0123456789abcdef01234567')
-    expect(gitPinRef(null)).toBe('HEAD')
-    expect(gitPinRef(undefined)).toBe('HEAD')
-    expect(gitPinRef('')).toBe('HEAD')
+    for (const missing of [null, undefined, ''])
+      expect(() => gitPinRef(missing)).toThrow('no source pin')
     for (const bad of ['main', 'v1.2.3', 'HEAD', '0123\n4567', 'zzzz'])
       expect(() => gitPinRef(bad)).toThrow('invalid source pin')
   })

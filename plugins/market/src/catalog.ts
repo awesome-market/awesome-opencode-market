@@ -204,11 +204,13 @@ export function isVisible(e: MarketEntry): boolean {
 /** The npm spec users should install: pinned to the catalog-approved version
  *  so `plugin add` resolves exactly what review passed (implicit-latest is a
  *  bypass — a pending version must never reach a user machine). A version
- *  with anything outside semver-ish chars is index-corruption, not a pin —
- *  throwing beats falling back to the bare name, which would resolve
+ *  outside a full semver shape is index-corruption, not a pin — throwing
+ *  beats falling back to the bare name, which would resolve
  *  dist-tags.latest (the UNAPPROVED pending version) and silently bypass
- *  the hold gate. */
-const VER_SAFE = /^[A-Za-z0-9._+~-]+$/
+ *  the hold gate. Range/partial shapes (`~1.2.3`, `1.2`) and dist-tags
+ *  (`latest`) would resolve to the newest match instead of the approved
+ *  bytes, so only exact `x.y.z[-pre][+build]` pins pass. */
+const VER_SAFE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 export function pinSpec(e: Pick<MarketEntry, 'name' | 'latestVersion'>): string {
   if (e.latestVersion && !VER_SAFE.test(e.latestVersion))
     throw new Error(`unsafe version in catalog entry: ${e.latestVersion.slice(0, 40)}`)
@@ -999,13 +1001,14 @@ export function installPlan(e: MarketEntry): InstallPlan {
 }
 /** codeload ref for github-kind skills: the pipeline pins the scanned tree
  *  sha (content identity — verified to resolve on codeload). Only lowercase
- *  hex object ids may pin bytes to what was reviewed: a MISSING pin falls
- *  back to HEAD (documented legacy behavior), a MALFORMED one is index
- *  corruption and fails closed instead of sliding a branch name past the
- *  scan. */
+ *  hex object ids may pin bytes to what was reviewed: a MISSING pin fails
+ *  closed — same discipline as gitSpec, never resolve a floating ref (HEAD
+ *  installs unreviewed bytes, and git archives carry no SRI to catch it
+ *  downstream); a MALFORMED one is index corruption and fails closed for
+ *  the same reason. */
 const GIT_SHA_RE = /^[0-9a-f]{7,64}$/
 export function gitPinRef(version: string | null | undefined): string {
-  if (version == null || version === '') return 'HEAD'
+  if (version == null || version === '') throw new Error('no source pin in catalog — refusing to resolve a floating ref')
   if (!GIT_SHA_RE.test(version)) throw new Error(`invalid source pin in catalog: ${version.slice(0, 40)}`)
   return version
 }
