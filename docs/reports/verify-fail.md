@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-11-28
+# 装测失败日报 — 2026-11-29
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**123**
 - 按阶段：**install** 67 · **load** 44 · **structure** 9 · **render** 2 · **interactive** 1
-- AI 判过但装不上：**240**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**239**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -139,7 +139,6 @@
 | 包 | 版本 |
 |---|---|
 | @alex123bob/opencode-cache-stats | 1.5.0 |
-| @austinthesing/magic-shell | 1.2.3 |
 | @basicbit/vrchat-mcp | 0.1.17 |
 | @clicktocode/core | 0.3.3 |
 | @ctliz/agent-intercom-opencode | 0.14.0 |
@@ -209,6 +208,7 @@
 | artemy/semaphore | — |
 | artificial-code-cli | 0.7.0 |
 | askferret/automatic-waffle | — |
+| ASTRO-CLOU/opencode-prompt-improvement | — |
 | avivgerz-hue/ghost-qa | — |
 | ayzitix/quanta | — |
 | BB-84C/bgs-modding-superpowers | — |
@@ -229,7 +229,6 @@
 | goatcode-sh | 0.1.9 |
 | habithive-code | 0.3.1 |
 | harness-mdocs | 2.2.0 |
-| hc-teleport-agent | 0.3.0 |
 | hivemind-3.0 | 0.1.0 |
 | iamironz/opencode-sessions-explorer | — |
 | ilahomesick/opencode-true-mem-v2 | — |
