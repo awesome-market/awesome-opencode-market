@@ -1,0 +1,31 @@
+spec: joe-broadhead/opencode-ashby#51394b632d4e55fda31f8a3e8acc66d323b92c53
+apiNames: joe-broadhead/opencode-ashby, opencode-ashby
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-O4ArZv/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39671
+server password [redacted]
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-01T21:22:08.208Z level=INFO run=bda718da message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"joe-broadhead/opencode-ashby#51394b632d4e55fda31f8a3e8acc66d323b92c53\"]" role=cli
+timestamp=2026-12-01T21:22:09.032Z level=INFO run=5a519105 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
+timestamp=2026-12-01T21:22:09.315Z level=INFO run=5a519105 message="database schema bootstrap started" migrations=62 role=server
+timestamp=2026-12-01T21:22:09.337Z level=INFO run=5a519105 message="database schema bootstrap completed" migrations=62 durationMs=22 role=server
+timestamp=2026-12-01T21:22:09.481Z level=INFO run=5a519105 message="watcher subscribe" path=/tmp/verify-O4ArZv/u/.config/opencode type=directory ignores=6 http.span=18 role=server
+timestamp=2026-12-01T21:22:09.483Z level=INFO run=5a519105 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=20 role=server
+timestamp=2026-12-01T21:22:09.484Z level=INFO run=5a519105 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:09.484Z level=INFO run=5a519105 message="watcher subscribe" path=/ type=entries ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:09.484Z level=INFO run=5a519105 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:09.484Z level=INFO run=5a519105 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:09.485Z level=INFO run=5a519105 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:09.485Z level=INFO run=5a519105 message="watcher subscribe" path=/tmp/verify-O4ArZv type=entries ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:09.485Z level=INFO run=5a519105 message="watcher started" path=/tmp/verify-O4ArZv type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:09.485Z level=INFO run=5a519105 message="watcher subscribe" path=/tmp/verify-O4ArZv/u type=entries ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:09.485Z level=INFO run=5a519105 message="watcher started" path=/tmp/verify-O4ArZv/u type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:09.504Z level=INFO run=5a519105 message="watcher started" path=/tmp/verify-O4ArZv/u/.config/opencode type=directory backend=inotify ignores=6 http.span=41 role=server
+timestamp=2026-12-01T21:22:09.511Z level=INFO run=5a519105 message="location services booted" directory=/tmp/verify-O4ArZv/u workspaceID=undefined durationMs=47 http.span=48 role=server
+timestamp=2026-12-01T21:22:09.517Z level=INFO run=5a519105 msg="loading plugin" id=joe-broadhead/opencode-ashby#51394b632d4e55fda31f8a3e8acc66d323b92c53 entrypoint=file:///tmp/verify-O4ArZv/u/cache/opencode/npm/git-opencode-ashby-571440585371/1796160128827/node_modules/@we-the-rebel-alliance/ashby-plugin/dist/index.js http.span=54 role=server

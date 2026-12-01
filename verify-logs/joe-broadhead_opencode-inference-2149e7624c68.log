@@ -1,0 +1,31 @@
+spec: joe-broadhead/opencode-inference#2149e7624c68523211256782c0f7b2a52ab247ff
+apiNames: joe-broadhead/opencode-inference, opencode-inference
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-l1jJkh/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46667
+server password [redacted]
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-01T21:22:16.393Z level=INFO run=09b710fb message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"joe-broadhead/opencode-inference#2149e7624c68523211256782c0f7b2a52ab247ff\"]" role=cli
+timestamp=2026-12-01T21:22:17.337Z level=INFO run=5eb6fbad message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
+timestamp=2026-12-01T21:22:17.531Z level=INFO run=5eb6fbad message="database schema bootstrap started" migrations=62 role=server
+timestamp=2026-12-01T21:22:17.544Z level=INFO run=5eb6fbad message="database schema bootstrap completed" migrations=62 durationMs=13 role=server
+timestamp=2026-12-01T21:22:17.795Z level=INFO run=5eb6fbad message="watcher subscribe" path=/tmp/verify-l1jJkh/u/.config/opencode type=directory ignores=6 http.span=18 role=server
+timestamp=2026-12-01T21:22:17.798Z level=INFO run=5eb6fbad message="watcher subscribe" path=/etc type=entries ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:17.798Z level=INFO run=5eb6fbad message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:17.798Z level=INFO run=5eb6fbad message="watcher subscribe" path=/ type=entries ignores=0 http.span=21 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher started" path=/ type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher subscribe" path=/tmp/verify-l1jJkh type=entries ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher started" path=/tmp/verify-l1jJkh type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher subscribe" path=/tmp/verify-l1jJkh/u type=entries ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.799Z level=INFO run=5eb6fbad message="watcher started" path=/tmp/verify-l1jJkh/u type=entries backend=node ignores=0 http.span=22 role=server
+timestamp=2026-12-01T21:22:17.818Z level=INFO run=5eb6fbad message="watcher started" path=/tmp/verify-l1jJkh/u/.config/opencode type=directory backend=inotify ignores=6 http.span=41 role=server
+timestamp=2026-12-01T21:22:17.822Z level=INFO run=5eb6fbad message="location services booted" directory=/tmp/verify-l1jJkh/u workspaceID=undefined durationMs=45 http.span=45 role=server
+timestamp=2026-12-01T21:22:17.833Z level=INFO run=5eb6fbad msg="loading plugin" id=joe-broadhead/opencode-inference#2149e7624c68523211256782c0f7b2a52ab247ff entrypoint=file:///tmp/verify-l1jJkh/u/cache/opencode/npm/git-opencode-inference-d55b38f01bac/1796160137158/node_modules/@we-the-rebel-alliance/inference-plugin/dist/index.js http.span=56 role=server

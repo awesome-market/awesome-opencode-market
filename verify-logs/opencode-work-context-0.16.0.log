@@ -1,0 +1,32 @@
+spec: opencode-work-context@0.16.0
+apiNames: opencode-work-context
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-jQxL22/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35399
+server password [redacted]
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-01T21:22:15.099Z level=INFO run=b554cd1c message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-work-context@0.16.0\"]" role=cli
+timestamp=2026-12-01T21:22:22.132Z level=INFO run=29073513 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
+timestamp=2026-12-01T21:22:22.531Z level=INFO run=29073513 message="database schema bootstrap started" migrations=62 role=server
+timestamp=2026-12-01T21:22:22.569Z level=INFO run=29073513 message="database schema bootstrap completed" migrations=62 durationMs=38 role=server
+timestamp=2026-12-01T21:22:22.742Z level=INFO run=29073513 message="watcher subscribe" path=/tmp/verify-jQxL22/u/.config/opencode type=directory ignores=6 http.span=25 role=server
+timestamp=2026-12-01T21:22:22.747Z level=INFO run=29073513 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=30 role=server
+timestamp=2026-12-01T21:22:22.748Z level=INFO run=29073513 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-01T21:22:22.748Z level=INFO run=29073513 message="watcher subscribe" path=/ type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-01T21:22:22.749Z level=INFO run=29073513 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-01T21:22:22.749Z level=INFO run=29073513 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=32 role=server
+timestamp=2026-12-01T21:22:22.749Z level=INFO run=29073513 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-01T21:22:22.749Z level=INFO run=29073513 message="watcher subscribe" path=/tmp/verify-jQxL22 type=entries ignores=0 http.span=32 role=server
+timestamp=2026-12-01T21:22:22.750Z level=INFO run=29073513 message="watcher started" path=/tmp/verify-jQxL22 type=entries backend=node ignores=0 http.span=33 role=server
+timestamp=2026-12-01T21:22:22.751Z level=INFO run=29073513 message="watcher subscribe" path=/tmp/verify-jQxL22/u type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-01T21:22:22.751Z level=INFO run=29073513 message="watcher started" path=/tmp/verify-jQxL22/u type=entries backend=node ignores=0 http.span=34 role=server
+timestamp=2026-12-01T21:22:22.778Z level=INFO run=29073513 message="watcher started" path=/tmp/verify-jQxL22/u/.config/opencode type=directory backend=inotify ignores=6 http.span=61 role=server
+timestamp=2026-12-01T21:22:22.792Z level=INFO run=29073513 msg="loading plugin" id=opencode-work-context@0.16.0 entrypoint=file:///tmp/verify-jQxL22/u/cache/opencode/npm/opencode-work-context@0.16.0/1796160141640/node_modules/opencode-work-context/plugin/server.js http.span=75 role=server
+timestamp=2026-12-01T21:22:22.869Z level=WARN run=29073513 message="failed to load plugin" target=opencode-work-context@0.16.0 ref=err_b71e4c35 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=152 role=server
+timestamp=2026-12-01T21:22:22.884Z level=INFO run=29073513 message="location services booted" directory=/tmp/verify-jQxL22/u workspaceID=undefined durationMs=166 http.span=167 role=server
