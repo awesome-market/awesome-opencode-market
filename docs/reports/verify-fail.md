@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-11-30
+# 装测失败日报 — 2026-12-01
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**123**
 - 按阶段：**install** 67 · **load** 44 · **structure** 9 · **render** 2 · **interactive** 1
-- AI 判过但装不上：**239**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**237**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -216,7 +216,6 @@
 | best-radar/bradar-ECC | — |
 | best-radar/bradar-ponytail | — |
 | bitIO/opencode-provider-balance | — |
-| bsmnt | 0.26.1 |
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | context-signals-mcp | 1.1.3 |
 | cortex-agents | 5.0.1 |
@@ -372,7 +371,6 @@
 | Snakeblack/ospec-workflow | — |
 | solidity-argus | 0.7.0 |
 | solomemory-ai/opencode-solomemory | — |
-| specifica-br | 1.12.2 |
 | status-provider | 0.3.1 |
 | tobias-weiss-ai-xr/opencode-saia-plugin | — |
 | Verbiflow/mako | — |
