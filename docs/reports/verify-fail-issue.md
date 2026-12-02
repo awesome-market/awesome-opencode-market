@@ -1,4 +1,4 @@
-机械装测测量结果日报（2026-12-01 更新）——逐条 issue 已停用，全表见 https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
+机械装测测量结果日报（2026-12-02 更新）——逐条 issue 已停用，全表见 https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
 
 **当前 123 个装测失败条目** · **install** 67 · **load** 44 · **structure** 9 · **render** 2 · **interactive** 1
 **237 个 AI 判过但装不上**（判词有效、字节装不上——不再逐条开单，翻案靠重测/上游修复）
