@@ -273,7 +273,8 @@ describe('verdictRecord + digest maturity interplay', () => {
     // 'skipped' verification keeps the hold off the trusted-upgrade fast
     // path (strictly 'verified' required) so digest maturity remains the
     // gate under test — RELEASABLE still admits it on the verdict path
-    const pu = { version: '1.1.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'skipped' as const }, heldAt: 't' }
+    // (contains:['plugin'] keeps the skip payload-carrying under P2)
+    const pu = { version: '1.1.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'skipped' as const }, contains: ['plugin' as const], heldAt: 't' }
     const e = entry({ pendingUpdate: pu })
     const ver = v({ name: 'pkg', version: '1.1.0' })
     // digest exists but this verdict line was never announced → frozen
@@ -285,7 +286,7 @@ describe('verdictRecord + digest maturity interplay', () => {
     expect(rel.index.plugins[0]!.pendingUpdate).toBeUndefined()
   })
   it('human pass also needs digest appearance (no shortcut)', () => {
-    const pu = { version: '1.1.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'skipped' as const }, heldAt: 't' }
+    const pu = { version: '1.1.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'skipped' as const }, contains: ['plugin' as const], heldAt: 't' }
     const e = entry({ pendingUpdate: pu })
     const hv = v({ source: 'human' })
     const held = applyMatureVerdicts(idx([e]), [hv], digestStateOf('2026-01-01T00:00:00Z', []))

@@ -262,7 +262,7 @@ describe('applyMatureVerdicts — pendingUpdate release', () => {
     expect(e.pendingUpdate?.reason).toBe('net egress')
   })
   it('pass on held version with red flags: ai intercepted, human releases', () => {
-    const pu = mkPu('1.1.0', { capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x'] }, verification: { status: 'skipped' } })
+    const pu = mkPu('1.1.0', { capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x'] }, verification: { status: 'skipped' }, contains: ['plugin'] })
     const idx = mkIndex([mkEntry('p', { pendingUpdate: pu })])
     const ai = apply(idx, [mkVerdict('p', '1.1.0', 'pass', BEFORE, 'ai')])
     expect(ai.index.plugins[0]!.pendingUpdate?.version).toBe('1.1.0')
@@ -453,7 +453,7 @@ describe('run — hold semantics end-to-end', () => {
       latestVersion: '1.0.0', approval: 'approved',
       // 'skipped' keeps the hold off the trusted-upgrade fast path (strictly
       // 'verified' required) so the verdict maturity gate under test still applies
-      pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped' } }),
+      pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped' }, contains: ['plugin'] }),
     })])
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(old))
     const vf = join(dir, 'verdicts.jsonl')

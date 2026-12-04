@@ -264,18 +264,25 @@ export function slotVerdict(
  *  rather than letting anything through (fail-closed). */
 const RELEASABLE = new Set(['verified', 'skipped'])
 
-/** Displayed-slot release gate (SEO-SQUAT-FILTER §6): 'skipped' on an npm
- *  entry with contains=[] is not "ran and passed" — verify saw no
- *  installable payload and declined to run, so the skip certifies nothing.
- *  Approval then requires a REAL measurement ('verified') or a skipped
- *  slot that at least carries an installable part (flag-short-circuit
- *  skips stay releasable — the flag-review gates above govern those).
- *  github-kind unaffected: no install concept, 'skipped' is legitimate.
- *  contains absent = "not computed" → fail-closed, same as empty. */
-const releasableFor = (e: PluginEntry): boolean =>
-  RELEASABLE.has(e.verification.status)
-  && !(e.verification.status === 'skipped' && e.source.kind === 'npm'
-    && (e.contains?.length ?? 0) === 0)
+/** Release gate shared by the displayed slot and the pendingUpdate slot
+ *  (SEO-SQUAT-FILTER §6): 'skipped' on an npm slot with contains=[] is not
+ *  "ran and passed" — verify saw no installable payload and declined to
+ *  run, so the skip certifies nothing. Approval then requires a REAL
+ *  measurement ('verified') or a skipped slot that at least carries an
+ *  installable part (flag-short-circuit skips stay releasable — the
+ *  flag-review gates above govern those). github-kind unaffected: no
+ *  install concept, 'skipped' is legitimate. contains absent = "not
+ *  computed" → fail-closed, same as empty. Callers pass the contains the
+ *  slot will actually display (pu.contains ?? e.contains — the same
+ *  fallback promotePu applies). */
+const releasableFor = (slot: {
+  verification: { status: string }
+  source?: { kind?: string | null } | null | undefined
+  contains?: readonly string[] | null | undefined
+}): boolean =>
+  RELEASABLE.has(slot.verification.status)
+  && !(slot.verification.status === 'skipped' && slot.source?.kind === 'npm'
+    && (slot.contains?.length ?? 0) === 0)
 
 /** Grandfathered release (ops policy): a pass on a package that has been
  *  publicly live ≥ GRANDFATHER_AGE and carries ≥ GRANDFATHER_STARS releases
@@ -565,7 +572,13 @@ export function applyMatureVerdicts(
         // pins the displayed version and would false-block every legacy
         // hold (pre-pu.integrity) whose verdict carries a sha
         && shaOk(v, pu.integrity)
-        && RELEASABLE.has(pu.verification.status)) {
+        && releasableFor({
+          verification: pu.verification,
+          source: e.source,
+          // same fallback promotePu applies — the gate judges the parts
+          // the promotion would actually display
+          contains: pu.contains ?? e.contains,
+        })) {
         e = promotePu(e, pu)
         releases.push(`${e.name}@${pu.version}`)
       } else if (pu.reason && pu.reason !== 'awaiting-review') {
