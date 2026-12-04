@@ -38,7 +38,7 @@ if (isMain(import.meta.url)) {
   const digest = loadDigestState(args[2])
   const r = applyMatureVerdicts(index, verdicts, digest)
   process.stdout.write(JSON.stringify(r.index, null, 2))
-  console.error(`release: released [${r.releases.join(', ') || 'none'}]; held [${r.held.join(', ') || 'none'}]`)
+  console.error(`release: released [${r.releases.join(', ') || 'none'}] (${r.fastReleases.length} fast-path); held [${r.held.join(', ') || 'none'}]`)
   if (explain) {
     for (const e of index.plugins) {
       if (nameFilter && e.name !== nameFilter) continue

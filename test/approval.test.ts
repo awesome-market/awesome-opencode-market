@@ -151,7 +151,7 @@ describe('applyMatureVerdicts — pending entries', () => {
   })
   it('red-flag entry: source:ai pass intercepted; source:human pass releases', () => {
     const flags = { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x.js'] }
-    const idx = mkIndex([mkEntry('p', { approval: 'pending', capabilities: flags, verification: { status: 'skipped', level: 'install' } })])
+    const idx = mkIndex([mkEntry('p', { approval: 'pending', contains: ['plugin'], capabilities: flags, verification: { status: 'skipped', level: 'install' } })])
     const ai = apply(idx, [mkVerdict('p', '1.0.0', 'pass', BEFORE, 'ai')])
     expect(ai.index.plugins[0]!.approval).toBe('pending')
     const human = apply(idx, [mkVerdict('p', '1.0.0', 'pass', BEFORE, 'human')])
@@ -262,7 +262,7 @@ describe('applyMatureVerdicts — pendingUpdate release', () => {
     expect(e.pendingUpdate?.reason).toBe('net egress')
   })
   it('pass on held version with red flags: ai intercepted, human releases', () => {
-    const pu = mkPu('1.1.0', { capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x'] }, verification: { status: 'skipped' } })
+    const pu = mkPu('1.1.0', { capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x'] }, verification: { status: 'skipped' }, contains: ['plugin'] })
     const idx = mkIndex([mkEntry('p', { pendingUpdate: pu })])
     const ai = apply(idx, [mkVerdict('p', '1.1.0', 'pass', BEFORE, 'ai')])
     expect(ai.index.plugins[0]!.pendingUpdate?.version).toBe('1.1.0')
@@ -391,7 +391,7 @@ function mkFetchFor(latest: string, tgz: Buffer, names: string[] = ['mypkg'], op
     const url = String(input)
     if (url.includes('/-/v1/search')) {
       return new Response(JSON.stringify({ objects: names.map(name => (
-        { package: { name, version: latest, description: 'd', keywords: ['opencode'], links: {}, date: 't' } }
+        { package: { name, version: latest, description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }
       )) }))
     }
     if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
@@ -404,7 +404,7 @@ function mkFetchFor(latest: string, tgz: Buffer, names: string[] = ['mypkg'], op
     if (pkgM && names.includes(decodeURIComponent(pkgM[1]!))) {
       return new Response(JSON.stringify({
         'dist-tags': { latest },
-        versions: { [latest]: { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...(opts.repoUrl ? { repository: { url: opts.repoUrl } } : {}) } },
+        versions: { [latest]: { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...(opts.repoUrl ? { repository: { url: opts.repoUrl } } : {}) } },
         time: { created: '2020-01-01', [latest]: 't2' },
       }))
     }
@@ -451,7 +451,9 @@ describe('run — hold semantics end-to-end', () => {
     const dir = mkdtempSync(join(tmpdir(), 'run-imm-'))
     const old = mkIndex([mkEntry('mypkg', {
       latestVersion: '1.0.0', approval: 'approved',
-      pendingUpdate: mkPu('1.1.0'),
+      // 'skipped' keeps the hold off the trusted-upgrade fast path (strictly
+      // 'verified' required) so the verdict maturity gate under test still applies
+      pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped' }, contains: ['plugin'] }),
     })])
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(old))
     const vf = join(dir, 'verdicts.jsonl')

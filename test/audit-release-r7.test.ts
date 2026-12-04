@@ -53,7 +53,12 @@ describe('§7: R-9 normalization survives the empty-verdicts path', () => {
   it('approved+hold with ZERO verdicts → legitimate hold preserved', () => {
     const e = mkEntry('p', {
       approval: 'approved', approvalReason: undefined,
-      latestVersion: '1.0.0', pendingUpdate: mkPu('2.0.0'),
+      latestVersion: '1.0.0',
+      // 'unverified' keeps the hold off the trusted-upgrade fast path — a
+      // clean+verified hold on an approved entry now releases with no
+      // verdicts at all (that IS the fast path); an unmeasured hold is the
+      // legitimate-awaiting-verify shape R-9 must preserve
+      pendingUpdate: mkPu('2.0.0', { verification: { status: 'unverified' } }),
     })
     const r = applyMatureVerdicts(mkIndex([e]), [], null)
     expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')

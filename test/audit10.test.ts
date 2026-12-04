@@ -62,7 +62,7 @@ const mkFetch = (cfg: StubCfg) => (async (input: RequestInfo | URL) => {
   const url = String(input)
   if (url.includes('/-/v1/search')) {
     return new Response(JSON.stringify({ objects: (cfg.search ?? []).map(p => ({
-      package: { name: p.name, version: p.version ?? '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' },
+      package: { name: p.name, version: p.version ?? '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' },
     })) }))
   }
   if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: cfg.ghSearch ?? [] }))
@@ -94,7 +94,7 @@ const mkFetch = (cfg: StubCfg) => (async (input: RequestInfo | URL) => {
 
 const pkWith = (name: string, version = '1.0.0', over: Record<string, unknown> = {}) => ({
   'dist-tags': { latest: version },
-  versions: { [version]: { keywords: ['opencode'], main: 'index.js', dist: { tarball: `https://x/${name}.tgz` }, ...over } },
+  versions: { [version]: { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: `https://x/${name}.tgz` }, ...over } },
   time: { created: '2020-01-01', [version]: 't1' },
 })
 

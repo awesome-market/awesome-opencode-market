@@ -465,6 +465,14 @@ describe('pkg@* resolves to the package-scope sentinel', () => {
 
 // ————— L-2: held-slot reason mirror of the displayed slot's G6 reset —————
 describe('L-2: pu.reason normalizes when its governing concern is superseded', () => {
+  // 'skipped' verification keeps these holds off the trusted-upgrade fast
+  // path (strictly 'verified' required) so the verdict-path reason
+  // normalization under test still applies — a mature pass WOULD release a
+  // skipped slot via RELEASABLE, only the immature one stays held
+  const heldPu = (reason?: string) => mkPu('2.0.0', {
+    reason,
+    verification: { status: 'skipped' as const },
+  })
   it('a newer (still-immature) pass resets a stale concern reason on the held slot', () => {
     const v = [
       mkVerdict('p', '2.0.0', 'concern', '2026-01-30T10:00:00Z', 'human', 'flagged'),
@@ -473,7 +481,7 @@ describe('L-2: pu.reason normalizes when its governing concern is superseded', (
     // announced TODAY → still inside the objection window → not mature, the
     // hold stays — but its reason must not keep claiming the dead concern
     const r = applyMatureVerdicts(
-      mkIndex([mkEntry('p', { pendingUpdate: mkPu('2.0.0', { reason: 'flagged' }) })]),
+      mkIndex([mkEntry('p', { pendingUpdate: heldPu('flagged') })]),
       v, digestStateOf(DIGEST, v, v.map(akey)))
     const e = r.index.plugins[0]!
     expect(e.latestVersion).toBe('1.0.0')
@@ -489,7 +497,7 @@ describe('L-2: pu.reason normalizes when its governing concern is superseded', (
   it('idempotent: a second apply leaves the normalized reason alone', () => {
     const v = [mkVerdict('p', '2.0.0', 'pass', '2026-02-01T10:00:00Z', 'human')]
     const once = applyMatureVerdicts(
-      mkIndex([mkEntry('p', { pendingUpdate: mkPu('2.0.0', { reason: 'flagged' }) })]),
+      mkIndex([mkEntry('p', { pendingUpdate: heldPu('flagged') })]),
       v, digestStateOf(DIGEST, v, v.map(akey)))
     const twice = applyMatureVerdicts(once.index, v, digestStateOf(DIGEST, v, v.map(akey)))
     expect(twice.index.plugins[0]).toEqual(once.index.plugins[0])
@@ -530,7 +538,12 @@ describe('L-3: pass predating disappearance does not govern a re-entered entry',
   it('stale pass on a HELD slot does not release it either', () => {
     const v = mkVerdict('p', '2.0.0', 'pass', '2026-01-20T10:00:00Z', 'human')
     const idx = {
-      ...mkIndex([mkEntry('p', { pendingUpdate: mkPu('2.0.0') })]),
+      ...mkIndex([mkEntry('p', {
+        // 'skipped' keeps the hold off the trusted-upgrade fast path so the
+        // epoch gate under test is what decides — a clean+verified hold
+        // would release on mechanical evidence alone, no verdict needed
+        pendingUpdate: mkPu('2.0.0', { verification: { status: 'skipped' } }),
+      })]),
       removed: [tomb('2026-02-01T00:00:00Z')],
     }
     const r = applyMatureVerdicts(idx, [v], digestStateOf(DIGEST, [v]))
@@ -595,7 +608,9 @@ describe('grandfather fast-track removed (age+stars are manufacturable)', () => 
     expect(applyMatureVerdicts(mkIndex([e]), [pass()], null).index.plugins[0]!.approval).toBe('pending')
   })
   it('held pendingUpdate on old + starred does NOT skip — promotions keep the window', () => {
-    const e = mkEntry('p', { metrics: stars(48), pendingUpdate: mkPu('1.1.0') })
+    // 'skipped' keeps the hold off the trusted-upgrade fast path (verified-only)
+    // so this test isolates the window rule: an immature pass cannot promote
+    const e = mkEntry('p', { metrics: stars(48), pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped', level: 'load' } }) })
     const r = applyMatureVerdicts(mkIndex([e]), [mkVerdict('p', '1.1.0', 'pass', BEFORE)], null)
     expect(r.index.plugins[0]!.latestVersion).toBe('1.0.0')
     expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('1.1.0')
@@ -675,7 +690,8 @@ describe('full-run fast maturity (opts.fastMatureAgeMs)', () => {
     expect(applyMatureVerdicts(mkIndex([e]), [v], announcedToday(v), OPTS).index.plugins[0]!.approval).toBe('pending')
   })
   it('held pendingUpdate keeps its window under the flag — promotions are exempt', () => {
-    const e = mkEntry('p', { metrics: stars(0), pendingUpdate: mkPu('1.1.0') })
+    // 'skipped' keeps the hold off the trusted-upgrade fast path (verified-only)
+    const e = mkEntry('p', { metrics: stars(0), pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped', level: 'load' } }) })
     const v = mkVerdict('p', '1.1.0', 'pass', BEFORE)
     const r = applyMatureVerdicts(mkIndex([e]), [v], announcedToday(v), OPTS)
     expect(r.index.plugins[0]!.latestVersion).toBe('1.0.0')
@@ -690,5 +706,285 @@ describe('full-run fast maturity (opts.fastMatureAgeMs)', () => {
     const v = mkVerdict('p', null, 'pass', BEFORE)
     const r = applyMatureVerdicts(mkIndex([e]), [v], announcedToday(v), OPTS)
     expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+})
+
+
+// ————— trusted-upgrade fast path (TRUSTED-UPGRADE-PLAN §6) —————
+// approved + npm + clean scan + strictly-verified hold + no standing
+// objection → releases without the verdict maturity window. 'concern'
+// (slot or package brake, ai or human) is the ONLY verdict that still
+// blocks; pending/legacy admission review is untouched.
+describe('trusted-upgrade fast path: mechanical gates + no objection → release', () => {
+  const held = (over: Partial<PluginEntry> = {}) =>
+    mkEntry('p', { pendingUpdate: mkPu('2.0.0'), ...over })
+  const puSlot = (e: Parameters<typeof explainEntry>[0], verdicts: AiVerdict[] = [], digest = null) =>
+    explainEntry(e, verdicts, digest).find(s => s.slot === 'pendingUpdate')!
+
+  it('1. zero verdicts (daemon-dead shape) → fast-path release', () => {
+    const r = applyMatureVerdicts(mkIndex([held()]), [], null)
+    const out = r.index.plugins[0]!
+    expect(out.latestVersion).toBe('2.0.0')
+    expect(out.pendingUpdate).toBeUndefined()
+    expect(out.source.version).toBe('2.0.0')       // promotePu promoted the candidate's anchor
+    expect(r.releases).toEqual(['p@2.0.0'])
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+    expect(r.held).toEqual([])
+  })
+  it('2. immature ai pass → still fast-path release (pass is not an objection)', () => {
+    const v = mkVerdict('p', '2.0.0', 'pass', BEFORE, 'ai')   // never announced
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    expect(r.releases).toEqual(['p@2.0.0'])
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+  it('3. ai concern on the hold → still held (objection stays human)', () => {
+    const v = mkVerdict('p', '2.0.0', 'concern', BEFORE, 'ai', 'suspicious')
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    expect(r.releases).toEqual([])
+    expect(r.fastReleases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.reason).toBe('suspicious')
+    expect(r.held).toEqual(['p@2.0.0'])
+  })
+  it('4a. human concern on the held slot → held', () => {
+    const v = mkVerdict('p', '2.0.0', 'concern', BEFORE, 'human', 'bad actor')
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    expect(r.releases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.reason).toBe('bad actor')
+  })
+  it('4b. package-level human brake → entry pending, hold dropped (R-9)', () => {
+    const v = mkVerdict('p', null, 'concern', BEFORE, 'human', 'malicious package')
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    const out = r.index.plugins[0]!
+    expect(r.releases).toEqual([])
+    expect(out.approval).toBe('pending')
+    expect(out.pendingUpdate).toBeUndefined()
+    expect(r.held).toEqual(['p@1.0.0'])
+  })
+  it('5. red-flagged hold → not eligible, verdict path only', () => {
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['sec:x'] },
+    }) })
+    const r = applyMatureVerdicts(mkIndex([e]), [], null)
+    expect(r.releases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('6. never-scanned hold (scannedAt null) → not eligible', () => {
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
+    }) })
+    const r = applyMatureVerdicts(mkIndex([e]), [], null)
+    expect(r.releases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('7. verification skipped/failed/unverified → not eligible', () => {
+    for (const status of ['skipped', 'failed', 'unverified'] as const) {
+      const e = held({ pendingUpdate: mkPu('2.0.0', { verification: { status } }) })
+      const r = applyMatureVerdicts(mkIndex([e]), [], null)
+      expect(r.releases).toEqual([])
+      expect(r.fastReleases).toEqual([])
+      expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+    }
+  })
+  it('7b. skipped + mature ai pass → releases via VERDICT path, not fastReleases', () => {
+    // contains:['plugin'] — a payload-carrying skip (flag short-circuit)
+    // stays releasable; the empty-payload skip is P2-blocked (see below)
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      verification: { status: 'skipped' }, contains: ['plugin'],
+    }) })
+    const v = mkVerdict('p', '2.0.0', 'pass', BEFORE, 'ai')
+    const r = applyMatureVerdicts(mkIndex([e]), [v], digestStateOf(DIGEST, [v]))
+    expect(r.releases).toEqual(['p@2.0.0'])
+    expect(r.fastReleases).toEqual([])   // RELEASABLE admits skipped on the verdict path only
+  })
+  it('8. legacy entry + clean verified hold + no verdict → verdict path only', () => {
+    const r = applyMatureVerdicts(mkIndex([held({ approval: 'legacy' })]), [], null)
+    expect(r.releases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('9. pending entry + stale hold → R-9 drops it, fast-path unreachable', () => {
+    const e = mkEntry('p', { approval: 'pending', pendingUpdate: mkPu('2.0.0') })
+    const r = applyMatureVerdicts(mkIndex([e]), [], null)
+    expect(r.index.plugins[0]!.pendingUpdate).toBeUndefined()
+    expect(r.releases).toEqual([])
+    expect(r.fastReleases).toEqual([])
+  })
+  it('10. displayed-slot concern brakes first → entry pending, hold dropped', () => {
+    const v = mkVerdict('p', '1.0.0', 'concern', BEFORE, 'human', 'displayed bad')
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    const out = r.index.plugins[0]!
+    expect(out.approval).toBe('pending')
+    expect(out.pendingUpdate).toBeUndefined()
+    expect(r.fastReleases).toEqual([])
+  })
+  it('11. human pass + later ai pass same key → fast-path unaffected (no objection)', () => {
+    const hp = mkVerdict('p', '2.0.0', 'pass', '2026-01-30T00:00:00Z', 'human')
+    const ap = mkVerdict('p', '2.0.0', 'pass', '2026-02-01T00:00:00Z', 'ai')
+    const r = applyMatureVerdicts(mkIndex([held()]), [hp, ap], null)
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+  it('12. pre-tombstone pass on the hold → epoch filters it; fast-path treats as no-verdict', () => {
+    const idx = {
+      ...mkIndex([held()]),
+      removed: [{ slug: 'p', name: 'p', disappearedAt: '2026-02-01T00:00:00Z', reason: 'npm-404' as const }],
+    }
+    const v = mkVerdict('p', '2.0.0', 'pass', '2026-01-20T10:00:00Z', 'human')
+    const r = applyMatureVerdicts(idx, [v], digestStateOf(DIGEST, [v]))
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+    expect(r.index.plugins[0]!.latestVersion).toBe('2.0.0')
+  })
+  it('14. fastReleases classifies only fast-path promotions; verdict path stays out', () => {
+    const fast = held()                                            // 'p' — no verdicts
+    const verdictPath = mkEntry('q', {                              // 'q' — skipped + mature pass
+      pendingUpdate: mkPu('2.0.0', {
+        verification: { status: 'skipped' }, contains: ['plugin'],
+      }),
+    })
+    const v = mkVerdict('q', '2.0.0', 'pass', BEFORE, 'ai')
+    const r = applyMatureVerdicts(mkIndex([fast, verdictPath]), [v], digestStateOf(DIGEST, [v]))
+    expect(r.releases.sort()).toEqual(['p@2.0.0', 'q@2.0.0'])
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+  it('15. github-kind hold → not eligible (npm-only fast path)', () => {
+    const e = mkEntry('o/r', {
+      source: { kind: 'github', id: 'o/r', repo: 'o/r', version: 'abc' },
+      latestVersion: null,
+      pendingUpdate: mkPu('2.0.0'),
+    })
+    const r = applyMatureVerdicts(mkIndex([e]), [], null)
+    expect(r.releases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('16. standing human pass → fast-path release, no maturity window needed', () => {
+    const v = mkVerdict('p', '2.0.0', 'pass', BEFORE, 'human')      // unannounced
+    const r = applyMatureVerdicts(mkIndex([held()]), [v], null)
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+
+  describe('explainEntry mirrors the fast path', () => {
+    it('verified + no objection → release, 免裁决放行', () => {
+      const s = puSlot(held())
+      expect(s.outcome).toBe('release')
+      expect(s.why).toContain('免裁决放行')
+    })
+    it('unverified/failed → wait on verify, not on a verdict', () => {
+      for (const status of ['unverified', 'failed'] as const) {
+        const e = held({ pendingUpdate: mkPu('2.0.0', { verification: { status } }) })
+        const s = puSlot(e)
+        expect(s.outcome).toBe('wait')
+        expect(s.why).toContain('verify')
+      }
+    })
+    it('skipped → falls through to the verdict chain (none without a verdict)', () => {
+      const e = held({ pendingUpdate: mkPu('2.0.0', { verification: { status: 'skipped' } }) })
+      expect(puSlot(e).outcome).toBe('none')
+    })
+    it('concern → concern outcome unchanged (objection still reported)', () => {
+      const v = mkVerdict('p', '2.0.0', 'concern', BEFORE, 'ai', 'nope')
+      expect(puSlot(held(), [v]).outcome).toBe('concern')
+    })
+    it('red-flagged / unscanned holds → not fast-path (none without a verdict)', () => {
+      const flagged = held({ pendingUpdate: mkPu('2.0.0', {
+        capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['x'] },
+      }) })
+      const unscanned = held({ pendingUpdate: mkPu('2.0.0', {
+        capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
+      }) })
+      expect(puSlot(flagged).outcome).toBe('none')
+      expect(puSlot(unscanned).outcome).toBe('none')
+    })
+    it('legacy entry → fast path closed, verdict chain reports as before', () => {
+      expect(puSlot(held({ approval: 'legacy' })).outcome).toBe('none')
+    })
+  })
+})
+
+// ————— SEO-SQUAT-FILTER §6 (P2): npm skipped+empty-payload cannot approve —————
+describe('P2: displayed-slot release requires a real measurement on empty npm payloads', () => {
+  const pending = (over: Partial<PluginEntry> = {}) =>
+    mkEntry('p', { approval: 'pending', ...over })
+  const maturePass = () => mkVerdict('p', '1.0.0', 'pass', BEFORE)
+
+  it('npm pending + skipped + contains=[] → stays pending (skip certifies nothing)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
+  })
+  it('npm pending + skipped + contains absent → stays pending (fail-closed)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+  })
+  it('npm pending + skipped + contains non-empty → approves (flag-skip stays releasable)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: ['plugin'], verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('npm pending + verified + contains=[] → approves (verified IS the measurement)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'verified' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('github pending + skipped + contains=[] → approves (no install concept)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [],
+      source: { kind: 'github', id: 'o/r', repo: 'o/r', version: 'sha' },
+      latestVersion: null,
+      verification: { status: 'skipped' },
+    })]), [mkVerdict('p', null, 'pass', BEFORE)], digestStateOf(DIGEST, [mkVerdict('p', null, 'pass', BEFORE)]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('legacy npm + skipped + contains=[] → stays legacy (displayed gate is uniform)', () => {
+    const leg = mkEntry('p', {
+      approval: 'legacy', contains: [], verification: { status: 'skipped' },
+    })
+    const r = applyMatureVerdicts(mkIndex([leg]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('legacy')
+  })
+  it('human pass does not exempt the empty-payload block (no installable = not a plugin)', () => {
+    const hp = mkVerdict('p', '1.0.0', 'pass', BEFORE, 'human')
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'skipped' },
+    })]), [hp], digestStateOf(DIGEST, [hp]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+  })
+  // ── pendingUpdate slot: the same skip-certifies-nothing rule governs
+  //    promotions — a mature pass must not display a payload-less version ──
+  const heldEntry = (over: Partial<PluginEntry> = {}, puOver: Parameters<typeof mkPu>[1] = {}) =>
+    mkEntry('p', {
+      pendingUpdate: mkPu('2.0.0', { verification: { status: 'skipped' }, ...puOver }),
+      ...over,
+    })
+  const puPass = () => mkVerdict('p', '2.0.0', 'pass', BEFORE)
+  it('pu + skipped + contains=[] → hold stays (upgrade path P2)', () => {
+    const e = heldEntry({}, { contains: [] })
+    const r = applyMatureVerdicts(mkIndex([e]), [puPass()], digestStateOf(DIGEST, [puPass()]))
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+    expect(r.releases).toEqual([])
+  })
+  it('pu + skipped + contains absent → hold stays (fail-closed)', () => {
+    const e = heldEntry()   // neither pu.contains nor e.contains set
+    const r = applyMatureVerdicts(mkIndex([e]), [puPass()], digestStateOf(DIGEST, [puPass()]))
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('pu + skipped + contains non-empty → promotes via verdict path', () => {
+    const e = heldEntry({}, { contains: ['plugin'] })
+    const r = applyMatureVerdicts(mkIndex([e]), [puPass()], digestStateOf(DIGEST, [puPass()]))
+    expect(r.index.plugins[0]!.latestVersion).toBe('2.0.0')
+    expect(r.releases).toEqual(['p@2.0.0'])
+  })
+  it('pu + skipped + pu.contains absent falls back to e.contains (promotePu parity)', () => {
+    const e = heldEntry({ contains: ['plugin'] })
+    const r = applyMatureVerdicts(mkIndex([e]), [puPass()], digestStateOf(DIGEST, [puPass()]))
+    expect(r.index.plugins[0]!.latestVersion).toBe('2.0.0')
+  })
+  it('legacy entry + pu skipped + contains=[] → hold stays (uniform across approval)', () => {
+    const e = heldEntry({ approval: 'legacy' }, { contains: [] })
+    const r = applyMatureVerdicts(mkIndex([e]), [puPass()], digestStateOf(DIGEST, [puPass()]))
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
   })
 })

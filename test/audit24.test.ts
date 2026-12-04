@@ -26,7 +26,7 @@ function mkTgz(): Buffer {
 
 const packument = (name: string, versionExtra: Record<string, unknown> = {}) => JSON.stringify({
   'dist-tags': { latest: '1.0.0' },
-  versions: { '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...versionExtra } },
+  versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...versionExtra } },
   time: { '1.0.0': 't' },
 })
 
@@ -54,7 +54,7 @@ describe('A1-1 declared-mismatch reads the SUBMITTED repo, not the search hit', 
       // two identical values must not count as checking the submission hint.
       if (url.includes('/-/v1/search')) {
         return mkRes({ objects: [
-          { package: { name: 'mix-pkg', version: '1.0.0', keywords: ['opencode'],
+          { package: { name: 'mix-pkg', version: '1.0.0', keywords: ['opencode-plugin'],
             links: { repository: 'https://github.com/real/other' }, date: 't' } },
         ] })
       }
@@ -108,7 +108,7 @@ describe('A1-2 a crashed seed gets a run-error outcome instead of silent queuein
       // good-pkg keeps the index non-empty so the publish gate lets run() finish
       if (url.includes('/-/v1/search')) {
         return mkRes({ objects: [
-          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
         ] })
       }
       if (url.includes('registry.npmjs.org/good-pkg')) return new Response(packument('good-pkg'))

@@ -53,13 +53,13 @@ describe('branches round 3', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'boom', version: '1', description: '', keywords: ['opencode'], links: {}, date: 't' } },
-        { package: { name: 'fine', version: '1', description: '', keywords: ['opencode'], links: { repository: 'https://github.com/o/f' }, date: 't' } }] })
+        { package: { name: 'boom', version: '1', description: '', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+        { package: { name: 'fine', version: '1', description: '', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/f' }, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/boom')) return new Response('not json', { status: 200 }) // json() throws
       if (url.includes('registry.npmjs.org/fine')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/f', keywords: ['opencode'], main: 'i.js', dist: {} } }, time: {} })
+        versions: { '1': { repository: 'https://github.com/o/f', keywords: ['opencode-plugin'], main: 'i.js', dist: {} } }, time: {} })
       if (url.includes('api.github.com/repos/')) return mkRes({ stargazers_count: 1, archived: false, pushed_at: 't' })
       if (url.includes('api.npmjs.org')) return mkRes({ downloads: 1 })
       return mkRes({}, 404)

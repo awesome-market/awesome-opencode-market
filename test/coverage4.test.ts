@@ -120,7 +120,7 @@ describe('replacementOf + blocklist + capped (run branches)', () => {
     const url = String(input)
     const o = over(url); if (o) return o
     if (url.includes('/-/v1/search'))
-      return mkRes({ objects: alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } })) })
+      return mkRes({ objects: alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } })) })
     if (url.includes('api.github.com/search')) return mkRes({ items: [] })
     if (url.includes('/git/trees/')) return mkRes({ tree: [
       { path: '.opencode/plugin/x.ts' }, { path: 'package.json' },
@@ -141,8 +141,8 @@ describe('replacementOf + blocklist + capped (run branches)', () => {
     writeFileSync(bl, JSON.stringify({ names: ['blocked-cand'], slugs: [] }))
     const out = join(mkdtempSync(join(tmpdir(), 'out-')), 'index.json')
     const fetch = baseFetch(url => url.includes('/-/v1/search')
-      ? mkRes({ objects: [...alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } })),
-        { package: { name: 'blocked-cand', version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } }] })
+      ? mkRes({ objects: [...alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } })),
+        { package: { name: 'blocked-cand', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       : null)
     const idx = await run({ fetchFn: fetch, oldIndexPath: mkOld([]), blocklistPath: bl, outPath: out, now: '2026-06-01T00:00:00.000Z', maxEntries: 10 })
     expect(idx.plugins.map(e => e.name)).not.toContain('blocked-cand')
@@ -153,9 +153,9 @@ describe('replacementOf + blocklist + capped (run branches)', () => {
     // the cap. tail-new is a NEW candidate beyond the budget → truncated away,
     // and never tombstoned (it was never in the index).
     const fetch = baseFetch(url => url.includes('/-/v1/search')
-      ? mkRes({ objects: [...alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } })),
-        { package: { name: 'zzz-last', version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } },
-        { package: { name: 'tail-new', version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } }] })
+      ? mkRes({ objects: [...alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } })),
+        { package: { name: 'zzz-last', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+        { package: { name: 'tail-new', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       : null)
     const idx = await run({ fetchFn: fetch, oldIndexPath: mkOld([mkEntry('zzz-last')]), outPath: out, now: '2026-06-01T00:00:00.000Z', maxEntries: 5 })
     const names = idx.plugins.map(e => e.name)

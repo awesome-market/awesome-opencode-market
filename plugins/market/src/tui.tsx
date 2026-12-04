@@ -450,8 +450,9 @@ export default Plugin.define({
           if (planNow.skill === 'github') {
             // repo skills pin to the scanned COMMIT sha (source.version) —
             // installed bytes equal what the pipeline reviewed; gitPinRef
-            // fails closed on a malformed pin (crafted/custom index), HEAD
-            // only for pre-pin index data (no SRI exists for git archives)
+            // fails closed on a missing/malformed pin (crafted/custom index)
+            // — a floating ref installs unreviewed bytes (no SRI exists
+            // for git archives)
             const repo = fresh.source?.repo
             if (!repo) throw new Error(t('catalogMoved'))
             url = `https://codeload.github.com/${repo}/tar.gz/${gitPinRef(fresh.source?.version)}`

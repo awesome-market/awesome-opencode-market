@@ -271,7 +271,7 @@ function mkFetchTwoVers(tgz: Buffer, includeHeldTarball = true) {
     const url = String(input)
     if (url.includes('/-/v1/search')) {
       return new Response(JSON.stringify({ objects: [
-        { package: { name: 'mypkg', version: '1.2.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } },
+        { package: { name: 'mypkg', version: '1.2.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] }))
     }
     if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
@@ -280,8 +280,8 @@ function mkFetchTwoVers(tgz: Buffer, includeHeldTarball = true) {
       return new Response(JSON.stringify({
         'dist-tags': { latest: '1.2.0' },
         versions: {
-          ...(includeHeldTarball ? { '1.1.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/held.tgz' } } } : {}),
-          '1.2.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/new.tgz' } },
+          ...(includeHeldTarball ? { '1.1.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/held.tgz' } } } : {}),
+          '1.2.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/new.tgz' } },
         },
         time: { created: '2020-01-01', '1.1.0': 't1', '1.2.0': 't2' },
       }))

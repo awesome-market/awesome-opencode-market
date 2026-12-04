@@ -1806,9 +1806,9 @@ export default Plugin.define({
           let url: string
           let integrity: string | null = null
           if (plan.skill === 'github') {
-            // source.version is the scanned tree sha — gitPinRef validates the
-            // pin is hex (a malformed ref in a crafted/custom index fails
-            // closed instead of sliding a branch name past the scan)
+            // source.version is the scanned tree sha — gitPinRef fails closed on
+            // a missing/malformed pin (never resolves a floating ref — the
+            // bytes installed must equal what the pipeline reviewed)
             url = `https://codeload.github.com/${entry.source!.repo}/tar.gz/${gitPinRef(entry.source?.version)}`
           } else if (plan.skill === 'npm') {
             if (!entry.latestVersion) throw new Error('no approved version to install')

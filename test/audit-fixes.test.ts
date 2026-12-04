@@ -72,14 +72,14 @@ describe('P0-1: scan-failed pendingUpdate re-fetches on the next run', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'held-pkg', version: '2.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'held-pkg', version: '2.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/held-pkg'))
         return mkRes({
           'dist-tags': { latest: '2.0.0' },
           versions: {
-            '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/1.tgz' } },
-            '2.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/2.tgz' } },
+            '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/1.tgz' } },
+            '2.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/2.tgz' } },
           },
           time: {},
         })
@@ -137,7 +137,7 @@ describe('P1-3/P1-4: case-insensitive repo identity + blocklist', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'cover-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'cover-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search'))
         return mkRes({ items: [
           // display-case variant of the npm entry's repo — must still dedupe
@@ -148,7 +148,7 @@ describe('P1-3/P1-4: case-insensitive repo identity + blocklist', () => {
       if (url.includes('registry.npmjs.org/cover-pkg'))
         return mkRes({
           'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { repository: 'https://github.com/owner/good', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+          versions: { '1.0.0': { repository: 'https://github.com/owner/good', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
           time: {},
         })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(tgz))
@@ -179,12 +179,12 @@ describe('P1-5: tombstone identity — same name, different object', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'reused-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'reused-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/reused-pkg'))
         return mkRes({
           'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { repository: 'https://github.com/o/x', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+          versions: { '1.0.0': { repository: 'https://github.com/o/x', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
           time: { created: '2026-06-01' },   // newer than the tombstone's createdAt
         })
       if (url.includes('api.github.com/repos/o/x')) return mkRes({ id: 999, stargazers_count: 1, pushed_at: 't' })
@@ -218,7 +218,7 @@ describe('P1-7: ruleset sweep rescans carried-over stale entries', () => {
       if (url.includes('registry.npmjs.org/stale-pkg'))
         return mkRes({
           'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+          versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
           time: {},
         })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(tgz))
@@ -241,11 +241,11 @@ describe('P2-8: evidence regression keeps the approved slot', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'regressed-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'regressed-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/regressed-pkg'))
         // author dropped main/exports on latest — no installable artifact signal
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], dist: {} } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], dist: {} } }, time: {} })
       return mkRes({}, 404)
     }) as typeof fetch
     const out = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldPath, fetchFn: f, now: 't' })
@@ -274,7 +274,7 @@ describe('P2-12 + contains:[] semantics', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'skill-only', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'skill-only', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/skill-only'))
         // readme admits it (opencode + install hint); no main/exports → no plugin payload

@@ -71,8 +71,10 @@ describe('§7 explainEntry — a displayed-slot brake preempts the hold slot', (
     expect(pu.outcome).toBe('wait')
     expect(pu.why).toContain('R-9')
     expect(pu.why).toContain('丢弃')
-    // the slot's own chain stays appended — the pass WAS mature and green
-    expect(pu.why).toContain('pass 成熟')
+    // the slot's own chain stays appended — under the trusted-upgrade fast
+    // path the hold's own verdict is a non-concern, so its chain reports the
+    // mechanical-gate release (免裁决放行), not the mature-pass wording
+    expect(pu.why).toContain('免裁决放行')
     expect(disp.outcome).toBe('brake')
   })
 
@@ -105,7 +107,7 @@ describe('§7 explainEntry — a displayed-slot brake preempts the hold slot', (
     const digest = digestStateOf(DIGEST, [pass])
     const pu = explainEntry(e, [pass], digest, []).find(s => s.slot === 'pendingUpdate')!
     expect(pu.outcome).toBe('release')
-    expect(pu.why).toContain('生效')
+    expect(pu.why).toContain('免裁决放行')
   })
 
   it('displayed wait (immature pass on legacy display) does NOT preempt — hold adjudicates normally', () => {

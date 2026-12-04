@@ -705,7 +705,7 @@ describe('fetch/npm uncovered arms', () => {
       maintainers: ['alice', { name: 'bob' }, { noname: true }],
       versions: { '1.0.0': {
         repository: { url: 'https://github.com/o/r', directory: 'packages/x' },
-        license: { type: 'MIT' }, dist: { tarball: 'https://x/t' }, keywords: ['opencode'],
+        license: { type: 'MIT' }, dist: { tarball: 'https://x/t' }, keywords: ['opencode-plugin'],
       } },
       time: { '1.0.0': 't', created: 'c', modified: 'm' },
     })) as typeof fetch
@@ -750,7 +750,7 @@ describe('run.ts uncovered arms', () => {
   }
   const packument = (name: string, extra: Record<string, unknown> = {}) => JSON.stringify({
     'dist-tags': { latest: '1.0.0' },
-    versions: { '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: {}, repository: `https://github.com/o/${name}`, ...extra } },
+    versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: {}, repository: `https://github.com/o/${name}`, ...extra } },
     time: { '1.0.0': 't' },
   })
   const mkFetch = (tgz: Buffer, over: Record<string, Response | (() => Response)> = {}) =>
@@ -759,7 +759,7 @@ describe('run.ts uncovered arms', () => {
       for (const [k, r] of Object.entries(over)) if (url.includes(k)) return typeof r === 'function' ? r() : r
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
-          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
         ] }))
       }
       if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
@@ -776,9 +776,9 @@ describe('run.ts uncovered arms', () => {
       const url = String(input)
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
-          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
           ...Array.from({ length: 6 }, (_, i) => ({
-            package: { name: `spam-p${i}`, version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/evil/x' }, date: 't' },
+            package: { name: `spam-p${i}`, version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/evil/x' }, date: 't' },
           })),
         ] }))
       }
@@ -804,21 +804,21 @@ describe('run.ts uncovered arms', () => {
     const oldPath = join(d, 'old.json')
     writeFileSync(oldPath, JSON.stringify(oldIdx))
     const keeps = Array.from({ length: 15 }, (_, i) => ({
-      package: { name: `keep-${i}`, version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' },
+      package: { name: `keep-${i}`, version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' },
     }))
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
-          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
-          { package: { name: 'z-capped', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
-          { package: { name: 'filtered-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'z-capped', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+          { package: { name: 'filtered-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
           ...keeps,
         ] }))
       }
       // discovered but zero installable artifact → evidence gate rejects → filtered
       if (url.includes('registry.npmjs.org/filtered-pkg'))
-        return new Response(JSON.stringify({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'] } }, time: {} }))
+        return new Response(JSON.stringify({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'] } }, time: {} }))
       if (url.includes('api.github.com/search'))
         // bad/gh is discovered but its repo shows no opencode evidence → filtered;
         // o/gh is NOT returned — outside the search surface
@@ -849,8 +849,8 @@ describe('run.ts uncovered arms', () => {
       const url = String(input)
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
-          { package: { name: 'aaa-first', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
-          { package: { name: 'zz-seed', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+          { package: { name: 'aaa-first', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+          { package: { name: 'zz-seed', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
         ] }))
       }
       if (url.includes('registry.npmjs.org/')) return new Response(packument('x'))
@@ -947,8 +947,8 @@ describe('run.ts uncovered arms', () => {
       const url = String(input)
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
-          { package: { name: 'ghost-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
-          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'ghost-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
         ] }))
       }
       return mkFetch(tgz)(input)
@@ -1235,12 +1235,12 @@ describe('run.ts remaining arms', () => {
   }
   const search = (names: { name: string; repo?: string }[]) => JSON.stringify({
     objects: names.map(n => ({
-      package: { name: n.name, version: '1.0.0', keywords: ['opencode'], links: n.repo ? { repository: `https://github.com/${n.repo}` } : {}, date: 't' },
+      package: { name: n.name, version: '1.0.0', keywords: ['opencode-plugin'], links: n.repo ? { repository: `https://github.com/${n.repo}` } : {}, date: 't' },
     })),
   })
   const pack = (extra: Record<string, unknown> = {}) => JSON.stringify({
     'dist-tags': { latest: '1.0.0' },
-    versions: { '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: {}, ...extra } },
+    versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: {}, ...extra } },
     time: { '1.0.0': 't' },
   })
   const base = (tgz: Buffer, over: Record<string, Response>) => (async (input: RequestInfo | URL) => {

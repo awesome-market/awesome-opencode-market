@@ -88,10 +88,10 @@ interface FetchOpts {
 const mkFetch = (o: FetchOpts = {}) => (async (input: RequestInfo | URL) => {
   const url = String(input)
   if (url.includes('/-/v1/search'))
-    return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+    return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
   if (url.includes('api.github.com/search')) return mkRes({ items: o.ghItems ?? [] })
   if (url.includes('registry.npmjs.org/filler'))
-    return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
+    return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
   if (url === 'https://x/f.tgz') return new Response(new Uint8Array(mkTgz(PLUGINISH)))
   if (url.includes('api.npmjs.org')) return mkRes({ downloads: 1 })
   if (url.includes('/repos/o/') && !url.includes('/git/'))

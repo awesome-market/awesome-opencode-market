@@ -143,10 +143,10 @@ describe('N-5/N-7: refreshMeta repo refresh + coveredRepos exemption', () => {
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(idxOf([prev])))
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/reuse-pkg'))
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', repository: 'https://github.com/o/reuse', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-x' } } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', repository: 'https://github.com/o/reuse', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-x' } } }, time: {} })
       if (url.includes('raw.githubusercontent.com/o/reuse/HEAD/.opencode-market.json'))
         return mkRes({ description: { en: 'fresh market desc' }, category: ['memory'] })
       if (url.includes('raw.githubusercontent.com/o/reuse/HEAD/package.json'))
@@ -169,10 +169,10 @@ describe('N-5/N-7: refreshMeta repo refresh + coveredRepos exemption', () => {
     const tgz = mkTgz({ 'package.json': '{"name":"x"}', '.opencode/plugin/i.js': 'x' })
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'npm-twin', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'npm-twin', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [{ full_name: 'o/covered', description: '', archived: false, fork: false, pushed_at: 'samepush', stargazers_count: 99, default_branch: 'main', topics: ['opencode-plugin'], id: 3, created_at: '2020-01-01' }] })
       if (url.includes('registry.npmjs.org/npm-twin'))
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', repository: 'https://github.com/o/covered', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', repository: 'https://github.com/o/covered', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
       if (url.includes('/git/trees/')) return mkRes({ tree: [{ path: '.opencode/plugin/i.js' }], sha: 'commitA' })
       if (url.includes('codeload.github.com')) return new Response(new Uint8Array(tgz))
       if (url.includes('raw.githubusercontent.com')) return mkRes({}, 404)
@@ -250,10 +250,10 @@ describe('N-4: bounded interpolation of attacker-controlled finding values', () 
     const huge = 'A'.repeat(10000)
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'clip-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'clip-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/clip-pkg'))
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', repository: 'https://github.com/o/clip', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', repository: 'https://github.com/o/clip', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
       if (url.includes('raw.githubusercontent.com/o/clip/HEAD/package.json')) return mkRes({ name: huge })
       if (url.includes('api.github.com/repos/')) return mkRes({ id: 1 })
       if (url.includes('api.npmjs.org')) return mkRes({ downloads: 1 })
@@ -322,7 +322,7 @@ describe('O-4: notified seed rows are terminal at ingestion', () => {
       if (url.includes('/-/v1/search')) return mkRes({ objects: [] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/live-pkg'))
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(tgz))
       if (url.includes('api.npmjs.org')) return mkRes({ downloads: 1 })
       return mkRes({}, 404)
@@ -347,7 +347,7 @@ describe('O-5: refreshMeta — a fully-failed refresh is not a refresh', () => {
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(idxOf([prev])))
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       return mkRes({}, 500)   // every probe (packument/repoMeta/downloads/marketMeta/repoPkg) fails
     }) as typeof fetch
@@ -366,7 +366,7 @@ describe('O-5: refreshMeta — a fully-failed refresh is not a refresh', () => {
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(idxOf([prev])))
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'reuse-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('api.npmjs.org/downloads')) return mkRes({ downloads: 42 })   // the only live probe
       return mkRes({}, 500)

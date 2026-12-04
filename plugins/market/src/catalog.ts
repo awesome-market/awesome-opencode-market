@@ -204,8 +204,8 @@ export function isVisible(e: MarketEntry): boolean {
 /** The npm spec users should install: pinned to the catalog-approved version
  *  so `plugin add` resolves exactly what review passed (implicit-latest is a
  *  bypass — a pending version must never reach a user machine). A version
- *  with anything outside semver-ish chars is index-corruption, not a pin —
- *  throwing beats falling back to the bare name, which would resolve
+ *  outside a full semver shape is index-corruption, not a pin — throwing
+ *  beats falling back to the bare name, which would resolve
  *  dist-tags.latest (the UNAPPROVED pending version) and silently bypass
  *  the hold gate. */
 const VER_SAFE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
@@ -999,10 +999,11 @@ export function installPlan(e: MarketEntry): InstallPlan {
 }
 /** codeload ref for github-kind skills: the pipeline pins the scanned tree
  *  sha (content identity — verified to resolve on codeload). Only lowercase
- *  hex object ids may pin bytes to what was reviewed: a MISSING pin falls
- *  back to HEAD (documented legacy behavior), a MALFORMED one is index
- *  corruption and fails closed instead of sliding a branch name past the
- *  scan. */
+ *  hex object ids may pin bytes to what was reviewed: a MISSING pin fails
+ *  closed — same discipline as gitSpec, never resolve a floating ref (HEAD
+ *  installs unreviewed bytes, and git archives carry no SRI to catch it
+ *  downstream); a MALFORMED one is index corruption and fails closed for
+ *  the same reason. */
 const GIT_SHA_RE = /^[0-9a-f]{7,64}$/
 export function gitPinRef(version: string | null | undefined): string {
   // fail closed: a missing pin must not silently install unreviewed HEAD

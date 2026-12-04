@@ -250,9 +250,16 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
            SRI；**五探针全失败 → 原样返回不盖 checkedAt**——失败刷新不
            算"已检查"，下轮重试而不是把死指标再冻一周；否则零请求
         ③ 旧有条目候选里没有 → gone-check 探活（见下）
-      fetchPackument → hasPluginEvidence：specific（opencode keyword /
-        readme-install 句）∧ artifact（main/exports 入口 / readme-install）——
-        仅 keyword 不算数，仅入口也不算数（任意 npm 包都有入口）。
+      fetchPackument → hasPluginEvidence：specific（OPENCODE_KW 具体标签
+        opencode-plugin/skill/mcp/… ∨ 裸 'opencode'+'plugin(s)' 关键词对
+        ∨ 合格 readme 锚点 `opencode plugin add`/opencode.json(c)/.opencode/）
+        ∧ artifact（main/exports 入口 / readme-install）——裸 'opencode'/
+        'opencode-ai' 单独不再成立（SEO 蹭词收紧，SEO-SQUAT-FILTER §4.1）；
+        关键词对是自我声明的成员身份（pending 审计实证：真插件常分开打
+        'opencode','plugin'，蹭词包只轰炸宿主标签不带 'plugin'）；外宿主
+        声明只降级 readme 臂（具体标签/关键词对是自我声明，双宿主包合法
+        共存），readme 臂仍须 `opencode plugin add` 原动词。仅 keyword
+        不算数，仅入口也不算数（任意 npm 包都有入口）。
         **已批准条目证据回退**（latest 版作者删 keyword/改 main）→ 不连坐
         展示版：保留 + `sec:evidence-regressed@<latest>` finding；若在押
         hold 钉在该版则解绑交回 merge 重估；pending 条目照常 'filtered' 立碑
@@ -454,7 +461,7 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
      同轮必被 notified 标记跳过，故无"已上架"相位（notify 评论即是）
 ```
 
-**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
+**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。其中 approved 条目的干净+verified 在押版本走**可信升级 fast path**（v3.6）：机械闸全过且无 standing concern 即免成熟窗放行，结果归因进 `fastReleases`（⊆ `releases`）；concern（ai/human、槽位级或包级刹车）仍是唯一扣押理由，pending/legacy 入库人工审核不变。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
 
 **mergeEntries 双层语义**：
 - 身份层（name 匹配）：firstSeenAt/slug/aliases/discoveredVia 跨版本保留
@@ -1296,6 +1303,10 @@ pass → 需 mature（akey(v)=name\0version\0at ∈ digest-state.announced——
       ——红旗 skipped 的 AI pass 已被上行忽略 → 事实只人工 pass 能放
       ——github-kind 的 AI 审落在 version:null 槽位（sha=审过的 commit）；
        缺 `source.version` 的条目无字节锚 → 不入 AI 队列，仍只人工放
+      ——P2（SEO-SQUAT-FILTER §6，展示槽）：npm-kind 且 contains=[]/缺失时
+       skipped 不再可放——verify 对无可装载荷直接跳过，"没跑"不等于"验过"；
+       须等 verified 实测或 contains 重算出非空载荷（github-kind 无安装
+       概念不受影响；人工 pass 同样不豁免——无载荷=不是插件）
       unverified/failed 永不放（fail-closed；verify 瘫痪=冻结发布而不是放行）
 → pendingUpdate 放行：latestVersion/publishedAt/capabilities/verification/features/contains/integrity ← pu
    （contains/integrity=被放行版的——hold 期间展示槽一直钉展示版；
@@ -1811,7 +1822,7 @@ UI（gui.ts webview / tui.tsx 终端）：
 | `run.ts` | `run` `loadOldIndex` `replacementOf` `anchorIntegrity` `DRIFT_FLAG` | 收录主流水线：种子→过滤→cap→worker→merge→index（§1）+integrity 锚定/漂移红旗 |
 | `discover/npm.ts` | `discoverNpm` `searchByKeyword` `KEYWORDS` | npm keyword 搜索候选 |
 | `discover/github.ts` | `discoverGithub` `searchTopic` `searchCode` `normalizeRepoUrl` `TOPICS` `CODE_QUERIES` | GitHub 候选双通道：topic 搜索 + code search（`/search/code` 按 opencode 特征串；无 token 自动降级） |
-| `discover/filter.ts` | `preAdmit` `looksLikeTemplateSpam` `hasPluginEvidence` `hasRepoEvidence` `hasSkillPath` | 入场过滤（archived/模板农场/插件证据/repo 证据门/skill 路径） |
+| `discover/filter.ts` | `preAdmit` `looksLikeTemplateSpam` `hasPluginEvidence` `hasRepoEvidence` `hasSkillPath` `foreignHostDeclared` `hasPluginEvidenceTight` `hasRepoEvidenceTight` `OPENCODE_KW` | 入场过滤（archived/模板农场/插件证据/repo 证据门/skill 路径）；Tight 变体=SEO-SQUAT-FILTER §4 收紧候选，audit dry-run 验证前不接入准入 |
 | `discover/seed.ts` | `buildSeedList` `extractRepos` `filterByStars` `repoToNpm` | awesome-list 冷启动种子（一次性工具） |
 | `pool.ts` | `mapPool` | 有界并发辅助（发现循环 ×3/×2、worker 池 ×10） |
 | `fetch/npm.ts` | `fetchPackument`（含 abbreviated install-v1）`fetchTarball`（手动重定向逐跳 https 校验 ≤5 跳）`fetchDownloads30d` `compatStrings` `readJsonCapped` `withTimeout` | npm 拉取（status: ok/not-found/error）+限界 JSON 原语（readJsonCapped 跨模块共用——外部数据一律带上限读） |
@@ -1825,6 +1836,7 @@ UI（gui.ts webview / tui.tsx 终端）：
 | `verdicts-compact.ts` | `compactLines` | ai-verdicts.jsonl 压实——丢超窗被取代的 AI 行（畸形/human/最新/窗内全保留），digest.yml 班内跑 |
 | `human-verdict.ts` | `resolveVerdictEvent` `titleTarget` `splitSpec` `isDupVerdict` `amendAt` `overriddenHuman` `retargetedIssueTarget` | 人工裁决三通道解析+歧义规则+mismatch+dedupe/amend/反转与改标审计信号（§5） |
 | `release.ts` | — | applyMatureVerdicts CLI 壳——裁决写盘同 commit 落 index（R-2 即时通道）；`--explain` 槽位判定链；catalog publish remerge 后追赶应用（R-10） |
+| `audit-relevance.ts` | — | SEO 蹭词审计（SEO-SQUAT-FILTER §3）：stage-1 index 分层（T1 硬嫌疑/T2 failed/T3 无载荷/T5 verified × approval）零抓取；`--fetch` stage-2 用收紧谓词重判 T2/T3/T5；`--emit-blocklist` 出 blocklist 片段。离线运维工具，不进 catalog 管线 |
 | `re-features.ts` | — | features 字段重算修补 |
 | `submission.ts` | `parseSubmission` `seedLine` | issue-form/freeform 解析+种子行（descEn 整段折叠、descOther.en 不覆盖、author 字段） |
 | `review.ts` | `reviewPackage` `reviewRepo` `verdict` `repoVerdict` `renderReview` `renderRepoReview` | 投稿机械审（status/scanned/evidenceOk 透传；verdict 四态 clean/flagged/invalid/error；报告含 LAST verdict 标记） |

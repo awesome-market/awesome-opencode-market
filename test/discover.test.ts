@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { searchByKeyword, discoverNpm } from '../pipeline/discover/npm.ts'
 import { searchTopic, searchCode, discoverGithub, normalizeRepoUrl, ghHeaders, retryWaitMs } from '../pipeline/discover/github.ts'
 import { filterByStars, repoToNpm } from '../pipeline/discover/seed.ts'
-import { preAdmit, looksLikeTemplateSpam, hasPluginEvidence, hasRepoEvidence } from '../pipeline/discover/filter.ts'
+import { preAdmit, looksLikeTemplateSpam, hasPluginEvidence, hasRepoEvidence, hasRepoEvidenceTight, OPENCODE_KW } from '../pipeline/discover/filter.ts'
 
 const mkRes = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status })
@@ -11,7 +11,7 @@ describe('discover/npm', () => {
   it('maps search objects to candidates', async () => {
     const f = async () => mkRes({
       objects: [{
-        package: { name: 'a', version: '1.0.0', description: 'd', keywords: ['opencode'],
+        package: { name: 'a', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'],
           links: { repository: 'https://github.com/o/a' }, date: '2026-01-01' },
       }],
       total: 1,
@@ -190,7 +190,11 @@ describe('discover/filter', () => {
   })
   it('evidence: keyword alone insufficient', () => {
     expect(hasPluginEvidence({ keywords: ['opencode'] }).ok).toBe(false)
-    expect(hasPluginEvidence({ keywords: ['opencode'], main: 'dist/index.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['opencode-plugin'], main: 'dist/index.js' }).ok).toBe(true)
+    // bare 'opencode' is affiliation, not membership — the SEO-squat vector
+    // (SEO-SQUAT-FILTER §4.1): generic packages keywording 'opencode' need a
+    // concrete taxonomy tag or a qualified readme anchor instead
+    expect(hasPluginEvidence({ keywords: ['opencode'], main: 'dist/index.js' }).ok).toBe(false)
     // an entry point alone is not plugin evidence — any npm package has one
     expect(hasPluginEvidence({ main: 'x.js' }).ok).toBe(false)
     expect(hasPluginEvidence({ keywords: ['opencode'], readme: 'add to opencode.json plugin list' }).ok).toBe(true)
@@ -226,8 +230,9 @@ describe('discover/filter', () => {
       readme: 'OpenCode Console login for DeepSeek Harness: usage + models.',
     }).ok).toBe(false)
     // a real opencode plugin whose author just has 'dsh' inside the scope
-    // name is unaffected — 'amadshobi' is not a 'dsh-' name prefix
-    expect(hasPluginEvidence({ name: '@amadshobi/oh-my-hook', keywords: ['opencode'], main: 'x.js' }).ok).toBe(true)
+    // name is unaffected — 'amadshobi' is not a 'dsh-' name prefix. The
+    // concrete tag is what admits it now (bare 'opencode' alone doesn't).
+    expect(hasPluginEvidence({ name: '@amadshobi/oh-my-hook', keywords: ['opencode-plugin'], main: 'x.js' }).ok).toBe(true)
   })
   it('repo evidence: topic tag alone insufficient', () => {
     const S = (...p: string[]) => new Set(p)
@@ -410,5 +415,122 @@ describe('discovery: rate-limit & window handling', () => {
     expect(retryWaitMs(res({}), 0)).toBe(15_000)
     expect(retryWaitMs(res({}), 2)).toBe(60_000)
     expect(retryWaitMs(res({ 'retry-after': '500' }), 0)).toBe(90_000) // capped
+  })
+})
+
+// SEO-SQUAT-FILTER §4: tightened predicates — dry-run candidates for the
+// admission merge. Same {ok, via} contract as the live gates.
+describe('discover/filter tight variants (SEO-SQUAT-FILTER)', () => {
+  it('OPENCODE_KW: concrete taxonomy tags only', () => {
+    for (const k of ['opencode-plugin', 'opencode-skill', 'opencode-mcp', 'opencode-agent', 'opencode-command', 'opencode-hook', 'opencode-config', 'opencode-tui', 'opencode-theme', 'opencode-plugins'])
+      expect(OPENCODE_KW.test(k), k).toBe(true)
+    for (const k of ['opencode', 'opencode-ai', 'opencode-plugin-kit', 'notopencode-plugin', 'opencode_foo'])
+      expect(OPENCODE_KW.test(k), k).toBe(false)
+  })
+  it('tight npm: bare opencode keyword no longer admits', () => {
+    // the exact squat shape: generic MCP/agent package keywording 'opencode'
+    expect(hasPluginEvidence({ keywords: ['mcp', 'ssh', 'opencode'], main: 'dist/index.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({ keywords: ['opencode'], main: 'x.js' }).ok).toBe(false)
+    // 'opencode-ai' is discoverable but must prove via readme (§4.1 decision)
+    expect(hasPluginEvidence({ keywords: ['opencode-ai'], main: 'x.js' }).ok).toBe(false)
+    // concrete tag + artifact still admits
+    expect(hasPluginEvidence({ keywords: ['opencode-plugin'], main: 'x.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['mcp', 'opencode-mcp'], main: 'x.js' }).ok).toBe(true)
+    // entry alone is still just "a package exists"
+    expect(hasPluginEvidence({ main: 'x.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({}).ok).toBe(false)
+  })
+  it('tight npm: bare opencode + plugin(s) keyword pair admits', () => {
+    // real plugins tag loosely: 'opencode','plugin' as separate keywords
+    // (@ory/opencode verified-load in the pending stage-2 audit)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin'], main: 'x.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugins'], main: 'x.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['ai', 'memory', 'opencode', 'plugin'], main: 'x.js' }).via).toContain('keyword-pair')
+    // pair still needs an artifact — keywords alone prove nothing installable
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin'] }).ok).toBe(false)
+    // 'mcp'/'skill' companions do NOT complete the pair — the squat shape
+    // (generic MCP keywording opencode) stays rejected
+    expect(hasPluginEvidence({ keywords: ['mcp', 'opencode'], main: 'x.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'skill'], main: 'x.js' }).ok).toBe(false)
+    // near-misses don't count: 'opencode' must be exact, 'plugin' must be exact
+    expect(hasPluginEvidence({ keywords: ['opencode-ai', 'plugin'], main: 'x.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin-kit'], main: 'x.js' }).ok).toBe(false)
+    // pair stands alone under a declared foreign host — same self-declared
+    // membership claim as a concrete OPENCODE_KW tag (dual-host plugins)
+    expect(hasPluginEvidence({
+      keywords: ['opencode', 'plugin', 'claude-code'], main: 'x.js',
+    }).ok).toBe(true)
+  })
+  it('tight npm: readme-install needs host-qualified anchors', () => {
+    // bare 'opencode' kw + loose "plugin" word in readme → was admit, now reject
+    expect(hasPluginEvidence({
+      keywords: ['opencode'], main: 'x.js',
+      readme: 'A handy plugin for many tools. Works with opencode too.',
+    }).ok).toBe(false)
+    // opencode.json(c) reference is a qualified anchor
+    expect(hasPluginEvidence({
+      keywords: ['opencode'], main: 'x.js',
+      readme: 'add it to your opencode.json plugin list',
+    }).ok).toBe(true)
+    // .opencode/ path mention counts too
+    expect(hasPluginEvidence({
+      main: 'x.js',
+      readme: 'config lives under .opencode/ directory',
+    }).ok).toBe(true)
+    // the install verb alone still admits with no keywords at all
+    expect(hasPluginEvidence({
+      main: 'x.js', readme: 'install: opencode plugin add this-pkg',
+    }).ok).toBe(true)
+    // 'plugin add' without the opencode host qualifier does NOT count
+    expect(hasPluginEvidence({
+      keywords: ['opencode'], main: 'x.js',
+      readme: 'run plugin add to install',
+    }).ok).toBe(false)
+  })
+  it('tight npm: foreign-host demotion preserved + unhyphenated tags added', () => {
+    // 'claudecode' (no hyphen) is now a foreign tag under the strict set
+    expect(hasPluginEvidence({
+      keywords: ['claudecode', 'opencode'], main: 'x.js',
+      readme: 'works with opencode.json config',
+    }).ok).toBe(false)   // foreign → only `opencode plugin add` counts
+    expect(hasPluginEvidence({
+      keywords: ['claudecode', 'opencode-plugin'], main: 'x.js',
+      readme: 'for opencode: opencode plugin add this-pkg',
+    }).ok).toBe(true)    // dual-host documented the verb → admit
+    // original foreign tags behave identically
+    expect(hasPluginEvidence({
+      keywords: ['dsh-plugin', 'opencode'], main: 'x.js',
+    }).ok).toBe(false)
+    // stage-2 dry-run fix: a CONCRETE opencode-* tag is self-declared
+    // membership — dual-host packages legitimately carry 'claude-code' or
+    // 'cursor' alongside it (real plugins killed by full demotion).
+    // The demotion now governs only the weaker readme-anchor arm.
+    expect(hasPluginEvidence({
+      keywords: ['opencode-plugin', 'claude-code'], main: 'x.js',
+      readme: 'a /rewind-style plugin for opencode, snapshots under .opencode/',
+    }).ok).toBe(true)
+    // …but a foreign host + readme anchor WITHOUT the concrete tag still
+    // needs the literal install verb
+    expect(hasPluginEvidence({
+      keywords: ['opencode', 'claude-code'], main: 'x.js',
+      readme: 'works with opencode.json config',
+    }).ok).toBe(false)
+  })
+  it('tight repo: opencode-* topic + bare package.json no longer admits', () => {
+    const S = (...p: string[]) => new Set(p)
+    // THE tightening: topic-only claim + generic JS artifact → reject
+    expect(hasRepoEvidenceTight(S('package.json', 'README.md'), ['opencode-plugin']).ok).toBe(false)
+    // topic + real opencode artifact in-tree → still admits
+    expect(hasRepoEvidenceTight(S('package.json', 'SKILL.md'), ['opencode-plugin']).ok).toBe(true)
+    expect(hasRepoEvidenceTight(S('.opencode/plugin/x.ts'), ['opencode-plugin']).ok).toBe(true)
+    // in-tree opencode evidence never needed the topic at all
+    expect(hasRepoEvidenceTight(S('.opencode/plugin/x.ts', 'package.json'), []).ok).toBe(true)
+    expect(hasRepoEvidenceTight(S('opencode.json', 'package.json'), []).ok).toBe(true)
+    // foreign topic still demotes the topic arm
+    expect(hasRepoEvidenceTight(S('package.json'), ['opencode-plugin', 'dsh-plugin']).ok).toBe(false)
+    // unhyphenated foreign topic demotes too (strict tag set)
+    expect(hasRepoEvidenceTight(S('package.json', 'SKILL.md'), ['opencode-skill', 'claudecode']).ok).toBe(false)
+    // .opencode/ dir alone without installable artifact still rejects
+    expect(hasRepoEvidenceTight(S('.opencode/notes.txt'), []).ok).toBe(false)
   })
 })

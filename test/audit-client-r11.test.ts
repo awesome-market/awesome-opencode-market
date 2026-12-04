@@ -9,7 +9,7 @@
  *  2. halfState/halvesToSync — per-half semantics: a missing half is not
  *     resurrected by an update; a current plugin half never masks a stale
  *     skill half; an undeliverable half is never reported "outdated".
- *  3. gitPinRef — lowercase-hex sha pins; absent → HEAD (legacy); a
+ *  3. gitPinRef — lowercase-hex sha pins; absent → fail closed; a
  *     MALFORMED pin is index corruption and throws (a branch name must not
  *     slide past the scan).
  *  4. integrityMatches — sha512 SRI: match → true, mismatch → false (reject
