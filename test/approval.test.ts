@@ -451,7 +451,9 @@ describe('run — hold semantics end-to-end', () => {
     const dir = mkdtempSync(join(tmpdir(), 'run-imm-'))
     const old = mkIndex([mkEntry('mypkg', {
       latestVersion: '1.0.0', approval: 'approved',
-      pendingUpdate: mkPu('1.1.0'),
+      // 'skipped' keeps the hold off the trusted-upgrade fast path (strictly
+      // 'verified' required) so the verdict maturity gate under test still applies
+      pendingUpdate: mkPu('1.1.0', { verification: { status: 'skipped' } }),
     })])
     const oldPath = join(dir, 'old.json'); writeFileSync(oldPath, JSON.stringify(old))
     const vf = join(dir, 'verdicts.jsonl')

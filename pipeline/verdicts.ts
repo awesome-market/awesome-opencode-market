@@ -285,10 +285,96 @@ export const grandfathered = (
     && (e.metrics?.stars ?? 0) >= GRANDFATHER_MIN_STARS
 }
 
+/** Trusted-upgrade fast path (TRUSTED-UPGRADE-PLAN §3.1): an APPROVED
+ *  entry's held pendingUpdate may release without the verdict-maturity
+ *  window — the objection window exists for fresh names and unreviewed
+ *  releases; a slot that already passed admission review, scans clean and
+ *  verifies on the pinned bytes does not need another calendar delay, and
+ *  a dead diagnose daemon must not freeze clean upgrades (the 86%
+ *  no-verdict backlog this plan exists for).
+ *  This predicate covers ONLY the mechanical half — "no standing
+ *  objection" is the caller's job via verdictFor (package brake + R-4 +
+ *  epoch already merged there): any non-concern verdict, or none at all,
+ *  passes; every concern — ai or human, slot-level or package brake —
+ *  blocks. Deliberately silent on verdict sha: the caller keeps shaOk so
+ *  a sha-pinned verdict that can't describe the pinned bytes blocks the
+ *  fast path exactly like it blocks the verdict path (G2).
+ *  - approval==='approved': pending/legacy keep the verdict+human path —
+ *    admission review is untouched
+ *  - source.kind==='npm': pendingUpdate holds are an npm-kind shape;
+ *    github HEAD moves re-anchor directly. Defensive narrowing — a
+ *    missing/unknown source fails closed to the verdict path
+ *  - redFlags.length===0: a flagged candidate takes the original verdict
+ *    route (flagsReviewed ai pass / human pass)
+ *  - scannedAt!=null: 没扫到 ≠ 安全 — an unscanned slot stays
+ *    human-pass-only, same ignore rule the verdict path applies
+ *  - verification?.status==='verified': STRICTLY verified — 'skipped'
+ *    means the run was short-circuited (flags) or there was no install
+ *    payload; 'failed'/'unverified' haven't earned the release. Optional
+ *    chaining defends hand-built fixtures missing the field (fail-closed). */
+export const trustedUpgradeEligible = (e: {
+  approval: string
+  pendingUpdate?: Pick<PendingUpdate, 'capabilities' | 'verification'> | null | undefined
+  source?: { kind?: string | null } | null | undefined
+}): boolean => {
+  const pu = e.pendingUpdate
+  if (!pu || e.approval !== 'approved' || e.source?.kind !== 'npm') return false
+  return pu.capabilities.redFlags.length === 0
+    && pu.capabilities.scannedAt != null
+    && pu.verification?.status === 'verified'
+}
+
+/** Promote a held pendingUpdate to the displayed slot — shared by the
+ *  verdict path (mature pass + all gates) and the trusted-upgrade fast
+ *  path (mechanical gates + no standing objection). Every promoted field
+ *  describes the CANDIDATE's bytes, never the previously displayed
+ *  version's — the per-field notes are the version-scoping contract. */
+const promotePu = (e: PluginEntry, pu: PendingUpdate): PluginEntry => ({
+  ...e,
+  approval: 'approved',
+  approvalReason: undefined,
+  latestVersion: pu.version,
+  // pu.publishedAt null means the CANDIDATE has no publish stamp —
+  // falling back to e.publishedAt would display the OLD version's
+  // date on the new release; null is the honest value
+  publishedAt: pu.publishedAt ?? null,
+  capabilities: pu.capabilities,
+  verification: pu.verification,
+  // legacy holds predate pu.features — promoting the displayed
+  // version's features would misroute verify for the new release;
+  // absent features verify as feature-less (same as a fresh entry
+  // with no detected features)
+  features: pu.features ?? [],
+  // promote the HELD version's parts — e.contains still describes the
+  // previously displayed release while the hold was in place
+  contains: pu.contains ?? e.contains,
+  // same version-scoped rule for engines/peer: pu.compat describes the
+  // candidate ({} = honestly unconstrained); legacy holds lack the
+  // field → keep the displayed version's compat (status quo)
+  compat: pu.compat ?? e.compat,
+  // the released version's own SRI — e.integrity pins the DISPLAYED
+  // tarball while held, so it can NEVER describe the new version's
+  // bytes. Legacy holds lack pu.integrity → publish the honest null:
+  // shaOk already passed (missing side = unverifiable), and the
+  // next metrics refresh backfills the real SRI via anchorIntegrity
+  // (null old-anchor is a backfill, not a drift). Falling back to
+  // e.integrity would pin the NEW version against the OLD tarball's
+  // hash — installs fail closed, and the next anchorIntegrity
+  // "heals" it as a false sec:integrity-drift flag that freezes the
+  // wrong anchor forever
+  integrity: pu.integrity ?? null,
+  source: { ...e.source, version: pu.version },
+  pendingUpdate: undefined,
+})
+
 export interface VerdictApplyResult {
   index: CatalogIndex
   /** "name@version" promoted to display by this application */
   releases: string[]
+  /** subset of `releases` promoted via the trusted-upgrade fast path —
+   *  no verdict maturity was required (mechanical gates + no standing
+   *  objection). Attribution only: every entry here is also in `releases` */
+  fastReleases: string[]
   /** "name@version" concern-annotated (or braked back to pending) */
   held: string[]
 }
@@ -315,6 +401,7 @@ export function applyMatureVerdicts(
 ): VerdictApplyResult {
   const latest = latestVerdicts(verdicts)
   const releases: string[] = []
+  const fastReleases: string[] = []
   const held: string[] = []
   // NO early return on empty verdicts: the per-entry pass below also carries
   // the R-9 source invariant (a pending entry never keeps a pendingUpdate) —
@@ -434,7 +521,20 @@ export function applyMatureVerdicts(
     if (e.pendingUpdate && !wasPending && e.approval !== 'pending') {
       const pu = e.pendingUpdate
       const v = verdictFor(e.name, pu.version)
-      if (v?.verdict === 'concern') {
+      // trusted-upgrade fast path (TRUSTED-UPGRADE-PLAN §3.2): an approved
+      // entry's mechanically-clean hold releases without the verdict
+      // maturity window — a dead diagnose daemon and the no-verdict backlog
+      // stop freezing clean upgrades. 'concern' (slot-level or package
+      // brake, ai or human — verdictFor already merged them) is the ONLY
+      // verdict that still blocks; pass and no-verdict both qualify.
+      // shaOk stays on the fast path too: a sha-pinned verdict that can't
+      // describe the pinned bytes blocks here exactly like on the verdict
+      // path (G2). Mechanical gates live in trustedUpgradeEligible.
+      if (v?.verdict !== 'concern' && (!v || shaOk(v, pu.integrity)) && trustedUpgradeEligible(e)) {
+        e = promotePu(e, pu)
+        releases.push(`${e.name}@${pu.version}`)
+        fastReleases.push(`${e.name}@${pu.version}`)
+      } else if (v?.verdict === 'concern') {
         const reason = concernOf(v)
         if (pu.reason !== reason) {
           e = { ...e, pendingUpdate: { ...pu, reason } }
@@ -453,43 +553,7 @@ export function applyMatureVerdicts(
         // hold (pre-pu.integrity) whose verdict carries a sha
         && shaOk(v, pu.integrity)
         && RELEASABLE.has(pu.verification.status)) {
-        e = {
-          ...e,
-          approval: 'approved',
-          approvalReason: undefined,
-          latestVersion: pu.version,
-          // pu.publishedAt null means the CANDIDATE has no publish stamp —
-          // falling back to e.publishedAt would display the OLD version's
-          // date on the new release; null is the honest value
-          publishedAt: pu.publishedAt ?? null,
-          capabilities: pu.capabilities,
-          verification: pu.verification,
-          // legacy holds predate pu.features — promoting the displayed
-          // version's features would misroute verify for the new release;
-          // absent features verify as feature-less (same as a fresh entry
-          // with no detected features)
-          features: pu.features ?? [],
-          // promote the HELD version's parts — e.contains still describes the
-          // previously displayed release while the hold was in place
-          contains: pu.contains ?? e.contains,
-          // same version-scoped rule for engines/peer: pu.compat describes the
-          // candidate ({} = honestly unconstrained); legacy holds lack the
-          // field → keep the displayed version's compat (status quo)
-          compat: pu.compat ?? e.compat,
-          // the released version's own SRI — e.integrity pins the DISPLAYED
-          // tarball while held, so it can NEVER describe the new version's
-          // bytes. Legacy holds lack pu.integrity → publish the honest null:
-          // shaOk already passed (missing side = unverifiable), and the
-          // next metrics refresh backfills the real SRI via anchorIntegrity
-          // (null old-anchor is a backfill, not a drift). Falling back to
-          // e.integrity would pin the NEW version against the OLD tarball's
-          // hash — installs fail closed, and the next anchorIntegrity
-          // "heals" it as a false sec:integrity-drift flag that freezes the
-          // wrong anchor forever
-          integrity: pu.integrity ?? null,
-          source: { ...e.source, version: pu.version },
-          pendingUpdate: undefined,
-        }
+        e = promotePu(e, pu)
         releases.push(`${e.name}@${pu.version}`)
       } else if (pu.reason && pu.reason !== 'awaiting-review') {
         // held-slot mirror of the displayed slot's G6 reset: the verdict that
@@ -510,7 +574,7 @@ export function applyMatureVerdicts(
       e = { ...e, pendingUpdate: undefined }
     return e
   })
-  return { index: { ...index, plugins }, releases, held }
+  return { index: { ...index, plugins }, releases, fastReleases, held }
 }
 
 export interface SlotExplain {
@@ -594,6 +658,28 @@ export function explainEntry(
       aiBlockedByFlags: v?.verdict === 'pass' && v.source === 'ai' && !humanCover && redFlags > 0 && !v.flagsReviewed,
       aiBlockedByNoScan: v?.verdict === 'pass' && v.source === 'ai' && !humanCover && unscanned,
       verification,
+    }
+    // trusted-upgrade fast path mirror (TRUSTED-UPGRADE-PLAN §3.3) — MUST
+    // precede the !v early return: an eligible hold with NO verdict would
+    // otherwise misreport '无裁决—等评审' while applyMatureVerdicts
+    // fast-path releases it in the same pass. Mirrors the gate's
+    // `v?.verdict !== 'concern' && (!v || shaOk) && trustedUpgradeEligible`
+    // — slotOf's v already merges package brake + R-4, so concerns fall
+    // through to the concern branch below unchanged. 'skipped' verification
+    // falls through too: the fast path demands strictly 'verified', and a
+    // skipped slot's honest route stays the verdict path (RELEASABLE admits
+    // it there) — '等 verify' would promise a transition that never comes.
+    if (slot === 'pendingUpdate' && v?.verdict !== 'concern' && e.approval === 'approved'
+        && e.source?.kind === 'npm' && e.pendingUpdate
+        && e.pendingUpdate.capabilities.redFlags.length === 0
+        && e.pendingUpdate.capabilities.scannedAt != null
+        && (!v || !v.sha || !integrity || v.sha === integrity)) {
+      if (verification === 'verified')
+        return { ...base, outcome: 'release',
+          why: '可信升级：已上架+干净扫描+实测通过+无异议 → 免裁决放行' }
+      if (verification !== 'skipped')
+        return { ...base, outcome: 'wait',
+          why: `等 verify 实测（免裁决通道，不需裁决；当前 verification=${verification}）` }
     }
     if (!v) return { ...base, outcome: 'none', why: '无裁决 — 等评审' }
     const pre = packageBrake ? '包级刹车（version=null human concern）→ ' : ''

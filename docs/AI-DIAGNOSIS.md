@@ -54,6 +54,20 @@
 > - digest-state 缺文件 = `lastDigestAt` 视为 -∞（全冻结 bootstrap）
 > - L0.5 输入钉死=主审物料文本面逐块打分取 max，不跑整包源码
 > - **human pass 同样需上日报**——日报是所有放行的唯一完整预告面
+>
+> v3.6（可信升级免裁决——`docs/TRUSTED-UPGRADE-PLAN.md`）：
+> - `approval==='approved'` 条目的 pendingUpdate 在机械闸全过
+>   （source.kind==='npm'、无红旗、scannedAt 非空、
+>   `verification==='verified'`——严格 verified，skipped 不算）
+>   且 verdictFor 无 standing concern（ai/human 同等视为异议，
+>   包级刹车/R-4/epoch 已合流）→ **免成熟窗直接放行**；
+>   pass 与无裁决皆可，shaOk 仍拦 sha 不符的钉字裁决（G2 不放松）
+> - pending/legacy 入库人工审核、红旗/未扫描/非 verified 槽位、
+>   human brake 一律维持裁决+人工通道——daemon 宕机只影响"有异议"
+>   的少数升级，86% 无裁决存量不再冻结
+> - `applyMatureVerdicts` 结果新增 `fastReleases` 归因子集（⊆
+>   releases）；`release.ts --explain` 对免裁决槽位如实报告
+>   "免裁决放行"，不再谎报"无裁决—等评审"
 
 ## 1. 目标与原则
 
@@ -388,6 +402,11 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     没有 issue 可评论，草稿顺 verdict 通道进日报/详情页，不新增通道
   - 人可"预批准"：verdict 先于 pendingUpdate 落盘也无害——条目
     落 pending 时 verdict 已在，上日报后同趟释放（by design）
+  - **可信升级 fast path**（v3.6）：`approval==='approved'` 且
+    pendingUpdate 机械闸全过（npm 源、无红旗、已扫描、
+    `verification==='verified'`）且无 standing concern → 免成熟窗
+    promote；concern（槽位级/包级刹车，ai/human 同等）照旧扣押，
+    pending/legacy 与红旗/未扫描/非 verified 槽位照旧走裁决路
   - 两个写者（本地 AI 直推 + GitHub approve job）→ push 冲突时
     fetch+rebase 重试，同 ingest 现有模式
 - ai-diagnose 对 pendingUpdate 的 audit **不等 verify 状态**（v3.5

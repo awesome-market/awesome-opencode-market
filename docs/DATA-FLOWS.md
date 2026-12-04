@@ -402,7 +402,7 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
      同轮必被 notified 标记跳过，故无"已上架"相位（notify 评论即是）
 ```
 
-**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
+**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。其中 approved 条目的干净+verified 在押版本走**可信升级 fast path**（v3.6）：机械闸全过且无 standing concern 即免成熟窗放行，结果归因进 `fastReleases`（⊆ `releases`）；concern（ai/human、槽位级或包级刹车）仍是唯一扣押理由，pending/legacy 入库人工审核不变。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
 
 **mergeEntries 双层语义**：
 - 身份层（name 匹配）：firstSeenAt/slug/aliases/discoveredVia 跨版本保留

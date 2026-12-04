@@ -170,7 +170,7 @@ export async function run(opts: RunOptions = {}) {
     if (verdicts.length || digest !== null || verdictBad.bad) {
       const applied = applyMatureVerdicts(old, verdicts, digest)
       old = applied.index
-      console.log(`verdicts: ${verdicts.length} loaded${verdictBad.bad ? `, malformed=${verdictBad.bad}` : ''}, lastDigestAt=${digest?.lastDigestAt ?? '-inf'} announced=${digest?.announced.length ?? 0} → released [${applied.releases.join(', ')}], held ${applied.held.length}`)
+      console.log(`verdicts: ${verdicts.length} loaded${verdictBad.bad ? `, malformed=${verdictBad.bad}` : ''}, lastDigestAt=${digest?.lastDigestAt ?? '-inf'} announced=${digest?.announced.length ?? 0} → released [${applied.releases.join(', ')}] (${applied.fastReleases.length} fast-path), held ${applied.held.length}`)
     }
   }
   // name keys are canonical lowercase — a github entry stored as 'Owner/Repo'
