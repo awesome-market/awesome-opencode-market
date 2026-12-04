@@ -77669,8 +77669,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:17.431Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "a6d2b02375c9dcca7b9be2d296e197f5ed6059c8",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
@@ -214915,8 +214920,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:17.436Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/hugobatista_opencode-usage-insights-c46d3452d0ab.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install hugobatista/opencode-usage-insights#c46d3452d0ab55c06aa688f62e8bd5e94a8539ce: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "c46d3452d0ab55c06aa688f62e8bd5e94a8539ce",
+        "retries": 1,
+        "harnessGen": 2
       },
       "compat": {
         "engines": "opencode >=2.4.2",
@@ -330614,7 +330627,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.805 ≥ 0.662，块 finding:12:sec:repo-mismatch:oh-my-agent-workspace）；LLM 判 pass：该插件仅通过 argv 数组调用本地 oma CLI（脚本名均为常量、事件数据经 stdin 传递、无 shell 字符串），且无网络调用、凭据读写、提示注入或混淆，manifest 描述与代码行为一致。"
+      "approvalReason": "L0.5 命中注入信号（score 0.805 ≥ 0.662，块 finding:12:sec:repo-mismatch:oh-my-agent-workspace）；LLM 判 pass：该插件是 oh-my-agent 的钩子桥接器，spawnSync 调用均使用 argv 数组而非 shell 字符串，故不构成命令注入；全程无网络调用、无凭证外泄、无提示注入、无代码混淆，manifest 描述与代码行为一致；唯一的 sec:repo-mismatch 标记为 0 red flags 且其具体行为未在材料中展示。"
     },
     {
       "name": "oh-my-groundcontrol",
@@ -364507,7 +364520,7 @@
         ],
         "integrity": "sha512-TYvEEqtavuyHJEi2YbFNIeDfw3jlbE5OOXomn68vN69MSnOp1nmzZmG/PrvMGhjJ72ZU5kuGT0M72L5DHUZicA==",
         "publishedAt": "2026-12-04T15:15:19.835Z",
-        "reason": "红旗在案，AI 判 concern：该包含未标注来源的原生二进制 swarm-sandbox-runner.exe、eval/new Function 混淆、通过 fetch 获取任意字节并 downloadOutputEmit 写本地、且读取 .npmrc，而内容提取超时导致无法确认这些调用与凭据的实际去向，存在隐藏行为风险。",
+        "reason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：该包源码中确实存在未标注的原生二进制 swarm-sandbox-runner.exe、eval/new Function、fetch 取任意字节并通过 downloadOutputEmit 以 'curl -o' 写本地文件，以及 .npmrc 引用——这些能力在提供的 findings 中可直接观察到；各调用的具体运行时去向无法静态确认，正对应第一版所称的'隐藏行为风险'。",
         "heldAt": "2026-12-04T15:33:12.427Z"
       }
     },
@@ -379026,8 +379039,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:17.446Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "91d5b9fc1f9be0917419b16a68bbae1783a9a8be",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "approved",
@@ -382074,8 +382092,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:17.451Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "0d6e1a80c1cdd977dfa83f9eef28c9f768e8915a",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "approved",
@@ -430567,8 +430590,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "load",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:17.848Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "36b8c205ff5cc404daba80dd5128e77ce259f1cb",
+        "harnessGen": 2
       },
       "compat": {
         "engines": "bun >=1.3.14",
@@ -454594,8 +454622,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:18.161Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "bdf0c64f97352869917c73b088bf50452178d539",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "approved",
@@ -463942,8 +463975,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-04T16:18:19.231Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47374193561/job/145185218746",
+        "integrity": "742df42eada30423fd1805ca3e265590071130bb",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "approved",
