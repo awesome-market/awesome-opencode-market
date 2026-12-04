@@ -31,10 +31,12 @@ const termFail = (over: Record<string, unknown> = {}) => ({
 const mkPk = (versions: Record<string, { main?: string | null; exports?: unknown; deprecated?: string | null }>): Packument => {
   const vs = Object.keys(versions)
   return {
-    name: 'pkg', latest: vs[vs.length - 1] ?? null, description: null, keywords: [],
+    name: 'pkg', latest: vs[vs.length - 1] ?? null, latestPublishedAt: null,
+    repositoryDir: null, distTags: { latest: vs[vs.length - 1] ?? '' },
+    description: null, keywords: [],
     repository: null, homepage: null, bugs: null, license: null, readme: null,
     createdAt: null, modifiedAt: null, maintainers: [], versionCount: vs.length,
-    tarballUrl: null, integrity: null, deprecated: null, deprecatedMessage: null,
+    tarballUrl: null, integrity: null, deprecated: false, deprecatedMessage: null,
     main: null, exports: null,
     integrityOf: Object.fromEntries(vs.map(v => [v, `sha512-${v}`])),
     tarballOf: Object.fromEntries(vs.map(v => [v, `https://registry/${v}.tgz`])),
