@@ -133,9 +133,11 @@ export const hasSkillPath = (paths: ReadonlySet<string>): boolean =>
 
 /** Evidence check post-fetch: does the package actually look like an opencode artifact?
  *  Tightened (SEO-SQUAT-FILTER §4.1, merged post-dry-run):
- *  - keyword arm: OPENCODE_KW concrete taxonomy tags only — bare 'opencode'/
- *    'opencode-ai' describe affiliation, not installable membership (the
- *    SEO-squat vector: generic MCP/agent packages keywording 'opencode').
+ *  - keyword arm: OPENCODE_KW concrete taxonomy tags, or the bare
+ *    'opencode'+'plugin(s)' pair — both are self-declared membership
+ *    claims. Bare 'opencode'/'opencode-ai' ALONE describe affiliation,
+ *    not installable membership (the SEO-squat vector: generic MCP/agent
+ *    packages keywording 'opencode').
  *  - readme-install arm: host-QUALIFIED anchors only — `opencode plugin
  *    add`, an opencode.json(c) reference, or a .opencode/ path. The loose
  *    `"plugin"` word that nearly every README contains no longer counts.
@@ -157,6 +159,12 @@ export function hasPluginEvidence(pkg: {
   const via: string[] = []
   const kw = (pkg.keywords ?? []).map(k => k.toLowerCase())
   if (kw.some(k => OPENCODE_KW.test(k))) via.push('keyword')
+  // bare 'opencode' paired with 'plugin(s)' is still a self-declared
+  // membership claim — distinct from bare affiliation. The pending
+  // stage-2 audit showed real verified plugins tagging exactly this way
+  // (@ory/opencode: 'opencode','plugin'), while the confirmed squats
+  // keyword host-spam (claude-code/codex/cursor/…) WITHOUT 'plugin'.
+  else if (kw.includes('opencode') && (kw.includes('plugin') || kw.includes('plugins'))) via.push('keyword-pair')
   if (pkg.main || pkg.exports) via.push('entry')
   const readme = pkg.readme ?? ''
   if (/opencode/i.test(readme)
@@ -169,7 +177,7 @@ export function hasPluginEvidence(pkg: {
   const readmeInstallVerb = /opencode plugin add/i.test(readme)
   // concrete tag stands on its own; the readme arm demotes to the verb
   // under a declared foreign host
-  const opencodeSpecific = via.includes('keyword')
+  const opencodeSpecific = via.includes('keyword') || via.includes('keyword-pair')
     || (foreignHost ? readmeInstallVerb : via.includes('readme-install'))
   const artifact = via.includes('entry') || via.includes('readme-install')
   return { ok: opencodeSpecific && artifact, via }

@@ -384,6 +384,27 @@ describe('discover/filter tight variants (SEO-SQUAT-FILTER)', () => {
     expect(hasPluginEvidence({ main: 'x.js' }).ok).toBe(false)
     expect(hasPluginEvidence({}).ok).toBe(false)
   })
+  it('tight npm: bare opencode + plugin(s) keyword pair admits', () => {
+    // real plugins tag loosely: 'opencode','plugin' as separate keywords
+    // (@ory/opencode verified-load in the pending stage-2 audit)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin'], main: 'x.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugins'], main: 'x.js' }).ok).toBe(true)
+    expect(hasPluginEvidence({ keywords: ['ai', 'memory', 'opencode', 'plugin'], main: 'x.js' }).via).toContain('keyword-pair')
+    // pair still needs an artifact — keywords alone prove nothing installable
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin'] }).ok).toBe(false)
+    // 'mcp'/'skill' companions do NOT complete the pair — the squat shape
+    // (generic MCP keywording opencode) stays rejected
+    expect(hasPluginEvidence({ keywords: ['mcp', 'opencode'], main: 'x.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'skill'], main: 'x.js' }).ok).toBe(false)
+    // near-misses don't count: 'opencode' must be exact, 'plugin' must be exact
+    expect(hasPluginEvidence({ keywords: ['opencode-ai', 'plugin'], main: 'x.js' }).ok).toBe(false)
+    expect(hasPluginEvidence({ keywords: ['opencode', 'plugin-kit'], main: 'x.js' }).ok).toBe(false)
+    // pair stands alone under a declared foreign host — same self-declared
+    // membership claim as a concrete OPENCODE_KW tag (dual-host plugins)
+    expect(hasPluginEvidence({
+      keywords: ['opencode', 'plugin', 'claude-code'], main: 'x.js',
+    }).ok).toBe(true)
+  })
   it('tight npm: readme-install needs host-qualified anchors', () => {
     // bare 'opencode' kw + loose "plugin" word in readme → was admit, now reject
     expect(hasPluginEvidence({

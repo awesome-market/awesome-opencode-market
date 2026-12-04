@@ -122,7 +122,7 @@ async function judge(e: PluginEntry, ghToken: string | undefined): Promise<Stage
 
 /* v8 ignore next 15 — argv shell */
 function parseArgs(argv: string[]) {
-  const args = { index: '', fetch: false, limit: 0, json: '', md: '', emit: '', ghToken: process.env.GH_TOKEN, approvals: '' }
+  const args = { index: '', fetch: false, limit: 0, json: '', md: '', emit: '', ghToken: process.env.GH_TOKEN, approvals: '', kind: '' }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!
     if (a === '--fetch') args.fetch = true
@@ -132,6 +132,7 @@ function parseArgs(argv: string[]) {
     else if (a === '--emit-blocklist') args.emit = argv[++i] ?? ''
     else if (a === '--gh-token') args.ghToken = argv[++i]
     else if (a === '--approval') args.approvals = argv[++i] ?? ''
+    else if (a === '--kind') args.kind = argv[++i] ?? ''
     else if (!a.startsWith('--')) args.index = a
   }
   return args
@@ -205,6 +206,7 @@ async function main() {
       .filter(([k]) => !k.endsWith(':T1'))
       .flatMap(([, arr]) => arr)
       .filter(e => !allow || allow.has(e.approval))
+      .filter(e => !args.kind || e.source.kind === args.kind)
       .sort((a, b) => a.name.localeCompare(b.name))
     const picked = args.limit > 0 ? candidates.slice(0, args.limit) : candidates
     lines.push(`## stage-2 (--fetch): ${picked.length} candidates re-judged with tightened predicates`)
