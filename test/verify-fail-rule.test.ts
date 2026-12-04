@@ -3,6 +3,7 @@ import { applyVerifyFailRules, terminalVerifyFail, VERIFY_FAIL_RULE_SINCE } from
 import { mergeEntries } from '../pipeline/publish/merge.ts'
 import type { CatalogIndex, PluginEntry, RemovedEntry } from '../src/schema.ts'
 import type { Packument } from '../pipeline/fetch/npm.ts'
+import type { ScanResult } from '../pipeline/scan/scan.ts'
 
 const NOW = '2026-12-10T00:00:00.000Z'
 const SINCE = VERIFY_FAIL_RULE_SINCE
@@ -49,7 +50,7 @@ const mkPk = (versions: Record<string, { main?: string | null; exports?: unknown
   } as Packument
 }
 
-const goodScan = {
+const goodScan: ScanResult = {
   findings: [], redFlags: [], fileCount: 1,
   files: ['package/index.js'], pluginModule: true,
 }
@@ -231,6 +232,49 @@ describe('rule 2 — displayed verify-fail → rollback to installable older ver
     const res = await applyVerifyFailRules([e], [], mkDeps(mkPk({ '1.0.0': { main: 'i.js' }, '2.0.0': { main: 'i.js' } })))
     expect(res.plugins[0]!.latestVersion).toBe('2.0.0')
     expect(res.rolledBack).toHaveLength(0)
+  })
+
+  it('scan findings merge with carried identity signals on the rebuilt slot', async () => {
+    const e = mkEntry('findings-pkg', { verification: termFail() })
+    const pk = mkPk({ '1.0.0': { main: 'i.js' }, '2.0.0': { main: 'i.js' } })
+    // real ScanResult keeps redFlags ⊆ findings (high-severity subset)
+    const hi = { rule: 'network-exfil', severity: 'high' as const, file: 'package/net.js', detail: 'posts to evil.example' }
+    const scan = {
+      ...goodScan,
+      findings: [
+        { rule: 'suspicious-eval', severity: 'low' as const, file: 'package/index.js', detail: 'eval()' },
+        hi,
+      ],
+      redFlags: [hi],
+    }
+    const res = await applyVerifyFailRules([e], [], mkDeps(pk, scan))
+    const out = res.plugins[0]!
+    expect(out.capabilities.findings).toEqual(['suspicious-eval:package/index.js', 'network-exfil:package/net.js', 'sec:repo-mismatch:old'])
+    expect(out.capabilities.redFlags).toEqual(['network-exfil:package/net.js', 'sec:repo-recreated'])
+  })
+
+  it('deprecated predecessor carries its own deprecation state + replacement hint', async () => {
+    const e = mkEntry('dep-pkg', { verification: termFail() })
+    const pk = mkPk({
+      '1.0.0': { main: 'i.js', deprecated: 'use @scope/new-pkg instead' },
+      '2.0.0': { main: 'i.js' },
+    })
+    const res = await applyVerifyFailRules([e], [], mkDeps(pk))
+    const out = res.plugins[0]!
+    expect(out.latestVersion).toBe('1.0.0')
+    expect(out.deprecated).toBe(true)
+    expect(out.deprecatedMessage).toBe('use @scope/new-pkg instead')
+    expect(out.replacement).toBe('@scope/new-pkg')
+  })
+
+  it('deprecated message without a parseable replacement → replacement null', async () => {
+    const e = mkEntry('dep2-pkg', { verification: termFail() })
+    const pk = mkPk({
+      '1.0.0': { main: 'i.js', deprecated: 'this version is broken, do not use' },
+      '2.0.0': { main: 'i.js' },
+    })
+    const res = await applyVerifyFailRules([e], [], mkDeps(pk))
+    expect(res.plugins[0]!.replacement).toBeNull()
   })
 
   it('packument fetch failure defers the entry to next run', async () => {

@@ -159,7 +159,10 @@ async function buildRolledBack(
     // the verify queue only measures the CANDIDATE slot — with no
     // pendingUpdate the entry itself is the candidate, so 'unverified'
     // re-enters planTargets and the old version earns fresh install/load
-    // evidence instead of inheriting the failed version's verdict
+    // evidence instead of inheriting the failed version's verdict. Red
+    // flags do NOT downgrade this to 'skipped' — the honest-label rule
+    // reserves 'skipped' for no-payload slots; flagged payloads are
+    // measured like any other and flags ride the review surface.
     verification: { status: 'unverified' },
     failedVerifyVersions: [...(e.failedVerifyVersions ?? []), e.latestVersion!].slice(-32),
     // pendingUpdate deliberately untouched: a live hold on a DIFFERENT
