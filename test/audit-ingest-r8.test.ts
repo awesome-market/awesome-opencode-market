@@ -52,14 +52,14 @@ const pkFor = (name: string, evidence: boolean) => ({
       dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-AAA=' },
       // evidence gate reads LATEST-version metadata: keyword OR readme-install
       // for the opencode-specific signal, plus an entry/readme artifact
-      ...(evidence ? { keywords: ['opencode'], main: 'index.js' } : {}),
+      ...(evidence ? { keywords: ['opencode-plugin'], main: 'index.js' } : {}),
     },
   },
   time: {},
 })
 const searchHit = (name: string) => ({
   package: { name, version: '1.0.0', description: 'd',
-    keywords: ['opencode'], links: { repository: `https://github.com/o/${name}` }, date: 't' },
+    keywords: ['opencode-plugin'], links: { repository: `https://github.com/o/${name}` }, date: 't' },
 })
 
 function mkTgz(): Buffer {

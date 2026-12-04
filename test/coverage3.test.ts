@@ -45,7 +45,7 @@ describe('coverage round 3', () => {
       const url = String(input)
       if (url.includes('registry.npmjs.org') && !url.includes('tgz') && !url.includes('downloads')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
         time: {},
       })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(mkBadTgz()))

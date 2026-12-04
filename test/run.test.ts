@@ -36,9 +36,9 @@ function mkFetch(tgz: Buffer) {
     if (url.includes('/-/v1/search')) {
       return new Response(JSON.stringify({ objects: [
         { package: { name: 'good-pkg', version: '1.0.0', description: 'd',
-          keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
         { package: { name: 'kw-only', version: '1.0.0', description: '',
-          keywords: ['opencode'], links: {}, date: 't' } },
+          keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] }))
     }
     if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
@@ -46,14 +46,14 @@ function mkFetch(tgz: Buffer) {
       return new Response(JSON.stringify({
         'dist-tags': { latest: '1.0.0' },
         versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT',
-          dist: { tarball: 'https://x/t.tgz' }, keywords: ['opencode'], main: 'index.js' } },
+          dist: { tarball: 'https://x/t.tgz' }, keywords: ['opencode-plugin'], main: 'index.js' } },
         time: { '1.0.0': 't' },
       }))
     }
     if (url.includes('registry.npmjs.org') && url.includes('kw-only')) {
       return new Response(JSON.stringify({
         'dist-tags': { latest: '1.0.0' },
-        versions: { '1.0.0': { keywords: ['opencode'], dist: {} } },
+        versions: { '1.0.0': { keywords: ['opencode-plugin'], dist: {} } },
         time: {},
       }))
     }
@@ -210,14 +210,14 @@ describe('github-kind hardening', () => {
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
           { package: { name: 'good-pkg', version: ver, description: 'd',
-            keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } }] }))
+            keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } }] }))
       }
       if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
       if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
         return new Response(JSON.stringify({
           'dist-tags': { latest: ver },
           versions: { [ver]: { repository: 'https://github.com/o/good', license: 'MIT',
-            dist: { tarball: `https://x/t-${ver}.tgz` }, keywords: ['opencode'], main: 'index.js' } },
+            dist: { tarball: `https://x/t-${ver}.tgz` }, keywords: ['opencode-plugin'], main: 'index.js' } },
           time: { [ver]: 't' },
         }))
       }
@@ -282,7 +282,7 @@ describe('kept-entry re-gate — discovery window is smaller than the catalog', 
         const objects = [
           // a clean entry that stays discovered both phases — without it
           // the tombstoned index is empty and the publish gate refuses
-          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
           ...(state.searchHit ? [{ package: { name: 'dsh-meter', version: '1.0.0', description: 'DeepSeek Harness plugin', keywords: ['dsh-plugin', 'opencode'], links: {}, date: 't' } }] : []),
         ]
         return new Response(JSON.stringify({ objects }))
@@ -291,7 +291,7 @@ describe('kept-entry re-gate — discovery window is smaller than the catalog', 
       if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
         return new Response(JSON.stringify({
           'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' } } },
+          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' } } },
           time: { '1.0.0': 't' },
         }))
       }
@@ -405,7 +405,7 @@ describe('kept-entry re-gate — discovery window is smaller than the catalog', 
       const url = String(input)
       if (url.includes('/-/v1/search')) {
         const objects = [
-          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
           ...(hits ? [{ package: { name: 'dsh-meter', version: '1.0.0', description: 'DeepSeek Harness plugin', keywords: ['dsh-plugin', 'opencode'], links: {}, date: 't' } }] : []),
         ]
         return new Response(JSON.stringify({ objects }))
@@ -421,7 +421,7 @@ describe('kept-entry re-gate — discovery window is smaller than the catalog', 
       if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
         return new Response(JSON.stringify({
           'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' } } },
+          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' } } },
           time: { '1.0.0': 't' },
         }))
       }

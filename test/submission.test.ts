@@ -238,7 +238,7 @@ describe('run: JSONL seed declared metadata', () => {
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/seed-pkg')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' }, repository: 'https://github.com/o/s' } },
+        versions: { '1': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' }, repository: 'https://github.com/o/s' } },
         time: {},
       })
       if (url.includes('x/t.tgz')) return mkRes({}, 404)
@@ -309,7 +309,7 @@ describe('run: JSONL seed declared metadata', () => {
       if (url.includes('registry.npmjs.org/dead-pkg')) throw new Error('dead seed must never be fetched')
       if (url.includes('registry.npmjs.org/live-pkg')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+        versions: { '1': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
         time: {},
       })
       if (url.includes('x/t.tgz')) return mkRes({}, 404)
@@ -335,7 +335,7 @@ describe('run: JSONL seed declared metadata', () => {
       if (url.includes('registry.npmjs.org/gone-pkg')) return mkRes({}, 404)
       if (url.includes('registry.npmjs.org/live-pkg')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
+        versions: { '1': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } },
         time: {},
       })
       if (url.includes('x/t.tgz')) return mkRes({}, 404)

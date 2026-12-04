@@ -56,7 +56,7 @@ const mkFetch = (cfg: StubCfg) => (async (input: RequestInfo | URL) => {
   const url = String(input)
   if (url.includes('/-/v1/search')) {
     return new Response(JSON.stringify({ objects: (cfg.search ?? []).map(p => ({
-      package: { name: p.name, version: p.version ?? '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' },
+      package: { name: p.name, version: p.version ?? '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' },
     })) }))
   }
   if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: cfg.ghSearch ?? [] }))
@@ -174,8 +174,8 @@ describe('C: pendingUpdate.compat — the held version\'s engines/peer', () => {
         packument: () => ({
           'dist-tags': { latest: '2.0.0' },
           versions: {
-            '1.0.0': { keywords: ['opencode'], main: 'i.js', engines: { node: '>=18' }, dist: { tarball: 'https://x/1.tgz' } },
-            '2.0.0': { keywords: ['opencode'], main: 'i.js', engines: { node: '>=20' }, dist: { tarball: 'https://x/2.tgz' } },
+            '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', engines: { node: '>=18' }, dist: { tarball: 'https://x/1.tgz' } },
+            '2.0.0': { keywords: ['opencode-plugin'], main: 'i.js', engines: { node: '>=20' }, dist: { tarball: 'https://x/2.tgz' } },
           },
           time: { created: '2020-01-01', '1.0.0': 't', '2.0.0': 't2' },
         }),

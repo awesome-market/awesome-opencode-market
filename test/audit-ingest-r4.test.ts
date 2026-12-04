@@ -55,7 +55,7 @@ function mkTgz(): Buffer {
 
 const packument = (name: string, extra: Record<string, unknown> = {}) => JSON.stringify({
   'dist-tags': { latest: '1.0.0' },
-  versions: { '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-old' }, ...extra } },
+  versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-old' }, ...extra } },
   time: { '1.0.0': 't' },
 })
 
@@ -66,7 +66,7 @@ const baseFetch = (tgz: Buffer, route?: (url: string) => Response | null) =>
     if (hit) return hit
     if (url.includes('/-/v1/search')) {
       return mkRes({ objects: [
-        { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+        { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] })
     }
     if (url.includes('api.github.com/search')) return mkRes({ items: [] })
@@ -162,15 +162,15 @@ describe('rescan rebuilds keep persistent sec:/sec-delta: redFlags', () => {
     const f = baseFetch(tgz, url => {
       if (url.includes('/-/v1/search')) {
         return mkRes({ objects: [
-          { package: { name: 'held-pkg', version: '2.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+          { package: { name: 'held-pkg', version: '2.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
         ] })
       }
       if (url.includes('registry.npmjs.org/held-pkg')) {
         return new Response(JSON.stringify({
           'dist-tags': { latest: '2.0.0' },
           versions: {
-            '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-old' } },
-            '2.0.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-pu' } },
+            '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-old' } },
+            '2.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-pu' } },
           },
           time: { '1.0.0': 't', '2.0.0': 't2' },
         }))

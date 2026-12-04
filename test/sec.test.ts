@@ -210,7 +210,7 @@ describe('run gone-check (F-2)', () => {
     const url = String(input)
     if (url.includes('/-/v1/search'))
       return new Response(JSON.stringify({ objects: alive.map(e => (
-        { package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } }
+        { package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }
       )) }))
     if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
     if (url.includes('registry.npmjs.org'))

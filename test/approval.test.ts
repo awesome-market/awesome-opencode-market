@@ -151,7 +151,7 @@ describe('applyMatureVerdicts — pending entries', () => {
   })
   it('red-flag entry: source:ai pass intercepted; source:human pass releases', () => {
     const flags = { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['lifecycle-script:x.js'] }
-    const idx = mkIndex([mkEntry('p', { approval: 'pending', capabilities: flags, verification: { status: 'skipped', level: 'install' } })])
+    const idx = mkIndex([mkEntry('p', { approval: 'pending', contains: ['plugin'], capabilities: flags, verification: { status: 'skipped', level: 'install' } })])
     const ai = apply(idx, [mkVerdict('p', '1.0.0', 'pass', BEFORE, 'ai')])
     expect(ai.index.plugins[0]!.approval).toBe('pending')
     const human = apply(idx, [mkVerdict('p', '1.0.0', 'pass', BEFORE, 'human')])
@@ -391,7 +391,7 @@ function mkFetchFor(latest: string, tgz: Buffer, names: string[] = ['mypkg'], op
     const url = String(input)
     if (url.includes('/-/v1/search')) {
       return new Response(JSON.stringify({ objects: names.map(name => (
-        { package: { name, version: latest, description: 'd', keywords: ['opencode'], links: {}, date: 't' } }
+        { package: { name, version: latest, description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }
       )) }))
     }
     if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
@@ -404,7 +404,7 @@ function mkFetchFor(latest: string, tgz: Buffer, names: string[] = ['mypkg'], op
     if (pkgM && names.includes(decodeURIComponent(pkgM[1]!))) {
       return new Response(JSON.stringify({
         'dist-tags': { latest },
-        versions: { [latest]: { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...(opts.repoUrl ? { repository: { url: opts.repoUrl } } : {}) } },
+        versions: { [latest]: { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...(opts.repoUrl ? { repository: { url: opts.repoUrl } } : {}) } },
         time: { created: '2020-01-01', [latest]: 't2' },
       }))
     }

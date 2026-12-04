@@ -53,11 +53,11 @@ describe('audit#1: refreshMeta follows a repointed packument repository', () => 
     const seen: string[] = []
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input); seen.push(url)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'repoint-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'repoint-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/repoint-pkg'))
         return mkRes({ 'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', repository: 'https://github.com/o/new',
+          versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', repository: 'https://github.com/o/new',
             dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-x' } } },
           time: {} })
       if (url.includes('api.github.com/repos/o/new')) return mkRes({ id: 99, stargazers_count: 5 })
@@ -86,11 +86,11 @@ describe('audit#1: refreshMeta follows a repointed packument repository', () => 
     const seen: string[] = []
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input); seen.push(url)
-      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'keep-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+      if (url.includes('/-/v1/search')) return mkRes({ objects: [{ package: { name: 'keep-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/keep-pkg'))
         return mkRes({ 'dist-tags': { latest: '1.0.0' },
-          versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', repository: '../not-a-repo',
+          versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', repository: '../not-a-repo',
             dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-x' } } },
           time: {} })
       if (url.includes('api.github.com/repos/o/keep')) return mkRes({ id: 7, stargazers_count: 3 })

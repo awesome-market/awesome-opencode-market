@@ -100,11 +100,11 @@ describe('branches round 2', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'evil-pkg', version: '1', description: '', keywords: ['opencode'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
+        { package: { name: 'evil-pkg', version: '1', description: '', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/evil-pkg')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
+        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(tgz))
       if (url.includes('/git/trees/')) return mkRes({ tree: [{ path: 'SKILL.md' }] }) // hasSkill via single tree call
       if (url.includes('api.github.com/repos/')) return mkRes({ stargazers_count: 1, archived: false, pushed_at: 't', default_branch: 'main' })
@@ -129,11 +129,11 @@ describe('branches round 2', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'repo-skill', version: '1', description: '', keywords: ['opencode'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
+        { package: { name: 'repo-skill', version: '1', description: '', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/repo-skill')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
+        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/t.tgz' } } }, time: {} })
       if (url.includes('x/t.tgz')) return new Response(new Uint8Array(tgz))
       // the repo ships a SKILL.md, but the published tarball does NOT —
       // installSkill extracts tarball bytes, so claiming 'skill' here sells

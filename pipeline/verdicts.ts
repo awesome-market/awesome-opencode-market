@@ -264,6 +264,19 @@ export function slotVerdict(
  *  rather than letting anything through (fail-closed). */
 const RELEASABLE = new Set(['verified', 'skipped'])
 
+/** Displayed-slot release gate (SEO-SQUAT-FILTER §6): 'skipped' on an npm
+ *  entry with contains=[] is not "ran and passed" — verify saw no
+ *  installable payload and declined to run, so the skip certifies nothing.
+ *  Approval then requires a REAL measurement ('verified') or a skipped
+ *  slot that at least carries an installable part (flag-short-circuit
+ *  skips stay releasable — the flag-review gates above govern those).
+ *  github-kind unaffected: no install concept, 'skipped' is legitimate.
+ *  contains absent = "not computed" → fail-closed, same as empty. */
+const releasableFor = (e: PluginEntry): boolean =>
+  RELEASABLE.has(e.verification.status)
+  && !(e.verification.status === 'skipped' && e.source.kind === 'npm'
+    && (e.contains?.length ?? 0) === 0)
+
 /** Grandfathered release (ops policy): a pass on a package that has been
  *  publicly live ≥ GRANDFATHER_AGE and carries ≥ GRANDFATHER_STARS releases
  *  WITHOUT waiting for the digest-announcement window. The objection window
@@ -500,7 +513,7 @@ export function applyMatureVerdicts(
             && !(v.source === 'ai' && !humanPassCovers(latestHuman, e.name, e.latestVersion, latestTomb)
               && ((e.capabilities.redFlags.length > 0 && !v.flagsReviewed) || e.capabilities.scannedAt === null))
             && shaOk(v, shaAnchor(e))
-            && RELEASABLE.has(e.verification.status)) {
+            && releasableFor(e)) {
             e = { ...e, approval: 'approved', approvalReason: undefined }
             releases.push(`${e.name}@${e.latestVersion ?? 'null'}`)
           }

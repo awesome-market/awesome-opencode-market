@@ -135,7 +135,7 @@ describe('run.ts remaining branches', () => {
   const baseFetch = (async (input: RequestInfo | URL) => {
     const url = String(input)
     if (url.includes('/-/v1/search'))
-      return mkRes({ objects: alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } })) })
+      return mkRes({ objects: alive.map(e => ({ package: { name: e.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } })) })
     if (url.includes('api.github.com/search')) return mkRes({ items: [] })
     if (url.includes('api.npmjs.org/downloads')) return mkRes({ downloads: 1 })
     return mkRes('{}', 404)
@@ -182,7 +182,7 @@ describe('backfill + refreshMeta remaining branches', () => {
     const f = (async (input: RequestInfo | URL) => {
       const u = String(input)
       if (u.includes('/-/v1/search'))
-        return mkRes({ objects: alive2().map(x => ({ package: { name: x.name, version: '1.0.0', description: 'd', keywords: ['opencode'], links: {}, date: 't' } })) })
+        return mkRes({ objects: alive2().map(x => ({ package: { name: x.name, version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } })) })
       if (u.includes('api.github.com/search')) return mkRes({ items: [] })
       if (u.includes('registry.npmjs.org')) return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { deprecated: 'use other-pkg instead' } }, time: {} })
       if (u.includes('api.github.com/repos')) return mkRes({ id: 88, stargazers_count: 2 })

@@ -106,8 +106,8 @@ describe('repo back-match + metrics-history write', () => {
     const f = asFetch(async (i) => {
       const url = String(i)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'orphan', version: '1', description: '', keywords: ['opencode'], links: {}, date: 't' } },
-        { package: { name: 'lone', version: '1', description: '', keywords: ['opencode'], links: {}, date: 't' } },
+        { package: { name: 'orphan', version: '1', description: '', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+        { package: { name: 'lone', version: '1', description: '', keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       return mkRes({}, 404)

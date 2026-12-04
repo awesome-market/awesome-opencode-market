@@ -98,7 +98,7 @@ describe('run: held-entry pin path clears stale display-slot findings', () => {
       if (url.includes('/-/v1/search')) {
         return new Response(JSON.stringify({ objects: [
           { package: { name: 'good-pkg', version: ver, description: 'd',
-            keywords: ['opencode'], links: { repository: 'https://github.com/o/good' }, date: 't' } }] }))
+            keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } }] }))
       }
       if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
       if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
@@ -106,11 +106,11 @@ describe('run: held-entry pin path clears stale display-slot findings', () => {
           'dist-tags': { latest: ver },
           versions: {
             '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT',
-              dist: { tarball: 'https://x/t-1.tgz' }, keywords: ['opencode'], main: 'index.js' },
+              dist: { tarball: 'https://x/t-1.tgz' }, keywords: ['opencode-plugin'], main: 'index.js' },
             '2.0.0': { repository: 'https://github.com/o/good', license: 'MIT',
-              dist: { tarball: 'https://x/t-2.tgz' }, keywords: ['opencode'], main: 'index.js' },
+              dist: { tarball: 'https://x/t-2.tgz' }, keywords: ['opencode-plugin'], main: 'index.js' },
             '3.0.0': { repository: 'https://github.com/o/good', license: 'MIT',
-              dist: { tarball: 'https://x/t-3.tgz' }, keywords: ['opencode'], main: 'index.js' },
+              dist: { tarball: 'https://x/t-3.tgz' }, keywords: ['opencode-plugin'], main: 'index.js' },
           },
           time: {},
         }))

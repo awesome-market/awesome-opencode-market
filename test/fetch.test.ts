@@ -9,7 +9,7 @@ describe('fetch/npm', () => {
     'dist-tags': { latest: '2.0.0' },
     versions: { '2.0.0': {
       repository: { url: 'git+https://github.com/o/r.git' }, license: 'MIT',
-      dist: { tarball: 'https://r/t.tgz' }, keywords: ['opencode'], main: 'dist/i.js',
+      dist: { tarball: 'https://r/t.tgz' }, keywords: ['opencode-plugin'], main: 'dist/i.js',
     } },
     time: { '2.0.0': '2026-01-01' },
   }

@@ -24,7 +24,7 @@ describe('branch coverage round 4', () => {
     const f = (async (u: RequestInfo | URL) => {
       const s = String(u)
       if (s.includes('registry.npmjs.org')) return mkRes({
-        'dist-tags': { latest: '1' }, versions: { '1': { keywords: ['opencode'], main: 'i.js' } }, time: {} })
+        'dist-tags': { latest: '1' }, versions: { '1': { keywords: ['opencode-plugin'], main: 'i.js' } }, time: {} })
       return mkRes({}, 404)
     }) as typeof fetch
     const r = await reviewPackage('p', { fetchFn: f })

@@ -14,7 +14,7 @@ describe('review', () => {
       const url = String(input)
       if (url.includes('registry.npmjs.org') && !url.includes('tgz')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/p', keywords: ['opencode'], main: 'i.js', license: 'MIT',
+        versions: { '1': { repository: 'https://github.com/o/p', keywords: ['opencode-plugin'], main: 'i.js', license: 'MIT',
           dist: { tarball: 'https://x/t.tgz' } } },
         time: {},
       })
@@ -65,7 +65,7 @@ describe('review', () => {
       const url = String(input)
       if (url.includes('registry.npmjs.org') && !url.includes('tgz')) return mkRes({
         'dist-tags': { latest: '2.3.0' },
-        versions: { '2.3.0': { keywords: ['opencode'], main: 'i.js',
+        versions: { '2.3.0': { keywords: ['opencode-plugin'], main: 'i.js',
           dist: { tarball: 'https://x/t.tgz', integrity: 'sha512-AAA=' } } },
         time: {},
       })
@@ -101,7 +101,7 @@ describe('npm↔repo same-origin precheck (mirrors ingest sec:repo-*)', () => {
       const url = String(input)
       if (url.includes('registry.npmjs.org') && !url.includes('tgz')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { keywords: ['opencode'], main: 'i.js', repository: o.repo, dist: { tarball: 'https://x/t.tgz' } } },
+        versions: { '1': { keywords: ['opencode-plugin'], main: 'i.js', repository: o.repo, dist: { tarball: 'https://x/t.tgz' } } },
         time: {},
       })
       if (url.includes('x/t.tgz')) return mkRes({}, 500) // scan outcome is irrelevant to the sec:repo-* flags under test

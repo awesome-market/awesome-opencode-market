@@ -45,7 +45,7 @@ function mkTgz(): Buffer {
 
 const packument = (name: string, extra: Record<string, unknown> = {}) => JSON.stringify({
   'dist-tags': { latest: '1.0.0' },
-  versions: { '1.0.0': { keywords: ['opencode'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...extra } },
+  versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' }, ...extra } },
   time: { '1.0.0': 't' },
 })
 
@@ -57,7 +57,7 @@ const baseFetch = (tgz: Buffer, route?: (url: string) => Response | null) =>
     if (hit) return hit
     if (url.includes('/-/v1/search')) {
       return mkRes({ objects: [
-        { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+        { package: { name: 'good-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] })
     }
     if (url.includes('api.github.com/search')) return mkRes({ items: [] })
@@ -270,7 +270,7 @@ describe('F-5/F-6 submission wiring', () => {
       }
       if (url.includes('/-/v1/search')) {
         return mkRes({ objects: [
-          { package: { name: 'evil-pkg', version: '1.0.0', keywords: ['opencode'], links: { repository: 'https://github.com/o/e' }, date: 't' } },
+          { package: { name: 'evil-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/e' }, date: 't' } },
         ] })
       }
       if (url.includes('api.github.com/repos/')) return mkRes({ stargazers_count: 1, default_branch: 'main' })
@@ -292,7 +292,7 @@ describe('F-5/F-6 submission wiring', () => {
     const f = baseFetch(tgz, url => {
       if (url.includes('/-/v1/search')) {
         return mkRes({ objects: [
-          { package: { name: 'stale-pkg', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } },
+          { package: { name: 'stale-pkg', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } },
         ] })
       }
       if (url.includes('registry.npmjs.org/stale-pkg')) { staleCalls++; return mkRes({}, 500) }

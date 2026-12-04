@@ -811,3 +811,59 @@ describe('trusted-upgrade fast path: mechanical gates + no objection → release
     })
   })
 })
+
+// ————— SEO-SQUAT-FILTER §6 (P2): npm skipped+empty-payload cannot approve —————
+describe('P2: displayed-slot release requires a real measurement on empty npm payloads', () => {
+  const pending = (over: Partial<PluginEntry> = {}) =>
+    mkEntry('p', { approval: 'pending', ...over })
+  const maturePass = () => mkVerdict('p', '1.0.0', 'pass', BEFORE)
+
+  it('npm pending + skipped + contains=[] → stays pending (skip certifies nothing)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
+  })
+  it('npm pending + skipped + contains absent → stays pending (fail-closed)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+  })
+  it('npm pending + skipped + contains non-empty → approves (flag-skip stays releasable)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: ['plugin'], verification: { status: 'skipped' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('npm pending + verified + contains=[] → approves (verified IS the measurement)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'verified' },
+    })]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('github pending + skipped + contains=[] → approves (no install concept)', () => {
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [],
+      source: { kind: 'github', id: 'o/r', repo: 'o/r', version: 'sha' },
+      latestVersion: null,
+      verification: { status: 'skipped' },
+    })]), [mkVerdict('p', null, 'pass', BEFORE)], digestStateOf(DIGEST, [mkVerdict('p', null, 'pass', BEFORE)]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+  })
+  it('legacy npm + skipped + contains=[] → stays legacy (displayed gate is uniform)', () => {
+    const leg = mkEntry('p', {
+      approval: 'legacy', contains: [], verification: { status: 'skipped' },
+    })
+    const r = applyMatureVerdicts(mkIndex([leg]), [maturePass()], digestStateOf(DIGEST, [maturePass()]))
+    expect(r.index.plugins[0]!.approval).toBe('legacy')
+  })
+  it('human pass does not exempt the empty-payload block (no installable = not a plugin)', () => {
+    const hp = mkVerdict('p', '1.0.0', 'pass', BEFORE, 'human')
+    const r = applyMatureVerdicts(mkIndex([pending({
+      contains: [], verification: { status: 'skipped' },
+    })]), [hp], digestStateOf(DIGEST, [hp]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+  })
+})

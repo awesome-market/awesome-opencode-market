@@ -61,10 +61,10 @@ function mkTgz(files: Record<string, string>): Buffer {
 const ADMIT = (seedRepo: string) => (async (input: RequestInfo | URL) => {
   const url = String(input)
   if (url.includes('/-/v1/search'))
-    return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+    return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
   if (url.includes('api.github.com/search')) return mkRes({ items: [] })
   if (url.includes('registry.npmjs.org/filler'))
-    return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
+    return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
   if (url === 'https://x/f.tgz') return new Response(new Uint8Array(mkTgz({ 'package.json': '{"name":"filler"}' })))
   if (url.includes(`/repos/${seedRepo}`) && !url.includes('/git/trees/'))
     return mkRes({}, 500)                                                     // identity probe fails
@@ -111,10 +111,10 @@ describe('ghWorker meta-backfill failure — no admission on fabricated identity
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search'))
-        return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode'], links: {}, date: 't' } }] })
+        return mkRes({ objects: [{ package: { name: 'filler', version: '1.0.0', keywords: ['opencode-plugin'], links: {}, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/filler'))
-        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
+        return mkRes({ 'dist-tags': { latest: '1.0.0' }, versions: { '1.0.0': { keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/f.tgz' } } }, time: {} })
       if (url === 'https://x/f.tgz') return new Response(new Uint8Array(mkTgz({ 'package.json': '{"name":"filler"}' })))
       if (url.includes('api.npmjs.org/downloads')) return mkRes({ downloads: 1 })
       return mkRes({}, 404)                                        // meta AND tree both 404

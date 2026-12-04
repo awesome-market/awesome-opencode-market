@@ -82,14 +82,14 @@ describe('branch coverage', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'gone', version: '1', description: '', keywords: ['opencode'], links: {}, date: 't' } },
-        { package: { name: 'evid', version: '1', description: '', keywords: ['opencode'], links: { repository: 'https://github.com/o/e' }, date: 't' } },
+        { package: { name: 'gone', version: '1', description: '', keywords: ['opencode-plugin'], links: {}, date: 't' } },
+        { package: { name: 'evid', version: '1', description: '', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/e' }, date: 't' } },
       ] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('gone')) return mkRes({}, 404)
       if (url.includes('registry.npmjs.org/evid')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/bad.tgz' } } },
+        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/bad.tgz' } } },
         time: {},
       })
       if (url.includes('x/bad.tgz')) return mkRes({}, 500)
@@ -116,11 +116,11 @@ describe('branch coverage', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'evid', version: '1', description: '', keywords: ['opencode'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
+        { package: { name: 'evid', version: '1', description: '', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/e' }, date: 't' } }] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [] })
       if (url.includes('registry.npmjs.org/evid')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode'], main: 'i.js', dist: {} } }, time: {} })
+        versions: { '1': { repository: 'https://github.com/o/e', keywords: ['opencode-plugin'], main: 'i.js', dist: {} } }, time: {} })
       if (url.includes('api.github.com/repos/')) return mkRes({ stargazers_count: 1, archived: false, pushed_at: 't' })
       if (url.includes('api.npmjs.org')) return mkRes({ downloads: 1 })
       return mkRes({}, 404)
@@ -137,14 +137,14 @@ describe('branch coverage', () => {
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [
-        { package: { name: 'keeper', version: '1', description: '', keywords: ['opencode'], links: {}, date: 't' } },
+        { package: { name: 'keeper', version: '1', description: '', keywords: ['opencode-plugin'], links: {}, date: 't' } },
       ] })
       if (url.includes('api.github.com/search')) return mkRes({ items: [
         { full_name: 'a/archived', html_url: 'https://github.com/a/archived', description: 'opencode plugin', stargazers_count: 5, archived: true, fork: false, pushed_at: 't' },
       ] })
       if (url.includes('registry.npmjs.org/keeper')) return mkRes({
         'dist-tags': { latest: '1' },
-        versions: { '1': { repository: 'https://github.com/o/k', keywords: ['opencode'], main: 'i.js', dist: { tarball: 'https://x/k.tgz' } } },
+        versions: { '1': { repository: 'https://github.com/o/k', keywords: ['opencode-plugin'], main: 'i.js', dist: { tarball: 'https://x/k.tgz' } } },
         time: {},
       })
       if (url.includes('x/k.tgz')) {
