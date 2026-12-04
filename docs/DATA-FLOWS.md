@@ -428,6 +428,19 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
                 人工逃生门：workflow_dispatch `force_publish` → `--force-gate`
                 绕过拒发——大规模合理下架/上游改名潮时不再只能靠改代码解锁，
                 stderr 记录 override）
+  → verify-fail-rule 后处理（fail-rule.ts，合并后/写盘前）：
+     终态装测失败（全级别，retries≥3，排除 harness/egress 伪失败，
+     且 verifiedAt ≥ VERIFY_FAIL_SINCE 增量闸——存量失败不追溯）——
+     pending 候选 → 直接拒入库：filtered 墓碑 + verifyFailedVersion 钉死
+       死版本，worker 同版本不再重收（新版本照常入）；seed 行盖
+       'verify-failed' 拒绝码（submission-status 有作者可读文案）
+     approved/legacy 展示槽 → 回退：latestVersion 倒序取 packument 中
+       最近的"可装"旧版（tarball 可扫且 contains 非空），版本级字段
+       （capabilities/contains/features/compat/integrity/publishedAt）
+       按该版自身 tarball+manifest 重建，verification 重置 unverified
+       重新排队实测；死版本记入 failedVerifyVersions（hold 抑制+
+       回退排除）；无更旧版本 → 下架 pending（fail-closed 不供装）
+     github-kind 无版本可回退 → 直接下架 pending
   → index.json → publish job 写 catalog
      （worktree 上 fetch→reset→remerge(ours vs remote)→release.ts 追赶应用
        →commit→push，4 次重试；
@@ -469,6 +482,7 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
   ruleset 相同恢复 remote caps 时 findings/redFlags **取并集**——本轮
   worker 新计算的信号（证据回退标记者）不能被 remote 槽整体覆盖；
 - approval 层：`e.approval ?? prev?.approval ?? 'pending'`（worker 手术优先；github-kind/复用条目靠 prev）
+- failedVerifyVersions 层：`e.failedVerifyVersions ?? prev?.failedVerifyVersions`——verify-fail-rule 的死版本黑名单，worker 从不设置，纯 prev 承载（post-pass 在 merge 后追加）
 - pendingUpdate 层：同版本→保留 remote 侧 verification 槽（verify-merge 可能刚写过）；remote 持有的我们没见过的版本→保留 hold（除非我们刚放行同版）；**合并结果为 pending → pu 一律丢弃**（pending 条目的候选就是 latestVersion，残存 hold 只会是更旧版本——刹车遗留的 pending+pu 曾把真实候选永久遮蔽，R-9）
 - trustFlags（sec:name-reused/repo-recreated/version-rollback/maintainer-changed/sec-delta:*）：身份级 flag→展示槽；`sec-delta:*`→候选槽（pendingUpdate.capabilities 或自身）。强规则（lifecycle-script/prepare-script）→redFlags，其余新规则→findings
 - category 白名单：buildIndex/remerge 双边过 `catId→CAT_NAMES` 过滤——

@@ -52,6 +52,7 @@ export const REJECT_REASONS: Record<string, string> = {
   'no-opencode-evidence': '仓库缺少 opencode 专属信号（`.opencode/` 目录、`opencode.json` 或 `opencode-*` topic）。补齐后回复本 issue 重新审查。',
   'invalid-repo': '仓库地址格式不正确——需要 `owner/repo` 形式（如 `alice/my-plugin`）。修正后回复本 issue 重新审查。',
   'run-error': '目录构建处理该投稿时出错（流水线异常，非包本身问题）——下一轮目录构建会自动重试，无需操作；若多轮后仍停留在此状态请联系 maintainer。',
+  'verify-failed': '目录在受控环境实测安装/加载该版本失败（verify 终态判定，重试预算已用完）——此版本不予收录。修复后发布新版本号即可重新进入审查；同版本号重新发布不会自动重审。',
 }
 
 /** One-line bounded reason for the status comment — reviewer text rendered

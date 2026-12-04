@@ -175,6 +175,14 @@ export const PluginEntry = z.looseObject({
   approval: Approval.default('legacy'),
   approvalReason: z.string().optional(),
   pendingUpdate: PendingUpdate.optional(),
+  /** npm versions that terminally failed install/load verification while
+   *  DISPLAYED (VERIFY-FAIL-RULE). Doubles as (a) the walk exclusion list —
+   *  a rollback candidate is never a known-dead version — and (b) the
+   *  hold-suppression list — run.ts must not open a pendingUpdate on a
+   *  condemned upstream version: the hold would make the condemned bytes the
+   *  verify/review candidate while the rolled-back display slot (the real
+   *  candidate under re-measurement) starves unverified forever. */
+  failedVerifyVersions: z.array(z.string()).optional(),
 })
 export type PluginEntry = z.infer<typeof PluginEntry>
 
@@ -193,6 +201,12 @@ export const RemovedEntry = z.looseObject({
    *  NEWER createdAt is a re-registration under a recycled identity (the
    *  tombstone-side mirror of trustFlags' createdAt>firstSeenAt check) */
   createdAt: z.string().nullable().optional(),
+  /** npm version that terminally failed install/load verification — set only
+   *  on verify-reject tombstones ('filtered' reason). run.ts skips readmitting
+   *  the package while dist-tags.latest still equals it: same version = same
+   *  dead bytes, re-admission would only re-burn the verify budget. A newer
+   *  upstream version re-enters normally. */
+  verifyFailedVersion: z.string().optional(),
 })
 export type RemovedEntry = z.infer<typeof RemovedEntry>
 

@@ -217,6 +217,10 @@ export function mergeEntries(
     // the post-verdict old index — fills it otherwise (github-kind rebuilds).
     out.approval = e.approval ?? prev?.approval ?? 'pending'
     out.approvalReason = e.approvalReason ?? prev?.approvalReason
+    // verify-fail blacklist is entry-level state the fresh worker never sets —
+    // carry it like approval so condemned versions stay suppressed across runs
+    // (post-pass appends to it on index.plugins after this merge)
+    out.failedVerifyVersions = e.failedVerifyVersions ?? prev?.failedVerifyVersions
     if (out.approval === 'pending') out.approvalReason ??= 'awaiting-review'
     if (e.pendingUpdate && prev && !prev.pendingUpdate && prev.latestVersion === e.pendingUpdate.version
         && prev.approval !== 'pending') {
