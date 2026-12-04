@@ -236859,7 +236859,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容因超出大小限制提取失败、无任何静态扫描证据，且清单描述仅为关键词拼贴式占位文本，无法准确说明实际功能，故其代码行为无法确认。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：manifest 描述是未经核实건강/抗癌类营销词组（adrenochrome、epigenetics、cancer 等），并非准确的功能说明；且 tarball 提取失败、从未运行静态扫描、仓库超标，无法核对实际代码行为。"
     },
     {
       "name": "opencode-zft",
@@ -315740,11 +315740,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T22:11:56.817Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47435737442/job/145400556781",
+        "verifiedAt": "2026-12-04T22:20:12.457Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47437039669/job/145405030257",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-497d761eaf0c.log",
         "integrity": "497d761eaf0cc16be280250b15249ca152c0b83d",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -443718,7 +443718,7 @@
         "peer": "@opencode/plugin@^2.1.1"
       },
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.852 ≥ 0.662，块 content:artifacts/commands/extract.md）；LLM 判 pass：未发现凭证外泄、shell 注入或可疑外联：技能文件与 CLI 子命令均属其声明功能，网络调用仅取 npm 注册表做版本检查、子进程调用均使用数组形 argv 而非 shell 字符串，manifest 与代码一致。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：需先核实 L0.5 注入信号命中的 extract.md 实际内容——若其中仅含示例命令文本而非实际注入，则关注点不成立；否则支持担忧。"
     },
     {
       "name": "opencode-mobile-use",
@@ -453571,12 +453571,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T22:11:56.820Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47435737442/job/145400556781",
+        "verifiedAt": "2026-12-04T22:20:12.463Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47437039669/job/145405030257",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/tickernelz_opencode-mem-1579d74a9179.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install tickernelz/opencode-mem#1579d74a9179822e21c17a964335f0807ac50a1a: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "1579d74a9179822e21c17a964335f0807ac50a1a",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {},
