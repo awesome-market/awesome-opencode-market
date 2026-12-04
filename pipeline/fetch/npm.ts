@@ -32,6 +32,13 @@ export interface Packument {
   /** per-version engines/peerDependencies → `entry.compat` (schema-compat
    *  strings; the site/client render engines · peer on the details page) */
   compatOf: Record<string, VersionCompat>
+  /** per-version publish timestamp (packument `time[v]`) — a verify-rollback
+   *  display rebuild needs the SERVED version's own publishedAt, not latest's */
+  publishedOf: Record<string, string>
+  /** per-version manifest bits — top-level main/exports/deprecated describe
+   *  `latest` only; rebuilding an OLDER display version's contains/features
+   *  needs that version's own entry point + deprecation flag */
+  manifestOf: Record<string, { main: string | null; exports: unknown; deprecated: string | null }>
 }
 
 export interface VersionCompat { engines?: string; peer?: string; [k: string]: unknown }
@@ -203,6 +210,12 @@ export async function fetchPackument(
         Object.entries(doc.versions ?? {})
           .map(([v, x]) => [v, compatStrings(x?.engines, x?.peerDependencies)] as const)
           .filter((x): x is readonly [string, VersionCompat] => !!(x[1].engines || x[1].peer))),
+      publishedOf: Object.fromEntries(
+        Object.entries(doc.time ?? {})
+          .flatMap(([k, v]) => k !== 'created' && k !== 'modified' && typeof v === 'string' ? [[k, v] as const] : [])),
+      manifestOf: Object.fromEntries(
+        Object.entries(doc.versions ?? {})
+          .map(([v, x]) => [v, { main: strOr(x?.main), exports: x?.exports ?? null, deprecated: strOr(x?.deprecated) }] as const)),
     },
     status: 'ok',
   }
