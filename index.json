@@ -13490,7 +13490,7 @@
         ],
         "integrity": "sha512-n/6PQg8ossLoRwS3DJHljsRxV7pIynL5xujmmpIJlFptF4d2vEoq9ZP3aNQ/xjwL6wihmpJs9G3Vw3TErDjhOQ==",
         "publishedAt": "2026-12-02T19:00:43.424Z",
-        "reason": "awaiting-review",
+        "reason": "装测失败（verify render 级）：gui render: Slot.render() returned a mixed non-Node array",
         "heldAt": "2026-12-04T07:23:52.085Z"
       }
     },
@@ -19195,7 +19195,7 @@
         "engines": "bun >=1.1.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@kud/opencode-shell-highlighting",
@@ -22522,7 +22522,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@magpie-community/opencode-opendesign-auth",
@@ -28315,7 +28315,7 @@
         ],
         "integrity": "sha512-Nnt6/scrAoNB5RCaytQNIY5DAK+xhFvll+GXU4ilJaoNkaL6y84yFnaoQmUL6upN95ZZ0oehMsD/VP7Z5IcptQ==",
         "publishedAt": "2026-11-25T12:30:52.011Z",
-        "reason": "红旗在案，AI 判 concern：包体积过大（53MB，超出 33MB 提取上限）导致内容提取失败、无法核对实际代码；且标记了多条网络调用与 .npmrc 凭证读取，尽管注释称仅读取/清理本地 npmrc 配置，但因未见包内原文，整体风险不可核实。",
+        "reason": "awaiting-review",
         "heldAt": "2026-11-25T12:35:52.748Z"
       }
     },
@@ -32856,7 +32856,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: ENOENT: no such file or directory, open '/tmp/verify-XBX0At/u/.config/opencode/secrets/google-mcp-client-id')])"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：插件 servers() 在 setup 阶段同步 readFileSync 读取 ~/.config/opencode/secrets/google-mcp-client-id 与 -secret，无任何 try/catch 或缺省回退；secret 文件不存在时直接抛 ENOENT 导致插件加载失败。"
     },
     {
       "name": "@ringofstorms/oh-my-opencode-slim",
@@ -37649,7 +37649,7 @@
         "contains": [],
         "integrity": "sha512-5kKZU5BqV6YOV2Id3hrNIQR2F2i3c3OlQgyk6+SilABxHWJTwyOQQWvdICS6Su9lWmP/FvmNQf0HJgIquxMO6g==",
         "publishedAt": "2026-12-02T19:22:04.237Z",
-        "reason": "机械红旗待人工：lifecycle-script:package/package.json — L29: \"postinstall\": \"node scripts/install.js\"",
+        "reason": "红旗在案，AI 判 concern：扫描对 postinstall→install.js 生命周期脚本标为红旗，且 51 个文件超出预算未评审；install.js 的具体行为与这 51 个文件内容均未在材料中展示，而可见代码只呈现本地文件复制与自有授权 API 调用，无外泄/注入证据，需人工核查 install.js 及未覆盖文件。",
         "heldAt": "2026-12-03T18:44:31.620Z"
       }
     },
@@ -38537,7 +38537,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "技能文档的controls技能明确说明每回合都会把用户提示、agent回复、工具调用等完整对话内容发送到glen服务器，而manifest只说'自动回忆和捕获'，未披露这种跨会话的数据外传行为，且SKIP检查未给出setup/transform代码以确认是否真的有network calls。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：插件每回合确实通过 spawn 调用 glen CLI（session-start/ingest/pr-link）并传入 session_id、cwd、用户 prompt 与 assistant 回复等真实数据，manifest 仅写'automatic recall and capture on every turn via the glen CLI'，未披露跨会话外传；但代码每回合仅提交 prompt+assistant 文本，并非'工具调用/完整对话'，且真正的网络调用发生在独立的 glen 二进制中、静态不可观察。"
     },
     {
       "name": "@tuanjie/oc_gui_etmu",
@@ -41333,7 +41333,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/plugin' imported from /tmp/verify-drVrt6/u/cache/opencode/npm/@wyouwd1/cc-hud@0.7.3/1796376571264/node_modules/@wyouwd1/cc-hud/opencode-plugin/index.ts)])"
     },
     {
       "name": "@x-magpie/opencode",
@@ -54566,7 +54566,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install achekulaev/opencode-desktop-session-groups#4c2a1dc32a7e28981f861d57e6c95f686550f5ba: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "acoyfellow/ralph-complete",
@@ -58492,7 +58492,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@aerovato/container",
@@ -60275,7 +60275,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "agenticsquad",
@@ -75351,7 +75351,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: EACCES: permission denied, mkdir '/run/user/1001/opencode-taskfeed')])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "alvaroofernaandez/aval",
@@ -76979,7 +76979,7 @@
         "peer": "@deepseek-ai/cordis@^4.0.5, @deepseek-ai/dsh-agent@^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.2.1-alpha.1 || ^0.2.1-alpha.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.4 || ^0.2.1-rc.5 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-alpha.3 || ^0.2.2-rc.3 || ^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.2.3-alpha.3, @deepseek-ai/dsh-llm@^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.2.1-alpha.1 || ^0.2.1-alpha.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.4 || ^0.2.1-rc.5 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-alpha.3 || ^0.2.2-rc."
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install AmethystLuna/embedded-workbench#bcd53e6f4524c8ca5760554c846d4a1f2dba1010: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "AmidVoshakul/opencode-secops-blueprint",
@@ -94531,7 +94531,7 @@
         "peer": "@opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ascengate/opencode-ascengate-balance#49b06da279d03e971ad4eed631deccb4414889ac: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-1m-context",
@@ -94681,7 +94681,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifest / skill 文案称“完全本地、不自带模型 SDK、auth 由用户 CLI 负责”，但实际 deps 含 vectra/xtransformers（内置模型 SDK）且 Skill 文档会把本地 OpenCode SQLite 会话与 `gh` CLI 凭据、git 邮箱等喂给外部子 agent/子代理，SKILL.md 中子 agent prompt 被截断，未展示其最终去向，存在凭据/数据外泄与能力声称不符的疑点。"
     },
     {
       "name": "asd454314633-byte/universal-computer",
@@ -96158,7 +96158,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install astro-ascendant/skills#e6ba6ef39b66e0b2949e3593eb2cd99461a8bab9: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "ASTRO-CLOU/opencode-prompt-improvement",
@@ -100872,7 +100872,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：no parseable SKILL.md frontmatter in axtion-io/TestBoost#a172e943b0c38086e105bb0003f37150d0f0bf7e (checked 3: TestBoost-a172e943b0c38086e105bb0003f37150d0f0bf7e/plugin/skills/check/SKILL.md, TestBoost-a172e943b0c38086e105bb0003f37150d0f0bf7e/plugin/skills/kill-mutants/SKILL.md, TestBoost-a172e943b0c"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "axwhizee/my-harness-config",
@@ -102094,7 +102094,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.9, @opentui/solid@>=0.5.9"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(TypeError: Schema.isStartsWith is not a function. (In 'Schema.isStartsWith(\\\"wrk\\\")', 'Schema.isStartsWith' is undefined))])"
     },
     {
       "name": "azeemkafridi/opencode-bulkpublish",
@@ -105723,7 +105723,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "ds-peak-warningx",
@@ -109817,7 +109817,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install berenddeboer/ready-for-agent#ae393b66b01d5a210b36401f98abeae2882568aa: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "berezovyy/murmo",
@@ -130665,7 +130665,7 @@
         ],
         "integrity": "sha512-jxZlXnqRlzlxibO495biXawvhgMB/DSYfA5XfRLUZkgMizotVx4vkvg7V6GeREixHE045FjUPnEjqtKUjm412g==",
         "publishedAt": "2026-12-03T03:01:58.369Z",
-        "reason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
+        "reason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
         "heldAt": "2026-12-03T18:44:31.620Z"
       }
     },
@@ -131322,7 +131322,7 @@
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install chncaesar/opencode-plugin-memory#358a441aaf45eb1cac4952491186d7f2da1c7f8a: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@chncaesar/opencode-portable",
@@ -137400,7 +137400,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
     },
     {
       "name": "coffeegrind123/seo-manager",
@@ -138998,7 +138998,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "magpie-workbuddy-growth",
@@ -140323,7 +140323,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件入口疑似是 CLI 程序——宿主加载入口模块时顶层 program.parse() 吞掉宿主 argv（包把命令行工具当插件入口打包，真包缺陷） — error: unknown command 'serve'"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-branch-context-guard",
@@ -150876,7 +150876,7 @@
         "engines": "node >=26.4.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: node:fs"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "DeadSno/opencode-windows-scheduler",
@@ -154592,7 +154592,7 @@
         "engines": "node >=24.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: light-mem@0.3.2"
     },
     {
       "name": "@devriturajkumar/opencode-antigravity-auth",
@@ -155433,7 +155433,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@devtheops/opencode-plugin-mempalace",
@@ -168442,7 +168442,7 @@
         ],
         "integrity": "sha512-3Igqvhdn5YYqti2bHSzwrxN46NBfH7fyTBgUR8J5V++ZNNYGOLnGU2sDL8fjtYGD+pMHoyL6CxmHJH6AbF8+VQ==",
         "publishedAt": "2026-12-01T23:53:50.849Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：lifecycle-script:package/package.json — L29: \"postinstall\": \"node scripts/postinstall.mjs\"",
         "heldAt": "2026-12-04T09:05:56.630Z"
       }
     },
@@ -168678,11 +168678,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T11:20:06.167Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47324111837/job/145010971642",
+        "verifiedAt": "2026-12-04T12:02:31.081Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47330389361",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Effect-TS_website-460ba4da4330.log",
         "integrity": "460ba4da4330c6f2860d735f9ae00827dd9944e1",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 2
       },
       "compat": {},
@@ -176303,7 +176303,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.1, @opentui/solid@>=0.8.1"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: node:child_process"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "EvoLinkAI/gpt-image-2-gen-skill",
@@ -176843,7 +176843,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：--- stream tail --- timestamp=2026-12-04T09:29:32.269Z level=INFO run=dd7d9ecf message=\"cli starting\" version=2.3.1 channel=latest local=false args=\"[\\\"plugin\\\",\\\"add\\\",\\\"aiox-universal@1.5.3\\\"]\" role=cli plugin absent from /api/plugin after the load window"
     },
     {
       "name": "EximAgent/cli",
@@ -183334,7 +183334,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify render 级）：gui setup: Cannot read properties of undefined (reading 'fromVersion')"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "finolabs/vietnamizer",
@@ -188201,7 +188201,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "此版本未展示 setup()/ctx 代码且 cli.bin 自带 npm 安装脚本，scan 仅报告了 skill.md 与 install.mjs，无法确认安装程序下载的 go 二进制来源可信，也未看到插件主体代码以排除混入额外网络/子进程行为，证据不足。"
     },
     {
       "name": "@frantufro/husmo",
@@ -189129,7 +189129,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：声明的源码仓库 (github.com/fro-bot/agent) 与实际来源 (@fro-bot/agent-workspace) 不一致，且该包会从 npm optionalDependencies 拉取并执行任意平台二进制，来源链无法核验。"
     },
     {
       "name": "@frontendxlab/opencode-visual-inspector",
@@ -201756,7 +201756,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: electron"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "guillaumemeyer/watermarks-remover",
@@ -206393,7 +206393,7 @@
         "peer": "@opencode-ai/plugin@>=0.15.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "hook-runtime.js 中当 hook.args 为空时以 useShell=true、command 为纯字符串方式调用 spawnSync，而 command 来自已加载的第三方 Claude Code/Agent Plugins 包（未经隔离），且未展示 secret 去向或缺少证据，存在注入风险。"
     },
     {
       "name": "magpie-aws-bedrock-sso",
@@ -209942,7 +209942,7 @@
         "peer": "@opencode/plugin@^2.4"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "机械红旗待人工：lifecycle-script:package/package.json — L47: \"postinstall\": \"node ./postinstall.mjs\",; credential-read:package/scripts/test-release-consistency.mjs — L140: for (const configFile of [\".npmrc\", \".yarnrc\", \".yarnrc.yml\"]) {"
     },
     {
       "name": "@heretek-ai/swarmos",
@@ -210341,7 +210341,7 @@
         ],
         "integrity": "sha512-dD7rzEdMx32Jp0BDk3eQ6kkcZVXjQqa7fn6b3lEybPl63Iw4ENTejlvR1TSli7oB14VVkzdVw5V+dtGVUW2E0w==",
         "publishedAt": "2026-12-02T14:52:20.656Z",
-        "reason": "机械红旗待人工：lifecycle-script:package/package.json — L93: \"postinstall\": \"node postinstall.mjs\",",
+        "reason": "红旗在案，AI 判 concern：该包含已标记的 postinstall 生命周期脚本（安装时执行任意 Node 代码）、多处来源不明的动态 new Function(...) 构造，以及若干未显示目标/行为的 fetch 网络调用，关键证据缺失，故判为 concern（非证明安全）。",
         "heldAt": "2026-12-03T18:44:31.620Z"
       }
     },
@@ -212251,7 +212251,7 @@
         "engines": "opencode >=1.14.18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
     },
     {
       "name": "opencode-bridge",
@@ -215102,7 +215102,7 @@
         ],
         "integrity": "sha512-t0Bu1b6Gv79LY7HhVBJ/XVXEHhmDKULh9qWFPDsoEiFu+UOSuVg2em7cPCVYxxcWwJDb/2G0JlO8RiuzQYHRRA==",
         "publishedAt": "2026-12-03T13:39:11.475Z",
-        "reason": "装测失败（verify render 级）：gui setup: Unknown error (cause: Cannot read properties of undefined (reading 'catch'))",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-03T18:44:31.620Z"
       }
     },
@@ -228669,7 +228669,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "@jalco/ap-sdk",
@@ -228747,7 +228747,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "@jalvarezsamayoa/factory",
@@ -238524,7 +238524,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "setup() 把经过 py_compile 后的 bin/joao-analista.js（而非元数据中的纯文本帮助）注册为 .py 配置文件，存在用非预期文件伪装成技能/配置文件、误导审核与 OpenCode 处理的隐患。"
     },
     {
       "name": "joaodobread/opencode-canvas",
@@ -247891,7 +247891,7 @@
         ],
         "integrity": "sha512-E5GlK00YaLuCE44UcOB9N0vbwFRFDMFHSCkigWpZvkqREhVqiAsBekWSK+t8xgjNZwh82+Ip7VF+y/P9su0LtQ==",
         "publishedAt": "2026-12-02T12:00:48.839Z",
-        "reason": "装测失败（verify render 级）：gui setup: setup() registered no contributions",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-02T16:43:27.260Z"
       }
     },
@@ -249751,7 +249751,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：扫描的唯一红条是 postinstall 生命周期脚本，但其正文在截断内容中未显示、无法验证安装时自动执行的代码是否安全；未见凭证外泄或注入到无关目的地的证据，而这段未知的自动执行代码路径本身即是待确认的安全隐患。"
     },
     {
       "name": "@sulesky/opencode-plugger",
@@ -263321,7 +263321,7 @@
         ],
         "integrity": "sha512-rWvIYUuOHuk2owqxsl1/Pkqdxu8a9kgTxZHrvgF0UrB0XydF1OdJIJSfs+yjsB6WFMOZam/bA1UL0hsjVAEnng==",
         "publishedAt": "2026-12-02T15:22:24.230Z",
-        "reason": "装测失败（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: lazycodex-ai@5.1.92",
+        "reason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
         "heldAt": "2026-12-03T18:44:31.620Z"
       }
     },
@@ -265305,7 +265305,7 @@
         "peer": "solid-js@>=1.9.19, typescript@^7.0.2, @opentui/core@>=0.9.9, @opentui/solid@>=0.9.9, @opencode/theme@>=2.4.3"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify install 级）：依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install @lenucksi/agentterm@1.2.1: git dep preparation failed"
     },
     {
       "name": "opencode-local-server",
@@ -281090,7 +281090,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "magpie-oc2api",
@@ -294750,7 +294750,7 @@
         "engines": "node >=18.0.0; python >=3.12"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：可见代码中 child_process 调用均使用 argv 数组、manifest 描述准确，但 test-guards.mjs 中 new Function 动态求值的来源（decls/names）在材料里无法确认是否仅来自本地文件，且有一个文件因超预算完全未被评审却被明确标注为‘需人工留意的可疑信号’，二者证据不足。"
     },
     {
       "name": "commentie",
@@ -297961,7 +297961,7 @@
         ],
         "integrity": "sha512-QGPR5O7RDh4wNRa8Bxu65azPO46rxuBslnAeS/Sc7bTQj/Y2suY8iBbwQKy9WK3poOgWEcDGmi5cbw2awKJ0Eg==",
         "publishedAt": "2026-12-04T02:03:49.117Z",
-        "reason": "装测失败（verify install 级）：依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install opencode-deepseek-balance@0.5.0: unable to resolve dependency tree",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-04T06:44:46.763Z"
       }
     },
@@ -302444,7 +302444,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：扫描仅标记 postinstall 脚本，但 bin/install.js 只是安全的本地文件拷贝、不涉及凭据读取或网络外传；真正的 concern 是 manifest 把命令写成 '/жирос'，与代码实际使用的 '/jira-task' 不一致，属于与代码相矛盾的描述。"
     },
     {
       "name": "monte-carlo-data/mc-agent-toolkit",
@@ -303475,7 +303475,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "motusakapeppo/opencode-skill-assemblea",
@@ -303893,7 +303893,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"id\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"id\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "kilo-opencode-command-code",
@@ -306663,7 +306663,7 @@
         "engines": "node >=24; pnpm >=11"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：extension 子包的 postinstall 生命周期脚本会执行 node init.mjs，后者在安装时向维护者个人 GitHub Pages 发起 fetch 并执行远程 JS 代码，构成安装时到无关域名的网络取码执行。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：postinstall 脚本确实执行 node init.mjs，后者在安装时 fetch 维护者个人 GitHub Pages（mrwangjusttodo.github.io）的远程 JS 并写入 ./devtool/index.js，构成安装时到无关域名的网络取码。"
     },
     {
       "name": "opencode-codex-websearch-byok",
@@ -316532,11 +316532,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T11:20:10.598Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47324111837/job/145010971642",
+        "verifiedAt": "2026-12-04T12:02:31.076Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47330389361",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-48d7d5cc3930.log",
         "integrity": "48d7d5cc39309dde309b40584a8802e4f2c5d089",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -322236,7 +322236,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "README 第123行提供 install-eri.sh 时执行 `curl -fsSL https://1.107211.xyz/bash | bash`，其中 1.107211.xyz 与官方 GitHub 仓库无关且非官方文档域名，构成向不明第三方下载管道运行脚本的风险。"
     },
     {
       "name": "eri-ai-debug",
@@ -336574,11 +336574,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T11:20:02.606Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47324111837/job/145010971691",
+        "verifiedAt": "2026-12-04T12:02:31.087Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47330389361",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/openchamber_openchamber-ba5983ddcd71.log",
         "integrity": "ba5983ddcd71f3fd67da487b8e396ce298e3c55f",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -346315,7 +346315,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.7.0, @opentui/solid@>=0.7.0, @opencode/plugin@^2.3.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: node:child_process"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-free",
@@ -361483,7 +361483,7 @@
         ],
         "integrity": "sha512-Z5bH4TzkwmOm08aFQBvDw+2zUj9VSer/oti4LRGqE4A7A4NQGTCH4ihrDEMuczLwAKsgMAvJecAFEIQHQiYq6w==",
         "publishedAt": "2026-12-03T22:18:51.019Z",
-        "reason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: node:child_process",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-04T06:44:46.763Z"
       }
     },
@@ -364835,7 +364835,7 @@
         ],
         "integrity": "sha512-M/cpqgVH3XQi4AvWsAgyaVILb/29aocufLQIPDV20usBOLQZFTZgrE3QjIGcA62siwXFa/fo9h6AJ+RzGhJ8Tw==",
         "publishedAt": "2026-12-04T05:43:17.555Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：obfuscation:package/dist/cli/index-0q13m38h.js — L379: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…; obfuscation:package/dist/cli/index-7ryh498h.js — L2322: ASM_CONSTS[start] = eval(func);; credent",
         "heldAt": "2026-12-04T09:05:56.630Z"
       }
     },
@@ -365434,7 +365434,7 @@
         ],
         "integrity": "sha512-Z/vMcaAqY4ZQzvhdOWZdThReyBtgJKgz6ZSgshkjcYMbPPUD+UuW4/aClSQZ8WxfbsVI31ZX1Njl0J1+xaTT7A==",
         "publishedAt": "2026-12-04T05:50:28.046Z",
-        "reason": "awaiting-review",
+        "reason": "装测失败（verify install 级）：依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install opencode-teleagent-auth@0.2.2: Unsupported platform",
         "heldAt": "2026-12-04T07:23:52.085Z"
       }
     },
@@ -371633,7 +371633,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "OrenAshkenazy/gh-review-loop",
@@ -375751,7 +375751,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifest描述声明要同时提供 design OS、CLI、MCP server 和 review tools，但实际代码仅含本地静态分析/检查/汇报等 design 工具，未出现任何 plugin 入口、setup()、provider.transform、apiKey 或 SDK hook，与描述矛盾。"
     },
     {
       "name": "opencode-goal-lite",
@@ -384329,7 +384329,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "@plur-ai/opencode",
@@ -388570,7 +388570,7 @@
         ],
         "integrity": "sha512-nahsxS2/I0BiVE9MBksLgamWxe4F1xom6j8n0RnNtOBV9WZDAdJ7YhY9++Wp2oqbsnHOV7EbeZHIcd6LiQ9TrQ==",
         "publishedAt": "2026-12-03T19:47:18.859Z",
-        "reason": "awaiting-review",
+        "reason": "manifest 描述称代理‘Google Antigravity CLI (agy)’跨账户池工作，但核心资金/凭证路径指向 omp/credential.mjs（配套代码中未见），scan 未捕获该文件，且 README 含 curl|bash 管道安装——需确认是否存在凭证外泄或不可见调用。",
         "heldAt": "2026-12-04T07:23:52.085Z"
       }
     },
@@ -397003,7 +397003,7 @@
         ],
         "integrity": "sha512-pbdDwBeza/nCAO4snPXvCS2/Ah4QmweBNa78An2wRrF+kLLXX3L9DPbhUns7rkuf454PsjpnjK8mMUtHk5jC2A==",
         "publishedAt": "2026-11-27T17:18:26.332Z",
-        "reason": "awaiting-review",
+        "reason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(AgyError: Could not install the pinned Antigravity ACP runtime. Check network access and disk space, or configure an admitted local runtime. (cause: Error: Unsafe runtime cache directory: /tmp/verify-lTqxJP))])",
         "heldAt": "2026-12-04T07:23:52.085Z"
       }
     },
@@ -413677,7 +413677,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "opencode-research-papers",
@@ -414606,7 +414606,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "opencode-durable-task-state",
@@ -421211,7 +421211,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "机械红旗待人工：credential-read:package/.opencode/lib/guards.mjs — L37: 'id_rsa',"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "virtualcode",
@@ -427915,7 +427915,7 @@
         "engines": "node >=22.12.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "skyhong2002/harpscore",
@@ -433392,7 +433392,7 @@
         ],
         "integrity": "sha512-vw5IulPgK8KZJMFLYRXbqXVCCqx2HmuBsK98c4z8er0nGXr6srnQkx+ImtVgUJnMXM/p6kp8WEX1XMKnqEWW8A==",
         "publishedAt": "2026-12-03T02:58:31.702Z",
-        "reason": "装测失败（verify load 级）：插件入口疑似是 CLI 程序——宿主加载入口模块时顶层 program.parse() 吞掉宿主 argv（包把命令行工具当插件入口打包，真包缺陷） — error: unknown command 'serve'",
+        "reason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
         "heldAt": "2026-12-04T06:44:46.763Z"
       }
     },
@@ -454510,12 +454510,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T11:20:04.953Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47324111837/job/145010971691",
+        "verifiedAt": "2026-12-04T12:02:31.095Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47330389361",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/tickernelz_opencode-mem-2b67dcd99ae1.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install tickernelz/opencode-mem#2b67dcd99ae10c3b20d64b396c2d83b9568be4b9: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "2b67dcd99ae10c3b20d64b396c2d83b9568be4b9",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {},
@@ -458572,7 +458572,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@jianmu-plugins/opencode-agnes-auth",
@@ -460464,7 +460464,7 @@
         "contains": [],
         "integrity": "sha512-Ne8i4kfVciVFHHxCk+l1P9Z/Qb5MbxbTQRgTK0Ctiy3cCeOWU+Cv7bQRDqGEF3lpJrOHSDjo5UZo8OishCLjYQ==",
         "publishedAt": "2026-12-04T04:09:32.080Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：credential-read:package/lib/computer/appAccess.mjs — L11: /keychain/i,; credential-read:package/lib/devices/cloudBoot.mjs — L113: typeof boot.ssh?.keys === \"string\" && typeof boot.ssh?.gate === \"string\"; credential-read:package/lib/devices/cloudSsh.mjs — L35: \"id_rsa\",; credential-read:package/lib/d",
         "heldAt": "2026-12-04T09:05:56.630Z"
       }
     },
@@ -464156,7 +464156,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "机械红旗待人工（AI 草稿，LLM 判 pass）：扫描发现的网络调用、凭据读取和子进程执行均与该包作为安全门禁工具的功能相符（Jev/Laya 引擎、读配置、判命令），描述与代码一致，未见提示注入或凭据外泄证据。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@zero-two-labs/sekisho-mcp",
@@ -479642,7 +479642,7 @@
         "peer": "react@^18.2.0, @deepseek-ai/cordis@4.1.0, @deepseek-ai/dsh-llm@0.2.2-rc.5, @deepseek-ai/dsh-session@0.2.2-rc.5, @deepseek-ai/dsh-settings@0.2.2-rc.5, @deepseek-ai/dsh-client-locale@0.2.2-rc.5, @deepseek-ai/dsh-host-webserver@0.2.2-rc.5, @deepseek-ai/dsh-client-ui-slots@0.2.2-rc.5, @deepseek-ai/dsh-client-ui-session@0.2.2-rc.5, @deepseek-ai/dsh-api-session-controller@0.2.2-rc.5"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
     },
     {
       "name": "@pebbly/aseprite-ai-artist",
@@ -481195,7 +481195,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "README把 stateUrl/liveUrl 写成无引号裸标识符、与 manifest 中提供 CLI 的声明不符，且 stateUrl 指向未知 URI；不过 stateUrl 既未被证明来自用户输入，也未在代码中显示其值或 fetch 去向，证据不足。"
     },
     {
       "name": "@wpro-eng/opencode-config",
@@ -489575,7 +489575,7 @@
         ],
         "integrity": "sha512-k4k0HwZCmf9HV4CtPkVFCzeUZmQ1ABVDFRPHSsXHdptKD9Uq8iSh6/hb/RPlxGI8zB56E+tDIt5MT/9FaS9DLw==",
         "publishedAt": "2026-12-01T18:48:56.014Z",
-        "reason": "装测失败（verify render 级）：gui whitelist: module not in gui host whitelist: node:child_process",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-01T20:50:56.993Z"
       }
     },
@@ -493851,7 +493851,7 @@
         ],
         "integrity": "sha512-tcvYODpOGqeOjnwo5EUirM9ZdapuSi4gfCc9ztdwds7W4OCMYk+6C/WzhWHc1zEX54xmvTzIzEC4RcK1K1a+3w==",
         "publishedAt": "2026-12-01T08:54:43.158Z",
-        "reason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
+        "reason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
         "heldAt": "2026-12-01T20:50:56.993Z"
       }
     },
