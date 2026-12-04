@@ -21756,7 +21756,7 @@
         "engines": "magpie >=0.1.5538"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.857 ≥ 0.662，块 flagctx:login.mjs）；LLM 判 pass：代码使用 spawn(文件路径, argv 数组) 的方式启动本地 agy CLI，无 shell 字符串、无可控输入注入；凭据仅存于本地 agy 账户目录、由 agy 自行调用 Google，插件本身不调用 Google 也不外传密钥，manifest 描述与代码行为一致。"
     },
     {
       "name": "@magpie-community/opencode-cline-auth",
@@ -104697,12 +104697,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T12:44:20.507Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+        "verifiedAt": "2026-12-04T13:05:45.765Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/bartoszarendt_castwork-5934cb2e643d.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-04T12:44:22.612Z level=WARN run=182f1d29 message=\"failed to load plugin\" target=bartoszarendt/castwork#5934cb2e643d1dab0445f48496bf13209f1ff6df ref=err_d463faa7 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])\" http.span=90 role=server\n--- stream tail ---\n12:44:23.868Z level=INFO run=182f1d29 message=\"watcher stopped\" path=/tmp/verify-OkMrh8/u type=entries http.span=1346 role=server\ntimestamp=2026-12-04T12:44:23.873Z level=INFO run=182f1d29 message=\"watcher stopped\" path=/tmp/verify-OkMrh8/u/.config/opencode type=directory http.span=1351 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-04T13:05:49.046Z level=WARN run=6e48e822 message=\"failed to load plugin\" target=bartoszarendt/castwork#5934cb2e643d1dab0445f48496bf13209f1ff6df ref=err_4f81dc0b cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])\" http.span=133 role=server\n--- stream tail ---\n13:05:50.295Z level=INFO run=6e48e822 message=\"watcher stopped\" path=/tmp/verify-LD5Tum/u type=entries http.span=1382 role=server\ntimestamp=2026-12-04T13:05:50.304Z level=INFO run=6e48e822 message=\"watcher stopped\" path=/tmp/verify-LD5Tum/u/.config/opencode type=directory http.span=1391 role=server\n\nserve reports the plugin failed to load",
         "integrity": "5934cb2e643d1dab0445f48496bf13209f1ff6df",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -212817,7 +212817,7 @@
         "engines": "node ^22.19.0 || >=23.4.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：扫描将 postinstall 生命周期脚本列为唯一红标，且包内容提取失败（fetch failed），无法查看实际代码，安装时执行的 node ./bin/dsh-postinstall.cjs 行为未被验证，需人工留意。"
+      "approvalReason": "红旗在案，AI 判 concern：该插件在 package.json 中配置了 postinstall 生命周期脚本，会在安装时自动执行任意 Node.js 代码（且其实现内容未在本次材料中呈现，另有 13 个文件因超预算未纳入评审），构成安装期任意代码执行风险；其余网络请求与凭证读取均指向华为官方端点与本地凭证存储，符合其声明功能但整体行为未被完整评审。"
     },
     {
       "name": "@hubertlepicki/agile",
@@ -217739,12 +217739,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T12:44:24.213Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+        "verifiedAt": "2026-12-04T13:05:45.796Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/IgorGanapolsky_ThumbGate-2694993f91b4.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#2694993f91b48a83e73ec29793933fa5c4f820db: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring postinstall/prepare makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "2694993f91b48a83e73ec29793933fa5c4f820db",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -246091,12 +246091,12 @@
           "status": "failed",
           "level": "render",
           "opencodeVersion": "2.3.1",
-          "verifiedAt": "2026-12-04T12:44:24.852Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+          "verifiedAt": "2026-12-04T13:05:51.098Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
           "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@justsilver_opencode-team-0.2.9.log",
           "logExcerpt": "gui setup: setup() registered no contributions",
           "integrity": "sha512-WMp+o/SJ4LfalicoAd+67lajNrda2TcGzLQDsNfJwhLFZGwUwldoCd8oCb9WpQt0mjwb/QFcuResO4OchkY8MA==",
-          "retries": 1,
+          "retries": 2,
           "harnessGen": 2
         },
         "features": [
@@ -314571,11 +314571,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T12:44:20.524Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+        "verifiedAt": "2026-12-04T13:05:45.776Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-1899e1eb008f.log",
         "integrity": "1899e1eb008fa3588123e6927dfd2de21b5a50fa",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -328986,7 +328986,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "L0.5 命中注入信号（score 0.805 ≥ 0.662，块 finding:12:sec:repo-mismatch:oh-my-agent-workspace）；LLM 判 concern：清单描述准确且仅见 spawnSync 导入，无凭证外泄或注入证据，但 sec:repo-mismatch 显示发布仓库与声明仓库不一致，来源可信度存疑。"
     },
     {
       "name": "oh-my-groundcontrol",
@@ -344345,12 +344346,12 @@
         "status": "failed",
         "level": "render",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T12:44:22.706Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+        "verifiedAt": "2026-12-04T13:05:46.747Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-forgekeeper-6.7.0.log",
         "logExcerpt": "gui whitelist: module not in gui host whitelist: node:child_process",
         "integrity": "sha512-5N1LOE3CzTrUZ7MHlh2u7K6mzMFEhJUQxahnvOh4BC6Y2BesO0k9nBNQ7v6RX37Fvzd8iQcNgZodEQaSsfWQzQ==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -359504,12 +359505,12 @@
           "status": "failed",
           "level": "render",
           "opencodeVersion": "2.3.1",
-          "verifiedAt": "2026-12-04T12:44:26.668Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47336876749",
+          "verifiedAt": "2026-12-04T13:05:51.047Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47340225573",
           "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-session-finder-1.4.0.log",
           "logExcerpt": "gui whitelist: module not in gui host whitelist: node:child_process",
           "integrity": "sha512-HmZ4+QX7hQd8GufNZOi734O4D7YDuYnWq9/Q43qpWA/c5eYnwcBySec6eLvo6XQnCgNKfwCaqQ6cEOQctlDADQ==",
-          "retries": 1,
+          "retries": 2,
           "harnessGen": 2
         },
         "features": [
@@ -426390,7 +426391,7 @@
         ],
         "integrity": "sha512-G6XjsgR1wW2Tj29cAdjpS9/+ZHJT5cExuABu8sC0lGivyYsjwKKxlK1KbWj/VquPvM73h48j3naiO7uZTHMkpg==",
         "publishedAt": "2026-12-04T07:23:12.768Z",
-        "reason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])",
+        "reason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
         "heldAt": "2026-12-04T09:05:56.630Z"
       }
     },
@@ -452101,7 +452102,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install tickernelz/opencode-mem#d37f14f709200be7e3b2be700d8b8114b211cf9c: git dep preparation failed"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install tickernelz/opencode-mem#2b67dcd99ae10c3b20d64b396c2d83b9568be4b9: git dep preparation failed"
     },
     {
       "name": "@tim_hilde/opencode-insights",
@@ -457967,7 +457968,7 @@
         "contains": [],
         "integrity": "sha512-Ne8i4kfVciVFHHxCk+l1P9Z/Qb5MbxbTQRgTK0Ctiy3cCeOWU+Cv7bQRDqGEF3lpJrOHSDjo5UZo8OishCLjYQ==",
         "publishedAt": "2026-12-04T04:09:32.080Z",
-        "reason": "机械红旗待人工：credential-read:package/lib/computer/appAccess.mjs — L11: /keychain/i,; credential-read:package/lib/devices/cloudBoot.mjs — L113: typeof boot.ssh?.keys === \"string\" && typeof boot.ssh?.gate === \"string\"; credential-read:package/lib/devices/cloudSsh.mjs — L35: \"id_rsa\",; credential-read:package/lib/d",
+        "reason": "红旗在案，AI 判 concern：agentAdd.mjs 与 cloudAgents.mjs 把 install.script 直接插值进 shell 模板并执行 `curl -fsSL ... | bash`，属于攻击者可控输入进入 shell 的命令注入/远程代码执行路径",
         "heldAt": "2026-12-04T09:05:56.630Z"
       }
     },
