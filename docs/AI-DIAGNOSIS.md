@@ -209,11 +209,25 @@ user:   <data>
         - verify 结果（装得上/加载通/日志摘录）
         - 上下文信号：休眠 >30d 推版 / maintainer-changed / name-reused
         </data>
+        + flagctx:<path> 块——扫描命中行（finding/redFlag 的
+          rule:path — L<n>）±25 行代码窗口，同一趟 tarball 流解析顺手
+          捕获；import/require 型命中行还会展开到本文件首次调用点
+          （findCallSite），判官看到的是 execFile('sqlite3',[-readonly…])
+          这类真实调用而非孤立的 import 行。scoreText 只喂 L0.5
+          rule:path（代码窗口是 off-distribution 输入，同 finding 块处理）。
+          白名单内且 ≤32KB 整存的文件不再重复出 flagctx。
 ```
 
 不喂：描述、README、issue 散文、他人评论——残余注入只能藏代码行里且
 要先骗过机械规则；最坏回落基线。**超限包默认 concern**（审不完走保守）。
 **输出校验**：严格 JSON schema；非 pass 一律 concern；解析失败也 concern。
+
+system 侧附平台事实（opencode v2 契约）：provider.transform 的
+settings.apiKey 非空是「已配置凭据」信号、占位串正常（插件自带
+aisdk.hook 供 SDK）；读本机 opencode 凭据库调 provider 自家 API 是
+声明功能而非外泄（除非物料显示密钥发往无关目的地）；execFile/spawn
+走 argv 数组不算命令注入；物料未展示密钥去向/调用体时理由里须写明
+证据缺失，不得断言外泄或注入。
 
 **tarball sha 去重**：同内容重发/re-tag 跳过不重复审。
 
@@ -422,6 +436,8 @@ skill 走 `installSkillTar` 独立路径，同步钉。
 
 ## 11. 本地组件
 
+> 用法/运维手册见 [LOCAL-OPS.md](LOCAL-OPS.md)——本文只管设计取舍。
+
 - `pipeline/ai-diagnose.ts`：拉 pending 条目+pendingUpdate →
   verify-failed **终态**短路（`verification.status==='failed'` 且
   retries≥3 或超 7d 重试窗 → 直接写 concern、reason 带 verify
@@ -459,6 +475,64 @@ skill 走 `installSkillTar` 独立路径，同步钉。
 - 实现要点：该模型是**推理模型**——响应先吐 `reasoning_content`
   （思考链）再给 `content`；解析取 `content`，`max_tokens` 须为
   思考链留足余量（实测 8 tokens 全耗在 reasoning 上）
+- 预读 CLI 通用参数（`pipeline/ai/flag-context.ts`、`flag-delta.ts`）：
+  `-m/--model` 选判官——`devin` 走 devinJudge、`devin:<model>` 指定
+  devin 模型、`<name>` 本地 omlx 换模型；不给 = env 行为
+  （`AI_BACKEND`/`AI_MODEL`）。`-p/--proxy` 出站代理，认
+  `1080`（裸端口→`socks5://127.0.0.1:1080`）、`ip:port`、
+  `sock5://`/`socks5://`、`http(s)://`；等效 env `MARKET_PROXY`，
+  **刻意不读** `HTTP(S)_PROXY`（本机死代理不能悄悄接管，未配置=纯直连）
+- `pipeline/ai/concern-look.ts`：**二审**（concern 槽专用）——一审
+  判官只见 32KB 摘录，「证据不足」型 concern 需要追调用点/凭据去向；
+  本 job 把同一指控交给第二审查者产出 `concern-looks.jsonl`
+  （catalog 分支），docket 在 concern 单上渲染「AI 复审」advisory 行。
+  **确定性车道（零 LLM）**：断言「装测/加载/契约失败」的指控直接对照
+  index 自身的 `verification.status` 判定——`failed` → supported
+  自动扣押；`verified`/`skipped`/`unverified` → 无此实测失败，指控不
+  成立自动放行（槽位照常要过其它放行闸）。不经模型、不占 limit、
+  backend 挂了也照跑；记录标 `depth:'deterministic'`。
+  两个方向都能自动结案，门槛不对称：
+  - **supported+concern → 自动扣押**：写 `source:'ai-look'` 的 concern
+    verdict 进 verdicts spool，`latestHumanVerdicts` 并入刹车层，
+    docket 行消失、issue drift 关闭。
+  - **unsupported+pass → 仅「机械类指控 + fetched 深度」自动放行**：
+    机械类（装测/契约/宿主 CLI——判词主要看 verify 日志与 manifest，
+    包内容注入面小）且二审真的抓了新证据（`depth:'fetched'`）时写
+    ai-look:pass verdict，附带 `lookCheck/lookDepth/claimClass`
+    三个门槛字段——刹车层消费端独立复核，缺任何字段的 ai-look:pass
+    永远只是 advisory。**行为类指控**（凭据/exfil/exec/网络——判词
+    全靠抓来的包字节，恰是注入最值钱的方向）与 `material` 浅层
+    复核一律维持人工。
+  失败记 `aiNote` 重试（预算 3，`<backend>-unavailable` 不计），
+  inconclusive 维持 held。
+  默认每 sweep `CONCERN_LOOK_LIMIT=5`。
+  三个后端，`CONCERN_LOOK_BACKEND` 选择（默认 `oneshot`）：
+  - **`oneshot`**（默认，本地免费）：最多三轮——tier-0 judge 只凭
+    物料做 claim-check（物料已含 flagctx 窗口），结论自洽
+    （unsupported+pass / supported+concern）即收工；混合信号或
+    inconclusive 才升级——planner（think 关）看 claim+物料+
+    `unpkg ?meta` 文件清单点名 ≤5 个文件，管线机械抓取（每文件
+    ≤6KB、共 ≤24KB）后 judge（think 开）出终判。模型全程不碰
+    网络/工具，无注入面；GitHub 条目无文件清单时退回 flagged
+    路径。代价：只追一跳、覆盖不如 agentic，疑难件会 inconclusive
+    ——但成本约为 agentic 的 1/10。记录还带 `depth`（material=
+    仅凭物料复核 / fetched=抓取轮）+ `fetched`（抓了哪些文件及
+    unpkg/raw 链接），docket 渲染成「二审证据文件」抽查链接——
+    人审的是论证链，不是整包源码。
+  - **`opencode`**：`opencode run --auto` agentic 会话，cwd 是空
+    tmpdir + 专用 opencode.json 把 bash/edit/task/websearch 等全
+    deny、`external_directory:deny`——agent 物理上只剩 GET-only 的
+    webfetch 一个工具。harness 层强制（非 OS 沙箱），模型用机器
+    opencode.json 默认（本地 Ornith）。分钟~半小时级/件。
+  - **`devin`**：`devin -p --sandbox`——最强边界（OS seatbelt +
+    域名白名单 + GET-only + home 路径 deny），但烧账号额度；
+    `CONCERN_LOOK_MODEL`/`DEVIN_CONCERN_MODEL` 选模型。
+- `scripts/ssh-proxy.sh [ip] [username] [port]`：SSH `-D` SOCKS5
+  转发守护循环——ip/username 缺省逐个提问、密码手输仅存进程内存
+  （SSH_ASKPASS 桩不含密钥本体、退出即删），`ServerAlive`+3s 间隔
+  自动重连；配 `MARKET_PROXY=socks5://127.0.0.1:<port>` 给审核 CLI
+  用（raw.githubusercontent/api.github 只能走代理出网的机器上
+  预读全靠它——Node undici fetch 默认不认任何代理）
 - launchd：ai-diagnose 每小时、digest 每日 21:00；plist 交付后
   `launchctl` 激活与否由人定；GUI 管理推荐 `azu/launchd-ui`
   （开源，定时预览/日志/启停），备选 jayhickey/Launchyard

@@ -1,15 +1,13 @@
 name: verify
 # scope: prod-only — scheduled verification automation
 on:
-  # 4x/day backstop + event-driven dispatch: catalog dispatches this workflow
+  # hourly backstop + event-driven dispatch: catalog dispatches this workflow
   # on every real index push, so fresh entries meet install evidence within
   # the hour (WF-4). The queue is capped/serialized regardless; extra ticks
-  # only raise daily throughput, they can't multiply shard load.
+  # only raise daily throughput, they can't multiply shard load. An empty
+  # queue plans 0 shards and the matrix skips — off-hours ticks cost minutes.
   schedule:
-    - { cron: '47 4 * * *' }
-    - { cron: '47 10 * * *' }
-    - { cron: '47 16 * * *' }
-    - { cron: '47 22 * * *' }
+    - { cron: '47 * * * *' }
   workflow_dispatch:
     inputs:
       targets:
@@ -25,6 +23,14 @@ on:
         required: false
         type: boolean
         default: false
+  # reusable entry for full-run.yml — inputs MUST be redeclared with the
+  # same defaults: an undeclared input resolves to null under workflow_call
+  # and `inputs.targets != ''` would mis-fire --retest on the whole catalog
+  workflow_call:
+    inputs:
+      targets: { required: false, type: string, default: '' }
+      cap: { required: false, type: string, default: '' }
+      retest: { required: false, type: boolean, default: false }
 permissions: {}
 jobs:
   plan:
@@ -249,6 +255,11 @@ jobs:
         run: npm ci
       - uses: actions/download-artifact@v4
         with: { pattern: results-*, path: /tmp/results, merge-multiple: true }
+      # per-target full logs from failed verifications — published under
+      # catalog:verify-logs/ below so the review issue's 完整日志 link opens
+      # THIS package's evidence (the shard job page batches ~12 targets)
+      - uses: actions/download-artifact@v4
+        with: { pattern: vlogs-*, path: /tmp/vlogs, merge-multiple: true }
       # cancelled-merge recovery: when the catalog-branch concurrency lock
       # evicts a PENDING merge (another writer queued in), its verify shards'
       # results-* artifacts sit unmerged on that run. Sweep up to 3 previous
@@ -324,6 +335,13 @@ jobs:
           # worktree add recreates it from origin/catalog.
           git branch -D catalog 2>/dev/null || true
           git worktree add /tmp/cat origin/catalog 2>/dev/null || git worktree add -b catalog /tmp/cat
+          # resolve per-shard job URLs once — merge tags each results-<N>.json
+          # row with its `verify (N)` job link so the issue body's log link
+          # opens the failing job instead of the whole-run job list (unusable
+          # on mobile). Best-effort: '[]' keeps merge on the run-level URL.
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100" \
+            --jq '[.jobs[] | {name: .name, html_url: .html_url}]' > /tmp/jobs.json 2>/dev/null \
+            || echo '[]' > /tmp/jobs.json
           ok=0; pushed=0
           RELEASE_FAILED=0
           for i in 1 2 3 4; do
@@ -359,7 +377,15 @@ jobs:
               echo "::warning::release.ts failed — verify results committed without verdict fold (next catalog run re-derives)"
             fi
             cp /tmp/index.new.json /tmp/cat/index.json
+            # fold this run's per-target diag logs into the data plane — each
+            # <name>-<ver>.log overwrites its predecessor so the dir can't
+            # grow stale logs (a later success simply stops refreshing it)
+            mkdir -p /tmp/cat/verify-logs
+            if compgen -G '/tmp/vlogs/*.log' > /dev/null; then
+              cp /tmp/vlogs/*.log /tmp/cat/verify-logs/
+            fi
             git -C /tmp/cat add index.json
+            git -C /tmp/cat add -A verify-logs 2>/dev/null || true   # empty dir → pathspec misses — harmless, index.json still commits
             # staged-diff precheck (same C-2 fix as catalog-append): a real
             # commit failure must not pass as "no changes" — the push that
             # follows would no-op-succeed and the results would silently vanish
@@ -484,4 +510,28 @@ jobs:
               --title "verify workflow failed (run ${GITHUB_RUN_ID})" \
               --body "Automated alert: the verify workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
+          fi
+
+  # self-heal: a green run retires the open alert — transient failures must
+  # not leave pipeline-alert issues open forever (alerts were write-only)
+  alert-resolve:
+    needs: [plan, verify, merge]
+    if: '!failure() && !cancelled()'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: { issues: write }
+    steps:
+      - uses: step-security/harden-runner@v2
+        with:
+          egress-policy: block
+          allowed-endpoints: api.github.com:443
+      - name: resolve failure alert
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "verify workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$N" ]; then
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi

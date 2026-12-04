@@ -46,6 +46,17 @@ HEALTHF=$STATED/diagnose-health.json
 # verdicts whose push never landed — replayed into the next run's payload and
 # fed back as evidence so the same keys aren't re-reviewed at LLM cost
 SPOOL=$STATED/pending-verdicts.jsonl
+# flag-delta assessments share the verdict durability model: emit→append
+# here, push→catalog flag-assessments.jsonl, clear on success. ai:null
+# lines (judge unavailable) do NOT count as assessed — flag-delta retries
+# them next run and latest-by-at wins downstream.
+ASSESS_SPOOL=$STATED/flag-assessments.jsonl
+# flag-context per-flag AI pre-reads share the same durability model —
+# emit→spool→push flag-contexts.jsonl, clear on success
+CTX_SPOOL=$STATED/flag-contexts.jsonl
+# concern-look agentic second-looks share it too — emit→spool→push
+# concern-looks.jsonl. Advisory only: records never carry a verdict.
+LOOK_SPOOL=$STATED/concern-looks.jsonl
 # material-bundle deletions ride out on the same push as verdicts — the list
 # is durable state like the spool: a failed push keeps it for next run's replay
 RMF=$STATED/material-rm.list
@@ -271,6 +282,12 @@ set -a; . "$ENVF"; set +a
 # path makes the L0.5 model load fail silently inside the python subprocess.
 # Say so loudly: an unmounted cache volume silently downgrades every run to
 # LLM-only review and the health stamp is the only place that shows it.
+# TRANSFORMERS_CACHE is a stale per-user var (in .zshrc for other tools) —
+# transformers v5 warns on it and the L0.5 scorer spams a FutureWarning every
+# cycle. Galvanize loads via GALVANIZE_DIR absolute path, not the cache root,
+# so unsetting is safe and keeps runs identical regardless of the caller's
+# interactive env.
+unset TRANSFORMERS_CACHE
 if [ -d /Volumes/2t/huggingface_tmp ]; then
   export HF_HOME=/Volumes/2t/huggingface_tmp
 else
@@ -356,6 +373,12 @@ DIAGNOSE_BUDGET=${DIAGNOSE_BUDGET:-45}   # minutes of LLM time per run
 TMPV=$(mktemp "${TMPDIR:-/tmp}/ai-verdicts.XXXXXXXX")
 PAY=$(mktemp "${TMPDIR:-/tmp}/ai-payload.XXXXXXXX")
 VVIEW=$(mktemp "${TMPDIR:-/tmp}/verdicts-view.XXXXXXXX")
+VASSESS=$(mktemp "${TMPDIR:-/tmp}/assess-view.XXXXXXXX")
+AMISS=$(mktemp "${TMPDIR:-/tmp}/assess-missing.XXXXXXXX")
+VCTX=$(mktemp "${TMPDIR:-/tmp}/ctx-view.XXXXXXXX")
+CMISS=$(mktemp "${TMPDIR:-/tmp}/ctx-missing.XXXXXXXX")
+VLOOK=$(mktemp "${TMPDIR:-/tmp}/look-view.XXXXXXXX")
+LMISS=$(mktemp "${TMPDIR:-/tmp}/look-missing.XXXXXXXX")
 
 # diagnose must see spooled (un-pushed) verdicts as already-decided — else a
 # push that failed last run triggers a second LLM review of the same keys
@@ -383,8 +406,52 @@ npx tsx pipeline/ai/diagnose.ts \
   --pause-file "$CAT/diagnose.paused" \
   --limit "$DIAGNOSE_LIMIT" --budget "$DIAGNOSE_BUDGET" --state "$STATEF" \
   --sweep-state "$SWEEPF" --health "$HEALTHF" --material-rm "$RMF" \
+  --spool "$SPOOL" \
   ${ARGS[@]+"${ARGS[@]}"} \
   || exit $?
+
+# flag-delta: drift assessments for live entries carrying
+# sec:repo-moved-since-release flags — compare evidence + rules + LLM judge,
+# appended straight into ASSESS_SPOOL (durable per-emit like verdicts). Its
+# view = catalog file ∪ unpushed spool so a failed push never re-burns the
+# judge. Non-fatal by design: a delta failure must not block verdict pushes.
+# Read the catalog-side assessments from the $CAT worktree file, NOT
+# `git show origin/catalog:` — this runs with cwd=$CODE (pinned main-only
+# checkout, no catalog ref), so git-show fails silently and the view comes
+# out empty: every sweep then re-judges and re-pushes every assessment.
+# $CAT was reset --hard to the fetched tip at run start, so its file == remote.
+{ cat "$CAT/flag-assessments.jsonl" 2>/dev/null; cat "$ASSESS_SPOOL" 2>/dev/null; } \
+  | sort -u > "$VASSESS" 2>/dev/null || : > "$VASSESS"
+npx tsx pipeline/ai/flag-delta.ts \
+  --index "$CAT/index.json" --verdicts "$VVIEW" \
+  --assessments "$VASSESS" --spool "$ASSESS_SPOOL" \
+  --limit "${FLAG_DELTA_LIMIT:-30}" \
+  || log "flag-delta failed (non-fatal) — verdicts still push"
+
+# flag-context: per-scan-flag AI pre-reads — fetch ±35 lines around each
+# flagged line and ask the judge "去向本地还是外发" so the human spot-check
+# starts from an answer instead of a raw code wall. Same durability model:
+# spool→push flag-contexts.jsonl, ai:null retries, catalog∪spool view.
+{ cat "$CAT/flag-contexts.jsonl" 2>/dev/null; cat "$CTX_SPOOL" 2>/dev/null; } \
+  | sort -u > "$VCTX" 2>/dev/null || : > "$VCTX"
+npx tsx pipeline/ai/flag-context.ts \
+  --index "$CAT/index.json" --verdicts "$VVIEW" \
+  --contexts "$VCTX" --spool "$CTX_SPOOL" \
+  --limit "${FLAG_CONTEXT_LIMIT:-20}" \
+  || log "flag-context failed (non-fatal) — verdicts still push"
+
+# concern-look: second-look on AI-concern slots — a bounded reviewer
+# (oneshot/opencode/devin backend) verifies the concern CLAIM the 32KB
+# excerpt couldn't settle. Look records stay advisory; ONLY a supported
+# claim also writes an ai-look:concern verdict into the verdicts spool —
+# terminal HOLD, never a release. --vspool rides the same push as verdicts.
+{ cat "$CAT/concern-looks.jsonl" 2>/dev/null; cat "$LOOK_SPOOL" 2>/dev/null; } \
+  | sort -u > "$VLOOK" 2>/dev/null || : > "$VLOOK"
+npx tsx pipeline/ai/concern-look.ts \
+  --index "$CAT/index.json" --verdicts "$VVIEW" \
+  --looks "$VLOOK" --spool "$LOOK_SPOOL" --vspool "$SPOOL" \
+  --limit "${CONCERN_LOOK_LIMIT:-5}" \
+  || log "concern-look failed (non-fatal) — verdicts still push"
 
 # health stamp → catalog branch (transition/24h gated, advisory). CI's
 # watchdog leg 5 and digest §⑤ read it there — the local file alone is
@@ -417,7 +484,9 @@ if (bad) { console.error(`dropped ${bad} malformed payload line(s)`); writeFileS
 cp "$PAY" "$SPOOL" 2>/dev/null \
   || log "WARN: spool sync failed ($SPOOL) — a failed push would lose this run's verdicts and re-burn the LLM next run"
 
-[ -s "$PAY" ] || [ -s "$RMF" ] || { log "no new verdicts — idle (常驻等待请跑 bin/ai-diagnose-agent.sh)"; exit 0; }
+# an assessment-only run (flag-delta emitted, diagnose idle) must still push —
+# verdict emptiness alone is not "nothing to do"
+[ -s "$PAY" ] || [ -s "$RMF" ] || [ -s "$ASSESS_SPOOL" ] || [ -s "$CTX_SPOOL" ] || [ -s "$LOOK_SPOOL" ] || { log "no new verdicts — idle (常驻等待请跑 bin/ai-diagnose-agent.sh)"; exit 0; }
 
 # Replay push: verdicts live in $PAY, not the worktree — a failed push just
 # means re-append onto the newest origin/catalog next attempt.
@@ -435,7 +504,36 @@ for i in 1 2 3 4; do
   # push success/failure — never local git state — clear the spool.
   comm -13 <(git show origin/catalog:ai-verdicts.jsonl 2>/dev/null | sort -u) \
            <(sort -u "$PAY") > "$VVIEW"
-  [ -s "$VVIEW" ] || [ -s "$RMF" ] || { log "verdicts already on origin/catalog"; : > "$SPOOL"; stamp_health pushed already-landed; exit 0; }
+  # parallel missing-set for flag-delta assessments — the remote file may not
+  # exist yet (first push creates it); a spool line the remote already carries
+  # is skipped so a succeeded-but-reported-failed push can't duplicate lines
+  comm -13 <(git show origin/catalog:flag-assessments.jsonl 2>/dev/null | sort -u) \
+           <(cat "$ASSESS_SPOOL" 2>/dev/null | sort -u) > "$AMISS"
+  # same missing-set for flag-context pre-reads
+  comm -13 <(git show origin/catalog:flag-contexts.jsonl 2>/dev/null | sort -u) \
+           <(cat "$CTX_SPOOL" 2>/dev/null | sort -u) > "$CMISS"
+  # and for concern-look second-look records
+  comm -13 <(git show origin/catalog:concern-looks.jsonl 2>/dev/null | sort -u) \
+           <(cat "$LOOK_SPOOL" 2>/dev/null | sort -u) > "$LMISS"
+  [ -s "$VVIEW" ] || [ -s "$AMISS" ] || [ -s "$CMISS" ] || [ -s "$LMISS" ] || [ -s "$RMF" ] || { log "verdicts+assessments already on origin/catalog"; : > "$SPOOL"; : > "$ASSESS_SPOOL"; : > "$CTX_SPOOL"; : > "$LOOK_SPOOL"; stamp_health pushed already-landed; exit 0; }
+  if [ -s "$AMISS" ]; then
+    touch flag-assessments.jsonl
+    [ -s flag-assessments.jsonl ] && [ -n "$(tail -c1 flag-assessments.jsonl)" ] && printf '\n' >> flag-assessments.jsonl
+    cat "$AMISS" >> flag-assessments.jsonl
+    git add flag-assessments.jsonl
+  fi
+  if [ -s "$CMISS" ]; then
+    touch flag-contexts.jsonl
+    [ -s flag-contexts.jsonl ] && [ -n "$(tail -c1 flag-contexts.jsonl)" ] && printf '\n' >> flag-contexts.jsonl
+    cat "$CMISS" >> flag-contexts.jsonl
+    git add flag-contexts.jsonl
+  fi
+  if [ -s "$LMISS" ]; then
+    touch concern-looks.jsonl
+    [ -s concern-looks.jsonl ] && [ -n "$(tail -c1 concern-looks.jsonl)" ] && printf '\n' >> concern-looks.jsonl
+    cat "$LMISS" >> concern-looks.jsonl
+    git add concern-looks.jsonl
+  fi
   if [ -s "$VVIEW" ]; then
     touch ai-verdicts.jsonl
     # a remote file whose last byte isn't '\n' would fuse its last line with
@@ -458,12 +556,12 @@ for i in 1 2 3 4; do
   # without this check a cleanup-only run would hit 4 "nothing to commit"
   # failures and misreport the push as lost
   if git diff --cached --quiet; then
-    log "nothing new to push — remote already carries verdicts+cleanup"
-    : > "$SPOOL"; : > "$RMF"; stamp_health pushed already-landed; exit 0
+    log "nothing new to push — remote already carries verdicts+assessments+cleanup"
+    : > "$SPOOL"; : > "$ASSESS_SPOOL"; : > "$CTX_SPOOL"; : > "$LOOK_SPOOL"; : > "$RMF"; stamp_health pushed already-landed; exit 0
   fi
   git commit -qm "ai-diagnose: $(date '+%F %H:%M')" \
     || { log "commit attempt $i failed"; sleep 3; continue; }
-  git push -q origin catalog && { : > "$SPOOL"; : > "$RMF"; stamp_health pushed ok; exit 0; }
+  git push -q origin catalog && { : > "$SPOOL"; : > "$ASSESS_SPOOL"; : > "$CTX_SPOOL"; : > "$LOOK_SPOOL"; : > "$RMF"; stamp_health pushed ok; exit 0; }
   log "push attempt $i failed"; sleep 3
 done
 # push never landed — keep the payload for the next run instead of burning

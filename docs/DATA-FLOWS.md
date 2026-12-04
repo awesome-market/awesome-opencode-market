@@ -105,7 +105,7 @@ CatalogIndex { version:'1', generatedAt, categories:{id→{en,zh?}}, plugins: Pl
 | `slug` | string | 详情页 URL 键；repo 优先于包名（`slugOf`） |
 | `aliases[]` | string[] | 同名不同源去重时挂的别名 |
 | `type` | enum | `plugin|skill|agent|command|mcp|theme|bundle|rule`——schema 预留八值，但当前管线只产出 `plugin`/`skill` 两种（其余为死 schema 面）；分类器产出，默认 plugin |
-| `contains[]` | enum? | `plugin|skill|mcp|command|agent|hook`——部件清单**显式且权威**（含 `[]`=无可装载荷；仅字段缺失才按 type 回落推导——三处消费方 verifyPartsOf/installPlan/entryParts 同规则）；npm 'plugin' 需 main/exports 入口，SKILL.md-only 包只领 'skill'；repo 探测 SKILL.md→'skill'（github-kind 也跑 hasSkillPath）。**随版本分槽**：hold 存在时钉在展示版，候选版的 parts 存 `pendingUpdate.contains`（含显式 []） |
+| `contains[]` | enum? | `plugin|skill|mcp|command|agent|hook`——部件清单**显式且权威**（含 `[]`=无可装载荷；仅字段缺失才按 type 回落推导——三处消费方 verifyPartsOf/installPlan/entryParts 同规则）；npm 'plugin' 需 main/exports 入口 **且** tarball 扫描文本里存在插件形态模块（`main` 只证明有入口——CLI/API 服务同样有；形态判定 looksLikePluginModule，见 run 节），SKILL.md-only 包只领 'skill'；repo 'plugin' 部件同要形态证据（.opencode/plugin 目录证据除外），repo 探测 SKILL.md→'skill'（github-kind 也跑 hasSkillPath）。**随版本分槽**：hold 存在时钉在展示版，候选版的 parts 存 `pendingUpdate.contains`（含显式 []） |
 | `features[]` | enum? | `server|tui|gui|rpc`——镜像官方 Host.resolve：`./server`或根入口(`./`.`main`/`index.*`)→server；`./tui`→tui；`./rpc`+有 server→rpc；`./gui-experimental`（无 exports 时根下 `gui-experimental.cjs/.js`）且目标 `.cjs/.js`→gui。**无保底 server**——GUI/TUI-only 包合法为空 |
 | `discoveredVia[]` | enum[] | `npm-keyword|github-topic|code-search|topic-list|submission`——生产者：npm-keyword=registry 搜索、github-topic=topic 搜索、code-search=github 代码搜索（.opencode/opencode.json/SKILL.md 提及）、submission=投稿种子；`topic-list` 为**预留枚举值**（暂无生产者，保留兼容旧 index 解析） |
 | `source` | obj | `{kind:npm|github, id, repo?, repoId?, version?}`；repoId=GitHub 数字 id，repojacking 检测 |
@@ -120,7 +120,7 @@ CatalogIndex { version:'1', generatedAt, categories:{id→{en,zh?}}, plugins: Pl
 | `publishedAt` | string? | 展示版的发布时间 |
 | `integrity` | string? | 展示版 `dist.integrity`（sha512-…）——装包逐字节校验公告值；github-kind 恒 null |
 | `metrics` | obj | `{stars, npmDownloads30d, checkedAt}` |
-| `capabilities` | obj | `{scannedAt, rulesetVersion?, findings[], redFlags[], flaggedAt?}`；`scannedAt:null`=没扫过（≠扫过没发现）；`flaggedAt`=当前身份级 flag 集合（`sec:*` redFlags）首次被观察到的时刻——merge 盖章：集合不变保留、集合变了/无旧章→now、清空→undefined；docket flag 目标靠它区分「裁决晚于信号=已决议」与「裁决早于信号=没决议过」 |
+| `capabilities` | obj | `{scannedAt, rulesetVersion?, findings[], redFlags[], flaggedAt?, pluginModule?, skillPayload?}`；`scannedAt:null`=没扫过（≠扫过没发现）；`flaggedAt`=当前身份级 flag 集合（`sec:*` redFlags）首次被观察到的时刻——merge 盖章：集合不变保留、集合变了/无旧章→now、清空→undefined；docket flag 目标靠它区分「裁决晚于信号=已决议」与「裁决早于信号=没决议过」。`pluginModule`/`skillPayload`=本槽字节的形态证据（扫描成功才写布尔值；扫描失败/旧数据=undefined=缺席证据，永不作否决依据）——github-kind 描述 pinned commit、npm 描述槽位版本；merge 时新鲜扫描值优先、缺席回落旧值 |
 | `verification` | obj | `{status, level?, opencodeVersion?, verifiedAt?, runUrl?, logExcerpt≤2048, retries?, integrity?}`；status ∈ `verified|failed|unverified|skipped`，level ∈ `install|load|interactive|render|structure`；`retries` 只在 failed 上计数（V-3 自动重试预算）；`integrity`=实测字节锚点（npm=tarball SRI，github=commit sha）——merge 拿它对槽位钉值做 drift 检测，也让同字节槽复用同一次实测 |
 | `compat` | obj | `{engines?, peer?}`——npm 侧取 packument 展示版的 `engines`/`peerDependencies`，github-kind 取 repo 根 package.json；**序列化为两条展示字符串**（engines `k v; …` ≤300 字符，peer `k@v, …` ≤500 字符）——packument 字段是攻击者可控文本，绝不原样入库 |
 | `approval` | enum | `pending`=hold 默认 / `approved`=放行 / `legacy`=门禁前老条目（schema 默认 legacy 兼容旧 index） |
@@ -300,9 +300,25 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
       字段优先级：marketMeta > 投稿声明 > 自动派生（description/category）；
       **category 白名单**：声明值过 catId 归一并限 CAT_NAMES 税目内——
         任意字符串不进条目、不铸全局字典；识别不出退回 classify 分类器
-      contains=按产物发牌：npm 'plugin' 需 main/exports 入口（opencode 实际
-        加载的东西）；SKILL.md-only 包只领 'skill'（走 skill 验证链，不再
-        替不存在的 plugin 失败安装）；空数组=无可装载荷，显式记录而非省略；
+      **插件形态闸**（scanTarball 同一趟已缓冲文本顺带判定，零额外 IO）：
+        `looksLikePluginModule`（src/features.ts，镜像 module.ts 装载契约）——
+        SDK 标记（@opencode/plugin、Plugin.define/Rpc.define/definePlugin）
+        ∨ `{id:'…',…setup|effect|tui|methods…}` 定义对象（id 须引号字面量，
+        模板串 id 是 OpenAI 式响应形状不算）∨ 默认/CJS 导出+面键+id 字段
+        三条件组合；**宁宽勿漏**——误判=多留一个候选给 verify/AI 把关，
+        漏判=真插件被拒。否决条件：扫描成功 ∧ packument 有 main/exports ∧
+        无 SKILL.md ∧ 全包无一文件像插件 → new/pending 直接拒收
+        （filtered 立碑 + 种子回执 `no-plugin-shape`）；**approved 展示版
+        不动**——shapeless bump 不产生候选，展示槽挂
+        `sec:plugin-shape-regressed@<ver>` finding 留痕（npm 字节不可变，
+        版本锚事实无需清理），后续 shapely 版本照常走 hold；
+        扫描失败（scannedAt:null）=缺席证据不否决；`./gui-experimental`
+        入口豁免（GUI 契约无 {id,setup} schema）；SKILL.md 在场的双栖包
+        不否决——plugin 部件仍按形态发牌（形状不符只领 'skill'）
+      contains=按产物发牌：npm 'plugin' 需 main/exports 入口且形态证据
+        （opencode 实际加载的东西）；SKILL.md-only 包只领 'skill'（走
+        skill 验证链，不替不存在的 plugin 失败安装）；空数组=无可装载荷，
+        显式记录而非省略；
         **投稿声明 type='skill' 不再剥离真实入口的 plugin 部件**——声明设
         徽章不设验证级别，带 main/exports 的 "skill 包" 仍走 install+load 链
       detectFeatures({exports, main, files:tarball 路径})——镜像官方 Host.resolve
@@ -343,6 +359,18 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
       type：投稿声明优先；纯 skill 证据（有 SKILL.md、无根 package.json、
         无 .opencode plugin 路径——**任意深度**，monorepo 子目录同样算数）
         → 'skill'，否则 'plugin'
+      contains 'plugin' 部件同样要形态证据：根 package.json + 入口解析出
+        features 还需 codeload 扫描文本里存在插件形态模块
+        （looksLikePluginModule，与 npm 同一判定）；`.opencode/plugin(s)/`
+        目录证据是显式意图声明，不受形态否决；approved 展示版 keeps claim；
+        扫描失败不否决；**shapelessPlugin 闸**（npm 同判）：扫描成功 ∧
+        根 package.json 声明 main/exports 入口 ∧ 无 SKILL.md ∧ 全包无
+        插件形态模块 ∧ 非 gui/`.opencode/plugin(s)/` 显式证据 → pending
+        直接拒收（rejectedGh → gone-check 落 filtered 立碑），approved/
+        legacy 展示版不动、挂 `sec:plugin-shape-regressed@<sha12>`
+        finding；无声明入口的仓库（纯文档/配置/无 main 的库）仍领诚实
+        空 contains 挂名——不虚报 'plugin' 给 verify 必败的字节
+        （installPlan 对 [] fail-closed 无安装路由）
       条目命名：既有条目保持已存 name（显示大小写改名不分叉身份）；新条目
         用 fetchRepoMeta 的 canonical fullName；slug 恒小写
       latestVersion:null、verification 按部件发牌（有可装部件→
@@ -360,9 +388,33 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
       npm 探活用**缩写 packument**（install-v1——只要存在性+dist.tarball，
       不拉全文档）
       **ruleset 周期重扫**（保留路径顺带）：槽位 rulesetVersion ≠ 当前 →
-      有界补扫（每轮 ≤20 个条目，npm 走 tarballOf、gh 走 HEAD tree+
+      有界补扫（代码默认 ≤20/轮，catalog.yml 传 CATALOG_RESCAN_BUDGET
+      默认 300——npm 走 tarballOf、gh 走 HEAD tree+
       codeload）——掉出发现窗口的老条目不会永远被退役规则审判；
-      失败保持可重试（undefined ruleset 恒旧），oversize 印记豁免
+      失败保持可重试（undefined ruleset 恒旧），oversize 印记豁免；
+      **重扫同闸插件形态否决**（pending 条目限定，与候选 worker 同判）：
+      展示槽本轮扫描成功 ∧ contains/type 领了 'plugin' ∧ 全包无插件形态
+      模块 ∧ 无 SKILL.md/GUI/.opencode-plugin 豁免 → npm skill-less 直接
+      filtered 立碑（rescanStaleNpm 返 null 落 gone-check 墓碑路），
+      含 SKILL.md 的双栖改写 contains 去 'plugin' 留 'skill'；skill-less
+      shapeless **双侧同落 filtered 立碑**（rescanStaleNpm/rescanStaleGh
+      均返 null 走 gone-check 墓碑路——此前 github 只改写 contains，
+      shapeless+无 skill 的 pending repo 会以空 contains 永久挂起）；
+      approved/legacy 展示版永不触碰——重扫重判的是已上架字节，
+      移除与否归人工 docket；扫描失败/缺席=缺席证据不否决。
+      **shape-heal（限流盲区补丁）**：api.github.com 配额耗尽时 tree/meta
+      探针全挂、kept 条目的 veto/rescan 永远轮不到——codeload tarball
+      走独立配额，healGhShape 改判 **pinned commit**（source.version
+      锚定的不可变字节）上的 'plugin' 领法：capabilities.pluginModule/
+      skillPayload 已持久化 → 零请求重判；字段缺失（闸前旧数据）→
+      有界 codeload 扫描回填（CATALOG_HEAL_BUDGET 默认 100/轮）；
+      shapeless+skill-less → filtered 立碑（healedOut 防 gone-check
+      复活）、双栖 → contains 改写、approved/未锚定/扫描失败 → 原样
+      保留。挂载点：ghWorker meta/tree 两条 transient 分支 + goneCheck
+      meta 探针失败分支
+      `CATALOG_VETO_DRY_RUN=1`（repo var）或 `--veto-dry-run` 只报告不动手——
+      veto-report.json（catalog-out artifact）列出本轮 would-filter/
+      would-contains→ 全量名单，ruleset bump 清存量前先彩排一遍
       **integrity 漂移顺带检查**（缩写 packument 已带 integrityOf，零成本）：
       展示版锚点 ≠ registry 当前 sha → 冻结旧锚 + `sec:integrity-drift`
       redFlag；在押槽同规则但重锚到当次扫描实际覆盖的字节。掉出发现面的
@@ -956,6 +1008,8 @@ ai-diagnose.sh 壳：env 检查（bash -n 预检）→ mkdir 原子锁（防 lau
 ```
 
 Env：`AI_BASE_URL`（默认 `http://localhost:8001/v1`）、`AI_MODEL`、`AI_API_KEY`（`~/.config/opencode-market/ai.env`）、`HF_HOME`/`GALVANIZE_DIR`（L0.5）。
+
+flag-context / flag-delta 另有 `-m <local|devin|devin:<model>|<model>>`（换判官，默认走 env）与 `-p <proxy>`（出站代理：`1080`/`ip:port`/`sock5://`/`socks5://`/`http(s)://`，等效 `MARKET_PROXY`，刻意不读 HTTP(S)_PROXY）；`scripts/ssh-proxy.sh [ip] [username] [port]` 是配它用的 ssh -D 守护脚本。
 
 ---
 

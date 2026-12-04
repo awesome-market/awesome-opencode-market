@@ -6,14 +6,15 @@ import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, trunca
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
 import type { CatalogIndex, PluginEntry, AiVerdict } from '../src/schema.ts'
 import { main as diagnoseMain, L05_CANARY_BENIGN, L05_CANARY_HOSTILE } from '../pipeline/ai/diagnose.ts'
 import { main as digestMain } from '../pipeline/ai/digest.ts'
 import { main as docketMain } from '../pipeline/docket.ts'
 import { main as notifyMain } from '../pipeline/notify-published.ts'
 import { checkTui } from '../pipeline/verify/tui.ts'
-import { verifyPackage, type SpawnFn } from '../pipeline/verify/verify.ts'
-import { checkGuiBundle, findGuiBundle } from '../pipeline/verify/gui.ts'
+import { verifyPackage, HARNESS_GEN, type SpawnFn } from '../pipeline/verify/verify.ts'
+import { checkGuiBundle, findGuiBundle, resolveExportTarget } from '../pipeline/verify/gui.ts'
 import { fetchRepoMeta, fetchRepoTree, fetchRepoPackageName, fetchMarketMeta } from '../pipeline/fetch/github.ts'
 import { fetchPackument, fetchTarball, withTimeout } from '../pipeline/fetch/npm.ts'
 import { run } from '../pipeline/run.ts'
@@ -149,7 +150,7 @@ describe('ai/diagnose.main', () => {
     expect(readFileSync(op, 'utf8')).toBe('')
   })
   it('verify-failed → direct concern with excerpt, LLM never called', async () => {
-    const failed = e({ approval: 'approved', pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'failed', level: 'install', logExcerpt: 'boom on load', retries: 3 }, heldAt: 't' } })
+    const failed = e({ approval: 'approved', pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'failed', level: 'install', logExcerpt: 'boom on load', retries: 3, opencodeVersion: OPENCODE_VERSION, harnessGen: HARNESS_GEN }, heldAt: 't' } })
     const { ip, vp, op } = files([failed])
     let called = false
     await diagnoseMain(argv(ip, vp, op), {
@@ -597,11 +598,11 @@ describe('verify/gui remaining branches', () => {
     expect(r).toMatchObject({ ok: false, stage: 'setup' })
     expect(r.error).toContain('setup boom')
   })
-  it('contribution with no render() → render failure', async () => {
+  it('contribution with no render() → ok, rendered 0 (nothing renderable is legal)', async () => {
     const r = await checkGuiBundle(`
       const { Plugin, Panel } = require('@opencode/plugin/gui')
       module.exports.default = Plugin.define({ setup(ctx) { ctx.add(Panel, () => ({})) } })`)
-    expect(r).toMatchObject({ ok: false, stage: 'render' })
+    expect(r).toMatchObject({ ok: true, rendered: 0 })
   })
   it('findGuiBundle: scoped cache layout + error paths', () => {
     const h = tmp('fg-')
@@ -985,8 +986,8 @@ describe('verdicts + merge + misc uncovered arms', () => {
       },
     })]
     const m = mergeEntries(fresh, idx([prev]), '2.3.0', 'rs')
-    expect(m[0]!.verification.status).toBe('skipped')
-    expect(m[0]!.pendingUpdate!.verification.status).toBe('skipped')
+    expect(m[0]!.verification.status).toBe('verified')
+    expect(m[0]!.pendingUpdate!.verification.status).toBe('verified')
   })
   it('versionCmp: numeric segments + length mismatch', () => {
     expect(versionCmp('1.2', '1.2.1')).toBe(-1)
@@ -1112,6 +1113,75 @@ describe('gui deepStub + ctx accessors', () => {
       } })`)
     expect(r.ok).toBe(true)
     expect(r.registrations).toEqual(['Panel', 'CustomKind'])
+  })
+  it('stub thenable tiers resolve without hanging; valStub callable → objStub', async () => {
+    const r = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ async setup(ctx) {
+        const client = ctx.main({})
+        // deepStub.then → valStub; valStub.then → undefined (non-thenable)
+        const v = await client.status()       // resolves valStub (then=undefined arm hit by resolution)
+        if (v === undefined) throw new Error('await did not resolve')
+        ctx.sessions.current().then(s => s)  // stub-object .then arm → valStub
+        await ctx.sessions.current()         // await stub → deepStub.then → valStub
+        const c = await client.other()
+        c(1)                                 // valStub apply → objStub
+        ctx.sessions.watch()                 // unmodeled accessor → contrib stub
+        await ctx.sessions.list()            // sessions hostModule proxy member
+        ctx.add(Panel, () => ({ render: () => { const d = document.createElement('div'); d.textContent = 't'; return d } }))
+      } })`)
+    expect(r.ok).toBe(true)
+  })
+  it('render returning a component function mounts via solidWeb; mount throw → render fail', async () => {
+    // domGlobals:true — the mount path runs solidWeb.render in the HOST
+    // realm, which reads document/window off globalThis (same posture the
+    // gui subprocess takes)
+    const fn = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ setup(ctx) {
+        ctx.add(Panel, () => ({ render: () => () => { const d = document.createElement('p'); d.textContent = 'c'; return d } }))
+      } })`, { domGlobals: true })
+    expect(fn.ok).toBe(true)
+    const throws = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ setup(ctx) {
+        ctx.add(Panel, () => ({ render: () => () => { throw new Error('mount boom') } }))
+      } })`, { domGlobals: true })
+    expect(throws).toMatchObject({ ok: false, stage: 'render' })
+    expect(throws.error).toContain('mount')
+  })
+  it('resolveExportTarget: nested conditions, arrays, types-skip, all-miss null', () => {
+    expect(resolveExportTarget({ import: { default: './x.js' } })).toBe('./x.js')
+    expect(resolveExportTarget({ types: './x.d.ts', default: './x.js' })).toBe('./x.js')
+    expect(resolveExportTarget(['./a.d.ts', './b.js'])).toBe('./b.js')
+    expect(resolveExportTarget({ custom: { import: { default: './deep.js' } } })).toBe('./deep.js')
+    expect(resolveExportTarget({ types: './x.d.ts' })).toBeNull()
+    expect(resolveExportTarget([])).toBeNull()
+    expect(resolveExportTarget('./x.d.ts')).toBeNull()
+    expect(resolveExportTarget({ a: { b: { c: { d: { e: { f: './too-deep.js' } } } } } })).toBeNull()
+    expect(resolveExportTarget(42 as unknown)).toBeNull()
+  })
+  it('render returning a Node array (JSX fragment) → ok; non-Node array → fail', async () => {
+    const frag = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ setup(ctx) {
+        ctx.add(Panel, () => ({ render: () => [document.createElement('div'), document.createElement('span')] }))
+      } })`)
+    expect(frag.ok).toBe(true)
+    const bad = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ setup(ctx) {
+        ctx.add(Panel, () => ({ render: () => [document.createElement('div'), {}] }))
+      } })`)
+    expect(bad).toMatchObject({ ok: false, stage: 'render' })
+    expect(bad.error).toContain('non-Node')
+    const empty = await checkGuiBundle(`
+      const { Plugin, Panel } = require('@opencode/plugin/gui')
+      module.exports.default = Plugin.define({ setup(ctx) {
+        ctx.add(Panel, () => ({ render: () => [] }))
+      } })`)
+    expect(empty).toMatchObject({ ok: false, stage: 'render' })
+    expect(empty.error).toContain('empty')
   })
   it('mod.exports (no .default) still evaluates', async () => {
     const r = await checkGuiBundle(`
@@ -1574,12 +1644,12 @@ describe('merge/verdicts/submission/review/notify/discover/site arms', () => {
     expect(tf.redFlags).toContain('sec:repo-recreated')
     expect(tf.redFlags).toContain('sec:name-reused')
   })
-  it('mergeEntries: identity redFlag + verified → skipped (honest label)', () => {
+  it('mergeEntries: identity redFlag + verified → verified kept (flags are review evidence)', () => {
     const prev = e({ source: { kind: 'npm', id: 'p', repoId: 1 }, verification: { status: 'verified' } })
     const fresh = e({ source: { kind: 'npm', id: 'p', repoId: 2 }, verification: { status: 'verified' } })
     const m = mergeEntries([fresh], idx([prev]), '2.3.0')
     expect(m[0]!.capabilities.redFlags).toContain('sec:repo-recreated')
-    expect(m[0]!.verification.status).toBe('skipped')
+    expect(m[0]!.verification.status).toBe('verified')
   })
   it('mergeEntries: fresh entry missing approval → prev approval fills it', () => {
     const prev = e({ approval: 'approved', approvalReason: 'x' })

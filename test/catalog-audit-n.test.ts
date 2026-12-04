@@ -128,7 +128,7 @@ describe('N-2: github-kind byte anchoring — verdict.sha pins source.version', 
     const idx = await run({ outPath: join(dir, 'i.json'), oldIndexPath: oldPath, verdictsPath: verdicts, fetchFn: f, now: '2026-03-05T00:00:00Z' })
     const e = idx.plugins.find(p => p.name === 'o/rel')!
     expect(e.capabilities.redFlags.some(x => x.startsWith('sec:repo-moved-since-release:'))).toBe(true)
-    expect(e.verification.status).toBe('skipped')   // skipIfFlagged honest downgrade
+    expect(e.verification.status).toBe('unverified')   // flags don't veto — queued for measurement
   })
 })
 
@@ -316,7 +316,7 @@ describe('O-4: notified seed rows are terminal at ingestion', () => {
       JSON.stringify({ name: 'live-pkg', issue: 3 }),
     ].join('\n'))
     const urls: string[] = []
-    const tgz = mkTgz({ 'package.json': '{"name":"live-pkg","main":"i.js"}', 'i.js': 'x' })
+    const tgz = mkTgz({ 'package.json': '{"name":"live-pkg","main":"i.js"}', 'i.js': 'export default { id: "x", setup() {} }' })
     const f = (async (input: RequestInfo | URL) => {
       const url = String(input); urls.push(url)
       if (url.includes('/-/v1/search')) return mkRes({ objects: [] })

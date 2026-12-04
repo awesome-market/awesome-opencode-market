@@ -5,7 +5,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CatalogIndex, type AiVerdict, type PluginEntry } from '../../src/schema.ts'
-import { candidateHeldAt } from '../ai/diagnose.ts'
+import { candidateHeldAt, isVerifyFailConcern } from '../ai/diagnose.ts'
+import { HARNESS_GEN } from './verify.ts'
 import { OPENCODE_VERSION } from '../publish/merge.ts'
 import { loadVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, tombEpochs, candidateSlot } from '../verdicts.ts'
 import type { VerifyTarget } from './verify.ts'
@@ -78,7 +79,12 @@ export function verifyQueued(
   // 'verified' would endorse unscanned code (nothing anchors the drift check
   // either). It stays unverified until the slot re-pins.
   if (t.git && (!t.git.repo || !t.git.sha)) return false
-  if (t.flagged) return false
+  // red flags do NOT veto verification: they are review evidence, not a
+  // reason to skip measurement — the shard sandbox (nobody user, env/egress
+  // allowlists) is the containment boundary for ALL packages equally, and a
+  // flagged slot kept 'skipped' forever can never earn install/load evidence
+  // even after a pass verdict clears it. Condemned bytes stay excluded by
+  // the concern-verdict check below.
   // entries with no verifiable payload are never queued — the predicate must
   // match planTargets' parts filter or the digest §④ backlog over-counts
   const parts = verifyPartsOf(e)
@@ -86,7 +92,15 @@ export function verifyQueued(
   // a standing concern (slot-keyed or package brake) already judged these
   // bytes — re-verifying re-measures a condemned verdict. The verdict moving
   // re-enters the slot naturally; only --retest bypasses.
-  if (latest && slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb)?.verdict === 'concern') return false
+  // EXCEPTION: the mechanical 装测失败 concern is not a judgment — it is the
+  // failed measurement echoed back as a verdict line. Treating it as
+  // condemnation deadlocks: the concern blocks re-measurement, so the stale
+  // evidence never refreshes, so the concern stands forever — even when the
+  // HARNESS was the thing at fault. A measurement echo carries no opinion
+  // the staleness gates below can't re-decide: when the slot re-fails under
+  // the current harness, the same concern rewrites cheaply.
+  const vd = latest ? slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb) : undefined
+  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd)) return false
   const ver = t.verification
   // 'skipped' only exists because red flags vetoed a run — flags gone means
   // the skip reason no longer describes the slot, so it re-queues for an
@@ -102,7 +116,15 @@ export function verifyQueued(
     && ver.level !== 'structure'
     && ver.opencodeVersion !== 'unknown'
     && ver.opencodeVersion !== OPENCODE_VERSION
-  return t.unverified || ver?.status === 'skipped' || retryable(ver) || t.hostStale || hostStaleFail
+  // harness-bump amnesty, same shape as hostStaleFail but keyed on the
+  // MEASUREMENT generation: a harness change (sandbox perms, gui stubs,
+  // render contract) can flip a failure the old harness minted. Absent
+  // harnessGen = pre-generation record = older than any bump. This is also
+  // the escape hatch for the mech-concern deadlock above: the retry budget
+  // is spent, but the measurement predates the fixed harness.
+  const harnessStaleFail = ver?.status === 'failed'
+    && (ver.harnessGen ?? 0) < HARNESS_GEN
+  return t.unverified || ver?.status === 'skipped' || retryable(ver) || t.hostStale || hostStaleFail || harnessStaleFail
 }
 
 /** The installable parts a verify run must prove, normalized from `contains`.
@@ -135,10 +157,14 @@ export function hostStaleVerify(
   tomb?: Map<string, string>,
 ): boolean {
   const t = verifyTargetOf(e)
-  if ((!t.version && !t.git) || t.flagged || !t.hostStale) return false
+  if ((!t.version && !t.git) || !t.hostStale) return false
   // a condemned slot is out of the re-verify backlog too — the queue predicate
-  // drops it, so counting it here would over-report the staleHost tier
-  if (latest && slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb)?.verdict === 'concern') return false
+  // drops it, so counting it here would over-report the staleHost tier.
+  // Mechanical verify-fail concerns don't condemn (same exemption as
+  // verifyQueued — a measurement echo, not a judgment): the slot re-enters
+  // the queue on its own staleness gates, so counting it here stays honest.
+  const vd = latest ? slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb) : undefined
+  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd)) return false
   const parts = verifyPartsOf(e)
   return parts.includes('plugin') || parts.includes('skill')
 }
@@ -160,11 +186,14 @@ export function planTargets(index: CatalogIndex, cap = 48, retest = false, now =
     const t = verifyTargetOf(p)
     // retest (manual `targets` dispatch) may re-run failed/verified versions;
     // recent failed slots also re-enter automatically while retries < 3 (V-3).
-    // Flagged stays excluded in every mode: red-flagged code never executes here.
-    if ((!t.version && !t.git) || t.flagged || (t.git && (!t.git.repo || !t.git.sha))) continue
-    // host-version drift, cleared-flag skips, and retryable failures all fold
-    // into the one queue predicate — verdict-condemned slots drop out inside
-    // it unless a manual --retest asks for them back
+    // Red flags no longer exclude targets — they inform review, the sandbox
+    // measures every installable payload; concern verdicts still drop out
+    // inside verifyQueued.
+    if ((!t.version && !t.git) || (t.git && (!t.git.repo || !t.git.sha))) continue
+    // host-version drift, skipped slots (flag-vetoed legacy rows and
+    // payload-gained entries), and retryable failures all fold into the one
+    // queue predicate — verdict-condemned slots drop out inside it unless a
+    // manual --retest asks for them back
     if (!retest && !verifyQueued(p, now, latest, latestHuman, tomb)) continue
     const parts = verifyPartsOf(p)
     // no plugin artifact AND no skill payload — nothing exists to honestly

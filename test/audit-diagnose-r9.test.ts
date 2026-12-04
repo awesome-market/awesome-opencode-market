@@ -15,6 +15,8 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { unreviewedTargets, main as diagnoseMain } from '../pipeline/ai/diagnose.ts'
+import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
+import { HARNESS_GEN } from '../pipeline/verify/verify.ts'
 import type { CatalogIndex, PluginEntry, AiVerdict } from '../src/schema.ts'
 
 const idx = (plugins: PluginEntry[], removed: CatalogIndex['removed'] = []): CatalogIndex => ({
@@ -66,6 +68,144 @@ describe('flag-review policy — mechanical red-flag placeholders re-enter the q
   it('human verdicts are untouched — the placeholder rule is ai-source only', () => {
     const human = v({ verdict: 'concern', reason: '机械红旗待人工：sec:x', source: 'human', at: '2026-01-02T00:00:00Z' })
     expect(unreviewedTargets(idx([entry()]), [human])).toEqual([])
+  })
+  it('a retag-prefixed placeholder still re-queues — emit() prepends the re-tag annotation ahead of the marker', () => {
+    const retagged = v({ verdict: 'concern',
+      reason: '同版本换包（该键曾有人工裁决，re-tag 自动重审）——机械红旗待人工（AI 草稿，LLM 判 pass）：sec:x',
+      at: '2026-01-02T00:00:00Z' })
+    expect(unreviewedTargets(idx([entry()]), [retagged])).toHaveLength(1)
+  })
+})
+
+describe('stale verify-fail concerns re-queue on newer measurement', () => {
+  const vfConcern = (at: string) => v({ verdict: 'concern',
+    reason: '装测失败（verify load 级）：插件模块无法被宿主加载', at, source: 'ai' })
+  const failedVf = (verifiedAt: string, retries = 3) =>
+    ({ status: 'failed', level: 'load', verifiedAt, retries }) as PluginEntry['verification']
+  it('a verify-fail concern whose slot measured NEWER evidence re-queues', () => {
+    // verdict judged the 01-02 failure; a 01-05 retest landed verified —
+    // the concern's basis is gone, the entry needs a real verdict
+    const e = entry({ verification: { status: 'verified', level: 'load', verifiedAt: '2026-01-05T00:00:00Z' } as PluginEntry['verification'] })
+    expect(unreviewedTargets(idx([e]), [vfConcern('2026-01-03T00:00:00Z')])).toHaveLength(1)
+  })
+  it('a verify-fail concern on UNCHANGED evidence stays decided', () => {
+    const e = entry({ verification: failedVf('2026-01-02T00:00:00Z') })
+    expect(unreviewedTargets(idx([e]), [vfConcern('2026-01-03T00:00:00Z')])).toEqual([])
+  })
+  it('a newer TERMINAL failed measurement also re-queues — the rewritten concern carries fresh evidence', () => {
+    const e = entry({ verification: { ...failedVf('2026-01-06T00:00:00Z'), opencodeVersion: OPENCODE_VERSION, harnessGen: HARNESS_GEN } })
+    expect(unreviewedTargets(idx([e]), [vfConcern('2026-01-03T00:00:00Z')])).toHaveLength(1)
+  })
+  it('a newer RETRYABLE failed measurement still waits for the verify loop', () => {
+    const e = entry({ verification: failedVf('2026-01-06T00:00:00Z', 1) })
+    expect(unreviewedTargets(idx([e]), [vfConcern('2026-01-03T00:00:00Z')])).toEqual([])
+  })
+  it('non-verify concerns and human verdicts never re-queue on newer evidence', () => {
+    const e = entry({ verification: { status: 'verified', level: 'load', verifiedAt: '2026-01-05T00:00:00Z' } as PluginEntry['verification'] })
+    const llm = v({ verdict: 'concern', reason: '红旗在案，AI 判 concern：可疑', at: '2026-01-03T00:00:00Z' })
+    expect(unreviewedTargets(idx([e]), [llm])).toEqual([])
+    const human = vfConcern('2026-01-03T00:00:00Z'); human.source = 'human'
+    expect(unreviewedTargets(idx([e]), [human])).toEqual([])
+  })
+  it('a retag-prefixed verify-fail concern still counts as stale-evidence re-queue', () => {
+    const e = entry({ verification: { status: 'verified', level: 'load', verifiedAt: '2026-01-05T00:00:00Z' } as PluginEntry['verification'] })
+    const retagged = vfConcern('2026-01-03T00:00:00Z')
+    retagged.reason = `同版本换包（该键曾有人工裁决，re-tag 自动重审）——${retagged.reason}`
+    expect(unreviewedTargets(idx([e]), [retagged])).toHaveLength(1)
+  })
+})
+
+describe('stale L0.5 mechanical concerns re-queue (finding/flag-block evidence evaporated)', () => {
+  const l05 = (block: string) => v({ verdict: 'concern', source: 'ai',
+    reason: `L0.5 命中注入信号（score 0.9 ≥ 0.662，块 ${block}）；LLM 判 pass：x`,
+    at: '2026-01-02T00:00:00Z' })
+  it('hit on a finding block — matched-line scoring is gone → re-queue', () => {
+    expect(unreviewedTargets(idx([entry()]), [l05('finding:5:network-call:scripts/install.sh — L5: # bash <(curl')])).toHaveLength(1)
+  })
+  it('hit on a flag block — same scoreText treatment → re-queue', () => {
+    expect(unreviewedTargets(idx([entry()]), [l05('flag:0:lifecycle-script:package.json — L9: "postinstall"')])).toHaveLength(1)
+  })
+  it('retag-prefixed stale L0.5 still re-queues — emit() prepends the annotation', () => {
+    const v0 = l05('finding:0:child-process:src/x.ts — L4: re.exec(v)')
+    v0.reason = `同版本换包（该键曾有人工裁决，re-tag 自动重审）——${v0.reason}`
+    expect(unreviewedTargets(idx([entry()]), [v0])).toHaveLength(1)
+  })
+  it('hit on prev-findings — block removed from L0.5 input → re-queue', () => {
+    expect(unreviewedTargets(idx([entry()]), [l05('prev-findings')])).toHaveLength(1)
+  })
+  it('hit on a content block — real package text, still terminal', () => {
+    expect(unreviewedTargets(idx([entry()]), [l05('content:SKILL.md')])).toEqual([])
+  })
+  it('hit on the manifest — still scored, still terminal', () => {
+    expect(unreviewedTargets(idx([entry()]), [l05('manifest')])).toEqual([])
+  })
+  it('human L0.5-shaped verdict is untouched — source:ai only', () => {
+    const h = l05('finding:0:x — L1: y'); h.source = 'human'
+    expect(unreviewedTargets(idx([entry()]), [h])).toEqual([])
+  })
+})
+
+describe('stale blind-evidence concerns re-queue when scan evidence postdates the verdict', () => {
+  const blind = v({ verdict: 'concern', source: 'ai',
+    reason: '包内容未能提取（133MB超出上限）且未做任何静态扫描，无法核实其实际行为',
+    at: '2026-01-02T00:00:00Z' })
+  const scanned = (scannedAt: string) => entry({
+    capabilities: { scannedAt, findings: [], redFlags: [] } as PluginEntry['capabilities'] })
+  it('scan landed after the verdict → the "cannot judge" basis evaporated → re-queue', () => {
+    expect(unreviewedTargets(idx([scanned('2026-01-03T00:00:00Z')]), [blind])).toHaveLength(1)
+  })
+  it('scan predates the verdict — a judge-time fetch failure can never freshen → bounded retry re-queues', () => {
+    expect(unreviewedTargets(idx([scanned('2026-01-01T00:00:00Z')]), [blind])).toHaveLength(1)
+  })
+  it('still unscanned — retry gives the fetch another chance before settling', () => {
+    expect(unreviewedTargets(idx([entry({
+      capabilities: { scannedAt: null, findings: [], redFlags: [] } as PluginEntry['capabilities'] })]), [blind])).toHaveLength(1)
+  })
+  it('non-blind concerns never re-queue on rescan churn', () => {
+    const real = v({ verdict: 'concern', source: 'ai', reason: '红旗在案，AI 判 concern：postinstall 可疑',
+      at: '2026-01-02T00:00:00Z' })
+    expect(unreviewedTargets(idx([scanned('2026-01-05T00:00:00Z')]), [real])).toEqual([])
+  })
+  it('human blind-shaped verdict untouched — source:ai only', () => {
+    const h = { ...blind, source: 'human' as const }
+    expect(unreviewedTargets(idx([scanned('2026-01-03T00:00:00Z')]), [h])).toEqual([])
+  })
+})
+
+describe('blind-concern retry is bounded by the consecutive-blind streak', () => {
+  const blindAt = (at: string) => v({ verdict: 'concern', source: 'ai',
+    reason: '包内容提取失败，无法核实其实际行为', at })
+  it('one trailing blind concern → retry once (fresh fetch may recover)', () => {
+    expect(unreviewedTargets(idx([entry()]), [blindAt('2026-01-02T00:00:00Z')])).toHaveLength(1)
+  })
+  it('streak reaches BLIND_RETRY_CAP → settles as human debt, no more token burn', () => {
+    expect(unreviewedTargets(idx([entry()]), [
+      blindAt('2026-01-02T00:00:00Z'), blindAt('2026-01-03T00:00:00Z'),
+    ])).toEqual([])
+  })
+  it('an intervening real verdict resets the streak — a NEW blind run gets its own retry budget', () => {
+    const pass = v({ verdict: 'pass', at: '2026-01-03T00:00:00Z' })
+    expect(unreviewedTargets(idx([entry()]), [
+      blindAt('2026-01-02T00:00:00Z'), pass, blindAt('2026-01-04T00:00:00Z'),
+    ])).toHaveLength(1)
+  })
+  it('a blind PASS never re-queues — only concerns carry the can\'t-verify basis', () => {
+    expect(unreviewedTargets(idx([entry()]), [
+      v({ verdict: 'pass', source: 'ai', reason: '内容提取失败但放行', at: '2026-01-02T00:00:00Z' }),
+    ])).toEqual([])
+  })
+  it('streak counts per slot key — another version\'s capped streak doesn\'t block this slot', () => {
+    const blind2 = (at: string) => v({ version: '2.0.0', verdict: 'concern', source: 'ai',
+      reason: '包内容提取失败，无法核实', at })
+    expect(unreviewedTargets(idx([entry()]), [
+      blind2('2026-01-02T00:00:00Z'), blind2('2026-01-03T00:00:00Z'), // 2.0.0 capped at 2
+      blindAt('2026-01-04T00:00:00Z'),                              // this slot's streak = 1
+    ])).toHaveLength(1)
+  })
+  it('未能提取 phrasing matches too — reason-shape variants all count', () => {
+    const alt = v({ verdict: 'concern', source: 'ai',
+      reason: '包内容未能提取（133MB超出上限）', at: '2026-01-02T00:00:00Z' })
+    expect(unreviewedTargets(idx([entry()]), [alt])).toHaveLength(1)
   })
 })
 
@@ -155,5 +295,48 @@ describe('audit#4 r9 — github-kind entries review at the pinned commit', () =>
     expect(urls).toEqual(['https://codeload.github.com/Owner/Repo/tar.gz/c0ffee'])
     expect(got.version).toBe('commit c0ffee')     // the judge sees the sha, not a phantom semver
     expect(got.ids).toContain('content:SKILL.md') // codeload wrapper root was stripped correctly
+  })
+})
+
+describe('flag-blocked AI passes re-queue for a flag-aware verdict', () => {
+  const flagged = (o: Partial<PluginEntry> = {}) => entry({
+    capabilities: { scannedAt: '2026-01-01T00:00:00Z', findings: [], redFlags: ['sec:x'] }, ...o,
+  })
+  it('a pass the gate ignores (flags, no flagsReviewed, no human cover) re-queues', () => {
+    expect(unreviewedTargets(idx([flagged()]), [v({})])).toHaveLength(1)
+  })
+  it('a flagsReviewed pass holds release authority — stays decided', () => {
+    expect(unreviewedTargets(idx([flagged()]), [v({ flagsReviewed: true })])).toEqual([])
+  })
+  it('a covering human pass releases under its own authority — no re-queue', () => {
+    // the AI pass must be the GOVERNING (latest) verdict or it never reaches
+    // the flag-blocked check — human cover is queried only under a hollow
+    // ai pass
+    const vs = [v({ at: '2026-01-03T00:00:00Z' }), v({ source: 'human', at: '2026-01-02T00:00:00Z' })]
+    expect(unreviewedTargets(idx([flagged()]), vs)).toEqual([])
+  })
+  it('an unscanned slot stays decided — no re-review conjures a scan', () => {
+    const e = entry({ capabilities: { scannedAt: null, findings: [], redFlags: [] } })
+    expect(unreviewedTargets(idx([e]), [v({})])).toEqual([])
+  })
+  it('a clean-slot pass stays decided — nothing is blocked', () => {
+    expect(unreviewedTargets(idx([entry()]), [v({})])).toEqual([])
+  })
+})
+
+describe('unreviewedTargets — re-measure pending defer gate', () => {
+  const failedCur = { status: 'failed' as const, level: 'load' as const,
+    opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3 }
+  it('a gen-stale failed slot defers review — the verify loop owns it', () => {
+    const e = entry({ verification: { ...failedCur, harnessGen: 1 } })
+    expect(unreviewedTargets(idx([e]), [])).toEqual([])
+  })
+  it('a current-gen terminal failed slot reviews now (mech concern path)', () => {
+    const e = entry({ verification: { ...failedCur, harnessGen: HARNESS_GEN } })
+    expect(unreviewedTargets(idx([e]), [])).toHaveLength(1)
+  })
+  it('a no-payload gen-stale failed slot still reviews — verify would never re-measure it', () => {
+    const e = entry({ contains: [], verification: { ...failedCur, harnessGen: 1 } })
+    expect(unreviewedTargets(idx([e]), [])).toHaveLength(1)
   })
 })

@@ -45,15 +45,106 @@ export function ghHeaders(token?: string): Record<string, string> {
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
+/** Injected fetch is the only reliable test signal: run.ts always forwards
+ *  its own `f`, which IS the global fetch in production — so
+ *  `opts.fetchFn ? 0 : delay` collapsed every rate-limit sleep to 0 for the
+ *  real run (that is what let a >1000-result topic's bisection burst past
+ *  the search pool and cascade into page-after-page 403s). Only tests ever
+ *  pass a fetch that isn't `fetch`. */
+const testish = (opts: { fetchFn?: typeof fetch }): boolean =>
+  opts.fetchFn !== undefined && opts.fetchFn !== fetch
+
+/** Shared pacing across EVERY search call — the authed search pool is
+ *  30 req/min (10 req/min for code search, refused outright unauthenticated)
+ *  and secondary limits punish bursts. A >1000-result topic's created-date
+ *  bisection probes a page-1 per slice; without a global floor the 2-way
+ *  topic pool plus slices burst past the budget and the rest of the crawl
+ *  403s out. Reservation is atomic because the bump runs before the await. */
+const SEARCH_GAP_MS = 2_200
+const CODE_SEARCH_GAP_MS = 6_100
+let nextSearchSlot = 0
+const paceSearch = async (gapMs: number): Promise<void> => {
+  const now = Date.now()
+  const slot = Math.max(now, nextSearchSlot)
+  nextSearchSlot = slot + gapMs
+  if (slot > now) await sleep(slot - now)
+}
+
+const MAX_SEARCH_RETRIES = 3
+
+/** Header-aware throttle wait: Retry-After wins; a spent primary budget
+ *  (remaining 0) waits for its reset window; anything else backs off
+ *  exponentially into the ~60s secondary-limit cooldown. */
+export const retryWaitMs = (
+  res: { headers: { get(k: string): string | null } },
+  attempt: number,
+): number => {
+  const ra = Number(res.headers.get('retry-after'))
+  if (Number.isFinite(ra) && ra > 0) return Math.min(ra * 1000, 90_000)
+  if (res.headers.get('x-ratelimit-remaining') === '0') {
+    const reset = Number(res.headers.get('x-ratelimit-reset'))
+    if (reset > 0) return Math.min(Math.max(reset * 1000 - Date.now(), 1_000), 90_000)
+  }
+  return Math.min(15_000 * 2 ** attempt, 90_000)
+}
+
+/** One paced + retried search GET shared by topic and code search. Errors
+ *  warn-and-truncate (run.ts awaits discovery bare — a throw kills the
+ *  whole catalog run); the failed body is drained so keep-alive sockets
+ *  recycle instead of stalling the pool. */
+const fetchSearchJson = async (
+  url: string,
+  label: string,
+  opts: { token?: string | undefined; fetchFn?: typeof fetch },
+  gapMs: number,
+): Promise<unknown | null> => {
+  const f = withTimeout(opts.fetchFn ?? fetch, 15_000)
+  const test = testish(opts)
+  for (let attempt = 0; ; attempt++) {
+    if (!test) await paceSearch(gapMs)
+    let res: Response
+    try {
+      res = await f(url, { headers: ghHeaders(opts.token) })
+    } catch (e) {
+      console.warn(`${label} failed (${e instanceof Error ? e.message : e}) — results truncated`)
+      return null
+    }
+    if (res.ok) {
+      try {
+        return await readJsonCapped<unknown>(res, 8 * 1024 * 1024)
+      } catch (e) {
+        console.warn(`${label} failed (${e instanceof Error ? e.message : e}) — results truncated`)
+        return null
+      }
+    }
+    await res.arrayBuffer().catch(() => undefined)
+    // 403/429 are the shared search budget; 5xx is GitHub's flaky search
+    // backend — both are transient and worth the spaced retry budget
+    if ((res.status === 403 || res.status === 429 || res.status >= 500) && attempt < MAX_SEARCH_RETRIES) {
+      const waitMs = test ? 0 : retryWaitMs(res, attempt)
+      console.warn(`${label} throttled (${res.status}) — retry ${attempt + 1}/${MAX_SEARCH_RETRIES} in ${Math.ceil(waitMs / 1000)}s`)
+      await sleep(waitMs)
+      continue
+    }
+    console.warn(`${label} failed (${res.status}) — results truncated`)
+    return null
+  }
+}
+
 /** The repo-search API hard-caps ANY single query at 1000 results — a full
  *  tenth page is the window cutting us off, not discovery finishing. When a
  *  query's total_count exceeds it, the created-date range is bisected until
- *  every slice fits (each slice gets its own 1000 window). Half-open ranges
- *  `>=lo AND <hi` cover exhaustively without boundary dupes; GH_EPOCH
- *  predates GitHub so the first cover is total. MAX_SPLIT_DEPTH bounds the
- *  request count for a pathological topic. */
+ *  every slice fits (each slice gets its own 1000 window). The range MUST
+ *  use `created:A..B` — `created:>=`/`created:<` qualifiers are silently
+ *  dropped by GitHub's search parser (no error, unfiltered items AND
+ *  total_count), which degenerates every slice into the same full query.
+ *  `..` ranges are inclusive at day precision, so adjacent slices overlap
+ *  on the boundary day — the `seen` map dedupes the handful of repos that
+ *  double-report; coverage stays complete. GH_EPOCH predates GitHub so the
+ *  first cover is total. MAX_SPLIT_DEPTH bounds the request count for a
+ *  pathological topic. */
 const SEARCH_WINDOW = 1000
-const MAX_SPLIT_DEPTH = 8
+const MAX_SPLIT_DEPTH = 10                  // ~6.7-day leaves over the epoch — dense topics (~200 repos/day peaks) fit under the window; deeper only buys request burn
 const GH_EPOCH = Date.parse('2008-01-01T00:00:00Z')
 
 // search/repositories and search/code share the same item-shape contract:
@@ -79,7 +170,6 @@ export async function searchTopic(
   topic: string,
   opts: { token?: string | undefined; maxPages?: number; fetchFn?: typeof fetch } = {},
 ): Promise<GhRepo[]> {
-  const f = withTimeout(opts.fetchFn ?? fetch, 15_000)
   const maxPages = opts.maxPages ?? 10
   // fork:false is a zero-cost server-side filter — mirror forks only ever
   // produce duplicate content entries (submission-seeded forks still get in,
@@ -87,21 +177,15 @@ export async function searchTopic(
   const base = `topic:${topic} fork:false`
   const seen = new Map<string, GhRepo>()
 
-  const fetchPage = async (q: string, page: number): Promise<{ items: GhRepo[]; total: number } | null> => {
-    const url = `${GH_API}/search/repositories?q=${encodeURIComponent(q)}&sort=updated&per_page=100&page=${page}`
-    let body: unknown
-    try {
-      const res = await f(url, { headers: ghHeaders(opts.token) })
-      // a mid-pagination failure must be loud — the candidate tail silently
-      // vanished otherwise (truncation telemetry). fetch throws and JSON
-      // parse/oversize errors take the same path: run.ts awaits discovery
-      // bare, so an uncaught rejection here kills the whole catalog run
-      if (!res.ok) { console.warn(`[discover:github] '${topic}' page ${page} failed (${res.status}) — results truncated`); return null }
-      body = await readJsonCapped<unknown>(res, 8 * 1024 * 1024)
-    } catch (e) {
-      console.warn(`[discover:github] '${topic}' page ${page} failed (${e instanceof Error ? e.message : e}) — results truncated`)
-      return null
-    }
+  const fetchPage = async (q: string, page: number, order: 'asc' | 'desc' = 'desc'): Promise<{ items: GhRepo[]; total: number } | null> => {
+    const url = `${GH_API}/search/repositories?q=${encodeURIComponent(q)}&sort=updated&order=${order}&per_page=100&page=${page}`
+    // a mid-pagination failure must be loud — the candidate tail silently
+    // vanished otherwise (truncation telemetry lives in fetchSearchJson)
+    const body = await fetchSearchJson(
+      url, `[discover:github] '${topic}' page ${page}${order === 'asc' ? ' (asc)' : ''}`, opts,
+      opts.token ? SEARCH_GAP_MS : CODE_SEARCH_GAP_MS,
+    )
+    if (body === null) return null
     const obj = body && typeof body === 'object' && !Array.isArray(body)
       ? body as { items?: unknown; total_count?: unknown } : null
     const raw = obj?.items
@@ -117,31 +201,35 @@ export async function searchTopic(
     return { items: out, total: numOr(obj?.total_count) ?? 0 }
   }
 
-  // sweep one ≤window slice; fetchPage(page 1) already consumed by slice().
+  // sweep one slice in ONE ordering direction; fetchPage(page 1) already
+  // consumed by slice(). Returns whether the window cut a tail — the caller
+  // decides whether the opposite end recovers it before any warn.
   // total=0 means the count was missing/unreadable — fall back to paging
   // until a short page, the pre-bisection semantics.
-  const sweep = async (q: string, total: number, first: GhRepo[]): Promise<void> => {
+  const sweep = async (q: string, total: number, first: GhRepo[], order: 'asc' | 'desc'): Promise<boolean> => {
     const windowTotal = total > 0 ? Math.min(total, SEARCH_WINDOW) : maxPages * 100
     let page = 1, items = first
     for (;;) {
       for (const r of items) seen.set(r.fullName.toLowerCase(), r)
-      if (items.length < 100) return
+      if (items.length < 100) return false
       if (page >= Math.min(maxPages, Math.ceil(windowTotal / 100))) {
-        // window-cap truncation warned by slice(); this is the page cap —
-        // page*100 < windowTotal is exact for known totals, a full last
+        // page*100 < windowTotal is exact for known totals; a full last
         // page is the best signal when the count never arrived
-        const dropped = total > 0 ? page * 100 < windowTotal : items.length === 100
-        if (dropped) console.warn(`[discover:github] '${topic}' page cap — tail results dropped`)
-        return
+        return total > 0 ? page * 100 < windowTotal : items.length === 100
       }
-      const p = await fetchPage(q, page + 1)
-      if (!p) return
+      const p = await fetchPage(q, page + 1, order)
+      if (!p) return true
       items = p.items; page++
     }
   }
 
   const slice = async (lo: number, hi: number, depth: number): Promise<void> => {
-    const q = depth === 0 ? base : `${base} created:>=${isoDay(lo)} created:<${isoDay(hi)}`
+    // `created:A..B` is the ONLY date syntax GitHub's repo search actually
+    // applies — the `>=`/`<` qualifier pair is silently ignored (verified:
+    // `topic:x created:>=2008 created:<2009` returns the unfiltered topic).
+    // hi-1: `..` is inclusive, and `hi` at exact midnight must not pull the
+    // next day's repos in — over-covering beats a coverage hole.
+    const q = depth === 0 ? base : `${base} created:${isoDay(lo)}..${isoDay(hi - 1)}`
     const p1 = await fetchPage(q, 1)
     if (!p1) return
     if (p1.total > SEARCH_WINDOW && depth < MAX_SPLIT_DEPTH && hi - lo > 86_400_000) {
@@ -150,9 +238,24 @@ export async function searchTopic(
       await slice(mid, hi, depth + 1)
       return
     }
-    if (p1.total > SEARCH_WINDOW)
-      console.warn(`[discover:github] '${topic}' created:${isoDay(lo)}..${isoDay(hi)} still exceeds the search window (${p1.total}) — tail dropped`)
-    await sweep(q, p1.total, p1.items)
+    if (p1.total > SEARCH_WINDOW) {
+      // A leaf that still outgrows the window at the depth floor gets BOTH
+      // ends of the updated ordering — desc's 1000 most-recently-updated
+      // plus asc's 1000 least-recently-updated, deduped by `seen`. Only the
+      // middle beyond 2000 can still drop, and that is what the warn counts.
+      console.warn(`[discover:github] '${topic}' created:${isoDay(lo)}..${isoDay(hi - 1)} exceeds the window (${p1.total}) — sweeping both ends`)
+      // total > window means desc's own window always truncates — the asc
+      // end runs unconditionally; real loss = a fetch died or the middle
+      // beyond both windows (slice > 2×1000)
+      const descFailed = await sweep(q, p1.total, p1.items, 'desc')
+      const a1 = await fetchPage(q, 1, 'asc')
+      const dropped = descFailed || !a1 || await sweep(q, a1.total, a1.items, 'asc')
+        || p1.total > 2 * SEARCH_WINDOW
+      if (dropped) console.warn(`[discover:github] '${topic}' created:${isoDay(lo)}..${isoDay(hi - 1)} still exceeds both windows (${p1.total}) — tail dropped`)
+      return
+    }
+    if (await sweep(q, p1.total, p1.items, 'desc'))
+      console.warn(`[discover:github] '${topic}' page cap — tail results dropped`)
   }
   await slice(GH_EPOCH, Date.now(), 0)
   return [...seen.values()]
@@ -178,35 +281,13 @@ export async function searchCode(
   query: string,
   opts: { token?: string | undefined; maxPages?: number; fetchFn?: typeof fetch } = {},
 ): Promise<GhRepo[]> {
-  const f = withTimeout(opts.fetchFn ?? fetch, 15_000)
   const out: GhRepo[] = []
   for (let page = 1; page <= (opts.maxPages ?? 2); page++) {
     const url = `${GH_API}/search/code?q=${encodeURIComponent(query)}&per_page=100&page=${page}`
-    let body: unknown
-    let retried = false
-    for (;;) {
-      try {
-        const res = await f(url, { headers: ghHeaders(opts.token) })
-        // mid-pagination failure must be loud — same truncation telemetry as
-        // the topic path; throws/parse errors take the same warn+truncate
-        // path (run.ts awaits discovery bare — an uncaught rejection kills
-        // the run). 403/429 are the shared search budget talking — one
-        // spaced retry recovers most of them; anything else truncates.
-        if (!res.ok) {
-          if ((res.status === 403 || res.status === 429) && !retried) {
-            retried = true; await sleep(opts.fetchFn ? 0 : 15_000); continue
-          }
-          console.warn(`[discover:github] code search '${query}' page ${page} failed (${res.status}) — results truncated`)
-          break
-        }
-        body = await readJsonCapped<unknown>(res, 8 * 1024 * 1024)
-      } catch (e) {
-        console.warn(`[discover:github] code search '${query}' page ${page} failed (${e instanceof Error ? e.message : e}) — results truncated`)
-        break
-      }
-      break
-    }
-    if (body === undefined) break
+    const body = await fetchSearchJson(
+      url, `[discover:github] code search '${query}' page ${page}`, opts, CODE_SEARCH_GAP_MS,
+    )
+    if (body === null) break
     // same malformed-doc contract as searchTopic — non-object body/items
     // degrades; each hit needs a string repository.full_name (the dedupe
     // key). Repository objects can be partial — fields the API omits stay
@@ -248,7 +329,7 @@ export async function discoverGithub(
         const key = r.fullName.toLowerCase()
         if (!map.has(key)) map.set(key, { ...r, discoveredVia: ['code-search'] })
       }
-      await sleep(opts.fetchFn ? 0 : 2_000)
+      await sleep(testish(opts) ? 0 : 2_000)
     }
   }
   // 2-way concurrency stays well under the search API's secondary rate limits

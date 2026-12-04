@@ -132,7 +132,19 @@ export function latestHumanVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdic
   const m = new Map<string, AiVerdict>()
   const now = Date.now()
   for (const v of verdicts) {
-    if (v.source !== 'human' || !rankable(v.at, now)) continue
+    // 'ai-look' joins the brake layer in the hold direction always, and in
+    // the release direction ONLY when the verdict itself carries the gate
+    // inputs: an evidence-backed (fetched-tier) dismissal of a mechanical
+    // claim — verify/install/contract claims judge mostly from the verify
+    // log, where package content has little injection surface. The brake
+    // re-verifies the fields rather than trusting the writer: an
+    // ai-look:pass missing any gate field is advisory forever.
+    const aiLookBrake = v.source === 'ai-look' && (v.verdict === 'concern'
+      || (v.verdict === 'pass' && v.lookCheck === 'unsupported'
+        && (v.lookDepth === 'fetched' || v.lookDepth === 'deterministic')
+        && v.claimClass === 'mechanical'))
+    if (v.source !== 'human' && !aiLookBrake) continue
+    if (!rankable(v.at, now)) continue
     const k = vkey(v.name, v.version)
     const cur = m.get(k)
     if (!cur || atCmp(v.at, cur.at) >= 0) m.set(k, v)
@@ -295,14 +307,28 @@ const releasableFor = (slot: {
  *  unscanned slots stays ignored, sha pinning is unchanged, verification
  *  must be releasable). */
 export const GRANDFATHER_AGE_MS = 30 * 24 * 60 * 60 * 1000
-export const GRANDFATHER_MIN_STARS = 10
-export const grandfathered = (
-  e: { createdAt?: string | null | undefined; metrics?: { stars?: number | null | undefined } | null | undefined },
+// no grandfathered-release path: the objection window applies to every
+// AI pass — age+stars are signals an attacker can manufacture (aged
+// packages exist; stars are purchasable), so a maturity fast-track built
+// on them is a fast lane, not a maturity signal
+
+/** Full-run fast maturity (ops policy): a pass on a package publicly live ≥
+ *  `ms` releases in the same run it is announced — the objection window
+ *  exists for fresh names; months of public presence don't need the extra
+ *  day. Stricter than `grandfathered` in one respect: the announcement is
+ *  still required ('公示后'放行) — a never-announced verdict stays held.
+ *  Enabled only via applyMatureVerdicts' opts (full-run.yml's opt-in
+ *  fast_mature input), so daily folds keep the full window; unverifiable
+ *  age (no createdAt) fails closed, and a changed maintainer roster
+ *  (sec:maintainer-changed — the account-hijack shape the window exists
+ *  for) keeps the wait. Same displayed-slot-only scoping as
+ *  grandfathered — a held pendingUpdate keeps its window. */
+export const establishedAge = (
+  e: { createdAt?: string | null | undefined }, ms: number,
   now = Date.now(),
 ): boolean => {
   const t = Date.parse(e.createdAt ?? '')
-  return Number.isFinite(t) && t <= now - GRANDFATHER_AGE_MS
-    && (e.metrics?.stars ?? 0) >= GRANDFATHER_MIN_STARS
+  return Number.isFinite(t) && t <= now - ms
 }
 
 /** Trusted-upgrade fast path (TRUSTED-UPGRADE-PLAN §3.1): an APPROVED
@@ -320,7 +346,7 @@ export const grandfathered = (
  *  a sha-pinned verdict that can't describe the pinned bytes blocks the
  *  fast path exactly like it blocks the verdict path (G2).
  *  - approval==='approved': pending/legacy keep the verdict+human path —
- *    admission review is untouched
+    admission review is untouched
  *  - source.kind==='npm': pendingUpdate holds are an npm-kind shape;
  *    github HEAD moves re-anchor directly. Defensive narrowing — a
  *    missing/unknown source fails closed to the verdict path
@@ -391,9 +417,8 @@ export interface VerdictApplyResult {
   index: CatalogIndex
   /** "name@version" promoted to display by this application */
   releases: string[]
-  /** subset of `releases` promoted via the trusted-upgrade fast path —
-   *  no verdict maturity was required (mechanical gates + no standing
-   *  objection). Attribution only: every entry here is also in `releases` */
+  /** subset of releases promoted via the trusted-upgrade fast path
+   *  (no verdict maturity required) — attribution for run/release logs */
   fastReleases: string[]
   /** "name@version" concern-annotated (or braked back to pending) */
   held: string[]
@@ -418,6 +443,7 @@ export function applyMatureVerdicts(
   index: CatalogIndex,
   verdicts: AiVerdict[],
   digest: DigestState | null,
+  opts: { fastMatureAgeMs?: number | undefined } = {},
 ): VerdictApplyResult {
   const latest = latestVerdicts(verdicts)
   const releases: string[] = []
@@ -516,7 +542,11 @@ export function applyMatureVerdicts(
           // that stale rationale
           if (e.approvalReason && e.approvalReason !== 'awaiting-review')
             e = { ...e, approvalReason: 'awaiting-review' }
-          if ((mature(v) || grandfathered(e))
+          if ((mature(v)
+            || (opts.fastMatureAgeMs !== undefined && announced.has(akey(v)) && establishedAge(e, opts.fastMatureAgeMs)
+              // a changed maintainer roster is the account-hijack shape the
+              // window exists for — sec:maintainer-changed keeps the wait
+              && !e.capabilities.findings.includes('sec:maintainer-changed')))
             && !(v.source === 'ai' && !humanPassCovers(latestHuman, e.name, e.latestVersion, latestTomb)
               && ((e.capabilities.redFlags.length > 0 && !v.flagsReviewed) || e.capabilities.scannedAt === null))
             && shaOk(v, shaAnchor(e))
@@ -607,7 +637,7 @@ export interface SlotExplain {
   slot: 'displayed' | 'pendingUpdate'
   version: string | null
   verdict: 'pass' | 'concern' | null
-  source: 'ai' | 'human' | null
+  source: 'ai' | 'human' | 'ai-look' | null
   /** the winning line's `at` — what an announced/dedupe check keys on */
   at: string | null
   /** exact verdict line ∈ digest.announced — the maturity predicate */
@@ -667,9 +697,7 @@ export function explainEntry(
   ): SlotExplain => {
     const { v, packageBrake } = verdictFor(version)
     const raw = latest.get(vkey(e.name, version))
-    // applyMatureVerdicts releases a pass on an old + starred DISPLAYED slot
-    // without the objection window — the held-update slot never qualifies
-    const gf = slot === 'displayed' && grandfathered(e)
+    const gf = false
     // a standing human pass covers the ai-pass-on-flagged ignore — the gate
     // releases under the human's authority, so '被拦截' would lie
     const humanCover = v?.verdict === 'pass' && v.source === 'ai'
@@ -693,8 +721,8 @@ export function explainEntry(
     // — slotOf's v already merges package brake + R-4, so concerns fall
     // through to the concern branch below unchanged. 'skipped' verification
     // falls through too: the fast path demands strictly 'verified', and a
-    // skipped slot's honest route stays the verdict path (RELEASABLE admits
-    // it there) — '等 verify' would promise a transition that never comes.
+    // skipped slot's honest route stays the verdict path — '等 verify'
+    // would promise a transition that never comes.
     if (slot === 'pendingUpdate' && v?.verdict !== 'concern' && e.approval === 'approved'
         && e.source?.kind === 'npm' && e.pendingUpdate
         && e.pendingUpdate.capabilities.redFlags.length === 0
@@ -742,7 +770,7 @@ export function explainEntry(
     if (!gf && dayAnnounced.has(akey(v!))) return { ...base, outcome: 'wait', why: `${pre}pass 已进最新日报 — 异议窗开放中，下期日报后成熟` }
     if (!RELEASABLE.has(verification)) return { ...base, outcome: 'wait', why: `${pre}verification=${verification} 不可放行` }
     return { ...base, outcome: 'release',
-      why: `${pre}pass ${gf && (!base.announced || dayAnnounced.has(akey(v!))) ? '老插件免公示（上架≥30天+≥10★）' : '成熟'} + 可放行 → 生效${humanCover ? '（人工 pass 覆盖旗标/未扫描豁免）' : ''}` }
+      why: `${pre}pass 成熟 + 可放行 → 生效${humanCover ? '（人工 pass 覆盖旗标/未扫描豁免）' : ''}` }
   }
   const displayed = slotOf('displayed', e.latestVersion, e.capabilities.redFlags.length,
     e.capabilities.scannedAt === null, e.verification.status,

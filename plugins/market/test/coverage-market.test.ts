@@ -33,6 +33,11 @@ describe('catalog.ts integrity/version helpers', () => {
     expect(pinSpec({ name: 'a', latestVersion: '1.2.3' })).toBe('a@1.2.3')
     expect(pinSpec({ name: 'a', latestVersion: null })).toBe('a')
     expect(() => pinSpec({ name: 'a', latestVersion: '1;rm -rf' })).toThrow('unsafe version')
+    // npm range / partial / dist-tag shapes resolve to the newest match, not
+    // the approved bytes — they must fail closed like any other unsafe pin
+    for (const v of ['~1.2.3', '^1.2.3', '1.2', '1', 'latest', '*', '>=1.0.0'])
+      expect(() => pinSpec({ name: 'a', latestVersion: v })).toThrow('unsafe version')
+    expect(pinSpec({ name: 'a', latestVersion: '1.2.3-beta.1' })).toBe('a@1.2.3-beta.1')
   })
 
   it('assertApprovedPin — fresh entry, moved catalog, absent entry', async () => {

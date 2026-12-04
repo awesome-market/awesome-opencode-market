@@ -101,3 +101,54 @@ describe('coverage round 4', () => {
     expect(cfg.model).toBe('fake/fake-model')
   })
 })
+
+
+describe('installMarketProxy', () => {
+  it('unset → no dispatcher, plain direct fetch', async () => {
+    const { vi } = await import('vitest')
+    vi.resetModules()
+    delete process.env.MARKET_PROXY
+    const { installMarketProxy } = await import('../pipeline/net.ts')
+    expect(() => { installMarketProxy(); installMarketProxy() }).not.toThrow()
+  })
+  it('normalizeProxy — bare port, sock5 typo, bare host:port, full urls', async () => {
+    const { normalizeProxy } = await import('../pipeline/net.ts')
+    expect(normalizeProxy('1080')).toBe('socks5://127.0.0.1:1080')
+    expect(normalizeProxy('sock5://10.1.1.2:1234')).toBe('socks5://10.1.1.2:1234')
+    expect(normalizeProxy('socks5://10.1.1.2:1234')).toBe('socks5://10.1.1.2:1234')
+    expect(normalizeProxy('192.168.50.123:8888')).toBe('socks5://192.168.50.123:8888')
+    expect(normalizeProxy('http://192.168.50.123:8888')).toBe('http://192.168.50.123:8888')
+    expect(normalizeProxy('https://192.168.50.123:8888')).toBe('https://192.168.50.123:8888')
+  })
+  it('set → installs the matching agent (flag override beats env)', async () => {
+    const { vi } = await import('vitest')
+    for (const p of ['http://127.0.0.1:7890', 'socks5://127.0.0.1:1080', '1080']) {
+      vi.resetModules()
+      process.env.MARKET_PROXY = p
+      const { installMarketProxy } = await import('../pipeline/net.ts')
+      expect(() => installMarketProxy()).not.toThrow()
+      vi.resetModules()
+      const { installMarketProxy: inst2 } = await import('../pipeline/net.ts')
+      expect(() => inst2('socks5://127.0.0.2:9')).not.toThrow()
+    }
+    delete process.env.MARKET_PROXY
+  })
+})
+
+describe('LocalBypass — loopback/LAN never enters the tunnel', () => {
+  it('isDirectOrigin — loopback + RFC1918 direct, remote proxied', async () => {
+    const { isDirectOrigin } = await import('../pipeline/net.ts')
+    for (const o of ['http://127.0.0.1:8001', 'http://localhost:8001/v1', 'https://192.168.1.5:9', 'https://10.0.0.2', 'http://172.16.0.1'])
+      expect(isDirectOrigin(o)).toBe(true)
+    for (const o of ['https://raw.githubusercontent.com', 'https://172.32.0.1', 'https://unpkg.com'])
+      expect(isDirectOrigin(o)).toBe(false)
+  })
+  it('remote origins land on the proxy dispatcher', async () => {
+    const { LocalBypass } = await import('../pipeline/net.ts')
+    const calls: string[] = []
+    const fake = { dispatch: (o: { origin: unknown }) => { calls.push(String(o.origin)); return true } }
+    const d = new LocalBypass(fake as never)
+    d.dispatch({ origin: 'https://raw.githubusercontent.com', path: '/', method: 'GET' } as never, {} as never)
+    expect(calls).toEqual(['https://raw.githubusercontent.com'])
+  })
+})

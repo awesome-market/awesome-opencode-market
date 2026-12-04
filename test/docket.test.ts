@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { docketTargets, issueTitle, issueBody } from '../pipeline/docket.ts'
 import type { CatalogIndex, PluginEntry, AiVerdict } from '../src/schema.ts'
+import type { FlagContext } from '../pipeline/ai/flag-context.ts'
 
 const e = (over: Partial<PluginEntry> = {}): PluginEntry => ({
   name: 'pkg', slug: 'o/pkg', aliases: [], type: 'plugin', discoveredVia: ['npm-keyword'],
@@ -26,7 +27,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e()]), [v()])
     // 't' fixtures are unparseable → heldAt is OMITTED, never rendered as garbage
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
   })
   it('ai pass maturity phase follows digest-state membership', () => {
     const ver = v()
@@ -40,7 +41,8 @@ describe('docketTargets', () => {
       pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
     })]), [v({ version: '2.0.0', verdict: 'concern' })])
     expect(t).toEqual([{ name: 'pkg', version: '2.0.0', verdict: 'concern', verification: 'verified', maturity: 'pending-announce',
-      slug: 'o/pkg', findings: 0, redFlags: 0, sitePage: true, scannedAt: 't' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, sitePage: true, scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+      description: 'a pkg', prevRef: { kind: 'version', value: '1.0.0' } }])
   })
   it('human verdict already rules → no docket entry', () => {
     expect(docketTargets(idx([e()]), [v({ source: 'human' })])).toEqual([])
@@ -71,7 +73,8 @@ describe('docketTargets', () => {
       capabilities: { scannedAt: '2020-06-01T00:00:00Z', findings: [], redFlags: [] },
     })]), [], null, { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z', src: { kind: 'npm', id: 'pkg' },
+      description: 'a pkg' }])
   })
   it('unparseable hold clock → fail-VISIBLE none issue, never silent suppression', () => {
     const t = docketTargets(idx([e({
@@ -186,7 +189,8 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e({ firstSeenAt: '2026-01-01T00:00:00Z' })]), [], null,
       { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+      description: 'a pkg' }])
   })
   it('young hold without verdict stays AI-owned — no issue inside the age window', () => {
     expect(docketTargets(idx([e({ firstSeenAt: '2026-01-04T00:00:00Z' })]), [], null,
@@ -258,6 +262,37 @@ describe('issueBody', () => {
     expect(body).toContain('待日报公告')
     const b2 = issueBody({ name: 'p', version: '1.0.0', verdict: 'pass', maturity: 'announced' })
     expect(b2).toContain('待放行闸')
+  })
+  it('concern where LLM itself judged pass is called out as flag-blocked, not ai concern', () => {
+    const body = issueBody({
+      name: 'p', version: '1', verdict: 'concern',
+      reason: '机械红旗待人工（AI 草稿，LLM 判 pass）：扫描均为预期行为 sec:x',
+    })
+    expect(body).toContain('AI 判词本体为 pass')
+    expect(body).toContain('verdict:pass')
+    const real = issueBody({ name: 'p', version: '1', verdict: 'concern', reason: 'AI 判 concern：可疑' })
+    expect(real).not.toContain('AI 判词本体为 pass')
+  })
+  it('issueBody renders manifest description + pending-update diff link (npm + github)', () => {
+    const npm = issueBody({
+      name: 'pkg', version: '2.0.0', verdict: 'concern',
+      description: 'lints things', prevRef: { kind: 'version', value: '1.0.0' },
+      src: { kind: 'npm', id: 'pkg' },
+    })
+    expect(npm).toContain('清单自述：「lints things」')
+    expect(npm).toContain('https://app.unpkg.com/pkg@1.0.0/files')
+    expect(npm).toContain('https://app.unpkg.com/pkg@2.0.0/files')
+    expect(npm).toContain('npm diff --diff=pkg@1.0.0 --diff=pkg@2.0.0')
+    expect(npm).not.toContain('diff.intrinsic.com')
+    const gh = issueBody({
+      name: 'o/r', version: 'def5678', verdict: 'concern',
+      prevRef: { kind: 'sha', value: 'abc1234' },
+      src: { kind: 'github', id: 'o/r', repo: 'o/r', version: 'abc1234' },
+    })
+    expect(gh).toContain('github.com/o/r/compare/abc1234...def5678')
+    const noUpdate = issueBody({ name: 'p', version: '1', verdict: 'pass' })
+    expect(noUpdate).not.toContain('清单自述')
+    expect(noUpdate).not.toContain('更新内容')
   })
   it('ai pass on a flagged/unscanned slot never promises 按班放行 in the maturity line', () => {
     const flagged = issueBody({ name: 'p', version: '1.0.0', verdict: 'pass', redFlags: 2, maturity: 'announced' })
@@ -425,12 +460,226 @@ describe('issueBody', () => {
     expect((body.match(/credential-read:a\.js/g) ?? []).length).toBe(1)
     expect((body.match(/credential-read:b\.js/g) ?? []).length).toBe(1)
   })
+  it('红旗清单 attaches "为什么报警+查什么" explainers per flag', () => {
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [], redFlags: [
+        'prepare-script:package.json — L63: "prepare": "npm run build"',
+        'sec:repo-moved-since-release:63915cf91cd1',
+        'unknown-rule:x.js — L1: y',
+      ] },
+    })]), [v({ verdict: 'concern' })])
+    const body = issueBody(t[0]!)
+    expect(body).toContain('↳ "prepare" 在 git/tarball 安装时自动执行')
+    expect(body).toContain('↳ 仓库 HEAD 在上架钉版后移动')
+    // unknown ids render raw, no explainer line — never invent a gloss
+    // (the path still linkifies into the rendered file view)
+    expect(body).toContain('unknown-rule:[x.js](https://app.unpkg.com/pkg@1.0.0/files/x.js)')
+    expect((body.match(/↳/g) ?? []).length).toBe(2)
+  })
+  it('红旗清单 renders the flag-context AI pre-read when a context line exists', () => {
+    const flag = 'credential-read:lib/x.js — L3: read("id_rsa")'
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [], redFlags: [flag] },
+    })]), [v({ verdict: 'concern' })])
+    const key = `${t[0]!.name.toLowerCase()}\0${t[0]!.version ?? ''}\0${flag}`
+    const flagContexts = new Map([[key, {
+      name: t[0]!.name, version: t[0]!.version, flag, rule: 'credential-read',
+      path: 'lib/x.js', line: 3, at: '2026-01-01T00:00:00Z',
+      ai: { verdict: 'pass' as const, reasonZh: 'SSH 工具读本机 key', reasonEn: 'local use' },
+    }]])
+    const body = issueBody(t[0]!, { flagContexts })
+    expect(body).toContain('↳ AI 初筛：倾向良性——SSH 工具读本机 key')
+    // miss → explainer still renders, pre-read line absent
+    const bare = issueBody(t[0]!, { flagContexts: new Map() })
+    expect(bare).not.toContain('AI 初筛：倾向良性')
+    expect(bare).toContain('credential-read')
+  })
+  it('dead pre-read key renders an explicit 不可用 marker — never silently bare', () => {
+    const flag = 'credential-read:lib/ssh.js — L3: readKey("~/.ssh/id_rsa")'
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [], redFlags: [flag] },
+    })]), [v({ verdict: 'concern' })])
+    const key = `${t[0]!.name.toLowerCase()}\0${t[0]!.version ?? ''}\0${flag}`
+    const flagContexts = new Map([[key, {
+      name: t[0]!.name, version: t[0]!.version, flag, rule: 'credential-read',
+      path: 'lib/ssh.js', line: 3, at: '2026-01-01T00:00:00Z',
+      ai: null, aiNote: 'context-fetch-failed',
+    }]])
+    const body = issueBody(t[0]!, { flagContexts, deadCtx: new Set([key]) })
+    expect(body).toContain('↳ AI 初筛不可用——多次判定失败')
+    // alive-but-uncovered keys keep the bare row (gate defers creation anyway)
+    const pending = issueBody(t[0]!, { flagContexts, deadCtx: new Set() })
+    expect(pending).not.toContain('AI 初筛不可用')
+  })
+  it('scan-excerpt rows carry the same 3-state pre-read as flag rows', () => {
+    const F = 'network-call:src/x.js — L9: fetch("https://a.b")'
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [F], redFlags: [] },
+    })]), [v({ verdict: 'concern' })])
+    expect(t[0]!.scanPreview).toContain(F)
+    const key = `${t[0]!.name.toLowerCase()}\0${t[0]!.version ?? ''}\0${F}`
+    const mk = (ai: FlagContext['ai'], aiNote?: string): FlagContext => ({
+      name: t[0]!.name, version: t[0]!.version, flag: F, rule: 'network-call',
+      path: 'src/x.js', line: 9, at: '2026-01-01T00:00:00Z', ai, ...(aiNote ? { aiNote } : {}),
+    })
+    const judged = issueBody(t[0]!, { flagContexts: new Map([[key, mk({ verdict: 'pass' as const, reasonZh: '本地回环探测', reasonEn: 'x' })]]) })
+    expect(judged).toContain('↳ AI 初筛：倾向良性——本地回环探测')
+    const dead = issueBody(t[0]!, { flagContexts: new Map([[key, mk(null, 'context-fetch-failed')]]), deadCtx: new Set([key]) })
+    expect(dead).toContain('↳ AI 初筛不可用——多次判定失败')
+    // a finding inside the preread set but still pending stays bare (the
+    // gate defers issue creation) — the overflow marker is only for keys
+    // the queue will never reach
+    const pending = issueBody(t[0]!, { flagContexts: new Map(), deadCtx: new Set() })
+    expect(pending).not.toContain('AI 初筛')
+  })
+  it('excerpt rows past the preread cap get the overflow marker', () => {
+    const findings = Array.from({ length: 16 }, (_, i) => `network-call:src/f${i}.js — L${i + 1}: fetch("https://a.b/${i}")`)
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings, redFlags: [] },
+    })]), [v({ verdict: 'concern' })])
+    const body = issueBody(t[0]!, { flagContexts: new Map(), deadCtx: new Set() })
+    expect(body).toContain('↳ 超出 AI 预读上限')
+  })
+  it('风险文件 rows aggregate per-finding pre-reads — any concern wins', () => {
+    const F_NET = 'network-call:src/index.js — L10: fetch("https://evil.example")'
+    const F_CP = 'child-process:src/index.js — L20: execSync(cmd)'
+    const F_DOC = 'network-call:README.md — L30: curl example'
+    const t = docketTargets(idx([e({ capabilities: { scannedAt: 't',
+      findings: [F_NET, F_CP, F_DOC, 'network-call:src/net.js — L5: http.get(u)'],
+      redFlags: [] } })]), [v({ verdict: 'concern' })])[0]!
+    const k = (flag: string) => `${t.name.toLowerCase()}\0${t.version ?? ''}\0${flag}`
+    const ctx = (flag: string, ai: { verdict: 'pass' | 'concern'; reasonZh: string; reasonEn: string }) =>
+      ({ name: t.name, version: t.version, flag, rule: 'x', path: 'p', line: 1, at: 't', ai })
+    const flagContexts = new Map([
+      [k(F_NET), ctx(F_NET, { verdict: 'concern', reasonZh: '外发可疑', reasonEn: '' })],
+      [k(F_CP), ctx(F_CP, { verdict: 'pass', reasonZh: '调本机工具', reasonEn: '' })],
+      [k(F_DOC), ctx(F_DOC, { verdict: 'pass', reasonZh: '文档示例', reasonEn: '' })],
+      // docs-example finding has no pre-read yet — partial coverage path
+    ])
+    const body = issueBody(t, { flagContexts })
+    // src/index.js: one concern + one pass → concern renders (never silently green)
+    expect(body).toContain('↳ AI 初筛：⚠️ 疑似异常——外发可疑')
+    // README row: 1/1 judged pass → 全部倾向良性
+    expect(body).toContain('↳ AI 初筛：全部倾向良性——文档示例')
+    // no fabricated line for rows with zero pre-reads
+    const netRow = body.split('\n').find(l => l.includes('src/net.js'))!
+    expect(body.split('\n')[body.split('\n').indexOf(netRow) + 1]).not.toContain('AI 初筛')
+  })
+  it('flag verdict headline carries the flag explainer', () => {
+    const t = docketTargets(idx([e()]), [])
+    const body = issueBody({ ...t[0]!, verdict: 'flag', reason: 'sec:repo-recreated' })
+    expect(body).toContain('发生了什么：仓库被删除重建')
+  })
   it('stripFlagTail never touches real prose or LLM-draft payloads', () => {
     // an LLM-draft reason ends in prose, not type:path pairs — must survive intact
     const t = docketTargets(idx([e()]), [v({ verdict: 'concern',
       reason: '机械红旗待人工（AI 草稿，LLM 判 concern）：代码存在可疑网络外联行为' })])
     const body = issueBody(t[0]!)
     expect(body).toContain('代码存在可疑网络外联行为')
+  })
+})
+
+describe('type:skill label', () => {
+  it('skill-bearing entries mark the target — type fallback and contains override', () => {
+    // legacy skill entry: type only, no contains field
+    expect(docketTargets(idx([e({ type: 'skill' })]), [v()])[0]!.skill).toBe(true)
+    // plugin default stays unmarked — the key is absent, not false
+    expect(docketTargets(idx([e()]), [v()])[0]!.skill).toBeUndefined()
+    // explicit contains is authoritative — [] on a skill-typed entry means
+    // no installable payload, dual payloads still carry the skill mark
+    expect(docketTargets(idx([e({ type: 'skill', contains: [] })]), [v()])[0]!.skill).toBeUndefined()
+    expect(docketTargets(idx([e({ type: 'plugin', contains: ['skill'] })]), [v()])[0]!.skill).toBe(true)
+    expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.skill).toBe(true)
+  })
+  it('held candidate parts decide — pendingUpdate.contains, not the display', () => {
+    const hold = (contains: PluginEntry['contains'], over: Partial<PluginEntry> = {}) => e({
+      approval: 'approved', ...over,
+      pendingUpdate: { version: '2.0.0', contains, capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
+    })
+    // display plugin + held skill candidate → the issue reviews skill bytes
+    expect(docketTargets(idx([hold(['skill'])]), [v({ version: '2.0.0' })])[0]!.skill).toBe(true)
+    // display skill + held plugin-only candidate → candidate wins
+    expect(docketTargets(idx([hold(['plugin'], { type: 'skill' })]), [v({ version: '2.0.0' })])[0]!.skill).toBeUndefined()
+  })
+  it('flag target labels by the DISPLAYED release — diverges from a held candidate', () => {
+    const both = docketTargets(idx([e({ type: 'skill', approval: 'approved',
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] },
+      pendingUpdate: { version: '2.0.0', contains: ['plugin'], capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
+    })]), [v({ version: '2.0.0' })])
+    const flagT = both.find(t => t.verdict === 'flag')!
+    const heldT = both.find(t => t.version === '2.0.0' && t.verdict !== 'flag')!
+    expect(flagT.skill).toBe(true)          // displayed release is skill-bearing
+    expect(heldT.skill).toBeUndefined()    // the held candidate is plugin-only
+  })
+  it('aggregate backlog issues stay unmarked', () => {
+    const t = docketTargets(idx([e({ type: 'skill', latestVersion: null })]), [])
+    expect(t).toHaveLength(1)
+    expect(t[0]!.name).toBe('(repo-only backlog)')
+    expect(t[0]!.skill).toBeUndefined()
+  })
+  it('main creates a skill issue with --label type:skill', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-skill-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([e({ type: 'skill' })])))
+    writeFileSync(vPath, JSON.stringify(v()) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => { calls.push(args); return args.includes('list') ? '[]' : '' }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))!.join(' ')
+    expect(create).toContain('--label type:skill')
+  })
+  it('drift-sync adds a missing type:skill and removes a stale one', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      // skill entry, existing issue lacks the label → added
+      let dir = mkdtempSync(join(tmpdir(), 'dk-skill-add-'))
+      let idxPath = join(dir, 'index.json'); let vPath = join(dir, 'v.jsonl')
+      writeFileSync(idxPath, JSON.stringify(idx([e({ type: 'skill' })])))
+      writeFileSync(vPath, JSON.stringify(v()) + '\n')
+      let calls: string[][] = []
+      let ghFn = (args: string[]) => {
+        calls.push(args)
+        if (args.includes('list')) return JSON.stringify([{
+          number: 5, title: '[review] pkg@1.0.0',
+          labels: [{ name: 'review:pending' }, { name: 'ai:pass' }],
+          body: 'x',
+        }])
+        return ''
+      }
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+      expect(calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')).toContain('--add-label type:skill')
+      // plugin entry carrying a stale type:skill → removed
+      dir = mkdtempSync(join(tmpdir(), 'dk-skill-del-'))
+      idxPath = join(dir, 'index.json'); vPath = join(dir, 'v.jsonl')
+      writeFileSync(idxPath, JSON.stringify(idx([e()])))
+      writeFileSync(vPath, JSON.stringify(v()) + '\n')
+      calls = []
+      ghFn = (args: string[]) => {
+        calls.push(args)
+        if (args.includes('list')) return JSON.stringify([{
+          number: 6, title: '[review] pkg@1.0.0',
+          labels: [{ name: 'review:pending' }, { name: 'ai:pass' }, { name: 'type:skill' }],
+          body: 'x',
+        }])
+        return ''
+      }
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+      expect(calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')).toContain('--remove-label type:skill')
+    } finally { process.env.GH_REPO = saved }
   })
 })
 
@@ -512,7 +761,8 @@ describe('docket main', () => {
     // derives from GH_REPO
     const wantBody = issueBody(
       { name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't' },
+        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+        description: 'a pkg' },
       { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
     const calls: string[][] = []
     const ghFn = (args: string[]) => {
@@ -594,7 +844,7 @@ describe('docket main', () => {
       writeFileSync(vPath, JSON.stringify(v()) + '\n')
       const wantBody2 = issueBody(
         { name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-          slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't' },
+          slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' } },
         { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
       const calls2: string[][] = []
       const ghFn2 = (args: string[]) => {
@@ -612,6 +862,67 @@ describe('docket main', () => {
     } finally { process.env.GH_REPO = saved }
   })
 
+  it('flagged slot + flagsReviewed pass → NO review:human (the pass holds release authority)', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk3k-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const flagged = e({ capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] } })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, JSON.stringify(v({ flagsReviewed: true })) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => { calls.push(args); return args.includes('list') ? '[]' : '' }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))!.join(' ')
+    expect(create).toContain('--label review:pending')
+    expect(create).not.toContain('--label review:human')
+    // the body must not claim "只能人工放行" — the flag-reviewed pass releases
+    const bodyArg = calls.find(c => c.includes('create'))!.join('\n')
+    expect(bodyArg).toContain('已复核红旗')
+    expect(bodyArg).not.toContain('只能人工放行')
+  })
+
+  it('flagsReviewed pass + stale review:human label → label removed on sync', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk3l-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const flagged = e({ capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] } })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, JSON.stringify(v({ flagsReviewed: true })) + '\n')
+    const wantBody = issueBody(
+      { name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
+        slug: 'o/pkg', findings: 0, redFlags: 1, redFlagList: ['sec:x'], flagsReviewed: true },
+      { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([{
+        number: 3, title: '[review] pkg@1.0.0',
+        labels: [{ name: 'review:pending' }, { name: 'ai:pass' }, { name: 'review:human' }],
+        body: wantBody,
+      }])
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const edits = calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')
+    expect(edits).toContain('--remove-label review:human')
+  })
+
   it('a wanted issue still carrying review:decided gets it stripped — pending+decided never coexist', async () => {
     const { mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
@@ -624,7 +935,8 @@ describe('docket main', () => {
     writeFileSync(vPath, JSON.stringify(v()) + '\n')
     const wantBody = issueBody(
       { name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't' },
+        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+        description: 'a pkg' },
       { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
     const calls: string[][] = []
     const ghFn = (args: string[]) => {
@@ -686,8 +998,9 @@ describe('docket main', () => {
     const idxPath = join(dir, 'index.json')
     const vPath = join(dir, 'v.jsonl')
     writeFileSync(idxPath, JSON.stringify(idx([e()])))
-    // pkg@1.0.0 still wanted (ai pass) → pkg@0.9.0's issue is superseded;
-    // gone/ghost isn't in the index at all → tombstoned
+    // pkg@1.0.0 still wanted (ai pass) → the NEWEST same-name issue (#12)
+    // is adopted + retitled in place; the older same-name duplicate (#8)
+    // closes as superseded. gone/ghost isn't in the index → tombstoned.
     writeFileSync(vPath, JSON.stringify(v()) + '\n')
     const calls: string[][] = []
     const ghFn = (args: string[]) => {
@@ -699,6 +1012,8 @@ describe('docket main', () => {
         { number: 10, title: '[review]', labels: [], body: 'x' },
         // already carries review:decided and no pending → no label edit needed
         { number: 11, title: '[review] gone/ghost2', labels: [{ name: 'review:decided' }], body: 'x' },
+        // newest same-name issue → adopted by pkg@1.0.0 and retitled, not closed
+        { number: 12, title: '[review] pkg@0.8.0', labels: [{ name: 'review:pending' }], body: 'x' },
       ])
       return ''
     }
@@ -720,12 +1035,55 @@ describe('docket main', () => {
     expect(comments).toContain('评审目标已变更')
     expect(comments).toContain('已不在 catalog 索引中')
     // #11 already decided: no label edit wasted on it
-    expect(calls.some(c => c.includes('edit') && c.includes('11'))).toBe(false)
+    expect(calls.some(c => c[1] === 'edit' && c[4] === '11')).toBe(false)
+    // #12 adopted by the wanted pkg@1.0.0 target — retitled in place, never
+    // closed/recreated: the same issue number carries forward (K-drift)
+    const edits12 = calls.filter(c => c[1] === 'edit' && c[4] === '12').map(c => c.join(' ')).join('\n')
+    expect(edits12).toContain('--title [review] pkg@1.0.0')
+    expect(calls.some(c => c.includes('close') && c[4] === '12')).toBe(false)
+    expect(calls.some(c => c.includes('create'))).toBe(false)
     const { readFileSync } = await import('node:fs')
     const sm = readFileSync(summary, 'utf8')
     expect(sm).toContain('review-docket')
     expect(sm).toContain('关闭 4')
-    expect(sm).toContain('新开 1')
+    expect(sm).toContain('新开 0')
+    expect(sm).toContain('更新 1')
+  })
+
+  it('version-drift adoption never steals an issue whose title is still wanted — two-slot name keeps one ticket each', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk8-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    // approved+flagged entry with an update in flight → TWO wanted targets
+    // under one name: flag@1.0.0 and concern@2.0.0 (concern outranks flag as
+    // the name's canonical). The open pkg@1.0.0 issue is the FLAG slot's own
+    // ticket — the concern target must create its own, not retitle it away.
+    writeFileSync(idxPath, JSON.stringify(idx([e({
+      approval: 'approved',
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:demo-flag'], flaggedAt: '2026-06-01T00:00:00Z' },
+      pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
+    })])))
+    writeFileSync(vPath, JSON.stringify(v({ version: '2.0.0', verdict: 'concern' })) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([
+        { number: 20, title: '[review] pkg@1.0.0', labels: [{ name: 'review:pending' }], body: 'flag issue' },
+      ])
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    expect(calls.some(c => c.includes('create') && c.join(' ').includes('[review] pkg@2.0.0'))).toBe(true)
+    expect(calls.filter(c => c[1] === 'edit' && c[4] === '20').map(c => c.join(' ')).join('\n')).not.toContain('--title')
+    expect(calls.some(c => c.includes('close'))).toBe(false)
   })
 
   it('listing at the cap warns loudly instead of truncating silently', async () => {
@@ -807,7 +1165,8 @@ describe('docket main', () => {
     writeFileSync(vPath, JSON.stringify(v()) + '\n')
     const wantBody = issueBody(
       { name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't' },
+        slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+        description: 'a pkg' },
       { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
     const calls: string[][] = []
     const ghFn = (args: string[]) => {
@@ -1414,5 +1773,511 @@ describe('docket audit — round 3 regressions', () => {
     // concern is exempt — recycled names inherit distrust
     const staleConcern = v({ at: '2026-01-01T00:00:00Z', verdict: 'concern' })
     expect(unreviewedTargets(withTomb, [staleConcern])).toHaveLength(0)
+  })
+})
+
+describe('main — repo-moved flag compare evidence', () => {
+  it('fetches compare for flagDelta targets and renders 变化详情 + AI 初筛', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-cmp-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const aPath = join(dir, 'assess.jsonl')
+    const flagged = e({
+      name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
+      source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+    })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')
+    writeFileSync(aPath, JSON.stringify({
+      name: 'o/plugin', flag: 'sec:repo-moved-since-release:newsha999888777', repo: 'o/plugin',
+      oldSha: 'oldsha111222333', newSha: 'newsha999888777', at: '2026-11-16T00:00:00Z',
+      aheadBy: 2, filesChanged: 1, commitsTotal: 2, additions: 5, deletions: 1,
+      commits: [{ sha: 'abc', msg: 'bump version' }],
+      files: [{ path: 'README.md', status: 'modified', add: 5, del: 1, risky: false }],
+      riskyFiles: [], trivial: true, truncated: false,
+      ai: { verdict: 'pass', reasonZh: '仅文档更新', reasonEn: 'docs only' },
+    }) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([])
+      if (args[0] === 'api' && args[1]?.includes('/compare/')) return JSON.stringify({
+        ahead_by: 2, total_commits: 2,
+        commits: [{ sha: 'abc123456789', commit: { message: 'bump version to 1.1.0' } }],
+        files: [{ filename: 'README.md', status: 'modified', additions: 5, deletions: 1, patch: '@@ docs' }],
+      })
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath, '--assessments', aPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))
+    expect(create).toBeTruthy()
+    const body = create![create!.indexOf('--body') + 1]!
+    expect(body).toContain('### 🔍 这次变了什么')
+    // delta block renders from the STORED assessment — 'bump version' is
+    // its commit msg; the live compare mock ('bump version to 1.1.0')
+    // must never be consulted when an assessment exists
+    expect(body).toContain('bump version')
+    expect(calls.some(c => c[0] === 'api' && c[1]?.includes('/compare/'))).toBe(false)
+    expect(body).toContain('/compare/oldsha111222333...newsha999888777/files')
+    expect(body).toContain('### 🤖 AI 初筛')
+    expect(body).toContain('仅文档更新')
+    expect(body).toContain('advisory')
+  })
+  it('no stored assessment → delta block falls back to a live compare fetch', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-cmp-live-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const flagged = e({
+      name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
+      source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+    })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([])
+      if (args[0] === 'api' && args[1]?.includes('/compare/')) return JSON.stringify({
+        ahead_by: 2, total_commits: 2,
+        commits: [{ sha: 'abc123456789', commit: { message: 'bump version to 1.1.0' } }],
+        files: [{ filename: 'README.md', status: 'modified', additions: 5, deletions: 1, patch: '@@ docs' }],
+      })
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))
+    const body = create![create!.indexOf('--body') + 1]!
+    expect(calls.some(c => c[0] === 'api' && c[1]?.includes('/compare/'))).toBe(true)
+    expect(body).toContain('bump version to 1.1.0')
+  })
+  it('compare fetch failure degrades to manual link; corrupt assessments warn not fail', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-cmp2-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const aPath = join(dir, 'assess.jsonl')
+    const flagged = e({
+      name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
+      source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+    })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')
+    writeFileSync(aPath, '{"corrupt"\nnot json\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([])
+      if (args[0] === 'api') throw new Error('api down')
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath, '--assessments', aPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))
+    const body = create![create!.indexOf('--body') + 1]!
+    expect(body).toContain('对比取数失败')
+    expect(body).toContain('oldsha111222333...newsha999888777')
+    expect(body).not.toContain('AI 初筛')
+  })
+})
+
+describe('issue evidence enrichment', () => {
+  const findingsEntry = () => e({
+    capabilities: {
+      scannedAt: '2026-01-01T00:00:00Z',
+      findings: [
+        'network-call:src/index.js — L10: fetch("https://evil.example")',
+        'child-process:src/index.js — L20: execSync(cmd)',
+        'network-call:src/net.js — L5: http.get(u)',
+        'network-call:README.md — L30: curl example',
+        'docs-example:docs/guide.md — L1: fetch demo',
+      ],
+      redFlags: [],
+    },
+    verification: { status: 'failed', logExcerpt: 'npm ERR! code E404\n404 Not Found', runUrl: 'https://example.com/run/1' },
+    metrics: { stars: 42, npmDownloads30d: null, downloadsMonth: null, starsDelta30d: null, checkedAt: 't' },
+    publishedAt: '2025-12-01T00:00:00Z',
+  })
+  it('docketTargets rolls findings up per file and carries source/verify/stars', () => {
+    const t = docketTargets(idx([findingsEntry()]), [v({ verdict: 'concern' })])[0]!
+    expect(t.hotFiles!.map(f => f.path)).toEqual(['src/index.js', 'docs/guide.md', 'README.md', 'src/net.js'])
+    expect(t.hotFiles![0]).toMatchObject({ n: 2, doc: false })
+    expect(t.hotFiles![0]!.rules).toContain('network-call')
+    expect(t.hotFiles![0]!.rules).toContain('child-process')
+    expect(t.hotFiles![2]!.doc).toBe(true)          // README.md → doc-ish
+    expect(t.docFindings).toBe(2)                    // README.md + docs/guide.md
+    expect(t.src).toMatchObject({ kind: 'npm', id: 'pkg' })
+    expect(t.verifyLog).toContain('E404')
+    expect(t.verifyRunUrl).toBe('https://example.com/run/1')
+    expect(t.stars).toBe(42)
+  })
+  it('scanPreview sorts code-path findings before doc-path ones', () => {
+    const t = docketTargets(idx([findingsEntry()]), [v({ verdict: 'concern' })])[0]!
+    // README/docs hits are context, not behavior — they must not bury the
+    // real code signals under alphabetical order (#6256 excerpt showed
+    // CHANGELOG/docs first and hid the live spawn hit below the fold)
+    const paths = t.scanPreview!.map(s => s.split(':')[1]?.split(' ')[0] ?? '')
+    const docIdx = paths.findIndex(p => /\.(md|txt|rst)$/i.test(p) || /(^|\/)docs?\//.test(p))
+    expect(paths.slice(0, docIdx === -1 ? paths.length : docIdx)
+      .every(p => !/\.(md|txt|rst)$/i.test(p) && !/(^|\/)docs?\//.test(p))).toBe(true)
+    expect(t.scanPreview![0]).toContain('src/index.js')
+  })
+  it('flag-listed findings are excluded from hotFiles (they render in 红旗清单)', () => {
+    const ent = findingsEntry()
+    ent.capabilities.redFlags = ['network-call:src/net.js — L5: http.get(u)']
+    const t = docketTargets(idx([ent]), [v({ verdict: 'concern' })])[0]!
+    expect(t.hotFiles!.find(f => f.path === 'src/net.js')).toBeUndefined()
+  })
+  it('issueBody renders package links, hot-file source links, verify log', () => {
+    const t = docketTargets(idx([findingsEntry()]), [v({ verdict: 'concern' })])[0]!
+    const body = issueBody(t)
+    expect(body).toContain('[npm 包页](https://www.npmjs.com/package/pkg)')
+    expect(body).toContain('发布于 2025-12-01')
+    expect(body).toContain('★42')
+    expect(body).toContain('风险文件 TOP')
+    expect(body).toContain('代码 2 / 文档类 2')
+    // npm source → app.unpkg.com rendered file view at the judged version
+    expect(body).toContain('https://app.unpkg.com/pkg@1.0.0/files/src/index.js')
+    expect(body).toContain('📄')
+    expect(body).toContain('装测日志摘要')
+    expect(body).toContain('404 Not Found')
+    expect(body).toContain('[本次装测完整日志](https://example.com/run/1)')
+  })
+  it('github source links blob at verdictSha; no src → plain paths', () => {
+    const gh = e({
+      name: 'o/r', slug: 'o/r', latestVersion: null,
+      source: { kind: 'github', id: 'o/r', repo: 'o/r', version: 'deadbeef1234' },
+      capabilities: { scannedAt: 't', findings: ['network-call:a/b.js — L1: fetch(x)'], redFlags: [] },
+      verification: { status: 'unverified' },
+    })
+    const t = docketTargets(idx([gh]), [v({ name: 'o/r', version: null, verdict: 'concern', sha: 'cafebabe5678' })])[0]!
+    const body = issueBody(t)
+    expect(body).toContain('[GitHub 仓库](https://github.com/o/r)')
+    // first finding line anchors the blob link and labels the path :L<n>
+    expect(body).toContain('https://github.com/o/r/blob/cafebabe5678/a/b.js#L1')
+    expect(body).toContain('`a/b.js:L1`')
+    // unverified + no log → no 装测日志摘要 section
+    expect(body).not.toContain('装测日志摘要')
+    const bare = issueBody({ name: 'p', version: '1', verdict: 'concern', hotFiles: [{ path: 'x.js', rules: 'r', n: 1, doc: false }] })
+    expect(bare).toContain('`x.js`')
+    expect(bare).not.toContain('unpkg.com')
+  })
+  it('npm tarball `package/` prefix is stripped from unpkg links', () => {
+    // npm packs wrap every file under package/; unpkg serves the stripped
+    // tree — /pkg@v/package/index.ts 404s while /pkg@v/index.ts resolves
+    const ent = findingsEntry()
+    ent.capabilities.findings = ['network-call:package/index.ts — L223: fetch(u)']
+    const t = docketTargets(idx([ent]), [v({ verdict: 'concern' })])[0]!
+    const body = issueBody(t)
+    expect(body).toContain('https://app.unpkg.com/pkg@1.0.0/files/index.ts')
+    expect(body).not.toContain('unpkg.com/pkg@1.0.0/files/package/index.ts')
+    expect(body).toContain('`package/index.ts:L223`')
+  })
+  it('失败速读 unwraps message/cause and explains the signature', () => {
+    const ent = findingsEntry()
+    ent.verification = {
+      status: 'failed', level: 'load',
+      logExcerpt: '--- errors ---\ntimestamp=t level=ERROR run=x message="failed to watch directory" error="EACCES"\ntimestamp=t level=WARN run=x message="failed to load plugin" target=pkg@1.0.0 cause="Cause([Fail(PluginModule.LoadError: Plugin m"\n--- stream tail ---\nwatcher stopped',
+      runUrl: 'https://example.com/run/1',
+    }
+    const body = issueBody(docketTargets(idx([ent]), [v({ verdict: 'concern' })])[0]!)
+    // watcher EACCES noise must not be picked as the failure line — the
+    // plugin's own LoadError is the evidence
+    expect(body).toContain('失败速读：插件模块无法被宿主加载')
+    expect(body).toContain('failed to load plugin')
+    expect(body).toContain('PluginModule.LoadError')
+    // structured fields unwrap — raw timestamp/run boilerplate is gone
+    expect(body).toContain('- failed to load plugin')
+    expect(body).not.toContain('timestamp=t')
+  })
+})
+
+// ————— concern:* class labels — searchable buckets under ai:concern —————
+describe('concern-class labels', () => {
+  const runMain = async (verdicts: AiVerdict[], issues: object[] = [],
+    opts: { entry?: PluginEntry; assignee?: string } = {}) => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dcl-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([opts.entry ?? e()])))
+    writeFileSync(vPath, verdicts.map(x => JSON.stringify(x)).join('\n') + '\n')
+    const calls: string[][] = []
+    const ghFn = async (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify(issues)
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    const savedA = process.env.DOCKET_ASSIGNEE
+    process.env.GH_REPO = 'o/r'
+    if (opts.assignee) process.env.DOCKET_ASSIGNEE = opts.assignee
+    try { await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn) }
+    finally {
+      process.env.GH_REPO = saved
+      if (savedA === undefined) delete process.env.DOCKET_ASSIGNEE
+      else process.env.DOCKET_ASSIGNEE = savedA
+    }
+    return calls
+  }
+  const concernV = (reason: string) => v({ verdict: 'concern', reason })
+
+  it('机械装测失败不再开单——进 docs/reports/verify-fail.md 日报', async () => {
+    const calls = await runMain([concernV('装测失败（verify load 级）：serve reports the plugin failed to load')])
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toBe('')
+  })
+  it('存量 concern:verify issue 关单并入日报', async () => {
+    const calls = await runMain([concernV('装测失败（verify load 级）：x')], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'ai:concern' }, { name: 'concern:verify' }],
+      body: 'x',
+    }])
+    const close = calls.filter(c => c.includes('close')).map(c => c.join(' ')).join('\n')
+    const comment = calls.filter(c => c.includes('comment')).map(c => c.join(' ')).join('\n')
+    expect(close).toContain('issue close -R o/r 9')
+    expect(comment).toContain('装测日报')
+  })
+  it('ai:pass + verify:failed 不再开单——进装测日报', async () => {
+    const calls = await runMain([v({ verdict: 'pass' })], [], {
+      entry: e({ verification: { status: 'failed' } }),
+    })
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toBe('')
+  })
+  it('存量 ai:pass+failed issue 关单并入日报', async () => {
+    const calls = await runMain([v({ verdict: 'pass' })], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'ai:pass' }],
+      body: 'x',
+    }], { entry: e({ verification: { status: 'failed' } }) })
+    const close = calls.filter(c => c.includes('close')).map(c => c.join(' ')).join('\n')
+    const comment = calls.filter(c => c.includes('comment')).map(c => c.join(' ')).join('\n')
+    expect(close).toContain('issue close -R o/r 9')
+    expect(comment).toContain('装测日报')
+  })
+  it('create: L0.5 命中 → concern:l05', async () => {
+    const calls = await runMain([concernV('L0.5 命中注入信号（score 0.9 ≥ 0.662，块 x）；LLM 判 concern：y')])
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label concern:l05')
+  })
+  it('create: 机械红旗 → concern:flags', async () => {
+    const calls = await runMain([concernV('机械红旗待人工（AI 草稿，LLM 判 concern）：x')])
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label concern:flags')
+  })
+  it('create: generic LLM concern → concern:llm', async () => {
+    const calls = await runMain([concernV('该包 postinstall 自动执行未签名二进制')])
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label concern:llm')
+  })
+  it('create: flag-kind target → concern:flags', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dcl-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    const flagged = e({ approval: 'approved', publishedAt: '2026-01-01T00:00:00Z',
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-recreated'] } })
+    writeFileSync(idxPath, JSON.stringify(idx([flagged])))
+    writeFileSync(vPath, '')
+    const calls: string[][] = []
+    const ghFn = async (args: string[]) => { calls.push(args); return args.includes('list') ? '[]' : '' }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try { await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn) }
+    finally { process.env.GH_REPO = saved }
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label concern:flags')
+  })
+  it('drift: stale concern:verify → concern:llm when the governing reason changes', async () => {
+    const calls = await runMain([concernV('LLM 判 concern：重写用户配置')], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'ai:concern' }, { name: 'concern:verify' }],
+      body: 'x',
+    }])
+    const edits = calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')
+    expect(edits).toContain('--remove-label concern:verify')
+    expect(edits).toContain('--add-label concern:llm')
+  })
+  it('drift: concern → pass strips every concern:* label', async () => {
+    const calls = await runMain([v()], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'ai:concern' }, { name: 'concern:verify' }],
+      body: 'x',
+    }])
+    const edits = calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')
+    expect(edits).toContain('--remove-label concern:verify')
+    expect(edits).toContain('--add-label ai:pass')
+  })
+  it('concern without a reason still classifies → concern:llm', async () => {
+    const calls = await runMain([v({ verdict: 'concern' })])
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label concern:llm')
+  })
+  it('drift: issue already carrying the right concern:* needs no label edits', async () => {
+    const calls = await runMain([concernV('LLM 判 concern：重写用户配置')], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'ai:concern' }, { name: 'concern:llm' }],
+      body: 'x',
+    }])
+    const edits = calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')
+    expect(edits).not.toContain('--remove-label concern:')
+    expect(edits).not.toContain('--add-label concern:')
+  })
+  it('unscanned slot + ai pass → review:human (no AI authority on a slot that was never scanned)', async () => {
+    const calls = await runMain([v()], [], {
+      entry: e({ capabilities: { scannedAt: null, findings: [], redFlags: [] } }) })
+    const create = calls.filter(c => c.includes('create')).map(c => c.join(' ')).join('\n')
+    expect(create).toContain('--label review:human')
+  })
+  it('urgent issue missing its notification assignee gets a ping even with zero drift', async () => {
+    const flagged = e({ approval: 'approved', publishedAt: '2026-01-01T00:00:00Z',
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] } })
+    const t = docketTargets(idx([flagged]), [])[0]!
+    const wantBody = issueBody(t, { repo: 'o/r', pagesBase: 'https://o.github.io/r' })
+    const calls = await runMain([], [{
+      number: 9, title: '[review] pkg@1.0.0',
+      labels: [{ name: 'review:pending' }, { name: 'concern:flags' }],
+      body: wantBody, assignees: [],
+    }], { entry: flagged, assignee: 'maint1' })
+    const assigns = calls.filter(c => c.join(' ').includes('--add-assignee'))
+    expect(assigns.length).toBe(1)
+    expect(assigns[0]!.join(' ')).toContain('maint1')
+    expect(assigns[0]!.join(' ')).toContain('9')
+  })
+  it('same-title duplicates keep the newest number even listed ascending', async () => {
+    const calls = await runMain([v()], [
+      { number: 3, title: '[review] pkg@1.0.0', labels: [{ name: 'review:pending' }], body: 'x' },
+      { number: 9, title: '[review] pkg@1.0.0', labels: [{ name: 'review:pending' }], body: 'x' },
+    ])
+    // #9 is canonical — #3 is the duplicate that gets closed
+    expect(calls.some(c => c.includes('close') && c.includes('3'))).toBe(true)
+    expect(calls.some(c => c.includes('close') && c.includes('9'))).toBe(false)
+  })
+})
+
+describe('pre-read completeness gate — no half-baked review issues', () => {
+  const FLAG = 'network-call:lib/x.js — L3: fetch(u)'
+  const ctx = (at: string, ai: object | null = { verdict: 'pass', reasonZh: 'r', reasonEn: 'r' }, aiNote?: string) =>
+    JSON.stringify({ name: 'pkg', version: '1.0.0', flag: FLAG, rule: 'network-call', path: 'lib/x.js', line: 3, at, ai, ...(aiNote ? { aiNote } : {}) })
+  const OTHER = (at: string) =>
+    JSON.stringify({ name: 'other', version: '1', flag: 'x:p — L1: y', rule: 'x', path: 'p', line: 1, at, ai: { verdict: 'pass', reasonZh: '', reasonEn: '' } })
+
+  const mkRun = () => {
+    const calls: string[][] = []
+    return {
+      calls,
+      ghFn: (a: string[]) => { calls.push(a); return a.includes('list') ? '[]' : '' },
+    }
+  }
+  const boot = async () => {
+    const { mkdtempSync, writeFileSync, appendFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dkg-'))
+    const idxPath = join(dir, 'i.json'), vPath = join(dir, 'v.jsonl'), ctxPath = join(dir, 'c.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([e({ capabilities: { scannedAt: 't', findings: [], redFlags: [FLAG] } })])))
+    writeFileSync(vPath, JSON.stringify(v({ verdict: 'concern' })) + '\n')
+    const run = (ghFn: (a: string[]) => string) =>
+      main(['x', 'y', '--index', idxPath, '--verdicts', vPath, '--contexts', ctxPath], ghFn)
+    return { ctxPath, run, writeFileSync, appendFileSync }
+  }
+
+  it('defers create until flag keys are covered; judged → creates', async () => {
+    const f = await boot()
+    f.writeFileSync(f.ctxPath, OTHER(new Date().toISOString()) + '\n')   // alive pipeline, our flag uncovered
+    const keep = process.env.GH_REPO; process.env.GH_REPO = 'o/r'
+    try {
+      const r1 = mkRun(); await f.run(r1.ghFn)
+      expect(r1.calls.some(c => c.includes('create'))).toBe(false)
+      f.appendFileSync(f.ctxPath, ctx(new Date().toISOString()) + '\n')
+      const r2 = mkRun(); await f.run(r2.ghFn)
+      expect(r2.calls.some(c => c.includes('create'))).toBe(true)
+    } finally { keep === undefined ? delete process.env.GH_REPO : process.env.GH_REPO = keep }
+  })
+
+  it('dead keys count as covered; stale contexts file opens anyway (fail-visible)', async () => {
+    const f = await boot()
+    // 5× fetch-failed = retries exhausted — waiting can't help, open now
+    f.writeFileSync(f.ctxPath, Array.from({ length: 5 }, () =>
+      ctx(new Date().toISOString(), null, 'context-fetch-failed')).join('\n') + '\n')
+    const keep = process.env.GH_REPO; process.env.GH_REPO = 'o/r'
+    try {
+      const r1 = mkRun(); await f.run(r1.ghFn)
+      expect(r1.calls.some(c => c.includes('create'))).toBe(true)
+      // stale file: daemon dead >3h — a live review must not be hidden by a dead pre-reader
+      f.writeFileSync(f.ctxPath, OTHER('2020-01-01T00:00:00Z') + '\n')
+      const r2 = mkRun(); await f.run(r2.ghFn)
+      expect(r2.calls.some(c => c.includes('create'))).toBe(true)
+    } finally { keep === undefined ? delete process.env.GH_REPO : process.env.GH_REPO = keep }
+  })
+})
+
+describe('实际调用 — call-site rendering under pre-read verdicts', () => {
+  const CALL = { line: 5, text: 'execFile("git", ["remote","get-url","origin"], {timeout:5000}, cb)' }
+  it('红旗清单 row shows ↳ 实际调用 when the context carries one', () => {
+    const flag = 'child-process:dist/repository.js — L1: import { execFile } from "node:child_process"'
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [], redFlags: [flag] },
+    })]), [v({ verdict: 'concern' })])
+    const key = `${t[0]!.name.toLowerCase()}\0${t[0]!.version ?? ''}\0${flag}`
+    const ctx: FlagContext = {
+      name: t[0]!.name, version: t[0]!.version, flag, rule: 'child-process',
+      path: 'dist/repository.js', line: 1, at: '2026-01-01T00:00:00Z',
+      ai: { verdict: 'pass' as const, reasonZh: '固定 git 只读调用', reasonEn: 'fixed git read' },
+      call: CALL,
+    }
+    const body = issueBody(t[0]!, { flagContexts: new Map([[key, ctx]]) })
+    expect(body).toContain('↳ AI 初筛：倾向良性——固定 git 只读调用')
+    expect(body).toContain('↳ 实际调用 L5: execFile("git", \\["remote","get-url","origin"\\], {timeout:5000}, cb)')
+    const { call: _drop, ...noCall } = ctx
+    const bare = issueBody(t[0]!, { flagContexts: new Map([[key, noCall]]) })
+    expect(bare).not.toContain('实际调用')
+  })
+  it('excerpt row shows the same call-site line', () => {
+    const F = 'child-process:dist/repository.js — L1: import { execFile } from "node:child_process"'
+    const t = docketTargets(idx([e({
+      capabilities: { scannedAt: 't', findings: [F], redFlags: [] },
+    })]), [v({ verdict: 'concern' })])
+    const key = `${t[0]!.name.toLowerCase()}\0${t[0]!.version ?? ''}\0${F}`
+    const ctx: FlagContext = {
+      name: t[0]!.name, version: t[0]!.version, flag: F, rule: 'child-process',
+      path: 'dist/repository.js', line: 1, at: '2026-01-01T00:00:00Z',
+      ai: { verdict: 'concern' as const, reasonZh: '参数来自外部输入', reasonEn: 'untrusted args' },
+      call: CALL,
+    }
+    const body = issueBody(t[0]!, { flagContexts: new Map([[key, ctx]]) })
+    expect(body).toContain('↳ 实际调用 L5:')
   })
 })

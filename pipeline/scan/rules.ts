@@ -6,7 +6,7 @@
  *  leaves previously-admitted entries reuse-skipping the new gate forever
  *  (the foreign-host demotion shipped under r9 proved this — r9-stamped
  *  rescan entries kept their slots without ever facing the gate). */
-export const RULESET_VERSION = 'r10'
+export const RULESET_VERSION = 'r14'
 
 export type Severity = 'high' | 'medium' | 'low'
 
@@ -62,9 +62,14 @@ const EXEC_EXT = /\.(js|mjs|cjs|ts|mts|cts|sh)$/i
  *  triage backlog showed ~half of all flags were exactly this. The hit
  *  stays a finding (visible), just not a red flag. */
 export const TEST_PATH =
-  /(^|\/)(__tests__|__mocks__|__fixtures__|tests?|spec|testing|e2e|fixtures?|mocks?|examples?|demos?|docs?|testdata|test[-_]data)\//i
+  /(^|\/)(__tests__|__mocks__|__fixtures__|tests?|spec|testing|e2e|[^/]*[-_]e2e|fixtures?|mocks?|examples?|demos?|docs?|testdata|test[-_]data)\//i
 const TEST_FILE = /[._-](test|spec|stories)\.[^/]+$/i
 export const testPath = (p: string): boolean => TEST_PATH.test(p) || TEST_FILE.test(p)
+
+/** Prose documentation — content here is read by humans/AI, never loaded
+ *  by a runtime. (testPath already covers docs/ DIRS; this covers root
+ *  README/CHANGELOG/docs anywhere.) */
+const DOC_FILE = /\.(md|markdown|rst|adoc|txt)$/i
 
 /** The matching line + the match's offset within it — inertness checks need
  *  the real line, not srcLine's clipped excerpt. */
@@ -81,11 +86,14 @@ const lineOf = (c: string, i: number): { text: string; off: number } => {
 const DENY_LINE = /FORBIDDEN|EXCLUD|deny|blocklist|sensitive|SANITIZ|protect|BASENAME_PATTERN|GRANT_PATTERN|cannot be (committed|read|granted)|DETECT|signature/i
 
 /** The token is descriptive rather than operational: inside a // or block
- *  comment, inside a guard/deny-pattern table, or inside a quoted string
- *  that is NOT a bare path — quoted content containing whitespace or
- *  shell/regex syntax ('cat ~/.ssh/id_rsa', 'eval(String.fromCharCode(..))')
- *  is an example command, a detection signature, or a test case, not a path
- *  being opened. Bare path strings ('~/.ssh/id_rsa', '.npmrc') contain none
+ *  comment, inside a guard/deny-pattern table, inside a regex literal that
+ *  DETECTS credential paths (escaped `\.ssh`/`\.aws` alternations — the
+ *  plugin's own security scanner signature), or inside a quoted string that
+ *  is NOT a bare
+ *  path — quoted content containing whitespace or shell/regex syntax
+ *  ('cat ~/.ssh/id_rsa', 'eval(String.fromCharCode(..))') is an example
+ *  command, a detection signature, or a test case, not a path being
+ *  opened. Bare path strings ('~/.ssh/id_rsa', '.npmrc') contain none
  *  of those characters and keep their severity — writing/reading that
  *  literal path is the real signal. */
 const inertRef = (c: string, m: RegExpMatchArray): boolean => {
@@ -95,6 +103,9 @@ const inertRef = (c: string, m: RegExpMatchArray): boolean => {
   const before = line.slice(0, li)
   if (/\/\/|\/\*/.test(before)) return true
   if (DENY_LINE.test(line)) return true
+  // escaped inside a regex literal — `\.ssh\/` in a detection pattern is
+  // the scanner matching credential paths, not code opening them
+  if (before.endsWith('\\')) return true
   // inside an unclosed quoted string? count parity per quote type — an
   // odd count means the last quote of that type opened a string that
   // contains the match (a closed earlier string must NOT demote:
@@ -109,9 +120,22 @@ const inertRef = (c: string, m: RegExpMatchArray): boolean => {
   return false
 }
 
-/** severity override honoring both non-execution paths and inert context. */
+/** Type stubs carry comments and signatures only — nothing in a .d.ts
+ *  executes on the consumer's machine. */
+const DTS_FILE = /\.d\.ts$/
+
+/** Pure JS/TS build commands — `prepare: "npm run build"` is the standard
+ *  TypeScript publish hook present in most of the ecosystem; it compiles
+ *  checked-in source rather than fetching or executing external payloads.
+ *  Anything else (curl|bash, node -e, custom scripts, node-gyp native
+ *  builds) keeps its severity. */
+const SAFE_BUILD_CMD =
+  /^\s*"?(?:npm|pnpm|yarn|bun)(?:\s+run)?\s+(?:build|compile|typecheck|prepare|prepublishOnly|prepack)"?\s*$|^\s*"?(?:tsc|vite|rollup|webpack|esbuild|tsup|unbuild|bun)(?:\s[^"|;&]*)?"?\s*$/i
+
+/** severity override honoring non-execution paths, inert context, and
+ *  known-safe build hooks. */
 const demoted = (p: string, c: string, m: RegExpMatchArray): { sev: 'medium' } | Record<never, never> =>
-  testPath(p) || inertRef(c, m) ? { sev: 'medium' } : {}
+  testPath(p) || DTS_FILE.test(p) || inertRef(c, m) ? { sev: 'medium' } : {}
 
 export const RULES: Rule[] = [
   {
@@ -128,7 +152,7 @@ export const RULES: Rule[] = [
       // a fixture package.json under test/ is a test asset, not the shipped
       // manifest — keep as finding, don't gate on it
       return m ? { detail: 'npm lifecycle script (install stage) — code runs at install time',
-        ...(testPath(p) ? { sev: 'medium' as const } : {}), ...srcLine(c, m) } : null
+        ...(testPath(p) || SAFE_BUILD_CMD.test(/:\s*"([^"]*)"/.exec(m[0])?.[1] ?? '') ? { sev: 'medium' as const } : {}), ...srcLine(c, m) } : null
     },
   },
   {
@@ -149,21 +173,52 @@ export const RULES: Rule[] = [
       if (!isPkgJson(p) || c == null) return null
       const m = c.match(/"prepare"\s*:\s*"[^"]+"/)
       return m ? { detail: '"prepare" script — runs on git/tarball install',
-        ...(testPath(p) ? { sev: 'medium' as const } : {}), ...srcLine(c, m) } : null
+        ...(testPath(p) || SAFE_BUILD_CMD.test(/:\s*"([^"]*)"/.exec(m[0])?.[1] ?? '') ? { sev: 'medium' as const } : {}), ...srcLine(c, m) } : null
     },
   },
   {
     id: 'network-call', sev: 'medium',
-    test: (_p, c) => {
-      if (c == null) return null
+    test: (p, c) => {
+      // only executable surface can PLACE a call — a README/docs file
+      // SHOWING `curl …| bash` is an install instruction, not runtime
+      // egress (same scoping as credential-read/obfuscation; install-pipe
+      // reports the doc signal under its own honest label). Test/e2e/
+      // fixture dirs network by design — findings there are pure noise.
+      if (c == null || !EXEC_EXT.test(p) || testPath(p)) return null
       const m = c.match(/fetch\(|http\.request|require\(['"]https?['"]|axios|\bcurl\s|\bwget\s/)
-      return m ? { detail: `network indicator: ${m[0]}`, ...srcLine(c, m) } : null
+      if (!m) return null
+      // every URL literal in the file pointing at loopback → e2e probes
+      // and local-service clients (ollama-style), not exfil. Keep the
+      // finding — local service use is still behavioral evidence — but
+      // label it for what it is instead of implying external egress.
+      const hosts = [...c.matchAll(/https?:\/\/([^\s/'"`)\]}]+)/g)].map(h => h[1]!.toLowerCase())
+      if (hosts.length > 0 && hosts.every(h => /^(127\.|localhost|\[::1\]|::1\b|0\.0\.0\.0)/.test(h)))
+        return { detail: `loopback-only network call (${hosts[0]!} — 本机回环，非外联)`, sev: 'medium', ...srcLine(c, m) }
+      return { detail: `network indicator: ${m[0]}`, ...srcLine(c, m) }
+    },
+  },
+  {
+    // `curl … | sh` in a doc/config file is an INSTALL INSTRUCTION the
+    // user is asked to run — supply-chain-relevant context for review,
+    // but it is not the plugin making calls at runtime. Kept as its own
+    // rule so the label can't be read as runtime egress.
+    id: 'install-pipe', sev: 'medium',
+    test: (p, c) => {
+      // prose docs only — source in another language (.go/.py building
+      // the same command string) isn't 'documentation', and package.json
+      // scripts EXECUTE (postinstall-script owns that surface)
+      if (c == null || !DOC_FILE.test(p)) return null
+      const m = c.match(/\b(?:curl|wget)\b[^|\n]{0,120}\|\s*(?:sudo\s+)?(?:ba?sh|zsh|fish)\b/)
+      return m ? { detail: `doc install pipe: ${m[0].slice(0, 60)} — 让用户执行远程脚本的安装说明，非插件运行时行为`, ...srcLine(c, m) } : null
     },
   },
   {
     id: 'literal-ip', sev: 'medium',
-    test: (_p, c) => {
-      if (c == null) return null
+    test: (p, c) => {
+      // fixtures/docs/tests carry example addresses, not endpoints —
+      // a medium-sev finding there is pure noise (demotion can't help:
+      // medium is already the floor). Root configs keep their hits.
+      if (c == null || testPath(p) || DOC_FILE.test(p)) return null
       const v4 = c.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/)
       if (v4) {
         // octet + context validity — \d{1,3} alone matches version pins
@@ -258,10 +313,33 @@ export const RULES: Rule[] = [
     },
   },
   {
+    id: 'concat-cloak', sev: 'high',
+    test: (p, c) => {
+      // a sensitive token split across '+'-joined string literals evades
+      // every literal rule ('~/.s' + 'sh/id_rsa' never contains '.ssh') —
+      // reassemble adjacent literal pairs and re-check the join
+      if (c == null || !EXEC_EXT.test(p)) return null
+      for (const m of c.matchAll(/(['"`])([^'"`]{1,40})\1\s*\+\s*(['"`])([^'"`]{1,40})\3/g)) {
+        const joined = (m[2] ?? '') + (m[4] ?? '')
+        if (/\.ssh(?![\w-])|id_rsa|\.aws|keychain|\.npmrc|\.netrc|https?:\/\/|child_process|eval\(|fetch\(/.test(joined))
+          return { detail: `sensitive token assembled by concat: …${m[2]!.slice(-12)} + ${m[4]!.slice(0, 12)}…`, ...srcLine(c, m) }
+      }
+      return null
+    },
+  },
+  {
     id: 'child-process', sev: 'medium',
-    test: (_p, c) => {
-      if (c == null) return null
-      const m = c.match(/child_process|execSync|spawnSync|\bspawn\(|\bexec\(/)
+    test: (p, c) => {
+      // docs SHOW spawn/exec examples — only exec surface can spawn;
+      // test/e2e dirs spawn by design (noise, same as network-call)
+      if (c == null || !EXEC_EXT.test(p) || testPath(p)) return null
+      // `.exec(` excluded: on a regex literal or any object it's
+      // RegExp.prototype.exec — by far the top FP in this rule (every
+      // `X_RE.exec(v)`/`/…/.exec(s)` in shipped code). Bare `exec(` keeps
+      // the destructured-import shape; `cp.exec`-style aliases only matter
+      // in files that also reference child_process — the first alternative
+      // already catches those, so dropping .exec( loses no real coverage.
+      const m = c.match(/child_process|execSync|spawnSync|\bspawn\(|(?<![\w$.])exec\s*\(/)
       return m ? { detail: 'spawns child processes', ...srcLine(c, m) } : null
     },
   },

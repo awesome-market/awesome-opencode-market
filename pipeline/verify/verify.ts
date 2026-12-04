@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { isMain } from '../main-guard.ts'
+import { EGRESS_BLOCKED } from './failExplain.ts'
 
 const exec = promisify(execFile)
 export type ExecFn = typeof exec
@@ -46,6 +47,14 @@ export interface VerifyResult {
   opencodeVersion: string
   verifiedAt: string
   logExcerpt?: string
+  /** per-row link to the producing `verify (N)` job — set by merge, never
+   *  written by shards; lands in index.json's verification.runUrl */
+  jobUrl?: string
+  /** basename of the per-target full log this row's failures dumped into
+   *  VERIFY_DIAG_DIR — merge publishes it under catalog:verify-logs/ and
+   *  lands verification.logUrl so the issue's 完整日志 link opens THIS
+   *  package's log, not the whole shard job page */
+  diagFile?: string
   /** true when the shard THREW around the package check (sandbox setup, fs,
    *  spawn) rather than measuring the package — an infrastructure signal,
    *  not a verdict. merge drops these: writing them as 'failed' would burn
@@ -53,7 +62,20 @@ export interface VerifyResult {
    *  on packages that were never actually tested (the 2025-11-04 incident:
    *  a sandbox perms bug recorded 48 innocent packages as install-failed). */
   harness?: boolean
+  /** harness generation that produced this measurement — merge stamps it on
+   *  the published verification record so plan can grant a one-shot amnesty
+   *  re-measure to 'failed' results minted under an older generation. Bump
+   *  whenever the harness's own semantics change (sandbox perms, gui stubs,
+   *  render contract): every pre-change failure becomes suspect until
+   *  re-measured under the new generation. */
+  harnessGen?: number
 }
+
+/** Current harness measurement generation. Gen 1 = pre-generation records
+ *  (implicit). Gen 2 = 0755 verify-home traversal + jsdom browser stubs
+ *  (ResizeObserver/matchMedia/PointerEvent/idle callbacks) + empty-element
+ *  renders legal under stub data + argv-eating CLI explanations. */
+export const HARNESS_GEN = 2
 
 /** Shard input unit (verify.yml plan emits these). Legacy string shards coerce. */
 export interface VerifyTarget {
@@ -223,10 +245,14 @@ const shq = (v: string) => `'${v.replace(/'/g, `'\\''`)}'`
  *  bundles) then runs as a uid that CANNOT write the shard's results file nor
  *  read the shard process env. */
 async function setupSandbox(home: string, user: string, run: ExecFn): Promise<Sandbox> {
-  chmodSync(home, 0o711)
+  chmodSync(home, 0o755)
   const uh = join(home, 'u')
-  // home stays 0711 runner-owned — nobody can traverse but NOT create entries
-  // (the runner-owned plugins.json evidence lives beside uh). Making uh as
+  // home stays 0755 runner-owned — nobody can traverse AND list but NOT create
+  // entries (the runner-owned plugins.json evidence lives beside uh; nothing
+  // read-sensitive sits at this level — env is scrubbed, secrets never land).
+  // 0711 denied readdir: opencode's ancestor walk (AGENTS.md/config scan) and
+  // its dir watcher EACCES'd on home itself — real hosts run as the user, who
+  // can always read their own project root. Making uh as
   // nobody (`sudo -u mkdir`) therefore EACCESes on a real runner: create it
   // as the runner, then hand ownership to the sandbox uid.
   mkdirSync(uh, { recursive: true })
@@ -352,6 +378,42 @@ export async function checkSkillStructureGit(
   }
 }
 
+/** pacote's git-dep prepare step is broken upstream: a git plugin whose
+ *  package.json declares build/prepare/install-type scripts or workspaces
+ *  makes `opencode plugin add owner/repo` fail with 'git dep preparation
+ *  failed' on every opencode ≤2.3.0 — the compiled binary re-invokes itself
+ *  as npm for the in-clone install (anomalyco/opencode#62817, fix PR open).
+ *  The package isn't broken; it cannot be installed until opencode ships the
+ *  fix. Detect the trigger shape so the published excerpt says "upstream
+ *  bug" instead of reading as a package failure. Read-only codeload fetch of
+ *  the SAME pinned sha — same exposure class as measuredIntegrity's npm view. */
+const GIT_DEP_PREP_TRIGGERS = new Set([
+  'build', 'prepare', 'preinstall', 'install', 'postinstall',
+  'prepack', 'prepublish', 'prepublishOnly',
+])
+export async function gitDepPrepNote(
+  why: string, git: VerifyTarget['git'] | undefined, run: ExecFn,
+): Promise<string> {
+  if (!git || !git.sha || !/git dep preparation failed/i.test(why)) return ''
+  try {
+    const dir = mkdtempSync(join(tmpdir(), 'gdp-'))
+    const tgz = join(dir, 'repo.tar.gz')
+    await run('curl', ['-sfL', '--proto-redir', '=https', '--max-filesize', String(48 * 1024 * 1024),
+      '--max-time', '60', `https://codeload.github.com/${git.repo}/tar.gz/${git.sha}`, '-o', tgz],
+      { timeout: 90_000 })
+    const { stdout: list } = await run('tar', ['tzf', tgz], { timeout: 30_000 })
+    const member = list.split('\n').find(m => m.split('/').length === 2 && m.endsWith('/package.json'))
+    if (!member) return ''
+    const { stdout } = await run('tar', ['xzOf', tgz, member], { timeout: 15_000 })
+    const pkg = JSON.parse(stdout) as { scripts?: Record<string, string>; workspaces?: unknown }
+    const hits = Object.keys(pkg.scripts ?? {}).filter(k => GIT_DEP_PREP_TRIGGERS.has(k))
+    const ws = pkg.workspaces !== undefined
+    if (!hits.length && !ws) return ''
+    const what = [...hits, ...(ws ? ['workspaces'] : [])].join('/')
+    return `\n[upstream opencode bug: a git dep declaring ${what} makes \`plugin add\` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]`
+  } catch { return '' }
+}
+
 /** Content identity of the bytes this run will install. npm targets ask the
  *  registry for the spec's current dist.integrity — a re-tag between catalog
  *  scan and verify shows up as a different SRI, which merge then flags as
@@ -406,6 +468,8 @@ export async function verifyPackage(
     try {
       mkdirSync(diagDir, { recursive: true })
       writeFileSync(join(diagDir, diagFile), body.slice(-524_288))
+      // rides every {...base} return below — merge resolves it to logUrl
+      ;(base as { diagFile?: string }).diagFile = diagFile
       console.error(`diag: wrote ${diagFile} (${Math.min(body.length, 524_288)} bytes)`)
     } catch (e) { console.error(`diag: write failed for ${diagFile}: ${String(e).slice(0, 120)}`) }
   }
@@ -448,6 +512,7 @@ export async function verifyPackage(
     ...(opts.version ? { version: opts.version } : {}),
     ...(integrity ? { integrity } : {}),
     opencodeVersion: opts.opencodeVersion ?? await ocVersion(env, urun).catch(() => 'unknown'),
+    harnessGen: HARNESS_GEN,
     verifiedAt: new Date().toISOString(),
   }
 
@@ -479,13 +544,14 @@ export async function verifyPackage(
   } catch (e) {
     const why = String((e as { stderr?: string }).stderr ?? (e as Error).message)
     dumpDiag(`spec: ${spec}\ninstall failed:\n${why}`)
+    const note = await gitDepPrepNote(why, opts.git, run)
     return {
       ...base, status: 'failed', level: 'install',
       // the sandbox's egress allowlist means a fetch failure here can be
       // network policy, not a broken package — say so in the published excerpt
       logExcerpt: tail(sb
-        ? `${why}\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]`
-        : why),
+        ? `${why}${note}\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]`
+        : `${why}${note}`),
     }
   }
 
@@ -547,7 +613,9 @@ export async function verifyPackage(
     // future version loads eagerly at boot, plugin output could print a fake
     // "server listening" line pointing at a plugin-owned socket; re-audit
     // this extraction on host upgrades (or switch to a runner-side probe).
-    // Re-audited for 2.3.0: plugin stdout/stderr never reaches serve's output
+    // Re-audited for 2.3.1: changelog reviewed — no plugin-load/serve changes
+    // (Extensions 'Update Plugins' is a client UI feature); plugin stdout/stderr
+    // still never reaches serve's output
     // at all (captured to the opencode log file), so even an eagerly-loaded
     // plugin could not forge a marker on this host version.
     for (const t0 = Date.now(); Date.now() - t0 < (opts.bootWaitMs ?? 15_000) && !dead;) {
@@ -666,12 +734,36 @@ export async function verifyPackage(
     // whole window, hiding `why` and the plugin's own error entirely.
     // Bound it and put the verdict line last so it always survives.
     const apiBrief = api.length > 600 ? `${api.slice(0, 600)}…` : api
+    // the published excerpt must carry the CAUSE, not the ambient tail —
+    // serve/opencode streams end in watcher/INFO noise while the plugin's
+    // actual load error (SchemaError, missing module, exit) sits mid-stream,
+    // so a raw 'last 2KB' shows noise and the cause scrolls off. Pull the
+    // error-shaped lines out explicitly, bounded so `why` still survives.
+    // apiBrief stays dumpDiag-only: the 600B registry JSON was eating most
+    // of the published 2KB and issues rendered it as meaningless garbage.
+    const NOISE = /models\.dev|failed to watch directory|watcher (started|stopped|subscribe)/i
+    const errAll = `${safeServeOut}\n${log}`.split('\n')
+      .filter(l => /level=ERROR|\berror\b|\bError:|failed|panic|Cannot find|SyntaxError|TypeError|SchemaError|ENOENT|denied/i.test(l)
+        && !NOISE.test(l))
+    // plugin-mentioning errors first — the package's own load error is the
+    // verdict evidence; ambient serve errors (model fetch, unrelated
+    // plugins) are context at best
+    const hints = apiNames.map(n => n.toLowerCase())
+    const pkgErr = errAll.filter(l => hints.some(h => l.toLowerCase().includes(h)))
+    const errLines = [...pkgErr.slice(-8), ...errAll.filter(l => !pkgErr.includes(l)).slice(-7)]
+      .join('\n').slice(-1400)
+    // sandbox egress is allow-listed — a plugin whose own load error is a
+    // blocked-network signature (ECONNREFUSED to a non-allowlisted host,
+    // fetch timeout) failed because of policy, not necessarily because the
+    // package is broken. Same honesty note the install stage already gives;
+    // without it a network-dependent provider reads as a dead plugin.
+    const egressBlocked = sb && pkgErr.some(l => EGRESS_BLOCKED.test(l) && !/models\.dev/.test(l))
     dumpDiag(`spec: ${spec}\napiNames: ${apiNames.join(', ')}\nverdict: ${why}\n\n` +
       `--- /api/plugin (head) ---\n${apiBrief}\n\n` +
       `--- serve output (tail 64k, password redacted) ---\n${safeServeOut}\n\n` +
       `--- opencode log (tail 256k) ---\n${log}`)
     return { ...base, status: 'failed', level: 'load',
-      logExcerpt: tail(`/api/plugin: ${apiBrief}\n${safeServeOut}\n${log}\n${why}`) }
+      logExcerpt: tail(`${errLines ? `--- errors ---\n${errLines}\n` : ''}--- stream tail ---\n${log.slice(-300)}\n${why}${egressBlocked ? '\n[sandboxed egress is allow-listed — a load failure caused by blocked network is policy, not necessarily a broken package]' : ''}`) }
   }
 
   try {
@@ -695,7 +787,7 @@ export async function verifyPackage(
     }
 
     if (feats.includes('gui')) {
-      const { checkGuiBundle, findGuiBundle } = await import('./gui.ts')
+      const { checkGuiBundle, findGuiBundle, guiRuntime } = await import('./gui.ts')
       // git installs cache under git-<slug>-<hash>, not name@version — pass
       // the spec so the finder can compute that dir
       const found = findGuiBundle(uh, name, opts.git ? spec : undefined)
@@ -706,11 +798,25 @@ export async function verifyPackage(
       let gui: { ok: boolean; stage?: string; error?: string }
       if (sb) {
         // evaluate the bundle OUTSIDE the shard process: a vm-realm escape then
-        // lands on the nobody uid, which still cannot touch the results file
-        const guiEntry = fileURLToPath(new URL('./gui.ts', import.meta.url))
+        // lands on the nobody uid, which still cannot touch the results file.
+        // staged runtime first: the sandbox uid can't necessarily read the
+        // repo checkout (node --import tsx → ERR_MODULE_NOT_FOUND killed every
+        // render check). guiRuntime copies gui.ts+main-guard.ts and installs
+        // tsx/jsdom under tmpdir — world-traversable — once per shard process.
+        // null → repo paths (local dev, readable checkout).
+        const rt = await guiRuntime(run)
+        const guiEntry = rt?.guiEntry ?? fileURLToPath(new URL('./gui.ts', import.meta.url))
         try {
-          const { stdout } = await urun('npx', ['tsx', guiEntry, found.path],
-            { cwd: process.cwd(), timeout: 90_000 })
+          // node --import tsx, NOT `npx tsx`: npm exec reifies into a cache
+          // dir the sandbox uid can't always write (EACCES spawn sh) and may
+          // hit the network for a package already in devDependencies.
+          // --conditions=browser: solid-js/web resolves its SERVER build under
+          // plain node (isServer=true → every client API throws 'Client-only
+          // API called on the server side'). The gui eval simulates the
+          // browser host, so resolve the browser builds — jsdom/effect/tsx
+          // have no conflicting browser export.
+          const { stdout } = await urun('node', ['--conditions=browser', '--import', 'tsx', guiEntry, found.path],
+            { cwd: rt?.cwd ?? process.cwd(), timeout: 90_000 })
           gui = JSON.parse(stdout.trim().split('\n').at(-1)!) as typeof gui
         } catch (e) {
           gui = { ok: false, stage: 'evaluate', error: `gui subprocess: ${String(e).slice(0, 500)}` }

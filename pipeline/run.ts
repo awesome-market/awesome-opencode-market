@@ -9,7 +9,7 @@ import { fetchRepoMeta, fetchMarketMeta, fetchRepoTree, fetchRepoPackage, fetchR
 import { scanTarball, fmtFinding } from './scan/scan.ts'
 import { RULESET_VERSION } from './scan/rules.ts'
 import { buildIndex, OPENCODE_VERSION } from './publish/merge.ts'
-import { loadVerdicts, loadDigestState, applyMatureVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, vkey, tombEpochs, candidateSlot } from './verdicts.ts'
+import { loadVerdicts, loadDigestState, applyMatureVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, vkey, tombEpochs, candidateSlot, GRANDFATHER_AGE_MS } from './verdicts.ts'
 import { retryable, verifyPartsOf } from './verify/plan.ts'
 import { mapPool } from './pool.ts'
 import { slugOf } from './publish/slug.ts'
@@ -34,6 +34,10 @@ export interface RunOptions {
   /** workflow_dispatch escape hatch: publish despite a red corruption gate
    *  (legitimate mass-deprecation/removal events otherwise dead-lock every run) */
   forceGate?: boolean | undefined
+  /** full-run fast maturity: passes announced THIS run on packages publicly
+   *  live ≥ this age release in the same fold ('公示后直接放行'). Daily
+   *  folds pass nothing and keep the full objection window. */
+  fastMatureAgeMs?: number | undefined
   /** catalog-branch metrics-history.json — rolling ~95d per-entry snapshots
    *  of {stars, npmDownloads30d}; read+updated+rewritten each run so
    *  metrics.starsDelta30d is computable (absent → history feature off) */
@@ -43,6 +47,13 @@ export interface RunOptions {
    *  submissions.txt so the issue's status comment can explain WHY the
    *  package isn't queueing instead of leaving it 'queued' for 14 days */
   seedOutcomesPath?: string | undefined
+  /** shape-veto dry run (env CATALOG_VETO_DRY_RUN): pending kept-entries
+   *  that WOULD be tombstoned by the rescan plugin-shape gate are reported
+   *  but left untouched — preview the ruleset-sweep blast radius first */
+  vetoDryRun?: boolean | undefined
+  /** JSON audit of every shape-veto action this run (filtered tombstones,
+   *  contains rewrites, dry-run would-hits) — written whenever provided */
+  vetoReportPath?: string | undefined
 }
 
 export function loadOldIndex(path?: string): CatalogIndex | null {
@@ -85,8 +96,9 @@ export function replacementOf(msg: string | null): string | null {
  *  unpublish/republish — the single most suspicious supply-chain signal, so
  *  freeze the reviewed anchor and flag the slot instead of silently
  *  re-certifying new bytes. `sec:integrity-drift` rides the normal
- *  sec:* → trustFlags/docket-flag surface; merge's skipIfFlagged keeps the
- *  affected slot honestly 'skipped' until a human decides.
+ *  sec:* → trustFlags/docket-flag surface; the release gate's flagsReviewed
+ *  requirement holds the slot until a human decides — verification itself
+ *  still measures the pinned bytes.
  *  oldSha null → backfill (nothing to compare — anchors didn't exist yet);
  *  newSha null → keep the old anchor (a missing registry value proves nothing). */
 export const DRIFT_FLAG = 'sec:integrity-drift'
@@ -168,7 +180,7 @@ export async function run(opts: RunOptions = {}) {
     for (const [k, v] of latestHumanVerdicts(verdicts)) latestHumanByKey.set(k, v)
     const digest = loadDigestState(opts.digestStatePath)
     if (verdicts.length || digest !== null || verdictBad.bad) {
-      const applied = applyMatureVerdicts(old, verdicts, digest)
+      const applied = applyMatureVerdicts(old, verdicts, digest, { fastMatureAgeMs: opts.fastMatureAgeMs })
       old = applied.index
       console.log(`verdicts: ${verdicts.length} loaded${verdictBad.bad ? `, malformed=${verdictBad.bad}` : ''}, lastDigestAt=${digest?.lastDigestAt ?? '-inf'} announced=${digest?.announced.length ?? 0} → released [${applied.releases.join(', ')}] (${applied.fastReleases.length} fast-path), held ${applied.held.length}`)
     }
@@ -781,8 +793,8 @@ export async function run(opts: RunOptions = {}) {
           // confirmed integrity drift also flags the slot (redFlag → the
           // release gate holds until a human decides) and re-anchors to the
           // bytes actually scanned. verification/heldAt/verdict annotations
-          // stay keyed to the version; merge's skipIfFlagged downgrades the
-          // held slot's verification honestly.
+          // stay keyed to the version; the redFlag holds the slot at the
+          // release gate while verification re-measures the re-anchored bytes.
           let puCaps = heldPin.capabilities
           let puIntegrity = heldPin.integrity ?? null
           const regSha = pk.integrityOf[heldPin.version] ?? null
@@ -795,6 +807,8 @@ export async function run(opts: RunOptions = {}) {
                 puCaps = {
                   scannedAt: now,
                   rulesetVersion: RULESET_VERSION,
+                  pluginModule: r.pluginModule,
+                  skillPayload: hasSkillPath(new Set(r.files.map(f => f.replace(/^package\//, '')))),
                   findings: [...new Set([...r.findings.map(x => fmtFinding(x)), ...keepFindings(heldPin.capabilities)])],
                   // a confirmed re-tag stays flagged even after the fresh
                   // scan — "bytes changed under a stable version" is the
@@ -877,11 +891,13 @@ export async function run(opts: RunOptions = {}) {
 
       let scan = { scannedAt: null as string | null, rulesetVersion: undefined as string | undefined, findings: [] as string[], redFlags: [] as string[] }
       let scanFiles: string[] = []
+      let pluginModule = false
       if (pk.tarballUrl) {
         try {
           const tgz = await fetchTarball(pk.tarballUrl, { fetchFn: f })
           const r = await scanTarball(tgz)
           scanFiles = r.files
+          pluginModule = r.pluginModule
           scan = {
             scannedAt: now,
             rulesetVersion: RULESET_VERSION,
@@ -947,17 +963,43 @@ export async function run(opts: RunOptions = {}) {
       const sub = seedMeta.get(cand.name)
 
       // contains claims only what the artifacts support: an npm 'plugin' part
-      // requires an entry point (main/exports — what opencode loads); a
-      // tarball whose only artifact is SKILL.md declares 'skill' and routes
-      // off the plugin verify chain instead of failing a nonexistent plugin
-      // install. An explicit empty list means "no installable payload".
+      // requires an entry point (main/exports — what opencode loads) AND
+      // plugin-shaped code — `main` alone can't tell a plugin from a CLI or
+      // API server (opencode-api-node shipped an express app behind `main`).
+      // A resolved ./gui-experimental entrypoint stands alone: GUI bundles
+      // carry a different contract (no {id,setup} schema — module.ts gives
+      // them the package-name id). A FAILED scan is absent evidence, not
+      // proof of shapelessness — the veto only fires on scanned bytes.
       // The author-DECLARED type never strips a real entry point's plugin
       // part — a 'skill'-labeled package that ships main/exports still goes
       // through install+load verification (the label sets the badge, not
       // the verification level).
+      const feats = detectFeatures({ exports: pk.exports, main: pk.main, files: scanFiles })
       const hasEntry = !!(pk.main || pk.exports)
+      const scanned = scan.scannedAt !== null
+      const hasPluginShape = pluginModule || feats.includes('gui')
+      const shapelessPlugin = scanned && hasEntry && !hasSkill && !hasPluginShape
+      if (shapelessPlugin) {
+        // same posture as the packument evidence gate above: an APPROVED
+        // display is never touched — the shapeless bump simply produces no
+        // candidate (a later shapely version re-enters the normal hold
+        // flow); a pending or brand-new entry is refused outright — a
+        // 'filtered' tombstone, and the submission issue gets the reason
+        if (prev && prev.approval !== 'pending' && !isBlocked(prev.name, prev.slug)) {
+          const base = prev.pendingUpdate?.version === pk.latest
+            ? (() => { const { pendingUpdate: _pu, ...r } = prev; return r })()
+            : prev
+          entries.push({ ...base, capabilities: addFinding(base.capabilities, `sec:plugin-shape-regressed@${pk.latest}`) })
+          reusedNames.add(cand.name)
+          console.log(`  [${entries.length}] ${cand.name} (no plugin-shaped module at v${pk.latest}; approved display kept)`)
+        } else {
+          rejectedNpm.add(cand.name)
+          if (seedNames.has(cand.name)) seedOutcomes.set(cand.name, 'no-plugin-shape')
+        }
+        return
+      }
       const parts: NonNullable<PluginEntry['contains']> = [
-        ...(hasEntry ? ['plugin' as const] : []),
+        ...(hasEntry && (!scanned || hasPluginShape) ? ['plugin' as const] : []),
         ...(hasSkill ? ['skill' as const] : []),
       ]
       // marketMeta/submission category strings are author-controlled — only
@@ -977,7 +1019,7 @@ export async function run(opts: RunOptions = {}) {
           en: marketMeta?.description?.en ?? sub?.desc?.en ?? cand.description,
           ...(marketMeta?.description?.zh || sub?.desc?.zh ? { zh: marketMeta?.description?.zh ?? sub?.desc?.zh } : {}),
         },
-        features: detectFeatures({ exports: pk.exports, main: pk.main, files: scanFiles }),
+        features: feats,
         category: claimedCats.length ? claimedCats
           : classify(cand.name, slug, cand.description ?? '', [...pk.keywords, ...(repoMeta?.topics ?? [])]),
         license: pk.license ?? repoMeta?.license ?? null,
@@ -993,11 +1035,19 @@ export async function run(opts: RunOptions = {}) {
         publishedAt: pk.latestPublishedAt,
         integrity: pk.integrityOf[pk.latest ?? ''] ?? null,
         metrics: { stars: repoMeta?.stars ?? null, npmDownloads30d: downloads, downloadsMonth: downloadsMo, starsDelta30d: null, checkedAt: now },
-        capabilities: scan,
+        // pluginModule/skillPayload describe this version's bytes — same
+        // persisted shape evidence the github side records (undefined on a
+        // failed scan = absent evidence, never a veto ground)
+        capabilities: {
+          ...scan,
+          pluginModule: scan.scannedAt !== null ? pluginModule : undefined,
+          skillPayload: hasSkill,
+        },
         // no installable payload → 'skipped' like repo-only entries: the
         // release gate treats it as "deliberately not run", and verifyPartsOf
-        // honors the explicit empty contains (never queues)
-        verification: parts.length === 0 || scan.redFlags.length > 0
+        // honors the explicit empty contains (never queues). Red flags do not
+        // gate the queue — they inform review while the sandbox measures.
+        verification: parts.length === 0
           ? { status: 'skipped', level: 'install' }
           : { status: 'unverified' },
         // engines/peerDependencies from the packument's latest version —
@@ -1186,10 +1236,16 @@ export async function run(opts: RunOptions = {}) {
           // (archived:false, fork:false, id:null, createdAt:null), silently
           // bypassing the archived/fork guard, repojack repoId check and
           // name-reuse createdAt tombstone. Same posture as a tree failure:
-          // keep the old entry / defer a new seed to the next run.
+          // keep the old entry / defer a new seed to the next run — with the
+          // same pinned-bytes shape heal the tree-transient branch applies.
           ghStats.treeTransient++
           if (isSeedRepo(cand)) seedOutcomes.set(lower, 'repo-fetch-error')
-          return ghPrev ?? null
+          if (ghPrev) {
+            const healed = await healKeptGh(ghPrev, lower)
+            if (healed === null && isSeedRepo(cand)) seedOutcomes.set(lower, 'no-plugin-shape')
+            return healed
+          }
+          return null
         }
       }
       // fork guard for candidates that never entered the backfill branch —
@@ -1233,7 +1289,16 @@ export async function run(opts: RunOptions = {}) {
         // repo whose tree keeps erroring must not sit 'queued' unexplained
         // until the 30-day dead cutoff
         if (isSeedRepo(cand)) seedOutcomes.set(lower, 'repo-fetch-error')
-        return ghPrev ?? null
+        // the tree probe failed but codeload didn't — heal the kept entry's
+        // stale 'plugin' claim against its PINNED bytes (different quota),
+        // or tombstone it when they prove shapeless + skill-less. Without
+        // this a rate-limit storm freezes every kept claim indefinitely.
+        if (ghPrev) {
+          const healed = await healKeptGh(ghPrev, lower)
+          if (healed === null && isSeedRepo(cand)) seedOutcomes.set(lower, 'no-plugin-shape')
+          return healed
+        }
+        return null
       }
       if (!treeRes.paths || treeRes.paths.size === 0) {
         // 404/409 → paths null (gone); a 200 with zero entries is a real repo
@@ -1284,12 +1349,14 @@ export async function run(opts: RunOptions = {}) {
       // commit sha verbatim — archives are immutable)
       let scan = { scannedAt: null as string | null, rulesetVersion: undefined as string | undefined, findings: [] as string[], redFlags: [] as string[] }
       let scanFiles: string[] = []
+      let pluginModule = false
       try {
         // github repo archives carry the whole tree (docs/assets/vendored
         // bits) — 3× the npm cap is routine, and MAX_UNPACKED still bounds
         // what actually inflates in memory
         const tgz = await fetchTarball(`https://codeload.github.com/${cand.fullName}/tar.gz/${treeRes.sha ?? 'HEAD'}`, { fetchFn: f, maxBytes: 192 * 1024 * 1024 })
         const r = await scanTarball(tgz)
+        pluginModule = r.pluginModule
         const strip = (p: string) => p.replace(/^[^/]+\//, '')   // owner-repo-sha/ prefix
         scanFiles = r.files.map(strip)
         scan = {
@@ -1319,8 +1386,9 @@ export async function run(opts: RunOptions = {}) {
       // `sub.version`; if HEAD's tree hash moved, the bytes a reviewer saw are
       // gone. This is an identity-level signal → redFlag, not finding: while
       // the entry is still pending it must fail-closed into the human-review
-      // surface (sec:* → flaggedAt → docket flag target → skipIfFlagged), the
-      // same surface sec:integrity-drift rides on npm. Once the entry is
+      // surface (sec:* → flaggedAt → docket flag target → release-gate
+      // flagsReviewed), the same surface sec:integrity-drift rides on npm.
+      // Once the entry is
       // released the verdict-sha anchor (below) takes over — the seed row's
       // stale review sha would otherwise flag forever.
       const drifted = !!(sub?.version && treeRes.sha && sub.version !== treeRes.sha
@@ -1357,19 +1425,64 @@ export async function run(opts: RunOptions = {}) {
         }
       }
       // type drives the site badge: declared wins; otherwise a repo whose only
-      // artifact is skills (no root package.json, no .opencode plugin path)
-      // is a skill repo, not a plugin
+      // artifact is skills is a skill repo, not a plugin
       const pluginArtifact = [...treeRes.paths].some(p => /(^|\/)\.opencode\/(plugin|plugins)\//.test(p))
-      const type: PluginEntry['type'] = sub?.type === 'skill' ? 'skill'
-        : (hasSkill && !treeRes.paths.has('package.json') && !pluginArtifact ? 'skill' : 'plugin')
       const feats = detectFeatures({ exports: repoPkg.pkg?.exports, main: repoPkg.pkg?.main ?? null, files: scanFiles })
-      // contains = parts list: 'plugin' when plugin code/artifact evidence
-      // exists (a plugin repo needs a host install path, npm or manual), plus
+      // 'plugin add owner/repo' installs the repo ROOT — npm git specs carry
+      // no subdirectory syntax, so a plugin package nested under
+      // plugins/<x>/ or a .opencode/ dir below root can never satisfy it.
+      // The 'plugin' part requires a ROOT package.json; nested-only plugin
+      // evidence previously minted entries that could never verify (every
+      // install attempt ends ENOENT package.json → mechanical concern loop).
+      // feats (entrypoint resolution) still needs plugin-shaped code — a
+      // root package.json `main` can't tell plugin from CLI, the same hole
+      // npm had. .opencode/plugin(s)/ dirs are explicit intent and stand
+      // alone; a ./gui-experimental bundle carries a different contract.
+      // Approved displays keep their claim — contains must not change under
+      // a live listing (moved-bytes questions belong to the flag surface).
+      // A failed scan is absent evidence — the gate only fires on scanned
+      // bytes, and a shapeless pending repo keeps an honest empty contains
+      // rather than a 'plugin' claim verify could never satisfy.
+      const ghShapeOk = pluginModule || feats.includes('gui') || scan.scannedAt === null
+        || !!(ghPrev && ghPrev.approval !== 'pending')
+      const pluginPart = treeRes.paths.has('package.json') && (pluginArtifact || (feats.length > 0 && ghShapeOk))
+      // badge: a root package.json makes `plugin add o/r` installable at all,
+      // so a root-package repo stays plugin-shaped even when nothing yet marks
+      // it as a plugin (contains stays evidence-gated below); nested-only
+      // evidence with no root package can only ever be skill/manual material
+      const type: PluginEntry['type'] = sub?.type === 'skill' ? 'skill'
+        : (treeRes.paths.has('package.json') ? 'plugin' : 'skill')
+      // contains = parts list: 'plugin' for a root-installable package, plus
       // 'skill' for skill artifacts — drives client install routing
       const ghParts: NonNullable<PluginEntry['contains']> = [
-        ...(pluginArtifact || feats.length ? ['plugin' as const] : []),
+        ...(pluginPart ? ['plugin' as const] : []),
         ...(hasSkill ? ['skill' as const] : []),
       ]
+      // github parity with the npm shapelessPlugin gate: a repo that declares
+      // a loadable entry (root package.json main/exports — what `plugin add
+      // o/r` resolves) but whose scanned bytes hold no plugin-shaped module,
+      // no SKILL.md and no explicit .opencode/plugin artifact is a CLI /
+      // server / plain lib wearing opencode signals — refused for pending
+      // entries ('filtered' via gone-check when the name was already listed).
+      // Approved/legacy displays are never touched: they keep their listing
+      // and gain a regression finding instead (npm parity). A failed scan is
+      // absent evidence — the veto only fires on scanned bytes; a repo with
+      // no declared entry stays admissible as honest contains:[] material.
+      const ghHasEntry = !!(repoPkg.pkg?.main || repoPkg.pkg?.exports)
+      const ghShapeless = scan.scannedAt !== null && ghHasEntry && !hasSkill
+        && !pluginModule && !feats.includes('gui') && !pluginArtifact
+      if (ghShapeless) {
+        if (ghPrev && ghPrev.approval !== 'pending' && !isBlockedAnyCase(ghPrev.name, ghPrev.slug)) {
+          return {
+            ...ghPrev,
+            metrics: { ...ghPrev.metrics, stars: cand.stars, checkedAt: now },
+            capabilities: addFinding(ghPrev.capabilities, `sec:plugin-shape-regressed@${(treeRes.sha ?? 'HEAD').slice(0, 12)}`),
+          }
+        }
+        rejectedGh.add(lower)
+        if (isSeedRepo(cand)) seedOutcomes.set(lower, 'no-plugin-shape')
+        return null
+      }
       // marketMeta/submission categories are author-controlled — whitelist
       // to the canonical taxonomy (unrecognized claims fall back to classify)
       const ghClaimedCats = (marketMeta?.category ?? sub?.category ?? [])
@@ -1406,17 +1519,26 @@ export async function run(opts: RunOptions = {}) {
         publishedAt: null,
         integrity: null,
         metrics: { stars: cand.stars, npmDownloads30d: null, downloadsMonth: null, starsDelta30d: null, checkedAt: now },
-        capabilities: scan,
+        // pluginModule/skillPayload describe the PINNED bytes — persisted so
+        // shape-heal can re-judge kept entries without any api.github.com
+        // call. A failed scan leaves pluginModule undefined (absent evidence,
+        // never a veto ground); skillPayload still records the tree-side
+        // SKILL.md check which doesn't need the tarball.
+        capabilities: {
+          ...scan,
+          pluginModule: scan.scannedAt !== null ? pluginModule : undefined,
+          skillPayload: hasSkill,
+        },
         // parts-aware initial state: an installable payload (plugin/skill) is
         // 'unverified' and enters the shard queue — github-kind now verifies
         // via `plugin add owner/repo#<commit>` / codeload structure checks.
         // Only an entry with NO installable parts stays 'skipped' — the
         // "deliberately not run" state RELEASABLE admits so a human pass can
-        // still release a docs-only repo. A flagged payload likewise never
-        // executes, so it stays 'skipped' rather than claiming a queue slot.
+        // still release a docs-only repo. Red flags no longer gate the queue:
+        // they inform review while the sandbox measures every payload.
         // Display layers render latestVersion===null as "nothing to install".
         verification: {
-          status: ghParts.length === 0 || scan.redFlags.length > 0 ? 'skipped' : 'unverified',
+          status: ghParts.length === 0 ? 'skipped' : 'unverified',
           level: 'install',
         },
         // repo-root package.json carries engines/peerDependencies too
@@ -1432,6 +1554,86 @@ export async function run(opts: RunOptions = {}) {
       }
       return entry
   }
+
+  // gone-check bookkeeping + the pending shape-veto live here (before the
+  // worker pool) because ghWorker's transient branch heals kept entries
+  // through the same judgment — a rate-limited tree/meta probe must not
+  // freeze a stale 'plugin' claim forever.
+  const removedNow: RemovedEntry[] = []
+  /** names already tombstoned by shape-heal this run — goneCheck must not
+   *  resurrect them when the discovery probe that follows also fails */
+  const healedOut = new Set<string>()
+  /** per-run cap on heal codeload scans — each is a full repo tarball, so
+   *  the backfill of pre-field entries spreads across runs instead of
+   *  bursting the runner's bandwidth in one pass */
+  let healBudget = Math.max(0, Number(process.env.CATALOG_HEAL_BUDGET ?? 100) || 0)
+  // CATALOG_VETO_DRY_RUN=1 previews the pending shape-veto the rescan path
+  // applies (the kept-entry counterpart of the candidate-path gate) —
+  // report only, no tombstones, so a ruleset bump can be rehearsed first
+  const vetoDryRun = opts.vetoDryRun ?? /^(1|true)$/i.test(process.env.CATALOG_VETO_DRY_RUN ?? '')
+  const vetoReport: { name: string; version: string | null; kind: 'npm' | 'github'; action: string }[] = []
+
+  /** pinned-bytes shape heal for kept github entries the api.github.com
+   *  budget can't reach. Rate-limit storms freeze tree/meta probes, but
+   *  codeload tarballs ride a different quota — the pending 'plugin' claim
+   *  can still be re-judged against the PINNED commit (immutable archive,
+   *  same bytes source.version anchors). capabilities.pluginModule /
+   *  skillPayload persist the verdict so repeat checks are free; a bounded
+   *  codeload scan backfills entries scanned before the fields existed.
+   *  Returns the entry (possibly contains/capabilities-corrected), or null
+   *  when the pinned bytes prove shapeless + no skill payload — the caller
+   *  turns that into a 'filtered' tombstone. Absent evidence (scan failure,
+   *  budget exhausted, unpinned entry) keeps the entry unchanged: a failed
+   *  probe is never proof of shapelessness. */
+  const healGhShape = async (e: PluginEntry): Promise<PluginEntry | null> => {
+    if (e.source.kind !== 'github' || e.approval !== 'pending'
+        || e.features?.includes('gui') || !e.source.version
+        || !verifyPartsOf(e).includes('plugin')) return e
+    let cur = e
+    let pm = cur.capabilities.pluginModule
+    let sp = cur.capabilities.skillPayload
+    if (pm === undefined || (pm === false && sp === undefined)) {
+      if (healBudget <= 0) return e
+      healBudget--
+      try {
+        const repo = cur.source.repo ?? cur.name
+        const tgz = await fetchTarball(`https://codeload.github.com/${repo}/tar.gz/${cur.source.version}`, { fetchFn: f, maxBytes: 192 * 1024 * 1024 })
+        const r = await scanTarball(tgz)
+        pm = r.pluginModule
+        sp = hasSkillPath(new Set(r.files.map(p => p.replace(/^[^/]+\//, ''))))
+        cur = { ...cur, capabilities: { ...cur.capabilities, pluginModule: pm, skillPayload: sp } }
+      } catch { return e }
+    }
+    if (pm !== false) return cur
+    // shapeless on the pinned bytes — the same judgment rescanStaleGh and
+    // the npm kept-entry veto apply: a skill payload keeps an honest
+    // ['skill'] claim, skill-less shapeless is refused outright
+    const parts = verifyPartsOf(cur).filter(p => p !== 'plugin')
+    if (sp === true) {
+      if (!parts.includes('skill')) parts.push('skill')
+      vetoReport.push({ name: cur.name, version: null, kind: 'github', action: `${vetoDryRun ? 'would-' : ''}contains→[${parts.join(',')}]` })
+      console.log(`  shape-heal ${cur.name}: plugin claim unsupported → contains [${parts.join(',')}]${vetoDryRun ? ' (dry-run)' : ''}`)
+      return vetoDryRun ? cur : { ...cur, contains: parts }
+    }
+    vetoReport.push({ name: cur.name, version: null, kind: 'github', action: `${vetoDryRun ? 'would-' : ''}filter` })
+    console.log(`  shape-heal ${cur.name}: no plugin-shaped module → ${vetoDryRun ? 'WOULD filter (dry-run)' : 'filtered'}`)
+    return vetoDryRun ? cur : null
+  }
+
+  /** heal + tombstone bookkeeping for a kept github entry whose api probe
+   *  failed — returns the healed entry, or null after recording the
+   *  'filtered' tombstone (healedOut blocks goneCheck resurrection) */
+  const healKeptGh = async (e: PluginEntry, lower: string): Promise<PluginEntry | null> => {
+    const healed = await healGhShape(e)
+    if (healed !== null) return healed
+    healedOut.add(lower)
+    removedNow.push({
+      slug: e.slug, name: e.name, lastSource: e.source,
+      disappearedAt: now, reason: 'filtered', createdAt: e.createdAt,
+    })
+    return null
+  }
+
   await pool(ghMissing, async c => {
     try {
       const e = await ghWorker(c)
@@ -1458,7 +1660,6 @@ export async function run(opts: RunOptions = {}) {
   //    kept, not tombstoned: absence from a paginated search result is not
   //    evidence of anything (R-3). Real departures still tombstone via 404.
   const freshNames = new Set(entries.map(e => e.name.toLowerCase()))
-  const removedNow: RemovedEntry[] = []
 
   // periodic ruleset sweep (bounded slice per run): carried-over entries whose
   // scan predates the current ruleset never re-enter discovery, so without a
@@ -1470,7 +1671,9 @@ export async function run(opts: RunOptions = {}) {
   let rescanBudget = Math.max(0, Number(process.env.CATALOG_RESCAN_BUDGET ?? 20) || 20)
   const staleCaps = (c: PluginEntry['capabilities'] | undefined) =>
     c !== undefined && c.rulesetVersion !== RULESET_VERSION
-  const rescanStaleNpm = async (e: PluginEntry, pk: { tarballOf: Record<string, string | undefined>; integrityOf: Record<string, string | undefined> } | null): Promise<PluginEntry> => {
+  // returns null when the pending shape-veto refuses the entry — the
+  // caller (goneCheck) turns that into a 'filtered' tombstone
+  const rescanStaleNpm = async (e: PluginEntry, pk: { tarballOf: Record<string, string | undefined>; integrityOf: Record<string, string | undefined> } | null): Promise<PluginEntry | null> => {
     if (!pk) return e
     // candidateSlot: a pending entry's leftover hold is the B3 inverted
     // state — rescanning/drift-checking it burns budget on dead bytes and
@@ -1480,27 +1683,45 @@ export async function run(opts: RunOptions = {}) {
     let caps = e.capabilities
     let puCaps = pu?.capabilities
     let puScanned = false
+    // fresh-scan shape evidence for the DISPLAYED slot — the pending
+    // plugin-shape veto below consumes it (worker parity: a ruleset rescan
+    // must re-judge the plugin claim, not just refresh findings). null =
+    // scan didn't run/succeed → absent evidence, never a veto
+    let dispShape: { pluginModule: boolean; files: string[] } | null = null
     if (needScan && rescanBudget > 0) {
       rescanBudget--
-      const scanOf = async (ver: string | null, c: PluginEntry['capabilities']) => {
-        if (!staleCaps(c) || !ver) return c
+      const scanOf = async (ver: string | null, c: PluginEntry['capabilities']): Promise<{
+        caps: PluginEntry['capabilities']
+        shape: { pluginModule: boolean; files: string[] } | null
+      }> => {
+        if (!staleCaps(c) || !ver) return { caps: c, shape: null }
         const url = pk.tarballOf[ver]
-        if (!url) return c
+        if (!url) return { caps: c, shape: null }
         try {
           const r = await scanTarball(await fetchTarball(url, { fetchFn: f }))
           return {
-            scannedAt: now, rulesetVersion: RULESET_VERSION,
-            findings: [...new Set([...r.findings.map(x => fmtFinding(x)), ...keepFindings(c)])],
-            // union the persistent flags — sec:repo-recreated/sec-delta:* are
-            // re-derived by NO layer once repoId/findings converge (keepFlags)
-            redFlags: [...new Set([...r.redFlags.map(x => fmtFinding(x)), ...keepFlags(c)])],
+            caps: {
+              scannedAt: now, rulesetVersion: RULESET_VERSION,
+              // shape evidence for this slot's bytes — same fields the
+              // github side persists (absent-evidence = undefined, and a
+              // successful scan always writes a definite boolean)
+              pluginModule: r.pluginModule,
+              skillPayload: hasSkillPath(new Set(r.files.map(f => f.replace(/^package\//, '')))),
+              findings: [...new Set([...r.findings.map(x => fmtFinding(x)), ...keepFindings(c)])],
+              // union the persistent flags — sec:repo-recreated/sec-delta:* are
+              // re-derived by NO layer once repoId/findings converge (keepFlags)
+              redFlags: [...new Set([...r.redFlags.map(x => fmtFinding(x)), ...keepFlags(c)])],
+            },
+            shape: { pluginModule: r.pluginModule, files: r.files },
           }
-        } catch { return c }
+        } catch { return { caps: c, shape: null } }
       }
-      caps = await scanOf(e.latestVersion, caps)
+      const dispScan = await scanOf(e.latestVersion, caps)
+      caps = dispScan.caps
+      dispShape = dispScan.shape
       if (pu) {
         const next = await scanOf(pu.version, puCaps!)
-        if (next !== puCaps) { puCaps = next; puScanned = true }
+        if (next.caps !== puCaps) { puCaps = next.caps; puScanned = true }
       }
     }
     // integrity drift check is free — the gone-probe already fetched pk, and
@@ -1521,12 +1742,47 @@ export async function run(opts: RunOptions = {}) {
     }
     const puChanged = pu !== null
       && (puCaps !== pu.capabilities || puIntegrity !== (pu.integrity ?? null))
+    // plugin-shape veto for PENDING kept entries — the same judgment the
+    // candidate worker applies to new packages: displayed bytes scanned,
+    // a 'plugin' part claimed (contains, or the type fallback), but no
+    // plugin-shaped module and no SKILL.md/GUI exemption → the claim is
+    // unsupported. A skill payload keeps an honest ['skill'] (worker
+    // parity — shapeless+skill is not a rejection); a skill-less shapeless
+    // pending entry is refused outright (null → 'filtered' tombstone).
+    // Approved/legacy displays are never touched: rescan re-judges bytes
+    // already on display, and those were admitted under older rules —
+    // removal decisions for them belong to the human docket, not a sweep.
+    let vetoContains: PluginEntry['contains'] | undefined
+    if (e.approval === 'pending' && dispShape && !dispShape.pluginModule
+        && !e.features?.includes('gui') && verifyPartsOf(e).includes('plugin')) {
+      const skillPaths = new Set(dispShape.files.map(f => f.replace(/^package\//, '')))
+      const kept = verifyPartsOf(e).filter(p => p !== 'plugin')
+      if (hasSkillPath(skillPaths)) {
+        if (!kept.includes('skill')) kept.push('skill')
+        vetoReport.push({ name: e.name, version: e.latestVersion, kind: 'npm', action: `${vetoDryRun ? 'would-' : ''}contains→[${kept.join(',')}]` })
+        console.log(`  shape-veto ${e.name}@${e.latestVersion}: plugin claim unsupported → contains [${kept.join(',')}]${vetoDryRun ? ' (dry-run)' : ''}`)
+        if (!vetoDryRun) vetoContains = kept
+      } else {
+        vetoReport.push({ name: e.name, version: e.latestVersion, kind: 'npm', action: `${vetoDryRun ? 'would-' : ''}filter` })
+        console.log(`  shape-veto ${e.name}@${e.latestVersion}: no plugin-shaped module → ${vetoDryRun ? 'WOULD filter (dry-run)' : 'filtered'}`)
+        if (!vetoDryRun) return null
+      }
+    }
     return {
       ...e, capabilities: dispA.capabilities, integrity: dispA.integrity,
+      ...(vetoContains !== undefined ? { contains: vetoContains } : {}),
       ...(pu && puChanged ? { pendingUpdate: { ...pu, capabilities: puCaps!, integrity: puIntegrity } } : {}),
     }
   }
-  const rescanStaleGh = async (e: PluginEntry, pushedAt: string | null): Promise<PluginEntry> => {
+  // rescanStaleNpm returns null on a pending shape-veto — the kept entry
+  // falls through to the 'filtered' tombstone below instead of surviving
+  const keepRescannedNpm = async (e: PluginEntry, pk: Parameters<typeof rescanStaleNpm>[1]) => {
+    const re = await rescanStaleNpm(e, pk)
+    if (re === null) return false
+    entries.push(re)
+    return true
+  }
+  const rescanStaleGh = async (e: PluginEntry, pushedAt: string | null): Promise<PluginEntry | null> => {
     // two triggers share the budget: a ruleset bump owes every kept entry a
     // re-scan, and an upstream push owes it fresh drift flags + a re-anchored
     // pin. Without the pushedAt arm a fallen-out-of-discovery repo could move
@@ -1566,23 +1822,57 @@ export async function run(opts: RunOptions = {}) {
         if (repoPkg.pkg?.name && sub.pkg !== repoPkg.pkg.name)
           redFlags.push(`sec:repo-pkg-changed:${clip(repoPkg.pkg.name)}`)
       }
+      // plugin-shape honesty for PENDING kept repos — ghWorker parity: a
+      // 'plugin' contains claim needs plugin-shaped code unless explicit
+      // .opencode/plugin(s) artifact evidence or a GUI entrypoint stands.
+      // Fresh shapeless candidates are admitted with honest contains rather
+      // than tombstoned, so the keep-path rewrites the stale claim the same
+      // way — except a shapeless + skill-less pending entry, which is
+      // refused outright (null → 'filtered' tombstone, npm parity). Approved/
+      // legacy displays keep their claim: contains must not change under a
+      // live listing.
+      let vetoContains: PluginEntry['contains'] | undefined
+      // skillPaths is computed once — the veto judges it and the
+      // capabilities stamp below persists the same evidence (skillPayload
+      // describes the pinned bytes for shape-heal's free re-checks)
+      const skillPaths = new Set([...tree.paths, ...r.files.map(strip)])
+      if (e.approval === 'pending' && !r.pluginModule && !e.features?.includes('gui')
+          && verifyPartsOf(e).includes('plugin')
+          && ![...tree.paths].some(p => /(^|\/)\.opencode\/(plugin|plugins)\//.test(p))) {
+        const kept = verifyPartsOf(e).filter(p => p !== 'plugin')
+        if (hasSkillPath(skillPaths)) {
+          if (!kept.includes('skill')) kept.push('skill')
+          vetoReport.push({ name: e.name, version: null, kind: 'github', action: `${vetoDryRun ? 'would-' : ''}contains→[${kept.join(',')}]` })
+          console.log(`  shape-veto ${e.name}: plugin claim unsupported → contains [${kept.join(',')}]${vetoDryRun ? ' (dry-run)' : ''}`)
+          if (!vetoDryRun) vetoContains = kept
+        } else {
+          vetoReport.push({ name: e.name, version: null, kind: 'github', action: `${vetoDryRun ? 'would-' : ''}filter` })
+          console.log(`  shape-veto ${e.name}: no plugin-shaped module → ${vetoDryRun ? 'WOULD filter (dry-run)' : 'filtered'}`)
+          if (!vetoDryRun) return null
+        }
+      }
       // the pinned commit moved → the carried verification measured DIFFERENT
       // bytes. Reset to unverified so plan re-queues the new sha (merge's
       // samePinnedBytes gate can't help here — the stale status arrives
       // inside this fresh entry, not via the prevVer restore). Evidence
       // fields (verifiedAt/runUrl/integrity) stay as the audit trail of what
-      // WAS measured; merge's skipIfFlagged still downgrades if redFlags stand.
+      // WAS measured; any redFlags on the slot hold it at the release gate.
       const moved = !!(tree.sha && e.source.version && tree.sha !== e.source.version)
       // reset only for slots plan can actually re-queue — a no-payload entry
       // (contains:[], or only command/agent/mcp parts) flipped to 'unverified'
       // sits "还没验" forever: verifyQueued requires plugin/skill parts, so
       // its prior status was the honest one
-      const ghParts = verifyPartsOf(e)
+      const ghParts = vetoContains ?? verifyPartsOf(e)
       const reverify = moved && (ghParts.includes('plugin') || ghParts.includes('skill'))
       return {
         ...e,
+        ...(vetoContains !== undefined ? { contains: vetoContains } : {}),
         capabilities: {
           scannedAt: now, rulesetVersion: RULESET_VERSION,
+          // shape evidence for this pinned commit — shape-heal re-judges
+          // kept entries from these fields without any api.github.com call
+          pluginModule: r.pluginModule,
+          skillPayload: hasSkillPath(skillPaths),
           // non-scan findings union back in (repo-mismatch/drift/delta signals
           // nothing re-derives on this keep-path); tree-truncated is the one
           // exception — it describes THIS probe's completeness, so it
@@ -1609,6 +1899,10 @@ export async function run(opts: RunOptions = {}) {
 
   const goneCheck = async (e: PluginEntry) => {
     const lower = e.name.toLowerCase()
+    // shape-heal already tombstoned this name in ghWorker's transient
+    // branch — re-probing it here could only resurrect a proven shapeless
+    // entry when the same rate limit that triggered the heal persists
+    if (healedOut.has(lower)) return
     let reason: RemovedEntry['reason'] = 'unknown'
     if (cappedOut.has(lower)) reason = 'capped'
     else if (isBlockedAnyCase(e.name, e.slug) || blockedFresh.has(lower)) reason = 'manual'
@@ -1636,8 +1930,8 @@ export async function run(opts: RunOptions = {}) {
           const evOk = full ? hasPluginEvidence({ name: full.name, keywords: full.keywords, main: full.main ?? undefined, exports: full.exports, readme: full.readme ?? undefined }).ok : null
           if (evOk === false && e.approval === 'pending') { reason = 'filtered' }
           else if (evOk === false) { entries.push({ ...e, capabilities: addFinding(e.capabilities, `sec:evidence-regressed@${pk?.latest ?? 'kept'}`) }); return }
-          else { entries.push(await rescanStaleNpm(e, pk)); return }
-        } else { entries.push(await rescanStaleNpm(e, pk)); return }
+          else if (await keepRescannedNpm(e, pk)) return
+        } else if (await keepRescannedNpm(e, pk)) return
       }
       reason = status === 'not-found' ? 'npm-404' : 'filtered'
     }
@@ -1649,8 +1943,14 @@ export async function run(opts: RunOptions = {}) {
       const { status, meta } = await fetchRepoMeta(e.source.repo ?? e.name, { token: opts.ghToken, fetchFn: f })
       if (status === 'rate-limited') rateLimitedCalls++
       if (status === 'error' || status === 'rate-limited') {
-        entries.push(e)
-        return
+        // the meta probe failed but codeload didn't — heal the pending
+        // 'plugin' claim against the PINNED bytes before keeping the entry
+        // frozen. null = shapeless + skill-less proven → 'filtered' below.
+        const healed = await healGhShape(e)
+        if (healed !== null) {
+          entries.push(healed)
+          return
+        }
       }
       if (status === 'ok' && !rejectedGh.has(lower)) {
         // same kept-entry re-gate as the npm arm — repo topics/name/desc
@@ -1663,8 +1963,16 @@ export async function run(opts: RunOptions = {}) {
           const evOk = tree.paths ? hasRepoEvidence(tree.paths, meta?.topics ?? [], repo, descText).ok : null
           if (evOk === false && e.approval === 'pending') { reason = 'filtered' }
           else if (evOk === false) { entries.push({ ...e, capabilities: addFinding(e.capabilities, `sec:evidence-regressed@${(tree.sha ?? 'HEAD').slice(0, 12)}`) }); return }
-          else { entries.push(await rescanStaleGh(e, meta?.pushedAt ?? null)); return }
-        } else { entries.push(await rescanStaleGh(e, meta?.pushedAt ?? null)); return }
+          else {
+            // rescanStaleGh returns null on the pending shape-veto — fall
+            // through to the 'filtered' tombstone below (npm parity)
+            const re = await rescanStaleGh(e, meta?.pushedAt ?? null)
+            if (re !== null) { entries.push(re); return }
+          }
+        } else {
+          const re = await rescanStaleGh(e, meta?.pushedAt ?? null)
+          if (re !== null) { entries.push(re); return }
+        }
       }
       reason = status === 'not-found' ? 'repo-404' : 'filtered'
     }
@@ -1701,6 +2009,14 @@ export async function run(opts: RunOptions = {}) {
   if (opts.seedOutcomesPath) {
     writeFileSync(opts.seedOutcomesPath, JSON.stringify(Object.fromEntries(seedOutcomes)))
     if (seedOutcomes.size) console.log(`seed outcomes: ${[...seedOutcomes].map(([k, v]) => `${k}→${v}`).join(', ')}`)
+  }
+
+  // shape-veto audit — every kept-entry plugin-shape action this run
+  // (filtered tombstones, contains rewrites, dry-run would-hits). Always
+  // written when a path is given so the artifact exists even when empty.
+  if (opts.vetoReportPath) {
+    writeFileSync(opts.vetoReportPath, JSON.stringify(vetoReport, null, 2))
+    if (vetoReport.length) console.log(`shape-veto report: ${vetoReport.length} action(s) → ${opts.vetoReportPath}`)
   }
 
   // metrics-history sidecar: snapshot {stars, npmDownloads30d} only on runs
@@ -1770,6 +2086,9 @@ if (isMain(import.meta.url)) {
     digestStatePath: arg('--digest-state'),
     seedOutcomesPath: arg('--seed-outcomes'),
     metricsHistPath: arg('--metrics-history'),
+    vetoReportPath: arg('--veto-report'),
+    ...(process.argv.includes('--veto-dry-run') ? { vetoDryRun: true } : {}),
     ...(process.argv.includes('--force-gate') ? { forceGate: true } : {}),
+    ...(process.argv.includes('--fast-mature') ? { fastMatureAgeMs: GRANDFATHER_AGE_MS } : {}),
   }).catch(e => { console.error(e); process.exit(1) })
 }

@@ -29,15 +29,24 @@ mkdir -p "$DIR"
 ENVF=$HOME/.config/opencode-market/ai.env
 [ -f "$ENVF" ] && bash -n "$ENVF" 2>/dev/null && { set -a; . "$ENVF"; set +a; }
 
-# 用法: ai-diagnose-agent.sh [devin] —— devin 参数把 judge 切到 devin -p
-# 单次会话后端（export AI_BACKEND 透传给 worker，ai.env 里没有该变量时
-# 继承值生效）；不传参走 ai.env/环境里的默认（本地 ornith）。参数优先于
-# ai.env 同名变量。
-case ${1:-} in
-  ''|--) ;;
+# 用法: ai-diagnose-agent.sh [devin] [-m model] [-p proxy]
+#  judge：devin（或 -m devin / -m devin:<model>）切到 devin 单次会话后端；
+#  -m <name> 本地 omlx 换模型；不传走 ai.env/环境默认。代理：-p 或
+#  MARKET_PROXY env（裸端口→socks5://127.0.0.1:<port>；flag-context/
+#  flag-delta/diagnose 的 fetch 由 installMarketProxy 接管）。参数优先于
+#  ai.env 同名变量。
+while [ $# -gt 0 ]; do case $1 in
   devin|--devin) export AI_BACKEND=devin ;;
-  *) echo "usage: $0 [devin]" >&2; exit 2 ;;
-esac
+  -m|--model) shift; [ -n "${1:-}" ] || { echo "usage: $0 [devin] [-m model] [-p proxy]" >&2; exit 2; }; case $1 in
+    devin) export AI_BACKEND=devin ;;
+    devin:*) export AI_BACKEND=devin DEVIN_REVIEW_MODEL="${1#devin:}" ;;
+    local) ;;
+    *) [ -n "${1:-}" ] && export AI_MODEL="$1" ;;
+  esac ;;
+  -p|--proxy) shift; [ -n "${1:-}" ] || { echo "usage: $0 [devin] [-m model] [-p proxy]" >&2; exit 2; }; export MARKET_PROXY="$1" ;;
+  --) ;;
+  *) echo "usage: $0 [devin] [-m model] [-p proxy]" >&2; exit 2 ;;
+esac; shift; done
 
 TICK=${DIAGNOSE_TICK:-1800}     # 正常节拍：30min——对齐 hourly catalog + 事件驱动 verify 后的判词时延目标
 RETRY=${DIAGNOSE_RETRY:-300}    # 失败重试间隔
@@ -59,6 +68,12 @@ export MARKET_REPO=${MARKET_REPO:-${SELF_REPO:-/Volumes/2t/code/opencode-market}
 
 log() { printf '%s [agent] %s\n' "$(date '+[%Y-%m-%d %H:%M:%S]')" "$*"; }
 log "judge backend: ${AI_BACKEND:-omlx (local ornith)}"
+if [ -n "${MARKET_PROXY:-}" ]; then
+  case $MARKET_PROXY in *[!0-9]*|'') ;; *) MARKET_PROXY="socks5://127.0.0.1:$MARKET_PROXY"; export MARKET_PROXY ;; esac
+  log "outbound proxy: $MARKET_PROXY (localhost/LAN bypass)"
+else
+  log "outbound proxy: none (direct)"
+fi
 
 # 每行最左补 [yyyy-mm-dd HH:mm:ss] 本地时区戳 —— worker 的 log() 已自带
 # 该格式（透传不双标），diagnose.ts 的 '[diagnose] …' 控制台行和杂项输出
@@ -140,6 +155,25 @@ while :; do
   wait "$CHILD"; rc=$?; CHILD=
   if [ "$rc" -eq 0 ]; then S=$TICK; else S=$RETRY; fi
   log "sweep finished (rc=$rc) — next in ${S}s"
+
+  # GitHub drops this repo's scheduled runs for days at a time (catalog
+  # 30-min, docket/verify hourly crons all went silent). The daemon is the
+  # only always-on piece left — self-heal: when a workflow's last run is
+  # older than its cadence + slack, dispatch it ourselves. A fresh run in
+  # flight counts, so this never double-dispatches.
+  if command -v gh >/dev/null 2>&1; then
+    now=$(date +%s)
+    for wf in catalog.yml docket.yml verify.yml; do
+      last=$(gh run list -R awesome-market/awesome-opencode-market --workflow "$wf" --limit 1 \
+        --json createdAt -q '.[0].createdAt // empty' 2>/dev/null)
+      age=0
+      [ -n "$last" ] && age=$(( now - $(date -j -f "%Y-%m-%dT%H:%M:%SZ" "$last" +%s 2>/dev/null || echo "$now") ))
+      if [ "$age" -gt 8100 ]; then   # 2.25h — hourly cron + slack
+        gh workflow run "$wf" -R awesome-market/awesome-opencode-market >/dev/null 2>&1 \
+          && log "stall-watchdog: ${wf} silent ${age}s — dispatched"
+      fi
+    done
+  fi
 
   sleep "$S" & CHILD=$!   # 后台 sleep + wait —— 信号可中断，不用等满整段
   wait "$CHILD"; CHILD=

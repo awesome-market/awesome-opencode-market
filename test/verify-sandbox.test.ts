@@ -103,7 +103,7 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
       execFn: fakeOs(calls), spawnFn: serveSpawn(calls) })
     expect(r.status).toBe('verified')
     // uh handed to the sandbox uid via chown (nobody can't create inside a
-    // 0711 runner-owned home); chmod + process sweep happened
+    // runner-owned 0755 home — no w bit); chmod + process sweep happened
     expect(calls.some(c => c.cmd === 'sudo' && c.args[0] === '-n' && c.args[1] === 'chown'
       && c.args[2] === 'nobody' && c.args[3] === join(home, 'u'))).toBe(true)
     expect(calls.some(c => c.cmd === 'sudo' && c.args.slice(0, 3).join(' ') === '-n -u nobody')).toBe(true)
@@ -176,7 +176,7 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
     expect(cfg.model).toBe('fake/fake-model')
   })
 
-  it('gui feature: bundle evaluated by a nobody subprocess (npx tsx gui.ts)', async () => {
+  it('gui feature: bundle evaluated by a nobody subprocess (node --import tsx gui.ts)', async () => {
     const home = mkdtempSync(join(tmpdir(), 'sb-'))
     const calls: Rec[] = []
     const fake = (async (cmd: string, args: string[]) => {
@@ -200,10 +200,13 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
       execFn: fake, spawnFn: serveSpawn(calls) })
     expect(r.status).toBe('verified')
     expect(r.level).toBe('render')
-    // wrapper shape: sb.sh env npx tsx <gui.ts> <bundle>
+    // wrapper shape: sb.sh env node --conditions=browser --import tsx <gui.ts> <bundle>
+    // (node --import, not npx tsx — npm exec would reify into an unwritable
+    // cache dir under the sandbox uid; --conditions=browser makes solid-js
+    // resolve its client build — the server build throws on every client API)
     const guiCall = calls.find(c => c.args.includes('tsx'))
     expect(guiCall!.cmd.endsWith('sb.sh')).toBe(true)
-    expect(guiCall!.args.slice(0, 3)).toEqual(['env', 'npx', 'tsx'])
+    expect(guiCall!.args.slice(0, 5)).toEqual(['env', 'node', '--conditions=browser', '--import', 'tsx'])
   })
 
   it('gui subprocess failing → failed/render with the subprocess error', async () => {

@@ -207,9 +207,7 @@ export function isVisible(e: MarketEntry): boolean {
  *  outside a full semver shape is index-corruption, not a pin — throwing
  *  beats falling back to the bare name, which would resolve
  *  dist-tags.latest (the UNAPPROVED pending version) and silently bypass
- *  the hold gate. Range/partial shapes (`~1.2.3`, `1.2`) and dist-tags
- *  (`latest`) would resolve to the newest match instead of the approved
- *  bytes, so only exact `x.y.z[-pre][+build]` pins pass. */
+ *  the hold gate. */
 const VER_SAFE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 export function pinSpec(e: Pick<MarketEntry, 'name' | 'latestVersion'>): string {
   if (e.latestVersion && !VER_SAFE.test(e.latestVersion))
@@ -1008,7 +1006,8 @@ export function installPlan(e: MarketEntry): InstallPlan {
  *  the same reason. */
 const GIT_SHA_RE = /^[0-9a-f]{7,64}$/
 export function gitPinRef(version: string | null | undefined): string {
-  if (version == null || version === '') throw new Error('no source pin in catalog — refusing to resolve a floating ref')
+  // fail closed: a missing pin must not silently install unreviewed HEAD
+  if (version == null || version === '') throw new Error('catalog entry has no source pin')
   if (!GIT_SHA_RE.test(version)) throw new Error(`invalid source pin in catalog: ${version.slice(0, 40)}`)
   return version
 }

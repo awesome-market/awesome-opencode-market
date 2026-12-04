@@ -13,6 +13,15 @@ on:
     # stale for up to an hour after every digest
     workflows: [catalog, verify, digest]
     types: [completed]
+  workflow_call:
+    # full-run.yml tails the chain with this — nested uses: emits no
+    # workflow_run event for the callees, so without an explicit call the
+    # docket would lag a full-run publish by up to an hour (hourly cron).
+    inputs:
+      dry:
+        description: '只打印动作，不建/改/关 issue'
+        type: boolean
+        default: false
   schedule:
     - cron: '40 * * * *'   # hourly catch-up (after verify/catalog land)
 permissions: {}
@@ -63,6 +72,11 @@ jobs:
             "verdict:concern|D93F0B|人工拦截——手机点选" \
             "ai:pass|C5DEF5|AI 判 pass（信息标签）" \
             "ai:concern|F9D0C4|AI 判 concern（信息标签）" \
+            "concern:verify|D4C5F9|机械装测失败——重测自动消化，通常不需要人工" \
+            "concern:l05|FFD8B5|L0.5 注入信号命中——需人工复核" \
+            "concern:flags|FFB3B3|红旗证据待人工（机械占位/身份级红旗）" \
+            "concern:llm|F9D0C4|LLM 判 concern——需人工复核" \
+            "type:skill|8250DF|skill 类目条目——SKILL.md 结构级验证，非插件安装实测" \
             "review:human|B60205|放行闸无 AI 通道——必须人工 verdict 才能收敛"; do
             IFS='|' read -r name color desc <<< "$spec"
             # ensure-only: all labels already exist on the repo, so a
@@ -112,6 +126,25 @@ jobs:
           elif git cat-file -e origin/catalog:digest-state.json 2>/dev/null; then
             echo "digest-state.json exists on origin/catalog but git show failed — defer to next tick"; exit 0
           else touch /tmp/digest-state.json; fi
+          # flag-delta assessments (AI 初筛 for repo-moved flags) — advisory
+          # render data pushed by the local agent; absent pre-first-run →
+          # empty file, exists-but-unreadable → defer like the other aux files
+          if git show origin/catalog:flag-assessments.jsonl > /tmp/flag-assessments.jsonl 2>/dev/null; then :;
+          elif git cat-file -e origin/catalog:flag-assessments.jsonl 2>/dev/null; then
+            echo "flag-assessments.jsonl exists on origin/catalog but git show failed — defer to next tick"; exit 0
+          else touch /tmp/flag-assessments.jsonl; fi
+          # flag-context per-flag AI pre-reads — same advisory render data,
+          # same exists-but-unreadable → defer posture
+          if git show origin/catalog:flag-contexts.jsonl > /tmp/flag-contexts.jsonl 2>/dev/null; then :;
+          elif git cat-file -e origin/catalog:flag-contexts.jsonl 2>/dev/null; then
+            echo "flag-contexts.jsonl exists on origin/catalog but git show failed — defer to next tick"; exit 0
+          else touch /tmp/flag-contexts.jsonl; fi
+          # concern-look agentic second-look records — advisory 「AI 复审」
+          # lines on concern issues; same exists-but-unreadable → defer posture
+          if git show origin/catalog:concern-looks.jsonl > /tmp/concern-looks.jsonl 2>/dev/null; then :;
+          elif git cat-file -e origin/catalog:concern-looks.jsonl 2>/dev/null; then
+            echo "concern-looks.jsonl exists on origin/catalog but git show failed — defer to next tick"; exit 0
+          else touch /tmp/concern-looks.jsonl; fi
           # diagnose.paused declares the local AI queue stopped on PURPOSE
           # (bin/ai-diagnose.sh pause) — docket.ts looks for it next to the
           # index file; absent = normal queue. Without this fetch the paused
@@ -134,7 +167,8 @@ jobs:
           # 'true'→NaN vs 1 and NEVER matched — a dry-run dispatch would
           # silently run live issue writes (fail-open on the safety flag)
           npx tsx pipeline/docket.ts --index /tmp/index.json --verdicts /tmp/ai-verdicts.jsonl ${{ inputs.dry && '--dry' || '' }} \
-            --digest-state /tmp/digest-state.json
+            --digest-state /tmp/digest-state.json --assessments /tmp/flag-assessments.jsonl \
+            --contexts /tmp/flag-contexts.jsonl --looks /tmp/concern-looks.jsonl
 
   # the ONLY failure surface for the review-issue sync — without it a broken
   # docket silently leaves stale [review] issues open while the digest keeps
@@ -167,4 +201,29 @@ jobs:
               --title "docket workflow failed (run ${GITHUB_RUN_ID})" \
               --body "Automated alert: the review-docket workflow failed. [review] issues may be stale."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
+          fi
+
+  # self-heal: a green run retires the open alert — transient failures must
+  # not leave pipeline-alert issues open forever (alerts were write-only:
+  # created on failure, deduped, but never resolved)
+  alert-resolve:
+    needs: [docket]
+    if: '!failure() && !cancelled()'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: { issues: write }
+    steps:
+      - uses: step-security/harden-runner@v2
+        with:
+          egress-policy: block
+          allowed-endpoints: api.github.com:443
+      - name: resolve failure alert
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "docket workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$N" ]; then
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi

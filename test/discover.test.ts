@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { searchByKeyword, discoverNpm } from '../pipeline/discover/npm.ts'
-import { searchTopic, searchCode, discoverGithub, normalizeRepoUrl, ghHeaders } from '../pipeline/discover/github.ts'
+import { searchTopic, searchCode, discoverGithub, normalizeRepoUrl, ghHeaders, retryWaitMs } from '../pipeline/discover/github.ts'
 import { filterByStars, repoToNpm } from '../pipeline/discover/seed.ts'
 import { preAdmit, looksLikeTemplateSpam, hasPluginEvidence, hasRepoEvidence, hasRepoEvidenceTight, OPENCODE_KW } from '../pipeline/discover/filter.ts'
 
@@ -291,18 +291,45 @@ describe('discovery: rate-limit & window handling', () => {
       }
       // every slice fits its own window → one page each; name encodes the
       // slice's lower bound so coverage is visible
-      const lo = q.match(/created:>=([0-9-]+)/)?.[1] ?? 'x'
+      const lo = q.match(/created:([0-9-]+)\.\./)?.[1] ?? 'x'
       return mkRes({ total_count: 40, items: [{ full_name: `o/since-${lo}` }] })
     }
     const r = await searchTopic('t', { fetchFn: f as typeof fetch })
-    // root + exactly two half-slices, both carrying the created qualifiers
+    // root + exactly two half-slices, both carrying the created range —
+    // `A..B` is the only form GitHub's repo search honors (`>=`/`<` are
+    // silently dropped by its query parser)
     expect(calls).toHaveLength(3)
-    expect(calls.filter(u => u.includes('created%3A'))).toHaveLength(2)
-    expect(calls.filter(u => u.includes('created%3A'))[0]).toContain('created%3A%3E%3D')
+    const rangeCalls = calls.filter(u => u.includes('created%3A'))
+    expect(rangeCalls).toHaveLength(2)
+    for (const u of rangeCalls) expect(decodeURIComponent(u)).toMatch(/created:\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}/)
     // each half contributed its own repo (name carries the slice lower bound;
     // the midpoint date itself depends on the run day — assert shape only)
     expect(r).toHaveLength(2)
     for (const x of r) expect(x.fullName).toMatch(/^o\/since-\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('searchTopic: oversized leaf sweeps BOTH ends — asc window recovers the tail', async () => {
+    const calls: string[] = []
+    const f = async (input: RequestInfo | URL) => {
+      const url = new URL(String(input)); calls.push(String(input))
+      const q = url.searchParams.get('q') ?? ''
+      const page = Number(url.searchParams.get('page') ?? '1')
+      const order = url.searchParams.get('order') ?? 'desc'
+      const m = q.match(/created:(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})/)
+      const width = m ? (Date.parse(m[2]!) - Date.parse(m[1]!)) / 86_400_000 : 1e9
+      if (!m || width > 60) {
+        // keep the tree splitting until slices narrow to ~weeks
+        return mkRes({ total_count: 2500, items: [{ full_name: 'o/root' }] })
+      }
+      // narrow leaf: 1500 > the 1000 window — desc and asc each serve full
+      // 100-item pages of DISTINCT names so the union proves coverage
+      const items = Array.from({ length: 100 }, (_, i) => ({ full_name: `o/${order}-${page}-${i}` }))
+      return mkRes({ total_count: 1500, items })
+    }
+    const r = await searchTopic('t', { fetchFn: f as typeof fetch })
+    expect(calls.some(u => u.includes('order=asc'))).toBe(true)
+    // a single-end sweep caps at 1000; both ends must exceed it
+    expect(r.length).toBeGreaterThan(1000)
   })
 
   it('searchTopic: ≤window total never emits a created qualifier', async () => {
@@ -350,15 +377,44 @@ describe('discovery: rate-limit & window handling', () => {
 
     let calls2 = 0
     const r2 = await searchByKeyword('k', { fetchFn: (async () => { calls2++; return mkRes({}, 429) }) as typeof fetch })
-    expect(calls2).toBe(2) // one retry, no endless hammering
+    expect(calls2).toBe(4) // retry budget spent (1 + 3), then truncate — no endless hammering
     expect(r2).toEqual([])
   })
 
-  it('searchCode: 403 retried once then truncates', async () => {
+  it('searchCode: 403 retried then truncates after the retry budget', async () => {
     let calls = 0
     const r = await searchCode('q', { fetchFn: (async () => { calls++; return mkRes({}, 403) }) as typeof fetch })
-    expect(calls).toBe(2)
+    expect(calls).toBe(4) // 1 + 3 retries, then truncate — no endless hammering
     expect(r).toEqual([])
+  })
+
+  it('searchTopic: 403 retries recover a later page instead of truncating', async () => {
+    let calls = 0
+    const f = async () => {
+      calls++
+      return calls < 3 ? mkRes({}, 403) : mkRes({ items: [{ full_name: 'o/a' }], total_count: 1 })
+    }
+    const r = await searchTopic('t', { fetchFn: f as typeof fetch })
+    expect(calls).toBe(3)
+    expect(r.map(x => x.fullName)).toEqual(['o/a'])
+  })
+
+  it('searchTopic: persistent 403 truncates after the retry budget', async () => {
+    let calls = 0
+    const r = await searchTopic('t', { fetchFn: (async () => { calls++; return mkRes({}, 403) }) as typeof fetch })
+    expect(calls).toBe(4)
+    expect(r).toEqual([])
+  })
+
+  it('retryWaitMs: retry-after wins, then reset window, then backoff', () => {
+    const res = (h: Record<string, string>) => new Response('', { status: 403, headers: h })
+    expect(retryWaitMs(res({ 'retry-after': '7' }), 0)).toBe(7_000)
+    const reset = Math.floor(Date.now() / 1000) + 30
+    expect(retryWaitMs(res({ 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) }), 0))
+      .toBeGreaterThan(25_000)
+    expect(retryWaitMs(res({}), 0)).toBe(15_000)
+    expect(retryWaitMs(res({}), 2)).toBe(60_000)
+    expect(retryWaitMs(res({ 'retry-after': '500' }), 0)).toBe(90_000) // capped
   })
 })
 

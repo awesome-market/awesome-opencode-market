@@ -5,6 +5,7 @@
  *  slot holds are stale (npm moved on) and are dropped. */
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { env } from 'node:process'
 import { z } from 'zod'
 import { CatalogIndex, type PluginEntry } from '../../src/schema.ts'
 import { OPENCODE_VERSION } from '../publish/merge.ts'
@@ -31,8 +32,18 @@ export const VerifyResultFile = z.object({
   // final CatalogIndex.parse and hard-fail the WHOLE merge (every valid row
   // in the batch dies with it). Bound here so the poisoned row drops alone.
   logExcerpt: z.string().max(2048).optional(),
+  // per-row link to the producing `verify (N)` job — set by merge from
+  // /tmp/jobs.json so the published runUrl opens the failing shard's log
+  // view, not the whole-run job list
+  jobUrl: z.string().max(500).optional(),
+  // basename of the per-target full log the shard dumped (verify-logs/<file>
+  // on catalog) — basename only so a crafted row can't path-traverse
+  diagFile: z.string().max(300).regex(/^[^/\\]+$/).optional(),
   // shard threw around the package check — infrastructure signal, dropped below
   harness: z.boolean().optional(),
+  // harness generation stamp — survives into index.json so plan can amnesty
+  // failed measurements minted under an older generation (harnessStaleFail)
+  harnessGen: z.number().int().optional(),
 })
 
 /** The content identity a slot pins: the held/displayed tarball SRI for npm
@@ -60,8 +71,15 @@ function toVerification(r: VerifyResult, runUrl?: string, prev?: PluginEntry['ve
     level: r.level,
     opencodeVersion: r.opencodeVersion,
     verifiedAt: r.verifiedAt,
+    ...(r.harnessGen ? { harnessGen: r.harnessGen } : {}),
     ...(r.integrity ? { integrity: r.integrity } : {}),
-    ...(runUrl ? { runUrl } : {}),
+    ...(r.jobUrl ?? runUrl ? { runUrl: r.jobUrl ?? runUrl } : {}),
+    // per-package full log on the catalog branch — the docket's 完整日志
+    // link opens THIS target's evidence instead of the shard job page
+    // (one job verifies ~12 targets; the job page is a batch wall)
+    ...(r.diagFile && env.GITHUB_REPOSITORY
+      ? { logUrl: `${env.GITHUB_SERVER_URL ?? 'https://github.com'}/${env.GITHUB_REPOSITORY}/blob/catalog/verify-logs/${r.diagFile}` }
+      : {}),
     ...(excerpt ? { logExcerpt: excerpt } : {}),
     // consecutive-failure counter — plan lets a recent failure back into the
     // queue while retries < 3 (V-3). Cleared whenever the status isn't failed.
@@ -74,16 +92,13 @@ function toVerification(r: VerifyResult, runUrl?: string, prev?: PluginEntry['ve
   }
 }
 
-// honest-label invariant — the same rule mergeEntries' skipIfFlagged applies
-// on the catalog path: a slot that gained redFlags between plan and merge
-// must not display 'verified' (the flags may describe bytes the run never
-// measured). 'failed' keeps its real outcome — it IS a measurement.
-// Evidence survives the downgrade: verifiedAt/runUrl/integrity/opencodeVersion
-// stay so the detail page keeps the audit trail of what WAS measured.
-const skipIfFlagged = (v: PluginEntry['verification'], flagged: boolean): PluginEntry['verification'] =>
-  flagged && v.status === 'verified'
-    ? { ...v, status: 'skipped', level: v.level ?? 'install' }
-    : v
+// honest-label note — red flags no longer downgrade a measured result:
+// 'verified' is a factual claim ("已实测可装可用") about the pinned bytes,
+// and flags are per-slot review evidence displayed alongside it. Flagged
+// slots now enter the verify queue like any other payload, so a flagged
+// 'verified' is an honest, informative state — the release gate's
+// flagsReviewed requirement is what keeps flagged bytes gated, not the
+// verification label. 'failed'/'skipped' keep their real outcomes.
 
 export function mergeResults(index: CatalogIndex, results: VerifyResult[], runUrl?: string): CatalogIndex {
   const byName = new Map<string, VerifyResult[]>()
@@ -156,18 +171,16 @@ export function mergeResults(index: CatalogIndex, results: VerifyResult[], runUr
       if (r.version && p.pendingUpdate?.version === r.version) {
         const pu = out.pendingUpdate!
         if (!fresher(pu.verification))
-          out = { ...out, pendingUpdate: { ...pu, verification: skipIfFlagged(
-            toVerification(driftCheck(pu.integrity), runUrl, pu.verification),
-            pu.capabilities.redFlags.length > 0) } }
+          out = { ...out, pendingUpdate: { ...pu, verification:
+            toVerification(driftCheck(pu.integrity), runUrl, pu.verification) } }
       } else if (r.version ? r.version === out.latestVersion : !out.pendingUpdate) {
         // versioned display match — or a legacy version-less result, which
         // is only unambiguous when NO hold exists (with a pendingUpdate it
         // can't say which version it measured → drop rather than risk
         // writing the held slot's verdict onto the displayed one)
         if (!fresher(out.verification))
-          out = { ...out, verification: skipIfFlagged(
-            toVerification(driftCheck(slotAnchor(out, 'display')), runUrl, out.verification),
-            out.capabilities.redFlags.length > 0) }
+          out = { ...out, verification:
+            toVerification(driftCheck(slotAnchor(out, 'display')), runUrl, out.verification) }
       }
       // version matches neither slot → stale result (npm moved on mid-flight), drop
     }
@@ -191,24 +204,16 @@ function reuseVerified(plugins: PluginEntry[]): PluginEntry[] {
       .filter((v): v is NonNullable<typeof v> =>
         v?.status === 'verified' && !!v.integrity && v.opencodeVersion === OPENCODE_VERSION)
     if (!donors.length) return p
-    // adoption is a slot write like any other — the honest-label rule
-    // mergeResults applies to measured results applies here too: a recipient
-    // slot carrying redFlags must not display 'verified' (same bytes can
-    // carry different flags across a ruleset/metadata skew between the two
-    // slots' scans). Evidence fields survive the downgrade, same as writes.
-    const adopt = (anchor: string | null | undefined, ver: PluginEntry['verification'],
-      flagged: boolean): PluginEntry['verification'] => {
-      // skipIfFlagged wraps EVERY outcome — an already-'verified' recipient
-      // on a flagged slot is the same dishonest label a fresh write would be.
-      if (!anchor || ver.status === 'verified') return skipIfFlagged(ver, flagged)
+    // adoption writes the same honest label a measured result would: flags
+    // don't downgrade 'verified' — they are review evidence, not a veto.
+    const adopt = (anchor: string | null | undefined, ver: PluginEntry['verification']): PluginEntry['verification'] => {
+      if (!anchor || ver.status === 'verified') return ver
       const donor = donors.find(d => d.integrity === anchor)
-      return donor ? skipIfFlagged({ ...donor }, flagged) : ver
+      return donor ? { ...donor } : ver
     }
-    const display = adopt(slotAnchor(p, 'display'), p.verification,
-      p.capabilities.redFlags.length > 0)
+    const display = adopt(slotAnchor(p, 'display'), p.verification)
     const pu = p.pendingUpdate
-      ? adopt(p.pendingUpdate.integrity, p.pendingUpdate.verification,
-          p.pendingUpdate.capabilities.redFlags.length > 0)
+      ? adopt(p.pendingUpdate.integrity, p.pendingUpdate.verification)
       : undefined
     if (display === p.verification && (!p.pendingUpdate || pu === p.pendingUpdate.verification)) return p
     return {
@@ -228,6 +233,19 @@ if (isMain(import.meta.url)) {
   // an absent dir is a legitimately empty shard set (all targets flagged,
   // every shard timed out pre-flush) — merge zero rows, not a crash
   const files = existsSync(resultsDir!) ? readdirSync(resultsDir!) : []
+  // shard → job html_url — the workflow resolves /tmp/jobs.json once per
+  // run; a missing/corrupt map degrades each row to the run-level RUN_URL
+  const jobUrls = (() => {
+    try {
+      const rows = JSON.parse(readFileSync(env.JOBS_JSON ?? '/tmp/jobs.json', 'utf8')) as { name?: string; html_url?: string }[]
+      const m = new Map<string, string>()
+      for (const j of rows) {
+        const shard = /^verify \((\d+)\)$/.exec(j.name ?? '')?.[1]
+        if (shard && j.html_url) m.set(shard, j.html_url)
+      }
+      return m
+    } catch { return new Map<string, string>() }
+  })()
   for (const f of files.filter(f => f.startsWith('results-'))) {
     // one corrupt shard artifact (truncated upload, non-JSON stray file) must
     // not take the WHOLE merge down — skip the file, keep the valid shards
@@ -240,9 +258,13 @@ if (isMain(import.meta.url)) {
       continue
     }
     if (!Array.isArray(raw)) { console.warn(`${f}: not a result array — skipped`); dropped++; continue }
+    // results-<N>.json came from matrix job `verify (N)` — tag every row in
+    // the file with that job's URL so a reviewer lands on the right log view
+    const shardNo = /^results-(\d+)\.json$/.exec(f)?.[1]
+    const jobUrl = shardNo !== undefined ? jobUrls.get(shardNo) : undefined
     for (const r of raw) {
       const p = VerifyResultFile.safeParse(r)
-      if (p.success) results.push(p.data as VerifyResult)
+      if (p.success) results.push(jobUrl ? { ...p.data, jobUrl } as VerifyResult : p.data as VerifyResult)
       else { console.warn(`${f}: malformed result dropped (${JSON.stringify(r).slice(0, 120)})`); dropped++ }
     }
   }

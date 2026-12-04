@@ -6,15 +6,36 @@ on:
   # run so freshly matured verdicts release the same night. Moving this off the
   # maintainer's local launchd: the job is pure data aggregation (no LLM), so a
   # personal laptop being off must not freeze the whole release chain.
-  schedule: [{ cron: '15 21 * * *' }]
+  # The hourly tick runs ONLY the watchdog (digest job is gated on the daily
+  # cron below): rendering hourly would slide `day` forward inside the same
+  # objection window and shorten it (announced 23:55 → mature on the 00:50
+  # render). GitHub's scheduler demonstrably drops a single workflow's crons
+  # for hours at a stretch (2026-11-17: catalog missed ~9 half-hour slots
+  # while other workflows fired) — a daily-evaluated watchdog can't catch a
+  # stall until it's a day+ old.
+  schedule:
+    - { cron: '15 21 * * *' }
+    - { cron: '50 * * * *' }
+  # pushes keep landing while the scheduler sleeps — a merged-PR trigger
+  # gives the watchdog a non-cron evaluation path during a TOTAL schedule
+  # outage (the 2026-11-17 drop took every cron repo-wide for ~5h). The
+  # digest job stays gated to the daily tick; only watchdog/alert jobs run.
+  push:
+    branches: [main]
   workflow_dispatch: {}
+  workflow_call: {}   # reusable entry for full-run.yml
 permissions: {}
 jobs:
   digest:
     # scope guard: a fork's schedule would fail on the missing catalog branch
     # and then alert-spam the fork's tracker. Manual dispatch stays open.
     # Whitelist = the known data planes (org prod + terry2010 current prod).
-    if: github.event_name != 'schedule' || contains(fromJSON('["awesome-market","terry2010"]'), github.repository_owner)
+    # Render ONLY on the daily tick / manual / reusable-call — the hourly
+    # cron and every push are watchdog ticks. An hourly render would slide
+    # `day` forward and shrink the announce→mature objection window it's
+    # the anchor for; a push-per-merge render would churn the lock for
+    # nothing. Positive enumeration keeps new trigger kinds render-free.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || (github.event_name == 'schedule' && contains(fromJSON('["awesome-market","terry2010"]'), github.repository_owner) && github.event.schedule == '15 21 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: catalog-branch        # same writer lock as catalog/verify/ingest (I-4)
@@ -127,7 +148,10 @@ jobs:
   # targets plus a stale ai-verdicts.jsonl means the local job died silently
   # and submissions are rotting. Fires a pipeline-alert issue (deduped).
   watchdog:
-    if: github.event_name != 'schedule' || contains(fromJSON('["awesome-market","terry2010"]'), github.repository_owner)
+    # whitelist guards BOTH synthetic triggers (schedule AND push): a
+    # fork's cron tick or main-push would eval legs against a catalog
+    # branch it doesn't have and alert-spam the fork's tracker
+    if: (github.event_name != 'schedule' && github.event_name != 'push') || contains(fromJSON('["awesome-market","terry2010"]'), github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # contents:read — this job checks out the repo AND fetches the catalog
@@ -279,8 +303,11 @@ jobs:
             REASONS="${REASONS}${REASONS:+$'\n\n'}ai-verdicts.jsonl 中从未出现 ai-diagnose: 提交，但已有 ${PENDING} 个目标待审——本地诊断 worker 疑似从未接线（或提交前缀漂移），投稿将一直 pending。检查本机 launchd 配置。"
             LEGS="${LEGS}5"
           fi
-          if [ "${LAST_IDX:-0}" -gt 0 ] && [ "${IDX_AGE_H:-0}" -gt 36 ]; then
-            REASONS="${REASONS}${REASONS:+$'\n\n'}catalog 分支 ${IDX_AGE_H}h 无 catalog: 发布提交——catalog.yml 疑似停摆（generate/publish 连续失败或未跑），digest 正在陈旧数据上渲染。检查 Actions 里 catalog workflow 最近 run。"
+          # 4h = 8 consecutive missed half-hour slots — catalog publishes on
+          # EVERY run (generatedAt=now keeps the staged diff dirty), so a gap
+          # this long is scheduler-drop or repeated failure, never quiet time
+          if [ "${LAST_IDX:-0}" -gt 0 ] && [ "${IDX_AGE_H:-0}" -gt 4 ]; then
+            REASONS="${REASONS}${REASONS:+$'\n\n'}catalog 分支 ${IDX_AGE_H}h 无 catalog: 发布提交——catalog.yml 疑似停摆（generate/publish 连续失败或 cron 被调度器丢弃），digest 正在陈旧数据上渲染。检查 Actions 里 catalog workflow 最近 run。"
             LEGS="${LEGS}2"
           fi
           if [ "${LAST_DS:-0}" -gt 0 ] && [ "${DS_AGE_H:-0}" -gt 36 ]; then
@@ -358,6 +385,13 @@ jobs:
             fi
           else
             echo "watchdog: healthy"
+            # self-heal: legs all cleared — retire the open pipeline-stale
+            # alert instead of leaving it open forever (alerts were write-only)
+            STALE=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "pipeline stale in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
+            if [ -n "$STALE" ]; then
+              gh issue comment "$STALE" -R "$GH_REPO" --body "watchdog：全部 legs 恢复——告警自动关闭。"
+              gh issue close "$STALE" -R "$GH_REPO" && echo "watchdog: resolved #$STALE"
+            fi
           fi
 
   alert:
@@ -391,4 +425,28 @@ jobs:
               --title "digest workflow failed (run ${GITHUB_RUN_ID})" \
               --body "Automated alert: the digest workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
+          fi
+
+  # self-heal: a green run retires the open alert — transient failures must
+  # not leave pipeline-alert issues open forever (alerts were write-only)
+  alert-resolve:
+    needs: [digest, watchdog]
+    if: '!failure() && !cancelled()'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions: { issues: write }
+    steps:
+      - uses: step-security/harden-runner@v2
+        with:
+          egress-policy: block
+          allowed-endpoints: api.github.com:443
+      - name: resolve failure alert
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "digest workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$N" ]; then
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi
