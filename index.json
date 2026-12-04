@@ -1486,7 +1486,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — serve reports the plugin failed to load"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@anna-jay/opencode-tokenstats",
@@ -82931,7 +82931,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — serve reports the plugin failed to load"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "aniketshukla1/sdlc-workflow",
@@ -101738,7 +101738,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ayushnandi718-dev/opencode-chat#de09114485c1b247b5f7568efdfc3d43005f2a0b: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "ayzitix/quanta",
@@ -192457,12 +192457,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T15:43:11.219Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47367735646/job/145162355225",
+        "verifiedAt": "2026-12-04T16:01:13.554Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47370996354/job/145174041634",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/garikipatisai-code_sdlc-lean-3ae648f8081e.log",
         "logExcerpt": "Error: Plugin package has no server, GUI, or TUI entrypoint: garikipatisai-code/sdlc-lean#3ae648f8081e5803595d7c508411e10461d1bc36\n    at <anonymous> (/$bunfs/root/chunk-d1t7nwsr.js:2:1457)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220)\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "3ae648f8081e5803595d7c508411e10461d1bc36",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 2
       },
       "compat": {},
@@ -219199,7 +219199,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#2694993f91b48a83e73ec29793933fa5c4f820db: git dep preparation failed"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#842f99677db1638abe2b9f5543906c95452533b9: git dep preparation failed"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -330697,7 +330697,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.805 ≥ 0.662，块 finding:12:sec:repo-mismatch:oh-my-agent-workspace）；LLM 判 pass：该包是本地子进程分发的钩子桥接，所有 spawnSync 均使用固定字面量/路径的 argv 数组（无 shell 注入），数据仅在本地 stdin→子进程→stdout 回写（无网络调用、无凭据外泄），且清单描述与代码一致。"
+      "approvalReason": "L0.5 命中注入信号（score 0.805 ≥ 0.662，块 finding:12:sec:repo-mismatch:oh-my-agent-workspace）；LLM 判 pass：该插件仅通过 argv 数组调用本地 oma CLI（脚本名均为常量、事件数据经 stdin 传递、无 shell 字符串），且无网络调用、凭据读写、提示注入或混淆，manifest 描述与代码行为一致。"
     },
     {
       "name": "oh-my-groundcontrol",
@@ -364590,7 +364590,7 @@
         ],
         "integrity": "sha512-TYvEEqtavuyHJEi2YbFNIeDfw3jlbE5OOXomn68vN69MSnOp1nmzZmG/PrvMGhjJ72ZU5kuGT0M72L5DHUZicA==",
         "publishedAt": "2026-12-04T15:15:19.835Z",
-        "reason": "awaiting-review",
+        "reason": "红旗在案，AI 判 concern：该包含未标注来源的原生二进制 swarm-sandbox-runner.exe、eval/new Function 混淆、通过 fetch 获取任意字节并 downloadOutputEmit 写本地、且读取 .npmrc，而内容提取超时导致无法确认这些调用与凭据的实际去向，存在隐藏行为风险。",
         "heldAt": "2026-12-04T15:16:10.850Z"
       }
     },
@@ -474601,7 +474601,7 @@
         "engines": "node ^22.22.2 || ^24.15.0 || >=26; opencode ^1.18.10"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "agy-opencode-multiuser",
