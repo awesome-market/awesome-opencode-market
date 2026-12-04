@@ -43355,7 +43355,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：tarball超过32MB导致包内容无法提取、实际代码不可见，扫描证据仅显示多处网络fetch调用与new Function混淆代码，而manifest声称'无云/无遥测'却无法对照真实代码验证，凭据是否发送至无关目标及混淆代码行为均无从确认。"
+      "approvalReason": "红旗在案，AI 判 concern：因tar包过大（>32MB）无法提取源码、仅能依赖扫描证据，而清单以强语气宣称‘无遥测/无云/无数据库’，但代码仍存在向未知URL的POST网络调用、curl|bash远程安装脚本、以及多处new Function与base64解码，无法确认是否符合其本地优先承诺或是否存在数据外泄，需人工审计。"
     },
     {
       "name": "megamemory",
@@ -53232,7 +53232,8 @@
         "engines": "bun >=1.4.0; node >=22.19.0",
         "peer": "solid-js@>=1.9.0, typescript@^7.0.2, @opentui/core@>=0.6.6, @opentui/solid@>=0.6.6"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "L0.5 命中注入信号（score 0.890 ≥ 0.662，块 content:command/memory-report.md）；LLM 判 pass：该插件是描述准确的记忆存储系统：子进程调用使用 argv 数组（git 探测与解析器），网络调用仅为本地内存查看服务器读取本地存储，无证据显示凭证被发往无关目的地。"
     },
     {
       "name": "abpilot",
@@ -143569,12 +143570,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T21:12:51.785Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426196659/job/145367531766",
+        "verifiedAt": "2026-12-04T21:15:21.411Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426602798/job/145368987234",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/CyberBoyAyush_zenox-account-router-b2991d38bc2f.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install CyberBoyAyush/zenox-account-router#b2991d38bc2f955edb3ee915522da144c3ad56c2: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepack/prepublishOnly makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "b2991d38bc2f955edb3ee915522da144c3ad56c2",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -145465,7 +145466,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "L0.5 命中注入信号（score 0.797 ≥ 0.662，块 flagctx:node-host.ts）；LLM 判 pass：这是与 Kata 集成的正常 OpenCode 插件：子进程调用使用 argv 数组（非 shell 字符串，不构成命令注入），网络调用仅从 Kata 自身读取收件箱/通知（声明功能），未发现凭证被发送至无关目的地的证据。"
     },
     {
       "name": "dangooddd/.dotfiles",
@@ -218732,12 +218734,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T21:12:43.477Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426196659/job/145367531755",
+        "verifiedAt": "2026-12-04T21:15:21.414Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426602798/job/145368987234",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/IgorGanapolsky_ThumbGate-720401c2f3ec.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#720401c2f3eccfa9201c80e9603b49ba249173a0: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring postinstall/prepare makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "720401c2f3eccfa9201c80e9603b49ba249173a0",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -236850,7 +236852,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：清单描述仅为health/养生关键词堆砌（adrenochrome、癌症、抗衰老等），未说明实际功能，且tarball超过大小限制导致内容无法提取、扫描未运行，行为与能力声明均不可验证。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：内容提取失败且从未执行静态扫描，导致其实际行为完全不可验证，而清单却用肾上腺素、防癌/抗衰老等无科学依据的健康声明作能力宣称，且为未经验证、0星标、超大小的技能插件，存在误导性能力宣称与不可见的行为风险。"
     },
     {
       "name": "opencode-zft",
@@ -315727,11 +315729,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T21:12:43.724Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426196659/job/145367531755",
+        "verifiedAt": "2026-12-04T21:15:21.420Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426602798/job/145368987234",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-e6d0ab139395.log",
         "integrity": "e6d0ab1393958fea3c038a303c15d842773459a8",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -335783,11 +335785,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T21:12:54.310Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426196659/job/145367531766",
+        "verifiedAt": "2026-12-04T21:15:21.431Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426602798/job/145368987234",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/openchamber_openchamber-35e8a8f8bdf2.log",
         "integrity": "35e8a8f8bdf299463e2af2ad0420e39253d3b707",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -443702,7 +443704,7 @@
         "peer": "@opencode/plugin@^2.1.1"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.852 ≥ 0.662，块 content:artifacts/commands/extract.md）；LLM 判 pass：该包将记忆保存在本地SQLite与嵌入向量中，未存储任何凭证；所有子进程均通过argv数组调用（无shell注入），仅有的网络调用为版本检查与技能定义文本（非实际请求），且manifest描述与代码功能一致。"
     },
     {
       "name": "opencode-mobile-use",
@@ -453555,12 +453557,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-04T21:12:44.624Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426196659/job/145367531755",
+        "verifiedAt": "2026-12-04T21:15:22.358Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47426602798/job/145368987234",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/tickernelz_opencode-mem-70454de305db.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install tickernelz/opencode-mem#70454de305dbc95b04f14ff7cebe3a16f0b872db: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "70454de305dbc95b04f14ff7cebe3a16f0b872db",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {},
