@@ -11,6 +11,7 @@ import { RULESET_VERSION } from './scan/rules.ts'
 import { buildIndex, OPENCODE_VERSION } from './publish/merge.ts'
 import { loadVerdicts, loadDigestState, applyMatureVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, vkey, tombEpochs, candidateSlot, GRANDFATHER_AGE_MS } from './verdicts.ts'
 import { retryable, verifyPartsOf } from './verify/plan.ts'
+import { applyVerifyFailRules, VERIFY_FAIL_RULE_SINCE } from './verify/fail-rule.ts'
 import { mapPool } from './pool.ts'
 import { slugOf } from './publish/slug.ts'
 import { CatalogIndex, type PluginEntry, type RemovedEntry, type AiVerdict } from '../src/schema.ts'
@@ -687,6 +688,16 @@ export async function run(opts: RunOptions = {}) {
         }
         return
       }
+      // verify-reject tombstone (VERIFY-FAIL-RULE): this exact version
+      // already burned its install/load attempts — same version = same dead
+      // bytes, re-admission would only re-burn the verify budget on a known
+      // failure. A newer upstream release (pk.latest moved) re-enters
+      // normally; the marker pins only the failed version string.
+      const vtomb = removedByName.get(cand.name.toLowerCase())
+      if (vtomb?.verifyFailedVersion && vtomb.verifyFailedVersion === pk.latest) {
+        if (seedNames.has(cand.name)) seedOutcomes.set(cand.name, 'verify-failed')
+        return
+      }
       const ev = hasPluginEvidence({ name: pk.name, keywords: pk.keywords, main: pk.main ?? undefined, exports: pk.exports, readme: pk.readme ?? undefined })
       // the gate reads LATEST-version metadata — a regression (author drops
       // the opencode keyword, renames main) must not tombstone an existing
@@ -1060,8 +1071,14 @@ export async function run(opts: RunOptions = {}) {
       // holds the new version in pendingUpdate and pins display fields to the
       // last approved version. A bump on a pending entry just moves the
       // candidate in place (nothing displayed to protect).
+      // VERIFY-FAIL-RULE: a pk.latest already condemned by terminal verify
+      // failure must NOT open a hold — the hold would make the dead bytes the
+      // verify/review candidate while the rolled-back display (the real
+      // candidate under re-measurement) starves unverified. Treat it like
+      // "no usable latest": pin display state and keep the blacklist.
+      const condemnedLatest = !!pk.latest && !!prev?.failedVerifyVersions?.includes(pk.latest)
       if (prev && prev.approval !== 'pending' && pk.latest !== prev.latestVersion) {
-        if (pk.latest) {
+        if (pk.latest && !condemnedLatest) {
           entry.pendingUpdate = {
             version: pk.latest,
             capabilities: entry.capabilities,
@@ -1099,7 +1116,8 @@ export async function run(opts: RunOptions = {}) {
           entry.compat = pk.compatOf[prev.latestVersion ?? ''] ?? prev.compat
           entry.source = { ...entry.source, ...(prev.source.version ? { version: prev.source.version } : {}) }
         } else {
-          // npm has no latest tag at all — carry the whole display state
+          // npm has no latest tag at all, or latest is verify-condemned
+          // (VERIFY-FAIL-RULE) — carry the whole display state
           entry.approval = prev.approval
           entry.approvalReason = prev.approvalReason
           entry.pendingUpdate = prev.pendingUpdate
@@ -2003,6 +2021,22 @@ export async function run(opts: RunOptions = {}) {
   })
   if (!gate.ok && !opts.forceGate) throw new Error(`publish gate: ${gate.reason}`)
   if (!gate.ok) console.error(`publish gate: ${gate.reason} — overridden by --force-gate`)
+
+  // VERIFY-FAIL-RULE post-pass (pipeline/verify/fail-rule.ts): terminal
+  // verify failures act on the merged index — pending candidates are
+  // rejected outright (tombstone + verifyFailedVersion pin, stamped onto
+  // seed submissions below), displayed versions roll back to the closest
+  // installable older release or delist when the packument has none.
+  const failRule = await applyVerifyFailRules(index.plugins, index.removed, {
+    now, fetchFn: f,
+    since: process.env.VERIFY_FAIL_SINCE || VERIFY_FAIL_RULE_SINCE,
+    rollbackCap: process.env.VERIFY_ROLLBACK_CAP ? Number(process.env.VERIFY_ROLLBACK_CAP) : undefined,
+    log: m => console.log(m),
+  })
+  index.plugins = failRule.plugins
+  for (const [k, v] of failRule.rejected) seedOutcomes.set(k, v)
+  if (failRule.rolledBack.length || failRule.delisted.length)
+    console.log(`verify-fail-rule: rolled back ${failRule.rolledBack.length} [${failRule.rolledBack.join(', ')}], delisted ${failRule.delisted.length} [${failRule.delisted.join(', ')}]`)
 
   // seed rejection receipts — the publish job stamps these onto submissions.txt
   // rows so a rejected submission's status comment says why, not '排队中'
