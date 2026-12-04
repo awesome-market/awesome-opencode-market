@@ -1,12 +1,14 @@
 # SEO 蹭词插件清理与准入收紧 — 开发计划
 
-> 状态：**Phase 2 代码已合**（npm 侧）。stage-2 dry-run（1477 展示面
-> 候选）：初版外宿主全降级误伤双宿主真插件（70/94 reject 翻案），
-> 修正为「具体 OPENCODE_KW 标签不被外宿主降级、仅 readme 臂降级」后
-> npm reject 收敛至 5 条且全部属实（dsh bundle/泛宿主工具/无证据）。
-> github 侧 hasRepoEvidenceTight 未合——approved github-kind 样本为 0，
-> §4.2 沙箱验证前置未满足，只发 npm。P2 已合（verdicts.ts 展示槽
-> releasableFor）。Phase 3 存量清理待人工复核 → blocklist 首建。
+> 状态：**Phase 2 代码已合**（npm 侧）+ **Phase 3 首批已执行**。
+> pending 全量审计（1829 npm）：355 evidence-reject 中 tarball 取证
+> 显示绝大多数是"弱证据真插件"而非蹭词（256 OC-mention + 11 OC-dep），
+> 真蹭词仅 1 个（oh-skillhub，零 opencode 字节）——已连同 5 个展示面
+> reject 一并写入 catalog:blocklist.json（commit 3d3b2357，下一整点
+> catalog run 立碑）。审计还暴露谓词误伤类：裸 'opencode'+'plugin(s)'
+> 关键词对的真插件（@ory/opencode 等 46 个）→ 已补 keyword-pair 臂
+> （b92de247）。github 侧 hasRepoEvidenceTight 仍未合（§4.2 前置未满足，
+> GH_TOKEN 未配置）。P2 已合。
 > 本文以下为开发计划原文；合入后行为以 `docs/DATA-FLOWS.md` /
 > `docs/AI-DIAGNOSIS.md` 为准。
 >

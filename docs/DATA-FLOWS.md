@@ -251,13 +251,15 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
            算"已检查"，下轮重试而不是把死指标再冻一周；否则零请求
         ③ 旧有条目候选里没有 → gone-check 探活（见下）
       fetchPackument → hasPluginEvidence：specific（OPENCODE_KW 具体标签
-        opencode-plugin/skill/mcp/… ∨ 合格 readme 锚点 `opencode plugin add`/
-        opencode.json(c)/.opencode/）∧ artifact（main/exports 入口 /
-        readme-install）——裸 'opencode'/'opencode-ai' 关键词不再单独成立
-        （SEO 蹭词收紧，SEO-SQUAT-FILTER §4.1）；外宿主声明只降级 readme
-        臂（具体标签是自我声明的成员身份，双宿主包合法共存），readme 臂
-        仍须 `opencode plugin add` 原动词。仅 keyword 不算数，仅入口也
-        不算数（任意 npm 包都有入口）。
+        opencode-plugin/skill/mcp/… ∨ 裸 'opencode'+'plugin(s)' 关键词对
+        ∨ 合格 readme 锚点 `opencode plugin add`/opencode.json(c)/.opencode/）
+        ∧ artifact（main/exports 入口 / readme-install）——裸 'opencode'/
+        'opencode-ai' 单独不再成立（SEO 蹭词收紧，SEO-SQUAT-FILTER §4.1）；
+        关键词对是自我声明的成员身份（pending 审计实证：真插件常分开打
+        'opencode','plugin'，蹭词包只轰炸宿主标签不带 'plugin'）；外宿主
+        声明只降级 readme 臂（具体标签/关键词对是自我声明，双宿主包合法
+        共存），readme 臂仍须 `opencode plugin add` 原动词。仅 keyword
+        不算数，仅入口也不算数（任意 npm 包都有入口）。
         **已批准条目证据回退**（latest 版作者删 keyword/改 main）→ 不连坐
         展示版：保留 + `sec:evidence-regressed@<latest>` finding；若在押
         hold 钉在该版则解绑交回 merge 重估；pending 条目照常 'filtered' 立碑
