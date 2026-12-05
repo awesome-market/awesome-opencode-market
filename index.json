@@ -118511,7 +118511,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：该插件是真正的操作系统级沙箱化插件（bubblewrap/sandbox-exec），其读取的是用户自己配置的允许/拒绝路径，扫描命中的\"credential-read\"实际被更具体的allowRead覆盖且代码未显示任何密钥被发送到无关目的地，prepublishOnly仅运行测试；描述与代码一致。"
+      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：该插件为本地沙箱/权限管理插件，未见凭证外传、恶意网络调用、命令注入或混淆，且 manifest 描述与代码功能一致。"
     },
     {
       "name": "opencode-design-system",
@@ -235401,7 +235401,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：描述含“癌症/延寿/抗癌/肾上腺素”等未证实的夸大健康声明，且包内容因提取超时未能查看，仅剩oversize-repo扫描结果而无任何实际代码证据，行为未经验证需人工留意。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容提取因超时失败，实际代码不可见；未运行扫描、stars=0、维护者与验证状态均未知，无法验证其行为是否安全，故无法放行本次发布。"
     },
     {
       "name": "opencode-zft",
@@ -283024,7 +283024,7 @@
         "peer": "@opencode-ai/plugin@>=1.18.29, @opencode/plugin@>=2.2.5, @earendil-works/pi-coding-agent@^1.0.0, typebox@^1.1.38"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install marcusrbrown/systematic#85f49aab974a70935c4b0a60ee60ca7629697adc: git dep preparation failed"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install marcusrbrown/systematic#a25b0ce408ec18c2d8694378ba73416203853ebf: git dep preparation failed"
     },
     {
       "name": "marin-ai-tech/skillforge",
@@ -313963,11 +313963,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T03:58:29.060Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47476044891",
+        "verifiedAt": "2026-12-05T04:07:53.313Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47476887627",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-26c2adaec8a5.log",
         "integrity": "26c2adaec8a58b96c826f285b1e03445e184943d",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 2
       },
       "compat": {
@@ -375926,7 +375926,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：该包为OpenCode插件单仓库，扫描未见红色标志（redFlags=0），exec使用argv数组而非shell字符串，网络调用指向所属GitHub/GitLab等适配器功能，manifest描述准确且与代码一致；因内容提取超时仅能依赖元数据/扫描证据，未见明确的安全问题。"
+      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：清单描述准确（OpenCode 插件 monorepo），扫描 0 redFlags，已标记调用均与声明的插件功能一致（argv 数组调用子进程、访问 git 提供商、读取本地凭据），且现有证据未显示凭据被发往无关目的地；但包内容提取超时，无法核实凭据实际流向。"
     },
     {
       "name": "iron-horse-opencode",
