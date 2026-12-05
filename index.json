@@ -44158,7 +44158,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：内容提取因超时失败、无法查看包内原文，且 system_prompt.md 中 curl|bash 从无关域名 openclaw.ai 拉取并执行脚本的行为未被证实，需人工核实其实际用途。"
+      "approvalReason": "红旗在案，AI 判 concern：该插件的 postinstall 生命周期脚本在安装时会执行任意 Node.js 代码（verify-dependency-patches.mjs、sync-catalogs.mjs），但这两个脚本的具体内容在审阅材料中被截断、未显示，无法确认其是否发起网络请求或处理/外传数据；加之代码库中还存在 mirror 与 manifest 的网络调用，故构成安装期/供应链风险。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -60131,7 +60131,7 @@
         "engines": "node >=22.13"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install agentic-swe/agentic-swe#1ec00942a5e2791aa5f891d50ba8fc56a19f8f40: git dep preparation failed"
     },
     {
       "name": "agenticfactorylabs/agentic-loop-evals",
@@ -60691,7 +60691,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单描述为空/占位，且有2050个文件因超出预算未被纳入评审（扫描自身标注为“体量异常”的嫌疑信号），另有两处本地Keychain读取了ANTHROPIC_AUTH_TOKEN——目前未显示secret被发送到无关目标，但凭证读取与大量未评审文件均构成需人工复核的疑点。"
+      "approvalReason": "红旗在案，AI 判 concern：清单行 'Agents-Store/opencode-plugins: ' 为空/占位，未说明包的实际功能；且包内含2241个文件、其中2050个因超预算未进入评审，扫描自身把'文件数量/体量异常'列为需人工留意的可疑信号。"
     },
     {
       "name": "agents-universe/agents-universe",
@@ -85743,7 +85743,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install antoinedc/MantaUI#aa4bfd6493374904ee0c61337f1b725a81e596f2: git dep preparation failed"
     },
     {
       "name": "gitnexus-opencode",
@@ -89252,12 +89252,17 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:04.860Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "b06d866d611098e96a45dd07b29a134539e1f19b",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "清单声明它是“只读、绝不执行/安装任何代码”的审计技能，但其 SKILL.md 又指示代理按代理类型在 AGENTS.md/mcp.json 等中写入内容、执行 `npx skills add ...` 等安装命令，README 也展示 `npx skills add` 安装用法，实际会安装/运行第三方代码，与“只读”声明及代码范围相矛盾。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "arch-governance-opencode",
@@ -98860,7 +98865,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：内容提取整体超时失败，未见到插件实际源码（setup/transform/aisdk 行为），而清单描述是模糊的营销话术无法核对；扫描仅覆盖发布/CI bash 脚本，凭据读取限于本地 git/keychain 配置、网络调用指向 autopus/网关，但核心运行时行为未被观察到，需人工留意。"
+      "approvalReason": "红旗在案，AI 判 concern：扫描报告自身指出包内935个文件中有731个因体量异常未进入评审（标记为需人工留意的可疑信号），加之install.sh存在curl管道到sh的远程执行、且从环境读取签名密钥/证书链并用于git签名，大量代码未被审查、凭证流向不清，需人工复核。"
     },
     {
       "name": "autosquid/omo-mem",
@@ -126281,7 +126286,7 @@
         "engines": "opencode >=2.0.24"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install carson2222/opencode-links#9a950c3e91933ef2f2e254138bc96db088cec282: git dep preparation failed"
     },
     {
       "name": "opencode-smartsnip",
@@ -136115,7 +136120,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：manifest 描述是无关的营销套话（“输入 'mass ulw' 关键字…成为图谱工程大师”），与代码实际内容（庞大的桌面应用、本地密钥链读取、get.omo.dev 远程安装脚本）不符，属于与代码无关的复制粘贴式占位/夸大描述，且未见密钥被发送到无关目的地的明确证据，但描述本身已构成误导性能力宣称。"
+      "approvalReason": "红旗在案，AI 判 concern：清单描述只是营销话术（输入 'mass ulw' 关键词后成为 'graph engineering' 大师），未准确说明包的功能，且暗示通过魔法关键词切换行为，存在提示注入与能力夸大嫌疑；扫描结果中网络调用仅指向项目自身的 get.omo.dev / 本地 mock 服务器、子进程均以 argv 数组调用、keychain 读取的是自身的签名链，未见密钥被发送到无关目的地的证据。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -139701,7 +139706,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取超时失败，本次评审只能依赖元数据与扫描证据；扫描命中的 credential-read 标记涉及 .npmrc 与 keychain 读取，且未见 plugin 自身 setup/transform/apiKey 行为及密钥去向，需人工跟进。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@cortexkit/opencode-antigravity-auth",
@@ -145662,7 +145667,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "安装脚本 install-brew.sh 使用 curl 管道执行 Homebrew 官方 install.sh（远程代码），这是可执行外部代码的远程调用，应标记为关注点。"
+      "approvalReason": "扫描命中 install-brew.sh 第9行存在 $(curl...) 命令替换执行 Homebrew 官方安装脚本的网络调用，且未见到 src/index.ts 等 OpenCode plugin 入口代码，判定为关键证据缺失（见 flag 未覆盖 plugin setup），仅就 flagged 行给出 concern。"
     },
     {
       "name": "squad-skills",
@@ -156103,7 +156108,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（tarball超过32MB），实际包内代码不可见，仅能依赖元数据/扫描/测试证据，而唯一1个red flag（concat-cloak长URL）及多处下载外部资源的脚本行为未被证实，需人工复查。"
     },
     {
       "name": "dibstern/conduit",
@@ -167700,7 +167705,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：内容提取超时导致无法查看实际源代码，且 postinstall 生命周期脚本会在安装时执行任意代码、pet-renderer 中 fetch(module_or_path) 为动态加载，需人工复核。"
+      "approvalReason": "红旗在案，AI 判 concern：包体超过32MB导致源码提取失败，无法验证实际行为，而manifest宣称完整桌面应用/账户与配额管理/本地LLM等能力，可见证据仅见CI脚本、i18n错误字符串、docs/website脚本，动态fetch与Bearer token调用去向不明，需人工审查。"
     },
     {
       "name": "EDMUND-RUSSELL/sidebranch",
@@ -183887,7 +183892,7 @@
         "engines": "node >=22.9.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：内容覆盖说明指出包内612个文件中411个超出预算未进入评审视野，且该说明自身明确提示'文件数量/体量异常本身即是可疑信号'，安全评审未能覆盖超过三分之一的文件。"
+      "approvalReason": "红旗在案，AI 判 concern：该包含真实 `curl | bash` 安装管道，从第三方域（antigravity/Trae CLI）下载并执行远程安装脚本，且约 412 个文件超出评审范围、文件数量/体量异常需警惕。"
     },
     {
       "name": "omos-fitzpa",
@@ -185455,7 +185460,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "@foae/opencode-timings",
@@ -196763,7 +196768,7 @@
         "engines": "node >=24; opencode 2.2.7"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install Glaicer/supercode-command-gate#8f8c1bd422ff01cff0fccc7e57c28db7e0be0695: git dep preparation failed"
     },
     {
       "name": "@glaicer/supercode-context-progress-bar",
@@ -197426,7 +197431,7 @@
         "engines": "node >=22; pnpm >=11"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifest描述将插件误称为『MCP server / database harness』，但实际发布的 plugin 包是 Beekeeper Studio 的 approval UI（根本不调 SQL、不持凭据、只做审核界面），描述与代码功能不符。"
     },
     {
       "name": "creole-llm",
@@ -206342,7 +206347,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时而失败，实际插件代码未见；扫描证据多为示例/测试字符串，未显示凭证被外发到无关目的地的行为，插件实际行为无法确认。"
+      "approvalReason": "红旗在案，AI 判 concern：包内容因tarball过大（>32MB）无法提取，仅能依赖元数据/扫描证据；且扫描结果指向与清单宣称的‘AI agent防病毒/防火墙’插件行为完全无关的庞大产品代码（web dashboard/rust crate/ci/benchmarks），未见opencode插件入口（setup/transform/apiKey），也未显示任何密钥的实际去向，声明可能与实际不符。"
     },
     {
       "name": "hashicorp/design-system",
@@ -214767,12 +214772,17 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:04.854Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "cb6b62076ddfcd7a7fccc05fbaeec66fa287e1da",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：已审部分（release.sh 的本地签名密钥路径、测试里的 blocked URL 字符串、文档中 ask-gating 说明）均无外泄证据，但 391 个候选文件中约 210 个因超预算未入评审视野，扫描工具已明确提示“文件数量/体量异常本身即是可疑信号”，而插件又会读写多个 agent harness 的本地凭证路径，未审面过大。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "humaidhahm/opencode-pentester",
@@ -224859,7 +224869,7 @@
         "engines": "node >=22.15"
       },
       "approval": "pending",
-      "approvalReason": "对账：版本级红旗明确指向发布后仓库迁移与86个未评审文件，而所有已评审行均为局部、目的匹配的本地/同仓库调用，未覆盖迁移或其余文件风险。"
+      "approvalReason": "红旗在案，AI 判 concern：该 OpenCode 插件通过 ctx.session.hook 注册了拦截全部 HTTP 请求的 http.request 处理函数（finding 49），但评测物料被截断、未给出该函数体，无法确认其是否把凭证发往无关目的地，属证据缺失。"
     },
     {
       "name": "akm-opencode",
@@ -233161,8 +233171,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "manifest为正确功能描述且ctx/provider配置符合规范，但主体代码scripts/docker-upgrade.sh L186-188从FREQTRADE_CONFIG_JSON中读取并逐行传递telegram.token/chat_id等凭据，网络调用行被截断，无法确认秘密是否仅发往Telegram而非无关目的地，凭据流向证据缺失。"
     },
     {
       "name": "novel-writer-english",
@@ -236841,7 +236851,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容提取因超时失败，未能审查实际代码；清单行仅为“adrenochrome/epigenetics/cancer”等伪科学关键词堆砌，未准确说明功能，且扫描从未运行，现有证据不足以排除安全疑问。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：清单描述是伪科学关键词堆砌、未说明插件实际功能，且因超过33MB导致内容提取失败、无静态扫描证据，风险无法评估。"
     },
     {
       "name": "opencode-zft",
@@ -242337,7 +242347,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "清单说明与正文不一致（manifest写为‘个人AI hobby项目’，正文说明是模块化的生产级金融/健康/游戏库/菜谱平台），且声明用途（AI集成）与网络/进程/凭据相关代码未见对应实现，存在能力声明不符与隐藏行为风险"
+      "approvalReason": "manifest仅写‘AI Integration Engineering Hobby Project’，未说明其内含完整的AI应用/部署工具链、token缓存、对第三方API的调用等实际行为，与实际代码用途不符。"
     },
     {
       "name": "@jorgelorenz/opencode-latex-pdf-review",
@@ -244856,7 +244866,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：安装脚本 install.sh 通过 curl 从 GitHub 拉取第三方技能仓库的 pinned 提交，而扫描标记其中一个被引用仓库自发布提交后已迁移（repo-moved-since-release），导致安装时拉取目标不再确定，存在供应链/内容替换风险。"
+      "approvalReason": "安装脚本用curl将第三方仓库的tar.gz直接管道传入tar解压（$repo/$sha来自外部），且manifest声称覆盖多工具且提到install.sh，但未显示密钥去向、也没有真实的opencode setup.ts与apiKey定义，属于网络下载/注入相关证据不足。"
     },
     {
       "name": "jps27CSE/CogniCode_OpenCode",
@@ -281329,7 +281339,7 @@
         "peer": "@opencode/plugin@^2.0.28, @opencode/ai@^2.0.28, @opencode/schema@^2.0.28, effect@^4.0.1"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install major/opencode-mythos-plugin#ea36e3c6bb95d76ce18361cd3295c3e1c066a591: git dep preparation failed"
     },
     {
       "name": "opencode-better-hashline",
@@ -285192,14 +285202,19 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:05.621Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "98dff960fa1ee7eb6df56606864fe5e87a6b02a0",
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=22.12"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：已评审材料未显示凭证被发往无关目的地的证据，但有368个文件因超出预算未被审阅、且多个标记行为（第三方URL的curl|bash安装管道、通过argv动态求值的Function、凭证存储路径引用）的流向与作用不明，需人工复审。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-dollar-skills",
@@ -295315,7 +295330,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该插件随包发布了多个平台架构的原生编译二进制（.node/.wasm）无法静态审计，且会读取本地密钥文件（.env/.netrc/.pgpass/.npmrc/.pypirc/id_rsa/keychain）并带令牌发起网络请求，使凭证去向与安全边界不明确。"
+      "approvalReason": "红旗在案，AI 判 concern：该包包含预编译的 .node/wasm 原生二进制、通过 curl | bash 执行远程安装脚本、从系统钥匙串和本地机密文件读取凭据、使用动态 eval，并发起大量第三方网络调用——虽未显示任何凭据的实际去向，但已足够需要进一步审查。"
     },
     {
       "name": "opencode-browser",
@@ -299797,7 +299812,7 @@
         "engines": "node >=24.15.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时无效，无法验证实际代码行为；且发布提交后仓库已迁移，导致已发布版与当前仓库状态不一致，两项Flag均需人工核查。"
+      "approvalReason": "红旗在案，AI 判 concern：该包有37个文件因超出审查预算而未被查看，且代码含 Function() 动态执行、网络调用和 base64 解码等模式，但现有资料未显示任何密钥发往无关目的地或存在 Shell 注入，核心疑虑在于未审查文件数量异常以及'零遥测'声明未能在运行时行为中得到验证。"
     },
     {
       "name": "octrimmer",
@@ -316936,7 +316951,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该包有13个红旗，含new Function运行时求值、concat-cloak以及向commandcode.ai/ollama.com/settings/xai等外部地址的未说明网络调用，且manifest仅为营销口号而非功能说明；未显示任何密钥实际去向，需人工复核。"
+      "approvalReason": "红旗在案，AI 判 concern：该包扫描出16个未解释的redFlags，且存在向非预期域名（api.commandcode.ai、ollama.com/settings）的网络调用，加之整体为庞大复杂的多外部交互应用，核心插件setup代码未在材料中显示，证据不足以排除风险。"
     },
     {
       "name": "@neuralnomads/opencode-affinity",
@@ -319482,15 +319497,20 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "load",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:04.871Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "dcbfe3a59f5aa3a5ed04b00435e54673568d40b5",
+        "harnessGen": 2
       },
       "compat": {
         "engines": "opencode >=1.18.0",
         "peer": "@opencode-ai/plugin@>=1.18.0"
       },
       "approval": "pending",
-      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——红旗在案，AI 判 concern：扫描器将 pending 提交 c31ce2696086 与已发布包对应的仓库状态标记为 repo-moved-since-release 红旗，存在发布物与当前源不一致的溯源/完整性缺口；其余代码（仅写本地日志、注册 ctx.session.hook、无网络/凭证/执行）未显示外泄或注入。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-caffeinate",
@@ -407015,12 +407035,17 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:04.863Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "14554dcd04445203465f6af75dcf58dbca4ca65e",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：仓库在发布后已移动（sec:repo-moved-since-release），已验证快照可能不再对应当前仓库内容，削弱了验证可信度；尽管 setup.sh 中的网络调用指向 Homebrew 与 rustup 官方安装脚本、无凭据外泄或注入"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "ropensci/ckanr",
@@ -409058,14 +409083,19 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:05.213Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "eb3800c0be0573f5ac916f236f4d25ebaaddd6b5",
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=22.22"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：已发布版本对应的 commit 指向的仓库已移动（repo-moved-since-release 安全标志），且 11 个文件因超出评审预算未被覆盖，材料自身明确提示文件数量/体量异常是需人工留意的可疑信号。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "Runzivo/rzv-opencode-plugin",
@@ -442399,12 +442429,17 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T20:06:05.268Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47563296281/job/145809444750",
+        "integrity": "b594645f9ebe4bb4061b9b58a15edfcae13d32e7",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "内容覆盖说明显示包内共668个文件、本次仅评审164个，504个文件因超出预算未进入评审视野——文件数量/体量异常本身即是可疑信号。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "syllabix-ai/syllabix",
@@ -458573,7 +458608,7 @@
         "peer": "@opentui/core@*, @opentui/solid@*, solid-js@>=1.9.12 <2"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install trin4ik/opencode2-changelog#5c9ee7c87b6a1ccb2a255e36680537edb6c683af: git dep preparation failed"
     },
     {
       "name": "opencode-lacuna",
