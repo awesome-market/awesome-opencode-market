@@ -70033,10 +70033,11 @@
       "verification": {
         "status": "verified",
         "level": "interactive",
-        "opencodeVersion": "2.3.0",
-        "verifiedAt": "2026-11-16T02:55:37.252Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/43794735922/job/133061622724",
-        "integrity": "sha512-mMxksyubS/c5XaIaOLWA7WcGF/33ONRww3BmbzhtsJysiIOO8CXhDFGJ/P2u2fYdqjTpGj5njtMihHh6kjRB9A=="
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T06:04:00.781Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47486911473/job/145570692089",
+        "integrity": "sha512-mMxksyubS/c5XaIaOLWA7WcGF/33ONRww3BmbzhtsJysiIOO8CXhDFGJ/P2u2fYdqjTpGj5njtMihHh6kjRB9A==",
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=18"
@@ -235401,7 +235402,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：manifest 描述含“disease/age prevention”“cancer”等无法由 LLM 技能插件兑现的夸大健康能力声明，且包内容因超时提取失败，无法审查实际代码"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容提取因超时失败，无法核对实际代码，而 manifest 宣称“防癌/防病/抗衰老”等涉及“肾上腺素着色剂”的未验证健康能力，属于可能误导的能力声明，且无任何静态扫描证据"
     },
     {
       "name": "opencode-zft",
@@ -282082,11 +282083,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T05:57:42.184Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47486382362/job/145569000073",
+        "verifiedAt": "2026-12-05T06:04:00.301Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47486911473/job/145570692089",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/marcoemrich_agentic_coding_lab-8453d88bc272.log",
         "integrity": "8453d88bc2722ffeea86e5cf9ecc524547057532",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 2
       },
       "compat": {},
@@ -375928,7 +375929,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：扫描0红牌且manifest描述准确（\"OpenCode plugins monorepo\"），子进程调用均使用argv数组无shell注入、网络调用均为各插件自身的合法API交互、凭据读取仅用于本地调用而不发送至无关目的地；因包内容提取超时，部分flagged调用上下文缺失，但未发现注入/窃密/混淆或夸大声明。"
+      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 concern：包内容提取因超时失败，18 个扫描发现（含凭证读取与网络调用）细节被截断，既无法确认密钥去向也无法确认 flagged 调用的实际行为，仅凭 0 redFlags 与简短准确的 manifest 不足以判定安全。"
     },
     {
       "name": "iron-horse-opencode",
