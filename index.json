@@ -13251,7 +13251,16 @@
           "skillPayload": false
         },
         "verification": {
-          "status": "unverified"
+          "status": "failed",
+          "level": "render",
+          "opencodeVersion": "2.3.1",
+          "verifiedAt": "2026-12-05T03:00:30.992Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47470696733",
+          "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@involvex_oh-my-gui-0.12.0.log",
+          "logExcerpt": "gui render: Slot.render() returned a mixed non-Node array",
+          "integrity": "sha512-MlDGlLRWgjeIxAyvvqfEHEhVezuau2veymTOSrzKHNqXdYjZu71NHhkyWLUpTizIOTPtmfRvhKoilguIDSVi/w==",
+          "retries": 1,
+          "harnessGen": 2
         },
         "features": [
           "server",
@@ -106939,6 +106948,9 @@
       "slug": "beastlabai/multi-llm-plugin",
       "aliases": [],
       "type": "plugin",
+      "contains": [
+        "skill"
+      ],
       "features": [
         "server"
       ],
@@ -107005,10 +107017,7 @@
       "compat": {
         "engines": "opencode >=1.19.6 <2.0.0"
       },
-      "approval": "approved",
-      "contains": [
-        "skill"
-      ]
+      "approval": "approved"
     },
     {
       "name": "beautify-opencode",
@@ -118436,7 +118445,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：扫描命中实为 GUI 锁按钮的 CSS 占位文本（如 ~/.ssh）与本地构建/测试脚本，未见凭证外发、prompt 注入或伪造调用栈等风险。"
+      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：扫描命中的 'credential-read' 只是 GUI 文件里的 CSS 样式与 'e.g. ~/.ssh' 等 UI 占位字符串，并非真实凭证读取；全包无凭证外发、无外联调用，manifest 描述与代码功能一致。"
     },
     {
       "name": "opencode-design-system",
@@ -159168,6 +159177,9 @@
       "slug": "dodopayments/dodo-agent-plugin",
       "aliases": [],
       "type": "plugin",
+      "contains": [
+        "skill"
+      ],
       "features": [
         "server"
       ],
@@ -159230,10 +159242,7 @@
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
-      "approval": "approved",
-      "contains": [
-        "skill"
-      ]
+      "approval": "approved"
     },
     {
       "name": "DoDoREX1128/rex-mmd-card",
@@ -235307,7 +235316,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：软件包超过大小限制无法提取且静态扫描从未运行，而清单仅给出营销式健康声明、未说明实际功能，无法确认其是否含注入、外传或虚假声明，需人工审查。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容因过大无法提取且未运行静态扫描，既无代码证据也无法确认清单中健康主题描述是否与代码实际功能相符，因此无法完成安全评估。"
     },
     {
       "name": "opencode-zft",
@@ -239782,7 +239791,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T03:00:31.023Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47470696733",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@johorion_magpie-agentone-0.1.2.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-05T03:00:33.128Z level=WARN run=9c3a54ab message=\"failed to load plugin\" target=@johorion/magpie-agentone@0.1.2 ref=err_19796e2e cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=114 role=server\n--- stream tail ---\n03:00:34.407Z level=INFO run=9c3a54ab message=\"watcher stopped\" path=/tmp/verify-mw2eZ1/u type=entries http.span=1393 role=server\ntimestamp=2026-12-05T03:00:34.407Z level=INFO run=9c3a54ab message=\"watcher stopped\" path=/tmp/verify-mw2eZ1/u/.config/opencode type=directory http.span=1393 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-wrMmEt4id/5Tos0i7mlEQQrfOyihzdXdp5kkO8eyb8jSo6YLKPjkxUSFvCuquoVPHVFPm3XR8EZg1ISztI41Dw==",
+        "retries": 1,
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node ^22.19.0 || >=24.0.0"
@@ -282906,12 +282924,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T02:27:13.090Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47467520804/job/145508064831",
+        "verifiedAt": "2026-12-05T03:00:30.242Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47470696733",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/marcusrbrown_systematic-85f49aab974a.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install marcusrbrown/systematic#85f49aab974a70935c4b0a60ee60ca7629697adc: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly/workspaces makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "85f49aab974a70935c4b0a60ee60ca7629697adc",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -313852,8 +313870,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T03:00:30.252Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47470696733",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-d175299fde79.log",
+        "integrity": "d175299fde798378c95c00d734ef24e13184ae97",
+        "retries": 1,
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=24.14.0"
@@ -375811,7 +375836,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：扫描仅涉及按数组传参的子进程与调用各提供商自有 API 的网络请求，未显示任何凭证发往无关目的地；清单描述准确（‘OpenCode plugins monorepo’），且 0 个红标志，但因 tarball 过大导致包内容未被实际提取，故仅依据扫描元数据判断为无安全风险。"
+      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：这是 OpenCode 插件 monorepo，各子插件 description 与代码功能一致；网络调用均发往各插件声明的 API（GitHub/GitLab/Home Assistant/文档），凭据仅在本地读取并用于其 CLI，子进程调用使用 argv 数组无 shell 注入，无提示注入或混淆。"
     },
     {
       "name": "iron-horse-opencode",
@@ -401153,7 +401178,7 @@
         "kind": "npm",
         "id": "opencode-tinfoil",
         "repo": "rndmcnlly/opencode-tinfoil",
-        "version": "0.3.2"
+        "version": "0.4.0"
       },
       "description": {
         "en": "Verified Tinfoil inference transport for OpenCode"
@@ -401174,9 +401199,9 @@
         "latest": "0.4.0"
       },
       "firstSeenAt": "2026-11-12T21:15:17.621Z",
-      "latestVersion": "0.3.2",
-      "publishedAt": "2026-11-21T20:09:45.959Z",
-      "integrity": "sha512-pOxb+H3gg5lGTz5vuPD3Brn+Q856X7dq0r82EY1Q88TlefkTWosgMUZUyTaUEuTtLD4MdVcfWchTq5NFH23dMg==",
+      "latestVersion": "0.4.0",
+      "publishedAt": "2026-12-05T02:15:17.071Z",
+      "integrity": "sha512-PEAk0d8e6rTRbsdZD1UiAaUx+Q+X4+aNUWvoK8p5VmgfhNo8UplX94/ABokbEpFz6GAFN6UZ7spVR7Uewhu4uA==",
       "metrics": {
         "stars": null,
         "npmDownloads30d": null,
@@ -401185,11 +401210,11 @@
         "checkedAt": "2026-12-05T02:37:11.825Z"
       },
       "capabilities": {
-        "scannedAt": "2026-11-22T02:52:00.297Z",
+        "scannedAt": "2026-12-05T02:37:11.825Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/dist/index.js — L69: return client.fetch(input, init);",
-          "network-call:package/dist/provider.js — L19: const response = await client.fetch(outgoing.url, {",
+          "network-call:package/dist/provider.js — L20: const response = await client.fetch(outgoing.url, {",
           "pack-script:package/package.json — L46: \"prepack\": \"npm run clean && npm run build\""
         ],
         "redFlags": [],
@@ -401200,48 +401225,16 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-11-22T04:37:55.687Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/44985768350",
-        "integrity": "sha512-pOxb+H3gg5lGTz5vuPD3Brn+Q856X7dq0r82EY1Q88TlefkTWosgMUZUyTaUEuTtLD4MdVcfWchTq5NFH23dMg==",
+        "verifiedAt": "2026-12-05T03:00:34.121Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47470696733",
+        "integrity": "sha512-PEAk0d8e6rTRbsdZD1UiAaUx+Q+X4+aNUWvoK8p5VmgfhNo8UplX94/ABokbEpFz6GAFN6UZ7spVR7Uewhu4uA==",
         "harnessGen": 2
       },
       "compat": {
         "engines": "node >=20",
-        "peer": "effect@^4.0.1, @opencode/plugin@>=2.0.27 <3, @opencode-ai/plugin@>=1.18.29"
+        "peer": "effect@^4.0.1, @opencode/plugin@>=2.4.5 <3, @opencode-ai/plugin@>=1.18.29"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.4.0",
-        "capabilities": {
-          "scannedAt": "2026-12-05T02:37:11.825Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/dist/index.js — L69: return client.fetch(input, init);",
-            "network-call:package/dist/provider.js — L20: const response = await client.fetch(outgoing.url, {",
-            "pack-script:package/package.json — L46: \"prepack\": \"npm run clean && npm run build\""
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=20",
-          "peer": "effect@^4.0.1, @opencode/plugin@>=2.4.5 <3, @opencode-ai/plugin@>=1.18.29"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-PEAk0d8e6rTRbsdZD1UiAaUx+Q+X4+aNUWvoK8p5VmgfhNo8UplX94/ABokbEpFz6GAFN6UZ7spVR7Uewhu4uA==",
-        "publishedAt": "2026-12-05T02:15:17.071Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-05T02:37:11.825Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "aiberm-auth",
