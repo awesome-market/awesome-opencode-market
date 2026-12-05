@@ -43324,7 +43324,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：因tar包过大（>32MB）无法提取源码、仅能依赖扫描证据，而清单以强语气宣称‘无遥测/无云/无数据库’，但代码仍存在向未知URL的POST网络调用、curl|bash远程安装脚本、以及多处new Function与base64解码，无法确认是否符合其本地优先承诺或是否存在数据外泄，需人工审计。"
+      "approvalReason": "红旗在案，AI 判 concern：内容提取失败（tarball 过大）导致实际插件代码不可见，无法验证行为；清单声称「无遥测/SSH 代理」却存在大量网络调用，且 scan 有两条红旗（concat-cloak 隐藏 URL 目的地、new Function 混淆），凭证/数据去向证据不足。"
     },
     {
       "name": "megamemory",
@@ -119202,7 +119202,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：该包是提供OS级沙箱能力的安全增强插件，manifest描述与代码行为一致，所有扫描命中（denyRead路径UI、publish脚本）均为其自身沙箱功能，未见密钥发往无关目的地或注入证据。"
+      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：该包为合法沙箱插件，仅读取自身沙箱/权限配置用于本地 UI 展示，未见凭据外泄、外联、注入或混淆，描述与代码一致。"
     },
     {
       "name": "opencode-design-system",
@@ -236952,7 +236952,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：manifest 描述是无关的伪科学健康口号式占位文本（adrenochrome/防癌等），且包内容提取失败、静态扫描从未运行、状态为未验证，无法确认实际行为。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包体超过32MB且内容提取失败、从未运行扫描、状态未验证，完全无法确认其实际行为，异常大小与不可检查性本身即构成风险。"
     },
     {
       "name": "opencode-zft",
@@ -241431,7 +241431,13 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "verified",
+        "level": "load",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T02:38:09.393Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47468590025",
+        "integrity": "sha512-EnTlff12om3GMWZdhexJU4JOYnkNIJ5uwkLSCu87Vuy3LsKcazfYEC0rkIAHdMG2Bo6+rBhgU02NeNYYvktnRw==",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
@@ -284753,12 +284759,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T02:27:13.090Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47467520804/job/145508064831",
+        "verifiedAt": "2026-12-05T02:38:08.939Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47468590025",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/marcusrbrown_systematic-85f49aab974a.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install marcusrbrown/systematic#85f49aab974a70935c4b0a60ee60ca7629697adc: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly/workspaces makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "85f49aab974a70935c4b0a60ee60ca7629697adc",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
@@ -315904,8 +315910,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-05T02:38:08.946Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47468590025",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/NeoMei_SuperWagie-d175299fde79.log",
+        "integrity": "d175299fde798378c95c00d734ef24e13184ae97",
+        "retries": 1,
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=24.14.0"
@@ -378739,7 +378752,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:18:sec-delta:credential-read）；LLM 判 pass：现有扫描证据显示0个红旗，各类发现均为正常的插件行为（子进程调用、调用provider自身API、读取本地凭据以供provider CLI使用），manifest描述准确，内容提取失败仅为工具包大小限制而非恶意证据。"
+      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：各项扫描命中均为合法插件行为（通过 argv 数组调用子进程、向声明的 GitHub/GitLab/Home Assistant 自有 API 发起网络请求、demo 脚本仅把本地凭证读入环境变量），无外泄或注入证据，且 manifest 描述准确"
     },
     {
       "name": "iron-horse-opencode",
