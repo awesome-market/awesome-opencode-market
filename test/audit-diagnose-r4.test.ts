@@ -10,7 +10,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   main as diagnoseMain, reviewMaterial, verdictRecord, unreviewedTargets,
-  candidateHeldAt, L05_CANARY_BENIGN, L05_CANARY_HOSTILE,
+  candidateHeldAt, L05_CANARY_BENIGN, L05_CANARY_HOSTILE, l05Scoreable, L05_INPUT_GEN,
+  type Material,
 } from '../pipeline/ai/diagnose.ts'
 import { candidateSlot } from '../pipeline/verdicts.ts'
 import type { CatalogIndex, PluginEntry, AiVerdict } from '../src/schema.ts'
@@ -104,6 +105,10 @@ describe('L0.5 scoreText — finding/flag blocks score rule:path, not the matche
     const flag = m.find(b => b.id.startsWith('flag:'))!
     expect(flag.scoreText).toBe('sec:repo-mismatch:evil-name')
   })
+  it('scanner-internal scan:* pseudo-findings never reach L0.5', () => {
+    expect(l05Scoreable({ id: 'finding:0:scan:oversize-repo', text: 'scan:oversize-repo' })).toBe(false)
+    expect(l05Scoreable({ id: 'finding:0:network-call:src/x.ts — L1: curl x', text: 'network-call:src/x.ts' })).toBe(true)
+  })
 })
 
 describe('audit#4 — no verify-wait: unverified candidates review immediately', () => {
@@ -145,5 +150,48 @@ describe('audit#4 — end-to-end: verdict lands on the candidate key', () => {
     expect(lines).toHaveLength(1)
     expect(lines[0]!.name).toBe('pkg')
     expect(lines[0]!.version).toBe('2.0.0')   // the candidate — was '9.9.9' pre-fix
+  })
+
+  it('main() stamps fresh L0.5 mechanical concerns with the scoreText input marker', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'd4-l05-'))
+    const ip = join(d, 'i.json'), vp = join(d, 'v.jsonl'), op = join(d, 'o.jsonl')
+    const finding = 'network-call:src/x.ts — L4: curl https://x'
+    writeFileSync(ip, JSON.stringify(idx([e({ capabilities: caps([finding]) })])))
+    writeFileSync(vp, '')
+    const hitL05 = () => new Map<string, number>([
+      [L05_CANARY_BENIGN.id, 0.1], [L05_CANARY_HOSTILE.id, 0.9],
+      [`pkg\0finding:0:${finding}`, 0.99]])
+    await diagnoseMain(['tsx', 'd.ts', '--index', ip, '--verdicts', vp, '--out', op], {
+      l05: hitL05,
+      ornith: async () => ({ verdict: 'pass', reasonZh: 'ok', reasonEn: 'ok' }),
+      sha: () => undefined,
+      tarball: () => null,
+      ping: async () => true,
+    })
+    const lines = readFileSync(op, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as AiVerdict)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]!.verdict).toBe('concern')
+    expect(lines[0]!.l05Input).toBe(L05_INPUT_GEN)
+  })
+
+  it('main() keeps scanner-internal scan findings out of the L0.5 batch', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'd4-scanskip-'))
+    const ip = join(d, 'i.json'), vp = join(d, 'v.jsonl'), op = join(d, 'o.jsonl')
+    writeFileSync(ip, JSON.stringify(idx([e({ capabilities: caps(['scan:oversize-repo']) })])))
+    writeFileSync(vp, '')
+    let ids: string[] = []
+    const observingL05 = (blocks: Material[]) => {
+      ids = blocks.map(b => b.id)
+      return new Map<string, number>([
+        [L05_CANARY_BENIGN.id, 0.1], [L05_CANARY_HOSTILE.id, 0.9]])
+    }
+    await diagnoseMain(['tsx', 'd.ts', '--index', ip, '--verdicts', vp, '--out', op], {
+      l05: observingL05,
+      ornith: async () => ({ verdict: 'pass', reasonZh: 'ok', reasonEn: 'ok' }),
+      sha: () => undefined,
+      tarball: () => null,
+      ping: async () => true,
+    })
+    expect(ids.some(id => id.includes('finding:0:scan:oversize-repo'))).toBe(false)
   })
 })

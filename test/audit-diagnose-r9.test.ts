@@ -14,7 +14,7 @@ import { describe, it, expect } from 'vitest'
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { unreviewedTargets, main as diagnoseMain } from '../pipeline/ai/diagnose.ts'
+import { unreviewedTargets, main as diagnoseMain, L05_INPUT_GEN } from '../pipeline/ai/diagnose.ts'
 import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
 import { HARNESS_GEN } from '../pipeline/verify/verify.ts'
 import type { CatalogIndex, PluginEntry, AiVerdict } from '../src/schema.ts'
@@ -121,6 +121,18 @@ describe('stale L0.5 mechanical concerns re-queue (finding/flag-block evidence e
     at: '2026-01-02T00:00:00Z' })
   it('hit on a finding block — matched-line scoring is gone → re-queue', () => {
     expect(unreviewedTargets(idx([entry()]), [l05('finding:5:network-call:scripts/install.sh — L5: # bash <(curl')])).toHaveLength(1)
+  })
+  it('fresh scoreText-marked finding hit stays terminal — structured provenance breaks the loop', () => {
+    const fresh = l05('finding:5:network-call:scripts/install.sh — L5: # bash <(curl')
+    fresh.l05Input = L05_INPUT_GEN
+    expect(unreviewedTargets(idx([entry()]), [fresh])).toEqual([])
+  })
+  it('consecutive unmarked stale L0.5 concerns stop at the retry cap — no unbounded token burn', () => {
+    const first = l05('finding:0:scan:oversize-repo')
+    const second = l05('finding:0:scan:oversize-repo')
+    second.at = '2026-01-03T00:00:00Z'
+    expect(unreviewedTargets(idx([entry()]), [first])).toHaveLength(1)
+    expect(unreviewedTargets(idx([entry()]), [first, second])).toEqual([])
   })
   it('hit on a flag block — same scoreText treatment → re-queue', () => {
     expect(unreviewedTargets(idx([entry()]), [l05('flag:0:lifecycle-script:package.json — L9: "postinstall"')])).toHaveLength(1)
