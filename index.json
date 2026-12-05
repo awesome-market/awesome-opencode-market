@@ -118511,7 +118511,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.948 ≥ 0.662，块 finding:2:sec-delta:credential-read）；LLM 判 pass：该插件为本地沙箱/权限管理插件，未见凭证外传、恶意网络调用、命令注入或混淆，且 manifest 描述与代码功能一致。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：dist/sandbox-runtime.js 中 resolveSshAgentSocketPath 实际读取 process.env.SSH_AUTH_SOCK 并通过 realpathSync/statSync 解析 SSH 代理 socket，buildRuntimeConfig 还把 config.credentials 透传给 runtime — 存在真实凭证处理，与 LLM 所称'无凭证读取'相矛盾。"
     },
     {
       "name": "opencode-design-system",
@@ -144669,7 +144669,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.797 ≥ 0.662，块 flagctx:node-host.ts）；LLM 判 pass：这是与 Kata 集成的正常 OpenCode 插件：子进程调用使用 argv 数组（非 shell 字符串，不构成命令注入），网络调用仅从 Kata 自身读取收件箱/通知（声明功能），未发现凭证被发送至无关目的地的证据。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "dangooddd/.dotfiles",
@@ -235401,7 +235401,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容提取因超时失败，实际代码不可见；未运行扫描、stars=0、维护者与验证状态均未知，无法验证其行为是否安全，故无法放行本次发布。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：清单描述仅为健康/功效蹭词加表情符号的营销占位文案，未准确说明插件实际功能，且包内容提取失败、扫描从未运行，无法验证其是否与代码一致。"
     },
     {
       "name": "opencode-zft",
@@ -375926,7 +375926,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：清单描述准确（OpenCode 插件 monorepo），扫描 0 redFlags，已标记调用均与声明的插件功能一致（argv 数组调用子进程、访问 git 提供商、读取本地凭据），且现有证据未显示凭据被发往无关目的地；但包内容提取超时，无法核实凭据实际流向。"
+      "approvalReason": "L0.5 命中注入信号（score 0.839 ≥ 0.662，块 finding:1:credential-read:.mise/demo/env.sh — L52: # gh keeps its token in the login keych）；LLM 判 pass：扫描仅18处模式匹配、0条红旗，网络请求/进程调用/读取本地凭证均与各插件声明功能一致，清单描述准确且扼要；唯一缺陷是内容提取超时导致无法逐行核对源码，但不构成确凿安全问题。"
     },
     {
       "name": "iron-horse-opencode",
