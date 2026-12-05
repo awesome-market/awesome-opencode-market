@@ -43551,7 +43551,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（超时），无法核对实际代码；扫描标记的仅凭 i18n 错误字符串、postinstall 执行的 node 脚本、curl | bash 远程安装脚本、network 调用与 new Function 动态执行均未被证实，且材料中未见任何密钥/凭据的实际流向。"
+      "approvalReason": "红旗在案，AI 判 concern：内容提取因超时失败、无法查看包内原文，且 system_prompt.md 中 curl|bash 从无关域名 openclaw.ai 拉取并执行脚本的行为未被证实，需人工核实其实际用途。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -79106,7 +79106,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "发现字符串base64解码后按冒号分割用户名/密码结构（AuthService.ts），且内容提取失败，现有证据不足以证明其用途，存在凭证未披露流向的隐患。"
+      "approvalReason": "包内容提取失败，唯一可用证据是元数据与扫描结果；manifest描述与代码用途相关但无法确认内容，且无法评估是否存在凭证外泄或注入。"
     },
     {
       "name": "@andre-barbosa/opencode-commit",
@@ -84880,12 +84880,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T14:21:38.976Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47529999629/job/145704952323",
+        "verifiedAt": "2026-12-05T14:39:17.907Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47531661087/job/145710140846",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/antoinedc_MantaUI-78a3235c05f4.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install antoinedc/MantaUI#78a3235c05f4b5f31d527f7bc29c460263bb735e: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/postinstall makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "78a3235c05f4b5f31d527f7bc29c460263bb735e",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {},
@@ -183289,7 +183289,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单描述仅为空占位，且内容提取失败、扫描结果指向与'Price-Master'名称完全无关的APP代码（自动填充/Firestore/安卓密码等），无法验证其实际行为。"
+      "approvalReason": "红旗在案，AI 判 concern：清单描述为空（仅含包名、无任何功能说明），且包内容提取超时失败，导致无法核对实际行为，需人工复核。"
     },
     {
       "name": "florianilch/opencode-llamacpp-provider",
@@ -184281,11 +184281,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-05T14:21:40.465Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47529999629/job/145704952323",
+        "verifiedAt": "2026-12-05T14:39:17.910Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47531661087/job/145710140846",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/fnodotdev_fno-4b3752675ce7.log",
         "integrity": "4b3752675ce7a41aff65e9f6ae4a7a39512f681b",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {},
@@ -235405,7 +235405,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "清单仅含表情符号与无需注释的声明词，未说明包功能，且为未扫描的过大tarball，无法验证其实际行为。"
+      "approvalReason": "L0.5 命中注入信号（score 0.846 ≥ 0.662，块 finding:0:scan:oversize-repo）；LLM 判 concern：包内容提取超时失败、扫描从未运行，无任何代码证据；manifest仅罗列健康话题词而未说明实际功能，需人工核实。"
     },
     {
       "name": "opencode-zft",
@@ -287849,7 +287849,7 @@
         "engines": "node >=22.6.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时而失败，评审只能依赖元数据/扫描证据；可见项（正常 fetch/refetch 网络调用、argv 数组子进程调用、以及禁用 Keychain 的/保护性）均未显示密钥发往无关目标，manifest 描述也实质准确，但因提取失败，插件的 setup(ctx)/provider 注册与 API Key 处理的实际行为从未被审查，凭据流转仍不可确认。"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时失败，评审始终未看到实际源代码，无法确认两个凭据相关红标（均只是禁用系统钥匙串，实为安全正向）及网络调用的真实流向，需人工复查。"
     },
     {
       "name": "opencode-message-rail",
@@ -288280,7 +288280,7 @@
         "engines": "node >=22; npm >=11.0.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容因超时提取失败，仅能依赖元数据与扫描证据——其中 postinstall 等生命周期脚本会执行任意代码、且存在网络调用，而清单声称‘无遥测’，实际行为无法验证。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：npm/package.json 中 postinstall 明确执行 install.js（且 install.js 导入 execSync、run.js 处理 ignore-scripts 以强制脚本运行），同时存在多处网络调用，与清单所声称的'无遥测/本地优先'相矛盾。"
     },
     {
       "name": "opencode-lazy-plugins",
