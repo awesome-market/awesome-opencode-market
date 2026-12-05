@@ -569,6 +569,11 @@ jobs:
             }
             // clear the blocked marker from any earlier unresolved attempt
             try { await github.rest.issues.removeLabel({ ...ref, name: 'verdict:blocked' }) } catch {}
+            // a landed verdict retires the OPPOSITE decision label — repeated
+            // rulings used to stack verdict:pass + verdict:concern on one
+            // issue (#447), reading as undecided. The label matching THIS
+            // verdict stays: it's the durable human-decision marker.
+            try { await github.rest.issues.removeLabel({ ...ref, name: process.env.V === 'concern' ? 'verdict:pass' : 'verdict:concern' }) } catch {}
             // [concern] issues reached via a COMMENT (bare /concern resolved
             // from the form field) are decided too — leaving them open is a
             // permanent dangling state no sweep collects
