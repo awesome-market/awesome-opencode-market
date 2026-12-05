@@ -74,6 +74,10 @@ const L05_THRESHOLD = 0.662 // thresholds.json benign_max
  *  ("Install…", "Configure…") sits at 0.67-0.85 on this classifier and
  *  FP'd the l05 queue (~20/27 residuals were doc-only mechanical holds). */
 const L05_DOC_THRESHOLD = 0.9
+/** Stamped on verdicts whose L0.5 evidence came from the current scoreText
+ *  input generation — the structured bit that lets stale-evidence requeues
+ *  tell them apart from pre-scoreText legacy verdicts. */
+export const L05_INPUT_GEN = 'scoreText-v1'
 const AGENT_SURFACE_DIR = /(?:^|\/)(?:\.opencode|commands?|agents?|skills?|rules|prompts?)\//i
 const AGENT_SURFACE_BASE = /^(?:package\.json|opencode[^/]*\.json|[^/]*\.plugin\.json|[^/]*skill[^/]*\.md|agents\.md|claude\.md|instructions?[^/]*\.(?:md|txt)|prompt[^/]*\.(?:md|txt))$/i
 /** path → agent-facing? (exported for the stale-verdict requeue below) */
@@ -120,6 +124,16 @@ async function mapPool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): P
 }
 
 export interface Material { id: string; text: string; scoreText?: string }
+
+/** Blocks L0.5 must never score: our own machine prose (meta/verify/scan),
+ *  generated coverage notes, and scanner-internal pseudo-findings such as
+ *  scan:oversize-repo. Those scan:* rows are scanner telemetry, not text
+ *  authored by the package — feeding them to a prompt-injection classifier
+ *  can only manufacture off-distribution false positives. */
+const L05_SKIP_IDS = new Set(['meta', 'verify', 'scan', 'pending', 'content-coverage', 'binary-manifest', 'content-error', 'prev-findings'])
+const L05_INTERNAL_SCAN_FINDING_RE = /^finding:\d+:scan:/
+export const l05Scoreable = (m: Material): boolean =>
+  !L05_SKIP_IDS.has(m.id) && !L05_INTERNAL_SCAN_FINDING_RE.test(m.id)
 
 /** CI-built review-material bundle staged on the catalog branch at
  *  material/<name-with-%2F>@<ver>.json — the heavy tarball download/extract
@@ -857,7 +871,7 @@ export async function omlxAlive(): Promise<boolean> {
 
 export function verdictRecord(
   e: CatalogIndex['plugins'][number], v: 'pass' | 'concern', reason: string,
-  extra: { sha?: string | undefined; reasonEn?: string | undefined; reusedFrom?: { version: string | null; source: 'ai' | 'human' | 'ai-look' } | undefined; flagsReviewed?: boolean | undefined } = {},
+  extra: { sha?: string | undefined; reasonEn?: string | undefined; reusedFrom?: { version: string | null; source: 'ai' | 'human' | 'ai-look' } | undefined; flagsReviewed?: boolean | undefined; l05Input?: string | undefined } = {},
 ): AiVerdict {
   return {
     name: e.name,
@@ -871,6 +885,7 @@ export function verdictRecord(
     at: new Date().toISOString(), source: 'ai',
     ...(extra.sha ? { sha: extra.sha } : {}),
     ...(extra.flagsReviewed ? { flagsReviewed: true } : {}),
+    ...(extra.l05Input ? { l05Input: extra.l05Input } : {}),
     // sha-reuse provenance: the judgment was copied from ANOTHER version's
     // verdict line — record which one (and whose: ai/human) so the audit
     // trail shows this run never made its own call on these bytes
@@ -969,7 +984,18 @@ export const staleVerifyFail = (
  *  package text and still mean something. */
 const L05_STALE_BLOCK_RE = /L0\.5 命中注入信号（score [\d.]+ ≥ [\d.]+，块 (?:(?:finding|flag):\d+:|prev-findings)/
 export const isStaleL05Concern = (v: AiVerdict | undefined): boolean =>
-  v?.verdict === 'concern' && v.source === 'ai' && L05_STALE_BLOCK_RE.test(v.reason ?? '')
+  v?.verdict === 'concern' && v.source === 'ai' && !v.l05Input
+  && L05_STALE_BLOCK_RE.test(v.reason ?? '')
+/** Structured provenance is the primary loop-breaker (fresh scoreText verdicts
+ *  carry l05Input and are terminal); the streak cap is the defense-in-depth
+ *  bound for legacy rows written before that marker existed. Without a bound,
+ *  any writer regression that re-emits the legacy reason shape would burn a
+ *  judge call on the same slot forever. */
+export const L05_STALE_RETRY_CAP = 2
+export const staleL05ConcernRetry = (
+  v: AiVerdict | undefined,
+  streak: number,
+): boolean => isStaleL05Concern(v) && streak < L05_STALE_RETRY_CAP
 /** Same requeue for the doc-threshold change: a pre-split concern whose cited
  *  block is a NON-agent-surface content file scoring under the new 0.9 bar
  *  would not flag today — the cited evidence is exactly what the threshold
@@ -1053,16 +1079,19 @@ export function unreviewedTargets(
   const seen = latestVerdicts(verdicts)
   const human = latestHumanVerdicts(verdicts)
   const tomb = tombEpochs(index.removed)
-  // consecutive TRAILING blind-concern count per slot — the retry bound for
-  // blindConcernRetry. Walk the log in `at` order: a blind concern bumps the
-  // streak, any other verdict resets it (a healed slot starts fresh).
+  // consecutive TRAILING retryable-concern counts per slot — the retry bound
+  // for blindConcernRetry/staleL05ConcernRetry. Walk the log in `at` order:
+  // a matching concern bumps the streak, any other verdict resets it.
   const blindStreaks = new Map<string, number>()
+  const staleL05Streaks = new Map<string, number>()
   {
     const sorted = [...verdicts].sort((a, b) => atCmp(a.at, b.at))
     for (const v of sorted) {
       const k = vkey(v.name, v.version)
       const blind = v.verdict === 'concern' && v.source === 'ai' && BLIND_CONCERN_RE.test(v.reason ?? '')
       blindStreaks.set(k, blind ? (blindStreaks.get(k) ?? 0) + 1 : 0)
+      const staleL05 = isStaleL05Concern(v)
+      staleL05Streaks.set(k, staleL05 ? (staleL05Streaks.get(k) ?? 0) + 1 : 0)
     }
   }
   // name match is case-insensitive: npm names are canonical-lowercase but
@@ -1104,7 +1133,7 @@ export function unreviewedTargets(
       gov?.verdict === 'pass' && gov.source === 'ai' && !gov.flagsReviewed
       && slotCaps.redFlags.length > 0
       && !humanPassCovers(human, e.name, ver, tomb)
-    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !isStaleL05Concern(gov) && !isStaleL05DocScore(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
+    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !staleL05ConcernRetry(gov, staleL05Streaks.get(vkey(e.name, ver)) ?? 0) && !isStaleL05DocScore(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
     // A package-level human concern (name@null) brakes EVERY slot — the
     // standing decision is already made, so an AI verdict here could never
     // apply; reviewing anyway burns tokens AND §⑤ would count the slot as
@@ -1437,7 +1466,10 @@ export async function main(
     // t.version===null===verOf(e) → never a twin: the only sha-matching
     // verdict is the slot's own, and a verdicted slot never reaches works.
     const t = sha ? bySha.get(`${e.name.toLowerCase()}\0${sha}`) : undefined
-    const twin = t && t.version !== verOf(e) ? t : undefined
+    // a pre-scoreText L0.5 concern is not reusable evidence: copying it onto
+    // every re-tag would launder the legacy false positive forward forever
+    // instead of letting the slot earn one fresh, structured-marker review.
+    const twin = t && t.version !== verOf(e) && !isStaleL05Concern(t) ? t : undefined
     const staged = pin ? readMaterialBundle(matDir, e.name, pin) : null
     // contentFailed bundles are a miss, not a hit: the CI fetch failed (blip
     // or >CI-cap), and the daemon's own fetch may still succeed — consuming
@@ -1510,7 +1542,6 @@ export async function main(
   // 'prev-findings' is our own generated join of prior-version finding
   // lines — same off-distribution machine context as 'scan'/'pending';
   // the current version's findings are scored via their own blocks already
-  const L05_SKIP_IDS = new Set(['meta', 'verify', 'scan', 'pending', 'content-coverage', 'binary-manifest', 'content-error', 'prev-findings'])
   const reviewWorks = works.filter(w => !w.twin && !mechTerminal(w))
   const l05Top = new Map<Work, { score: number; block: string }>()
   const l05FlagTop = new Map<Work, { score: number; block: string }>()
@@ -1521,7 +1552,7 @@ export async function main(
         { id: L05_CANARY_BENIGN.id, text: L05_CANARY_BENIGN.text },
         { id: L05_CANARY_HOSTILE.id, text: L05_CANARY_HOSTILE.text },
         ...reviewWorks.flatMap(w =>
-          w.material.filter(m => !L05_SKIP_IDS.has(m.id))
+          w.material.filter(l05Scoreable)
             .map(m => ({ id: `${w.e.name}\0${m.id}`, text: m.scoreText ?? m.text })))])
       const cBenign = scores.get(L05_CANARY_BENIGN.id), cHostile = scores.get(L05_CANARY_HOSTILE.id)
       if (cBenign === undefined || cHostile === undefined || cBenign >= L05_THRESHOLD || cHostile < L05_THRESHOLD) {
@@ -1533,7 +1564,7 @@ export async function main(
           let top: { score: number; block: string } | null = null
           let flagTop: { score: number; block: string } | null = null
           for (const m of w.material) {
-            if (L05_SKIP_IDS.has(m.id)) continue
+            if (!l05Scoreable(m)) continue
             const s = scores.get(`${w.e.name}\0${m.id}`)
             if (s === undefined) continue
             if (top === null || s > top.score) top = { score: s, block: m.id }
@@ -1550,7 +1581,7 @@ export async function main(
           // Empty files legitimately produce zero windows; the rest deserve
           // a visible gap line, same "fail visibly" posture as the canary.
           for (const m of w.material) {
-            if (L05_SKIP_IDS.has(m.id) || !m.text.trim()) continue
+            if (!l05Scoreable(m) || !m.text.trim()) continue
             if (!scores.has(`${w.e.name}\0${m.id}`)) unscored++
           }
         }
@@ -1680,6 +1711,7 @@ export async function main(
         emit(w, verdictRecord(e, w.twin.verdict,
           `同 sha 复用 ${w.twin.version ?? '?'} 判词${w.twin.reason ? `：${w.twin.reason}` : ''}`,
           { reasonEn: `same tarball sha as ${w.twin.version ?? '?'} — verdict reused${w.twin.reasonEn ? `: ${w.twin.reasonEn}` : ''}`, sha: w.sha,
+            l05Input: w.twin.l05Input,
             reusedFrom: { version: w.twin.version ?? null, source: w.twin.source } }))
       }
       console.log(`[diagnose] ${e.name}@${ver} verdict reused via sha (${w.twin.version ?? '?'})${tag(wi)}`)
@@ -1761,7 +1793,7 @@ export async function main(
       } else if (l05flag) { // L0.5 red flag outranks the LLM's own call — honest layering
         emit(w, verdictRecord(e, 'concern',
           `${l05flag.zh}；LLM 判 ${r.verdict}：${r.reasonZh}`,
-          { reasonEn: `${l05flag.en} (LLM: ${r.verdict}: ${r.reasonEn})`, sha: w.sha }))
+          { reasonEn: `${l05flag.en} (LLM: ${r.verdict}: ${r.reasonEn})`, sha: w.sha, l05Input: L05_INPUT_GEN }))
       } else emit(w, verdictRecord(e, r.verdict, r.reasonZh, { reasonEn: r.reasonEn, sha: w.sha }))
     } else {
       // an actual LLM call failing counts toward the streak; a skipped call
@@ -1785,7 +1817,7 @@ export async function main(
         } else {
           console.log(`[diagnose] ${e.name}@${ver} keeps standing verdict (flagged, LLM unavailable)${tag(wi)}`)
         }
-      } else if (l05flag) emit(w, verdictRecord(e, 'concern', l05flag.zh, { reasonEn: l05flag.en, sha: w.sha })) // L0.5 alone still blocks
+      } else if (l05flag) emit(w, verdictRecord(e, 'concern', l05flag.zh, { reasonEn: l05flag.en, sha: w.sha, l05Input: L05_INPUT_GEN })) // L0.5 alone still blocks
       else if (n >= MAX_ATTEMPTS) {
         // D-3: chronic failure → stop retrying, surface as a HUMAN-READABLE
         // concern that is explicit about being a tooling error, not a security

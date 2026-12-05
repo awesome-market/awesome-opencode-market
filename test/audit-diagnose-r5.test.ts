@@ -12,7 +12,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { main as diagnoseMain, L05_CANARY_BENIGN, L05_CANARY_HOSTILE } from '../pipeline/ai/diagnose.ts'
+import { main as diagnoseMain, L05_CANARY_BENIGN, L05_CANARY_HOSTILE, L05_INPUT_GEN } from '../pipeline/ai/diagnose.ts'
 import { AiVerdict } from '../src/schema.ts'
 import type { CatalogIndex, PluginEntry } from '../src/schema.ts'
 
@@ -81,6 +81,41 @@ describe('audit#4 r5 — sha reuse on a flagged candidate writes concern, never 
     })
     const got = outLines(op).find(x => x.name === 'ok')
     expect(got?.verdict).toBe('pass')
+    expect(got?.reusedFrom?.version).toBe('1.0.0')
+  })
+
+  it('unmarked stale-L0.5 twin is not reused — the retag earns a fresh review', async () => {
+    const clean = hold('retagged', '2.0.0')
+    const prior = v({ name: 'retagged', version: '1.0.0', verdict: 'concern', sha: 'S',
+      reason: 'L0.5 命中注入信号（score 0.9 ≥ 0.662，块 finding:0:network-call:x — L1: y）；LLM 判 pass：x' })
+    let ornithCalls = 0
+    const { argv, op } = files([clean], [prior])
+    await diagnoseMain(argv, {
+      l05: cleanL05,
+      ornith: async () => { ornithCalls++; return okOrnith() },
+      sha: async () => 'S', ping: async () => true,
+    })
+    const got = outLines(op).find(x => x.name === 'retagged')
+    expect(ornithCalls).toBe(1)
+    expect(got?.verdict).toBe('pass')
+    expect(got?.reusedFrom).toBeUndefined()
+  })
+
+  it('scoreText-marked twin reuse preserves l05Input — copied verdicts stay terminal', async () => {
+    const clean = hold('marked', '2.0.0')
+    const prior = v({ name: 'marked', version: '1.0.0', verdict: 'concern', sha: 'S', l05Input: L05_INPUT_GEN,
+      reason: 'L0.5 命中注入信号（score 0.9 ≥ 0.662，块 finding:0:network-call:x — L1: y）；LLM 判 pass：x' })
+    let ornithCalls = 0
+    const { argv, op } = files([clean], [prior])
+    await diagnoseMain(argv, {
+      l05: cleanL05,
+      ornith: async () => { ornithCalls++; return okOrnith() },
+      sha: async () => 'S', ping: async () => true,
+    })
+    const got = outLines(op).find(x => x.name === 'marked')
+    expect(ornithCalls).toBe(0)
+    expect(got?.verdict).toBe('concern')
+    expect(got?.l05Input).toBe(L05_INPUT_GEN)
     expect(got?.reusedFrom?.version).toBe('1.0.0')
   })
 

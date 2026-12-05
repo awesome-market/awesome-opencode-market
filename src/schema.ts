@@ -248,6 +248,11 @@ export const AiVerdict = z.looseObject({
   /** L0.5 classifier evidence — LEGACY like `model` above: kept parseable
    *  for old records, no longer emitted */
   l05: z.looseObject({ model: z.string(), score: z.number() }).optional(),
+  /** L0.5 input generation — structured provenance for stale-evidence
+   *  requeues. Legacy verdicts have no marker; current scoreText-based
+   *  reviews stamp `scoreText-v1` so a reason-shaped regex never has to
+   *  guess whether the verdict predates the input change. */
+  l05Input: z.string().optional(),
   /** human verdicts: which maintainer decided (audit — a free-text reason can
    *  omit or spoof this; stamped by the writer from github.actor) */
   by: z.string().optional(),
