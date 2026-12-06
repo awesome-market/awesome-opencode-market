@@ -21,6 +21,7 @@ set -u
 
 DIR=$HOME/.local/share/opencode-market/bin
 DST=$DIR/ai-diagnose.sh
+WATCHDOG_DIR=$HOME/.local/share/opencode-market/workflow-watchdog
 CAT=$HOME/.local/share/opencode-market-catalog   # pause flag 所在 worktree（空格键据此判断切哪边）
 mkdir -p "$DIR"
 
@@ -138,6 +139,83 @@ if [ -t 0 ]; then
   KEYPID=$!
 fi
 
+# ISO-8601 UTC → epoch。GitHub createdAt 的 Z 必须按 UTC 解释；macOS
+# `date -j` 默认把输入当本地时区（CST 机器上凭空老 8 小时），曾让
+# stall-watchdog 对每个刚派发的 run 也认为“超时未跑”，每 tick 重复
+# workflow_dispatch。node 的 Date.parse 跨平台且一定懂 Z；date 兜底给
+# macOS(-j)/GNU(-d) 两种 CLI。解析失败必须 skip —— 不能靠猜时间 dispatch。
+iso_epoch() {
+  [ -n "${1:-}" ] || return 1
+  if command -v node >/dev/null 2>&1; then
+    node -e 'const t=Date.parse(process.argv[1]); if(!Number.isFinite(t)) process.exit(1); console.log(Math.floor(t/1000))' "$1" 2>/dev/null && return 0
+  fi
+  date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "$1" +%s 2>/dev/null && return 0
+  date -u -d "$1" +%s 2>/dev/null && return 0
+  return 1
+}
+
+# GitHub drops this repo's scheduled runs for days at a time (catalog
+# 30-min, docket/verify hourly crons all went silent). The daemon is the
+# only always-on piece left — self-heal: when a workflow's last COMPLETED
+# run is older than its cadence + slack, dispatch it ourselves. Any active
+# run suppresses dispatch regardless of age: a queued/hung writer is a
+# reason not to pile more work onto the same concurrency group. The list
+# scan looks past newer completed rows too — overlapping generate jobs can
+# leave an OLD active run underneath a newer completed one. A local
+# successful-dispatch cooldown is the last line of defense — even if the
+# runs API lags or a future parser regression misreads the remote clock,
+# this daemon can never mint more than one dispatch per workflow per window.
+workflow_stall_watchdog() {
+  command -v gh >/dev/null 2>&1 || return 0
+  local now meta last status epoch age wf stamp cooled
+  now=$(date +%s)
+  mkdir -p "$WATCHDOG_DIR"
+  for wf in catalog.yml docket.yml verify.yml; do
+    stamp="$WATCHDOG_DIR/$wf.epoch"
+    cooled=0
+    [ -f "$stamp" ] && cooled=$(cat "$stamp" 2>/dev/null || echo 0)
+    case $cooled in ''|*[!0-9]*) cooled=0 ;; esac
+    if [ $((now - cooled)) -lt 8100 ]; then
+      log "stall-watchdog: ${wf} dispatch cooldown $((now - cooled))s — skip"
+      continue
+    fi
+    if ! meta=$(gh run list -R awesome-market/awesome-opencode-market --workflow "$wf" --limit 20 \
+      --json createdAt,status -q '(map(select(.status != "completed"))[0] // .[0] // empty) | [.createdAt,.status] | @tsv' 2>/dev/null); then
+      log "stall-watchdog: ${wf} run list failed — skip"
+      continue
+    fi
+    last=${meta%%$'\t'*}
+    status=
+    case $meta in *$'\t'*) status=${meta#*$'\t'} ;; esac
+    if [ -n "$status" ] && [ "$status" != completed ]; then
+      log "stall-watchdog: ${wf} already ${status} — skip"
+      continue
+    fi
+    if [ -z "$last" ]; then
+      age=999999
+    else
+      epoch=$(iso_epoch "$last" || true)
+      case $epoch in ''|*[!0-9]*)
+        log "stall-watchdog: ${wf} unparseable createdAt '$last' — skip"
+        continue ;;
+      esac
+      age=$((now - epoch))
+    fi
+    if [ "$age" -gt 8100 ]; then   # 2.25h — hourly cron + slack
+      if gh workflow run "$wf" -R awesome-market/awesome-opencode-market >/dev/null 2>&1; then
+        printf '%s\n' "$now" > "$stamp"
+        log "stall-watchdog: ${wf} silent ${age}s — dispatched"
+      fi
+    fi
+  done
+}
+
+# 测试/运维单发钩子：只跑 watchdog，不进常驻循环（AGENT_WATCHDOG_ONCE=1）。
+if [ "${AGENT_WATCHDOG_ONCE:-0}" = 1 ]; then
+  workflow_stall_watchdog
+  exit 0
+fi
+
 while :; do
   for SRC in "$MARKET_REPO/bin/ai-diagnose.sh" \
              "$HOME/.local/share/opencode-market-code/bin/ai-diagnose.sh"; do
@@ -156,24 +234,7 @@ while :; do
   if [ "$rc" -eq 0 ]; then S=$TICK; else S=$RETRY; fi
   log "sweep finished (rc=$rc) — next in ${S}s"
 
-  # GitHub drops this repo's scheduled runs for days at a time (catalog
-  # 30-min, docket/verify hourly crons all went silent). The daemon is the
-  # only always-on piece left — self-heal: when a workflow's last run is
-  # older than its cadence + slack, dispatch it ourselves. A fresh run in
-  # flight counts, so this never double-dispatches.
-  if command -v gh >/dev/null 2>&1; then
-    now=$(date +%s)
-    for wf in catalog.yml docket.yml verify.yml; do
-      last=$(gh run list -R awesome-market/awesome-opencode-market --workflow "$wf" --limit 1 \
-        --json createdAt -q '.[0].createdAt // empty' 2>/dev/null)
-      age=0
-      [ -n "$last" ] && age=$(( now - $(date -j -f "%Y-%m-%dT%H:%M:%SZ" "$last" +%s 2>/dev/null || echo "$now") ))
-      if [ "$age" -gt 8100 ]; then   # 2.25h — hourly cron + slack
-        gh workflow run "$wf" -R awesome-market/awesome-opencode-market >/dev/null 2>&1 \
-          && log "stall-watchdog: ${wf} silent ${age}s — dispatched"
-      fi
-    done
-  fi
+  workflow_stall_watchdog
 
   sleep "$S" & CHILD=$!   # 后台 sleep + wait —— 信号可中断，不用等满整段
   wait "$CHILD"; CHILD=
