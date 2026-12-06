@@ -93,7 +93,7 @@ export function latestFlagContexts(list: FlagContext[]): Map<string, FlagContext
 
 /** `rule:path — L<n>: <matched text>` — sec:* identity flags carry no
  *  line to context-fetch (their evidence is the compare, flag-delta's job) */
-export const SCAN_FLAG_RE = /^([a-z][a-z0-9-]*):((?:package\/)?\S+?\.\w+) — L(\d+)[: ]/
+export const SCAN_FLAG_RE = /^([a-z][a-z0-9-]*):((?:package\/)?.+?\.\w+) — L(\d+)[: ]/
 
 const CTX_LINES = 35          // lines of context each side of the hit
 const CTX_FILE_CAP = 256_000  // minified megabundles → judge can't read anyway
