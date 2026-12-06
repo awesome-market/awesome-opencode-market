@@ -30,7 +30,7 @@ import { promisify } from 'node:util'
 import { exit, env } from 'node:process'
 import { isMain } from '../main-guard.ts'
 import { CatalogIndex } from '../../src/schema.ts'
-import { latestHumanVerdicts, latestVerdicts, loadVerdicts, vkey, candidateVer, candidateSlot } from '../verdicts.ts'
+import { latestHumanVerdicts, latestVerdicts, loadVerdicts, vkey, candidateVer, candidateSlot, atCmp } from '../verdicts.ts'
 import { reviewMaterial, materialPrompt, flagLocations } from './diagnose.ts'
 import { contextUrl, SCAN_FLAG_RE } from './flag-context.ts'
 import { installMarketProxy } from '../net.ts'
@@ -717,9 +717,14 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
   for (const e of idx.plugins) {
     const ver = candidateVer(e) ?? null
     const key = vkey(e.name, ver)
-    if (human.get(key)) continue
     const v = latest.get(key)
     if (!v || v.verdict !== 'concern' || v.source === 'human') continue
+    // A human verdict newer than the concern retires the question. An older
+    // one does not: re-tag/drift re-review deliberately writes a fresh AI
+    // concern AFTER the old human pass, and that new claim still deserves
+    // evidence-based second look instead of being suppressed forever.
+    const h = human.get(key)
+    if (h && atCmp(h.at, v.at) >= 0) continue
     const lk = `${e.name.toLowerCase()}\0${ver ?? ''}`
     if (dead.has(lk)) continue
     const look = prior.get(lk)

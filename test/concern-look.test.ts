@@ -78,6 +78,18 @@ describe('concernQueue selection', () => {
     expect(q).toHaveLength(0)
   })
 
+  it('an older human pass does not suppress a newer re-review concern', () => {
+    const s = setup(
+      [entry()],
+      [
+        verdict({ name: 'pkg', verdict: 'pass', source: 'human', at: '2026-01-15T00:00:00Z' }),
+        verdict({ at: '2026-02-01T00:00:00Z' }),
+      ],
+    )
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
   it('works without a looks file (first run) and with a null-version slot', () => {
     const s = setup(
       [entry({ name: 'gh-null', source: { kind: 'github', id: 'gh-null' }, latestVersion: null })],
