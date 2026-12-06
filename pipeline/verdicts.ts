@@ -480,12 +480,19 @@ export interface VerdictApplyResult {
  *  second look, which proves nothing about red-flag evidence. */
 const machinePassBlockers = (
   v: AiVerdict, human: Map<string, AiVerdict>, name: string, version: string | null,
-  tomb: Map<string, string>, redFlags: number, unscanned: boolean,
+  tomb: Map<string, string>, redFlags: readonly string[], unscanned: boolean,
 ): { flags: boolean; noScan: boolean } => {
   const machine = v.verdict === 'pass'
     && (v.source === 'ai-look' || (v.source === 'ai' && !humanPassCovers(human, name, version, tomb)))
+  // The behavioral second look can stand in for review of scanner evidence
+  // it actually adjudicated, but not for identity/supply-chain flags. A
+  // credential-exfil dismissal says nothing about sec:name-reused,
+  // repo-recreated, integrity drift, or sec-delta:* bytes that appeared
+  // after review — those still need flagsReviewed/human clearance.
+  const identityFlagged = redFlags.some(f => f.startsWith('sec:') || f.startsWith('sec-delta:'))
+  const aiLookClearsFlags = directAiLookPass(v) && !identityFlagged
   return {
-    flags: machine && redFlags > 0 && !v.flagsReviewed && !directAiLookPass(v),
+    flags: machine && redFlags.length > 0 && !v.flagsReviewed && !aiLookClearsFlags,
     noScan: machine && unscanned,
   }
 }
@@ -618,7 +625,7 @@ export function applyMatureVerdicts(
               // window exists for — sec:maintainer-changed keeps the wait
               && !e.capabilities.findings.includes('sec:maintainer-changed')))
             && !machinePassBlocked(v, latestHuman, e.name, e.latestVersion, latestTomb,
-              e.capabilities.redFlags.length, e.capabilities.scannedAt === null)
+              e.capabilities.redFlags, e.capabilities.scannedAt === null)
             && shaOk(v, shaAnchor(e))
             && releasableFor(e)) {
             e = { ...e, approval: 'approved', approvalReason: undefined }
@@ -668,7 +675,7 @@ export function applyMatureVerdicts(
         // not be shadowed by a later AI pass of the same verdict (the ignore
         // exists for hollow AI verdicts, not to un-release human decisions)
         && !machinePassBlocked(v, latestHuman, e.name, pu.version, latestTomb,
-          pu.capabilities.redFlags.length, pu.capabilities.scannedAt === null)
+          pu.capabilities.redFlags, pu.capabilities.scannedAt === null)
         // only pu.integrity describes the CANDIDATE's bytes — e.integrity
         // pins the displayed version and would false-block every legacy
         // hold (pre-pu.integrity) whose verdict carries a sha
@@ -763,7 +770,7 @@ export function explainEntry(
   }
   const slotOf = (
     slot: SlotExplain['slot'], version: string | null,
-    redFlags: number, unscanned: boolean, verification: string,
+    redFlags: readonly string[], unscanned: boolean, verification: string,
     integrity?: string | null,
   ): SlotExplain => {
     const { v, packageBrake } = verdictFor(version)
@@ -849,7 +856,7 @@ export function explainEntry(
     return { ...base, outcome: 'release',
       why: `${pre}${direct ? '高置信 ai-look 二审 pass 直接放行' : 'pass 成熟'} + 可放行 → 生效${humanCover ? '（人工 pass 覆盖旗标/未扫描豁免）' : ''}` }
   }
-  const displayed = slotOf('displayed', e.latestVersion, e.capabilities.redFlags.length,
+  const displayed = slotOf('displayed', e.latestVersion, e.capabilities.redFlags,
     e.capabilities.scannedAt === null, e.verification.status,
     e.source?.kind === 'github' ? e.source.version : e.integrity)
   const out: SlotExplain[] = []
@@ -858,7 +865,7 @@ export function explainEntry(
   // chain for a slot the gate discards would mislead ops
   if (e.pendingUpdate && e.approval !== 'pending') {
     const pu = slotOf('pendingUpdate', e.pendingUpdate.version,
-      e.pendingUpdate.capabilities.redFlags.length, e.pendingUpdate.capabilities.scannedAt === null,
+      e.pendingUpdate.capabilities.redFlags, e.pendingUpdate.capabilities.scannedAt === null,
       e.pendingUpdate.verification.status, e.pendingUpdate.integrity)
     // applyMatureVerdicts adjudicates the DISPLAYED slot first: a brake there
     // pulls the entry back to pending and the R-9 source invariant drops the

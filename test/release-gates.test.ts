@@ -294,6 +294,18 @@ describe('direct ai-look release: high-confidence behavioral dismissal skips onl
     expect(us.releases).toEqual([])
   })
 
+  it('high-confidence behavioral ai-look passes never clear identity/supply-chain sec flags', () => {
+    for (const flag of ['sec:name-reused', 'sec-delta:lifecycle-script']) {
+      const e = mkEntry('p', {
+        approval: 'pending',
+        capabilities: { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: [flag] },
+      })
+      const r = applyMatureVerdicts(mkIndex([e]), [gated()], null)
+      expect(r.index.plugins[0]!.approval).toBe('pending')
+      expect(r.releases).toEqual([])
+    }
+  })
+
   it('mechanical ai-look passes are not red-flag clearance even after maturing normally', () => {
     const e = mkEntry('p', {
       approval: 'pending',
@@ -343,6 +355,14 @@ describe('direct ai-look release: high-confidence behavioral dismissal skips onl
     const [fs] = explainEntry(flagged, [mechanical], digestStateOf(DIGEST, [mechanical]))
     expect(fs!.outcome).toBe('wait')
     expect(fs!.why).toContain('redFlag 槽位')
+
+    const identity = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['sec:name-reused'] },
+    })
+    const [is] = explainEntry(identity, [gated()], null)
+    expect(is!.outcome).toBe('wait')
+    expect(is!.why).toContain('redFlag 槽位')
   })
 
   it('held upgrade: even high-confidence ai-look:pass cannot release unscanned bytes', () => {

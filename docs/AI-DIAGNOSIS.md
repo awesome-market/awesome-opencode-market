@@ -509,7 +509,9 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     用 scanner 行号驱动的证据窗口；没抓到关键文件的 unsupported+pass
     不作为结论落地，而记 `evidence-incomplete` 下轮重试。满足门槛的
     行为类高置信二审跳过 digest 异议窗口直接走 release gate（装测、
-    扫描、sha 等硬闸仍照常）；`material` 浅层复核永远没有放行权。
+    扫描、sha 等硬闸仍照常）；它可以清算自己实际裁决过的扫描行为
+    红旗，但 `sec:`/`sec-delta:` 身份与供应链红旗不算已被二审覆盖，
+    仍需显式 flagsReviewed/人工清除。`material` 浅层复核永远没有放行权。
   失败记 `aiNote` 重试（预算 3，`<backend>-unavailable` 不计），
   inconclusive 维持 held。历史 `depth:'material'` 的行为类
   unsupported+pass 视为旧证据模型下的不可靠结论，会自动重新入队。
