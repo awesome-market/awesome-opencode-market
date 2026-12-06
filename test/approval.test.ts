@@ -183,7 +183,7 @@ describe('applyMatureVerdicts — pending entries', () => {
     const ac = mkVerdict('p', '1.0.0', 'concern', AFTER, 'ai', 'post-release drift')
     const r = apply(idx, [hp, ac])
     expect(r.index.plugins[0]!.approval).toBe('pending')
-    expect(r.index.plugins[0]!.approvalReason).toBe('post-release drift')
+    expect(r.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：post-release drift')
   })
   it('human stickiness on the held-version slot too', () => {
     const idx = mkIndex([mkEntry('p', { pendingUpdate: mkPu('1.1.0') })])
@@ -277,7 +277,7 @@ describe('applyMatureVerdicts — displayed-version brake', () => {
     const r = apply(idx, [mkVerdict('p', '1.0.0', 'concern', AFTER, 'human', 'malware reported')])
     const e = r.index.plugins[0]!
     expect(e.approval).toBe('pending')
-    expect(e.approvalReason).toBe('malware reported')
+    expect(e.approvalReason).toBe('升级自动门禁扣押：malware reported')
   })
   it('pass on displayed version of approved entry → no-op', () => {
     const idx = mkIndex([mkEntry('p', { approval: 'approved' })])

@@ -46,7 +46,7 @@ describe('verdicts applyMatureVerdicts matrix', () => {
     const d1 = dg([akey(vc)])
     const r1 = applyMatureVerdicts(idx1, [vc], d1)
     expect(r1.index.plugins[0]!.approval).toBe('pending')
-    expect(r1.index.plugins[0]!.approvalReason).toBe('bad')
+    expect(r1.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：bad')
     expect(r1.held).toContain('leg@1.0.0')
     // pending entry + concern with SAME reason → no held push (reason unchanged)
     const pen = mkEntry('pen', { approval: 'pending', approvalReason: 'same' })

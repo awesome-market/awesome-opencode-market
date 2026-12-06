@@ -89,7 +89,7 @@ describe('publish catch-up apply (remerge ours-wins + release.ts re-derive)', ()
     const merged = mkEntry('p', { approval: 'approved', latestVersion: '1.0.0', approvalReason: 'human brake' })
     const r = applyMature(mkIndex([merged]), [mkVerdict('p', '1.0.0', 'concern', AFTER, 'human', 'human brake')], null)
     expect(r.index.plugins[0]!.approval).toBe('pending')
-    expect(r.index.plugins[0]!.approvalReason).toBe('human brake')
+    expect(r.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：human brake')
   })
   it('release promotes the HELD version\'s own integrity — a stale SRI pins the wrong tarball', () => {
     const held = mkEntry('p', {
