@@ -1,10 +1,11 @@
-/** Serve-marker trust regression tests (F-3/F-4).
+/** Serve connection-evidence regression tests (F-3/F-4 successor).
  *
- *  The load canary scrapes `server listening`/`server password` from serve's
- *  stdout — trusted only because the pinned host loads plugins LAZILY (no
- *  plugin code has run when those lines print). The pin test below forces a
- *  re-audit of that SECURITY ASSUMPTION whenever OPENCODE_VERSION is bumped;
- *  the marker tests pin the fail-closed behaviors around it. */
+ *  Older harnesses scraped `server listening`/`server password` from serve's
+ *  stdout — trusted only while plugin output could not reach that stream. The
+ *  2.4.x host audit showed plugin stdout CAN appear there, so output markers
+ *  are now diagnostic-only: the runner chooses the loopback port itself and
+ *  injects OPENCODE_PASSWORD. The pin test still forces a host re-audit, but
+ *  forged listener text must be irrelevant to the verdict path. */
 import { describe, it, expect } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -12,27 +13,26 @@ import { join } from 'node:path'
 import { verifyPackage, type ExecFn, type SpawnFn } from '../pipeline/verify/verify.ts'
 import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
 
-/** The SECURITY ASSUMPTION in verify.ts was audited against this host version.
- *  A bump here must fail until the lazy-load marker trust is re-verified.
+/** The serve contract in verify.ts was audited against this host version.
+ *  A bump here must fail until plugin-load timing, /api/plugin shape, and the
+ *  runner-injected credential path are re-verified.
  *
- *  Re-audit log:
- *  - 2.3.0 (2026-11-15): serve marker format identical (`server listening on
- *    http://127.0.0.1:N` / `server password X`). Live test with a plugin whose
- *    module prints forged listener lines at import: plugin load logs show it
- *    ran INSIDE the session-create request (lazy — no plugin code before the
- *    markers), AND plugin stdout/stderr never reaches serve's output at all
- *    (it goes to the opencode log file) — forging a marker is impossible even
- *    if a plugin ran early. `/api/plugin` shape verified compatible with
- *    apiPluginState: package entries carry source.type='package' +
- *    source.target=<install spec>. Plugin contract unchanged (both binaries
- *    enforce `export default {id, setup|effect}`). */
-it('OPENCODE_VERSION stays pinned to the version the marker-trust was audited under', () => {
+ *  2.4.5 audit (2026-12-06): release notes 2.3.2…2.4.5 reviewed. v2.4.0 makes
+ *  package plugin loading asynchronous/background and documents empty-or-partial
+ *  endpoint results; the harness therefore no longer depends on load timing or
+ *  stdout markers. It chooses the loopback port, injects OPENCODE_PASSWORD,
+ *  POSTs a session only as a legacy lazy-load nudge, and polls /api/plugin for
+ *  a terminal entry. Live 2.4.5 probe: OPENCODE_PASSWORD is honored, /api/plugin
+ *  returns the location+data envelope, Plugin.Info keeps source.type='package'
+ *  + target and state active/failed. A local marker-probe also confirmed plugin
+ *  stdout CAN reach serve output in 2.4.x — the removed scrape would have been
+ *  forgeable. */
+it('OPENCODE_VERSION stays pinned to the version the serve contract was audited under', () => {
   expect(OPENCODE_VERSION,
-    'host bumped — re-audit the SECURITY ASSUMPTION in pipeline/verify/verify.ts: ' +
-    'the serve marker scrape trusts that no plugin code can run before the ' +
-    'listening/password lines print (lazy load). If the new host loads eagerly, ' +
-    'a plugin can print a forged listener pointing at its own socket.')
-    .toBe('2.3.1')
+    'host bumped — re-audit the verify serve contract in pipeline/verify/verify.ts: ' +
+    'async/background plugin loading must remain compatible with polling, /api/plugin must keep ' +
+    'the parsed package-entry shape, and OPENCODE_PASSWORD must still be honored.')
+    .toBe('2.4.5')
 })
 
 const spawnOf = (out: string): SpawnFn => (() => ({
@@ -51,44 +51,48 @@ const deadApiExec = (async (cmd: string, args: string[]) => {
 
 const fast = { bootWaitMs: 60, apiWaitMs: 60 }
 
-describe('serve marker trust (F-3/F-4)', () => {
+describe('runner-controlled serve connection', () => {
   const vHome = () => mkdtempSync(join(tmpdir(), 'vmk-'))
   const LISTEN = 'server listening on http://127.0.0.1:4567\nserver password pw\n'
 
   it('a listener line with no answering socket is harness breakage, never a verdict', async () => {
-    // today's shape of "marker scraped but socket dead" — the regression that
-    // must hold: a marker alone can NEVER mint 'verified' OR 'failed'.
     await expect(verifyPackage('pkg', {
       version: '1.0.0', home: vHome(), execFn: deadApiExec,
       spawnFn: spawnOf(LISTEN), ...fast,
-    })).rejects.toThrow(/never answered \/api\/plugin/)
+    })).rejects.toThrow(/runner-chosen loopback port/)
   })
 
-  it('conflicting listener/password markers → harness throw (F-4)', async () => {
-    // an eagerly-loaded plugin (or upstream drift) printing a second listener
-    // makes the scrape unprovable — both candidates are refused.
-    const dual = 'server listening on http://127.0.0.1:4567\nserver password aaa\n' +
+  it('conflicting listener/password output is diagnostic noise, not connection evidence', async () => {
+    const forged = 'server listening on http://127.0.0.1:4567\nserver password aaa\n' +
       'server listening on http://127.0.0.1:9999\nserver password bbb\n'
     await expect(verifyPackage('pkg', {
       version: '1.0.0', home: vHome(), execFn: deadApiExec,
-      spawnFn: spawnOf(dual), ...fast,
-    })).rejects.toThrow(/conflicting serve markers/)
+      spawnFn: spawnOf(forged), ...fast,
+    })).rejects.toThrow(/runner-chosen loopback port/)
   })
 
-  it('two DISTINCT passwords alone also conflict', async () => {
-    const dual = 'server listening on http://127.0.0.1:4567\nserver password aaa\nserver password bbb\n'
+  it('the harness chooses a nonzero port and injects a fresh OPENCODE_PASSWORD', async () => {
+    let seen: { cmd: string; args: string[]; env?: NodeJS.ProcessEnv | undefined } | null = null
+    const capture = ((cmd: string, args: string[], o: { env?: NodeJS.ProcessEnv }) => {
+      seen = { cmd, args, env: o.env }
+      return spawnOf(LISTEN)(cmd, args, o)
+    }) as SpawnFn
     await expect(verifyPackage('pkg', {
       version: '1.0.0', home: vHome(), execFn: deadApiExec,
-      spawnFn: spawnOf(dual), ...fast,
-    })).rejects.toThrow(/conflicting serve markers/)
+      spawnFn: capture, ...fast,
+    })).rejects.toThrow(/runner-chosen loopback port/)
+    expect(seen).not.toBeNull()
+    const portAt = seen!.args.indexOf('--port')
+    expect(portAt).toBeGreaterThanOrEqual(0)
+    expect(Number(seen!.args[portAt + 1])).toBeGreaterThan(0)
+    expect(seen!.env?.OPENCODE_PASSWORD).toMatch(/^[A-Za-z0-9_-]{30,}$/)
+    expect(seen!.env?.OPENCODE_PASSWORD).not.toBe('pw')
   })
 
-  it('identical repeated markers dedupe — a legit reprint is not a conflict', async () => {
-    // passes the provenance check, then dies on the dead socket — the error
-    // must NOT be the conflict one.
+  it('even a perfect-looking password line is never scraped as authority', async () => {
     await expect(verifyPackage('pkg', {
       version: '1.0.0', home: vHome(), execFn: deadApiExec,
       spawnFn: spawnOf(LISTEN + LISTEN), ...fast,
-    })).rejects.toThrow(/never answered \/api\/plugin/)
+    })).rejects.toThrow(/runner-chosen loopback port/)
   })
 })

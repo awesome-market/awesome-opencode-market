@@ -4,6 +4,8 @@
  *  results file stays owned by the runner uid, so plugin code cannot forge its
  *  own 'verified' verdict (V-1). */
 import { execFile, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { createServer as createTcpServer } from 'node:net'
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, chmodSync,
   openSync, readSync, fstatSync, closeSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -29,6 +31,22 @@ const defaultSpawn: SpawnFn = (cmd, args, o) =>
   spawn(cmd, args, { env: o.env, cwd: o.cwd }) as unknown as SpawnedLike
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+
+/** Reserve a loopback port for serve. The tiny close-before-exec race is
+ *  acceptable here: a loser fails as harness and retries next shard, while
+ *  scraping the port from serve output would trust bytes plugin code can
+ *  forge on newer hosts. */
+async function freeLoopbackPort(): Promise<number> {
+  return await new Promise((resolve, reject) => {
+    const srv = createTcpServer()
+    srv.once('error', reject)
+    srv.listen(0, '127.0.0.1', () => {
+      const a = srv.address()
+      const port = typeof a === 'object' && a ? a.port : 0
+      srv.close(() => port ? resolve(port) : reject(new Error('no loopback port')))
+    })
+  })
+}
 
 export interface VerifyResult {
   name: string
@@ -555,9 +573,9 @@ export async function verifyPackage(
     }
   }
 
-  // activation: plugins load lazily on first API request, so: boot `serve` in
-  // background, wait for its listening+password lines, POST a session to force
-  // the load, then poll /api/plugin for the package entry. No provider needed;
+  // activation: boot `serve` in background on a runner-chosen loopback port
+  // with a runner-generated password, POST a session as a legacy lazy-load
+  // nudge, then poll /api/plugin for the package entry. No provider needed;
   // `run`'s service machinery hangs in CI so it isn't used. The dummy provider
   // config is still written — the TUI check below needs it past first-run.
   if (sb) {
@@ -577,16 +595,20 @@ export async function verifyPackage(
   // between the last curl and our read), and a forged serve.out could redirect
   // PORT/PW to a plugin-controlled listener. That was V-1's remaining hole:
   // the apiLoaded canary is only trustworthy if the file it parses is outside
-  // the plugin's uid. serve output is piped to THIS process instead.
+  // the plugin's uid. serve output is diagnostic-only: opencode 2.4.x can
+  // forward plugin stdout into it, so the listener/password markers are no
+  // longer trusted. The runner chooses both connection secrets instead.
   const spawnFn = opts.spawnFn ?? defaultSpawn
+  const port = await freeLoopbackPort()
+  const pw = randomBytes(32).toString('base64url')
   let serveOut = ''
   let dead = false
   let proc: SpawnedLike | null = null
   try {
     proc = spawnFn(
       sb ? sb.wrapper : 'opencode',
-      sb ? ['opencode', 'serve', '--port', '0'] : ['serve', '--port', '0'],
-      { env: sb ? { PATH: env.PATH } : env, cwd: uh })
+      sb ? ['env', `OPENCODE_PASSWORD=${pw}`, 'opencode', 'serve', '--port', String(port)] : ['serve', '--port', String(port)],
+      { env: sb ? { PATH: env.PATH } : { ...env, OPENCODE_PASSWORD: pw }, cwd: uh })
     const onData = (d: unknown) => { serveOut = (serveOut + String(d)).slice(-65_536) }
     proc.stdout.on('data', onData)
     proc.stderr.on('data', onData)
@@ -606,103 +628,64 @@ export async function verifyPackage(
   // (checkTui/checkGuiBundle) IS the load evidence.
   const serverRequired = (opts.features ?? []).length === 0 || (opts.features ?? []).includes('server')
   try {
-    let port = '', pw = ''
-    // SECURITY ASSUMPTION: the listening+password markers are scraped from
-    // serve's own stdout/stderr — trusted only because the pinned host loads
-    // plugins lazily (no plugin code has run when these lines print). If a
-    // future version loads eagerly at boot, plugin output could print a fake
-    // "server listening" line pointing at a plugin-owned socket; re-audit
-    // this extraction on host upgrades (or switch to a runner-side probe).
-    // Re-audited for 2.3.1: changelog reviewed — no plugin-load/serve changes
-    // (Extensions 'Update Plugins' is a client UI feature); plugin stdout/stderr
-    // still never reaches serve's output
-    // at all (captured to the opencode log file), so even an eagerly-loaded
-    // plugin could not forge a marker on this host version.
+    const auth = ['-u', `opencode:${pw}`]
+    const api = `http://127.0.0.1:${port}/api`
+    // Boot readiness is a runner-side probe of the runner-chosen port. Do not
+    // scrape `server listening` / `server password`: 2.4.x plugin stdout can
+    // reach serve output, so those lines are forgeable evidence. The password
+    // is generated here and injected as OPENCODE_PASSWORD (supported since the
+    // 2.3.x pin); the port is likewise chosen here rather than parsed.
+    let booted = false
     for (const t0 = Date.now(); Date.now() - t0 < (opts.bootWaitMs ?? 15_000) && !dead;) {
-      if (/server listening/.test(serveOut)) {
-        port = /127\.0\.0\.1:(\d+)/.exec(serveOut)?.[1] ?? ''
-        pw = (/server password ([^\r\n]+)/.exec(serveOut)?.[1] ?? '').trim()
-        if (port) break
-      }
+      const probe = await run('curl', ['-sf', ...auth, '-o', '/dev/null', `${api}/plugin`], { timeout: 2_000 }).catch(() => null)
+      if (probe) { booted = true; break }
       await sleep(250)
     }
-    if (!port) {
-      // serve never announced a listener — under the pinned host's lazy load
-      // the plugin code hasn't run at boot, so the package itself can't be
-      // the reason the server stayed down: this is harness breakage (runner
-      // resources, upstream output drift) and must not be written as a
-      // package 'failed'.
+    if (!booted) {
       // A thrown error lands in the shard's harness:true lane — merge drops
       // it and diagnose never sees a concern-worthy package verdict.
-      throw new Error(`serve did not announce a listener within ${opts.bootWaitMs ?? 15_000}ms` +
-        `${dead ? ' (process exited)' : ''}:\n${tail(serveOut)}`)
+      throw new Error(`serve never answered the runner-chosen loopback port within ${opts.bootWaitMs ?? 15_000}ms` +
+        `${dead ? ' (process exited)' : ''}:
+${tail(serveOut)}`)
     }
-    // Marker provenance check (extends the SECURITY ASSUMPTION above): under
-    // lazy load serve's own lines are the ONLY output when these scrape, so
-    // exactly one listener announcement exists. Two DISTINCT listening ports
-    // or passwords means extra output raced the scrape — an eagerly-loaded
-    // plugin printing a forged line, or upstream output drift. Either way the
-    // scrape can't prove which marker is serve's, so BOTH are untrustworthy:
-    // fail the target as harness, never mint a verdict from a coin flip.
-    // Identical repeats (a legit reprint) dedupe harmlessly. Residual: a fake
-    // marker that WINS outright (real marker never arrives in-window) can't be
-    // distinguished this way — that is the documented version-pinned
-    // assumption, guarded by the OPENCODE_VERSION bump test.
-    const listenPorts = new Set(serveOut.split(/\r?\n/)
-      .filter(l => /listening/i.test(l))
-      .map(l => /127\.0\.0\.1:(\d+)/.exec(l)?.[1])
-      .filter((p): p is string => !!p))
-    const pwSet = new Set([...serveOut.matchAll(/server password ([^\r\n]+)/g)].map(m => m[1]!.trim()))
-    if (listenPorts.size > 1 || pwSet.size > 1)
-      throw new Error(`conflicting serve markers (${[...listenPorts].join(',') || port} port(s), ` +
-        `${pwSet.size} password(s)) — output may include a forged listener line; ` +
-        `refusing to trust either (harness)`)
-    {
-      const auth = ['-u', `opencode:${pw}`]
-      const api = `http://127.0.0.1:${port}/api`
-      // the pinned host loads plugins lazily on session CREATE — a GET alone
-      // never triggers the load, so POST one (E2E rehearsal: GET-only left
-      // /api/plugin empty)
-      await run('curl', ['-s', ...auth, '-o', '/dev/null', `${api}/session`], { timeout: 15_000 }).catch(() => {})
-      await run('curl', ['-s', ...auth, '-o', '/dev/null', '-X', 'POST',
-        `${api}/session`, '-H', 'content-type: application/json', '-d', '{}'], { timeout: 15_000 }).catch(() => {})
-      // poll the SERVER's plugin inventory — judged on the PARSED entry
-      // (apiPluginState), not a name substring, so '"core-x"' can't early-exit
-      // a 'core' target. ~20s window like before (V-4); the loop breaks only
-      // on a TERMINAL entry state — an intermediate listing state (loading/
-      // idle, if a host version reports one) is not a verdict, keep polling.
-      // A deterministic load failure still exits in ~1s.
-      let lastHttp = ''
-      let answered = false   // did the server answer ANY poll?
-      for (const t1 = Date.now(); serverRequired && Date.now() - t1 < (opts.apiWaitMs ?? 20_000);) {
-        const res = await run('curl', ['-s', ...auth, '-o', apiPath, '-w', '%{http_code}',
-          `${api}/plugin`], { timeout: 15_000 }).catch(() => null)
-        if (res) answered = true
-        if (res?.stdout) lastHttp = res.stdout.trim()
-        const body = existsSync(apiPath) ? readFileSync(apiPath, 'utf8') : ''
-        const st = apiPluginState(body, apiNames)
-        if (st !== null) apiState = st
-        if (st === 'active' || st === 'failed') break
-        await sleep(500)
-      }
-      if (serverRequired && apiState === null && !answered) {
-        // the listening line scraped yet not one poll connected — the socket
-        // behind it is dead (runner resources, upstream drift). Under the
-        // pinned host's lazy load plugin code hadn't run when the line
-        // printed, so the package can't be the cause: infrastructure, not a
-        // package verdict.
-        throw new Error(`serve announced a listener but never answered /api/plugin — ` +
-          `the socket was dead before the plugin loaded (harness):\n${tail(serveOut)}`)
-      }
-      if (serverRequired && apiState === null && (lastHttp === '401' || lastHttp === '403')) {
-        // the entry never listed AND the API kept refusing auth — the
-        // credentials we scraped are unusable (upstream serve output/auth
-        // drift). A package can't 401 the server it runs inside; this is a
-        // harness breakage signal, not a 'plugin absent' package verdict.
-        throw new Error(`serve API answered ${lastHttp} on every poll — ` +
-          `${pw ? 'a password line was scraped but the server rejects it' : 'no password line was scraped'}` +
-          ` (upstream output/auth drift, not a package failure):\n${tail(serveOut)}`)
-      }
+    // older pinned hosts load plugins lazily on session CREATE — a GET alone
+    // never triggers the load there, so POST one as a compatibility nudge
+    // (2.4.x loads asynchronously in the background; the poll below covers it)
+    await run('curl', ['-s', ...auth, '-o', '/dev/null', `${api}/session`], { timeout: 15_000 }).catch(() => {})
+    await run('curl', ['-s', ...auth, '-o', '/dev/null', '-X', 'POST',
+      `${api}/session`, '-H', 'content-type: application/json', '-d', '{}'], { timeout: 15_000 }).catch(() => {})
+    // poll the SERVER's plugin inventory — judged on the PARSED entry
+    // (apiPluginState), not a name substring, so '"core-x"' can't early-exit
+    // a 'core' target. ~20s window like before (V-4); the loop breaks only
+    // on a TERMINAL entry state — an intermediate listing state (loading/
+    // idle, if a host version reports one) is not a verdict, keep polling.
+    // A deterministic load failure still exits in ~1s.
+    let lastHttp = ''
+    let answered = false   // did the server answer ANY poll?
+    for (const t1 = Date.now(); serverRequired && Date.now() - t1 < (opts.apiWaitMs ?? 20_000);) {
+      const res = await run('curl', ['-s', ...auth, '-o', apiPath, '-w', '%{http_code}',
+        `${api}/plugin`], { timeout: 15_000 }).catch(() => null)
+      if (res) answered = true
+      if (res?.stdout) lastHttp = res.stdout.trim()
+      const body = existsSync(apiPath) ? readFileSync(apiPath, 'utf8') : ''
+      const st = apiPluginState(body, apiNames)
+      if (st !== null) apiState = st
+      if (st === 'active' || st === 'failed') break
+      await sleep(500)
+    }
+    if (serverRequired && apiState === null && !answered) {
+      // The boot probe answered, then every inventory poll died — runner
+      // resources or upstream drift, not a package verdict.
+      throw new Error(`serve stopped answering /api/plugin after the boot probe (harness):
+${tail(serveOut)}`)
+    }
+    if (serverRequired && apiState === null && (lastHttp === '401' || lastHttp === '403')) {
+      // The runner generated this password itself; rejection means upstream
+      // auth/env handling drifted, not that the package is broken.
+      throw new Error(`serve API answered ${lastHttp} on every poll — ` +
+        `the runner-injected OPENCODE_PASSWORD was rejected` +
+        ` (upstream auth drift, not a package failure):
+${tail(serveOut)}`)
     }
   } finally {
     try { proc?.kill('SIGTERM') } catch { /* already gone */ }

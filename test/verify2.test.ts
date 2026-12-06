@@ -900,7 +900,7 @@ describe('remaining verify/plan/merge edge branches', () => {
     const boom = (() => { throw new Error('spawn refused') }) as unknown as SpawnFn
     const fake = (async () => ({ stdout: 'opencode v2.3.0', stderr: '' })) as unknown as ExecFn
     await expect(verifyPackage('p', { home: mkdtempSync(join(tmpdir(), 'vx-')), execFn: fake, spawnFn: boom, bootWaitMs: 20 }))
-      .rejects.toThrow('serve did not announce a listener')
+      .rejects.toThrow('serve never answered the runner-chosen loopback port')
   })
   it('git dual-nature: plugin passes AND codeload skill manifest checked', async () => {
     const calls: string[][] = []
@@ -1116,9 +1116,12 @@ describe('coverage: last branch stragglers', () => {
       stdout: { on: (_e: 'data', cb: (d: unknown) => void) => { cb('server listening on unix:///tmp/s.sock\n') } },
       stderr: { on: () => {} }, on: () => {}, kill: () => {},
     })) as unknown as SpawnFn
-    const fake = (async () => ({ stdout: 'opencode v2.3.0', stderr: '' })) as unknown as ExecFn
+    const fake = (async (cmd: string) => {
+      if (cmd === 'curl') throw new Error('connection refused')
+      return { stdout: 'opencode v2.3.0', stderr: '' }
+    }) as unknown as ExecFn
     await expect(verifyPackage('p', { home: mkdtempSync(join(tmpdir(), 'vx-')), execFn: fake, spawnFn: weird, bootWaitMs: 30 }))
-      .rejects.toThrow('serve did not announce a listener')
+      .rejects.toThrow('serve never answered the runner-chosen loopback port')
   })
   it('codeload error without stderr falls back to Error.message', async () => {
     const fake = (async (cmd: string) => {
@@ -1248,6 +1251,6 @@ describe('verify audit batch — replay bounds, git-gui, tar cap, api states', (
       stdout: cmd === 'curl' ? '401' : 'opencode v2.3.0', stderr: '' })) as unknown as ExecFn
     await expect(verifyPackage('p', { home: mkdtempSync(join(tmpdir(), 'vx-')),
       execFn: fake, spawnFn: liveSpawn, apiWaitMs: 40 }))
-      .rejects.toThrow('upstream output/auth drift')
+      .rejects.toThrow('upstream auth drift')
   })
 })
