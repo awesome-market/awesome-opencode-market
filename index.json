@@ -457987,7 +457987,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：扫描结果中多个红牌标记读取 .ssh/id_rsa、.ssh/authorized_keys 与 .env 等含凭证的文件，且存在 network fetch 调用；又因 tarball 过大导致包内容提取失败、无法审阅实际代码，故不能确认密钥是否被发送至无关目的地。"
+      "approvalReason": "红旗在案，AI 判 concern：扫描显示该包读取SSH凭证文件（id_rsa、.ssh/authorized_keys）、通过curl | bash执行远程安装脚本、base64解码证书并发起网络调用，但其声明的'76条架构治理/需求起草命令'功能与这些行为相矛盾；且tarball过大导致包内容提取失败，无法确认密钥实际流向与这些 flagged 调用的实际作用。"
     },
     {
       "name": "tractorjuice/arckit-opencode",
@@ -487342,7 +487342,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单声称是'日常技术记录/代码片段/笔记'，但实际捆绑了大量与描述无关的组件与技能（assistant-ui、PPT/视频生成、网页克隆等），且 spec.showJs 经 new Function 动态执行、chrome.mjs 读取 Chrome 密码库，存在不可信来源的代码执行与凭据读取，描述与内容严重不符。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：capture-editable.ts 与 capture-screenshot.ts 中确有 `new Function(spec.showJs)()` 动态执行，且包内 assistant-ui、web-clone 等大量无关 skill 与“日常笔记”描述严重不符，核心担忧在可见代码中成立。"
     },
     {
       "name": "YardonYan/for-my-self-skills",
@@ -495084,12 +495084,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-06T01:55:05.081Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47595448423/job/145911365968",
+        "verifiedAt": "2026-12-06T02:04:58.320Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47596278919/job/145914030368",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/zademy_opencode-context-mode-5b9ae706dc2b.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install zademy/opencode-context-mode#5b9ae706dc2b8a5af940a49df9b0c32db07b3a07: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly/postinstall makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "5b9ae706dc2b8a5af940a49df9b0c32db07b3a07",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 2
       },
       "compat": {
