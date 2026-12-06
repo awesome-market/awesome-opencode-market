@@ -436,7 +436,13 @@ export function docketTargets(
     // the terminal automatic action. A later human pass can still release it
     // through the normal verdict path; the issue surface itself would only
     // recreate the upgrade-review backlog the policy removed.
-    if (e.approval === 'pending' && e.approvalReason?.startsWith('升级 delta 自动复核判定有风险')) continue
+    if (e.approval === 'pending' && (e.approvalReason?.startsWith('升级自动门禁扣押') || e.approvalReason?.startsWith('升级 delta 自动复核判定有风险'))) continue
+
+    // GitHub entries are versionless: once approved/legacy, every AI pass/
+    // concern on the displayed null-version slot is upgrade re-review, not
+    // initial admission. The automatic gate owns it; independent sec:* flags
+    // above still surface because that block runs first.
+    if ((e.approval === 'approved' || e.approval === 'legacy') && e.source.kind === 'github') continue
 
     // Trusted-upgrade automation owns held updates on already-live (approved/legacy)
     // entries: clean/verified upgrades release without a verdict, flagged

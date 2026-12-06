@@ -93,7 +93,7 @@ describe('B3: pending entries never carry pendingUpdate out of applyMatureVerdic
     const r = applyMatureVerdicts(mkIndex([e]), [hc], null)
     const out = r.index.plugins[0]!
     expect(out.approval).toBe('pending')
-    expect(out.approvalReason).toBe('supply chain')
+    expect(out.approvalReason).toBe('升级自动门禁扣押：supply chain')
     expect(out.pendingUpdate).toBeUndefined()  // was: left as an inverted shadow
     expect(r.held).toContain('p@1.0.0')
   })
@@ -119,7 +119,7 @@ describe('B3: pending entries never carry pendingUpdate out of applyMatureVerdic
     // 2.0.0 is dropped by R-9; its mature pass stays keyed and it releases
     // when 2.0.0 re-enters as a fresh candidate.
     expect(out.approval).toBe('pending')
-    expect(out.approvalReason).toBe('old-version issue')
+    expect(out.approvalReason).toBe('升级自动门禁扣押：old-version issue')
     expect(out.latestVersion).toBe('1.0.0')
     expect(out.pendingUpdate).toBeUndefined()
     expect(r.releases).toEqual([])
@@ -187,7 +187,7 @@ describe('G5: legacy + mature pass → approved', () => {
     const v = mkVerdict('p', '1.0.0', 'concern', BEFORE, 'human', 'bad')
     const r = applyMatureVerdicts(mkIndex([legacy()]), [v], null)
     expect(r.index.plugins[0]!.approval).toBe('pending')
-    expect(r.index.plugins[0]!.approvalReason).toBe('bad')
+    expect(r.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：bad')
   })
   // D3 regression: the G5 cases above hand-build `announced` via digestStateOf,
   // which bypassed the announce layer entirely — heldSlotKeys only listed
@@ -239,7 +239,7 @@ describe('G8: version:null human concern brakes the whole package', () => {
     const r = applyMatureVerdicts(mkIndex([mkEntry('p')]), [brake()], null)
     const out = r.index.plugins[0]!
     expect(out.approval).toBe('pending')
-    expect(out.approvalReason).toBe('malicious package')
+    expect(out.approvalReason).toBe('升级自动门禁扣押：malicious package')
   })
   it('brakes BOTH slots — the display is pulled and the hold discarded with it', () => {
     const e = mkEntry('p', { pendingUpdate: mkPu('2.0.0') })
@@ -300,7 +300,7 @@ describe('G8: version:null human concern brakes the whole package', () => {
     const hc = mkVerdict('o/r', null, 'concern', BEFORE, 'human', 'bad repo')
     const r = applyMatureVerdicts(mkIndex([e]), [hc], null)
     expect(r.index.plugins[0]!.approval).toBe('pending')
-    expect(r.index.plugins[0]!.approvalReason).toBe('bad repo')
+    expect(r.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：bad repo')
   })
 })
 

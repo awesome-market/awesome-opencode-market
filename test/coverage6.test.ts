@@ -1675,7 +1675,7 @@ describe('merge/verdicts/submission/review/notify/discover/site arms', () => {
     const en = e({ approval: 'approved', approvalReason: undefined, verification: { status: 'verified' } })
     const r = applyMatureVerdicts(idx([en]), [v({ verdict: 'concern', source: 'human', reason: 'bad stuff' })], null)
     expect(r.held).toContain('pkg@1.0.0')
-    expect(r.index.plugins[0]!.approvalReason).toBe('bad stuff')
+    expect(r.index.plugins[0]!.approvalReason).toBe('升级自动门禁扣押：bad stuff')
     expect(r.index.plugins[0]!.approval).toBe('pending')
   })
   it('parseSubmission: empty body → kind none; unknown type → null', () => {

@@ -65,7 +65,7 @@ describe('§7: displayed slot judges before the hold (conservative direction)', 
     // Before the reorder, the v2 pass released first and the concern on the
     // replaced version was never evaluated.
     expect(out.approval).toBe('pending')
-    expect(out.approvalReason).toBe('bad actor')
+    expect(out.approvalReason).toBe('升级自动门禁扣押：bad actor')
     expect(out.latestVersion).toBe('1.0.0')
     expect(out.pendingUpdate).toBeUndefined()
     expect(r.releases).toEqual([])

@@ -49,6 +49,14 @@ describe('docketTargets', () => {
     })]), [v({ version: '2.0.0', verdict: 'concern' })])
     expect(t).toEqual([])
   })
+  it('ai concern on a live github entry is upgrade re-review — no human issue', () => {
+    const t = docketTargets(idx([e({
+      approval: 'approved', latestVersion: null,
+      source: { kind: 'github', id: 'o/pkg', repo: 'o/pkg', version: 'abc' },
+    })]), [v({ version: null, verdict: 'concern' })])
+    expect(t).toEqual([])
+  })
+
   it('upgrade-delta automatic brake is terminal — no re-admission issue', () => {
     const t = docketTargets(idx([e({
       approval: 'pending', approvalReason: '升级 delta 自动复核判定有风险：新增凭据外发',

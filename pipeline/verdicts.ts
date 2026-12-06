@@ -383,6 +383,8 @@ const trustedUpgradeFlagCleared = (
   pu.capabilities.redFlags.length === 0
   || (v?.verdict === 'pass' && (v.source === 'human' || v.flagsReviewed === true || humanCover))
 
+export const UPGRADE_HOLD_REASON_PREFIX = '升级自动门禁扣押'
+
 /** Promote a held pendingUpdate to the displayed slot — shared by the
  *  verdict path (mature pass + all gates) and the trusted-upgrade fast
  *  path (mechanical gates + no standing objection). Every promoted field
@@ -543,7 +545,7 @@ export function applyMatureVerdicts(
           if (e.approval === 'legacy') {
             // legacy entries are displayed-but-unreviewed: a concern on the
             // shown version brakes them into the normal pending flow
-            e = { ...e, approval: 'pending', approvalReason: reason }
+            e = { ...e, approval: 'pending', approvalReason: `${UPGRADE_HOLD_REASON_PREFIX}：${reason}` }
             held.push(`${e.name}@${e.latestVersion ?? 'null'}`)
           } else if (e.approvalReason !== reason) {
             e = { ...e, approvalReason: reason }
@@ -569,7 +571,7 @@ export function applyMatureVerdicts(
           }
         }
       } else if (v.verdict === 'concern') {
-        e = { ...e, approval: 'pending', approvalReason: concernOf(v) }
+        e = { ...e, approval: 'pending', approvalReason: `${UPGRADE_HOLD_REASON_PREFIX}：${concernOf(v)}` }
         held.push(`${e.name}@${e.latestVersion ?? 'null'}`)
       }
     } else if (pkgPass && (e.approval === 'pending' || e.approval === 'legacy')

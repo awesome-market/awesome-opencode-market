@@ -75,7 +75,7 @@ describe('applyMatureVerdicts — recycled name keeps the brake', () => {
     const e = r.index.plugins[0]!
     // brake governs → displayed entry pulled back to pending
     expect(e.approval).toBe('pending')
-    expect(e.approvalReason).toBe('package brake')
+    expect(e.approvalReason).toBe('升级自动门禁扣押：package brake')
     expect(r.held).toContain('p@1.0.0')
     expect(r.releases).toHaveLength(0)
   })
