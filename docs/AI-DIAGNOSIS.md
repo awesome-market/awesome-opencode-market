@@ -485,7 +485,8 @@ skill 走 `installSkillTar` 独立路径，同步钉。
 - `pipeline/ai/concern-look.ts`：**二审**（concern 槽专用）——一审
   判官只见 32KB 摘录，「证据不足」型 concern 需要追调用点/凭据去向；
   本 job 把同一指控交给第二审查者产出 `concern-looks.jsonl`
-  （catalog 分支），docket 在 concern 单上渲染「AI 复审」advisory 行。
+  （catalog 分支），docket 在 concern 单上渲染「AI 复审」证据行；
+  达到明确门槛时同时写 `ai-look` verdict 自动结案。
   **确定性车道（零 LLM）**：断言「装测/加载/契约失败」的指控直接对照
   index 自身的 `verification.status` 判定——`failed` → supported
   自动扣押；`verified`/`skipped`/`unverified` → 无此实测失败，指控不
@@ -495,30 +496,38 @@ skill 走 `installSkillTar` 独立路径，同步钉。
   - **supported+concern → 自动扣押**：写 `source:'ai-look'` 的 concern
     verdict 进 verdicts spool，`latestHumanVerdicts` 并入刹车层，
     docket 行消失、issue drift 关闭。
-  - **unsupported+pass → 仅「机械类指控 + fetched 深度」自动放行**：
+  - **unsupported+pass → 分两类自动放行**：
     机械类（装测/契约/宿主 CLI——判词主要看 verify 日志与 manifest，
     包内容注入面小）且二审真的抓了新证据（`depth:'fetched'`）时写
     ai-look:pass verdict，附带 `lookCheck/lookDepth/claimClass`
-    三个门槛字段——刹车层消费端独立复核，缺任何字段的 ai-look:pass
-    永远只是 advisory。**行为类指控**（凭据/exfil/exec/网络——判词
-    全靠抓来的包字节，恰是注入最值钱的方向）与 `material` 浅层
-    复核一律维持人工。
+    门槛字段——刹车层消费端独立复核，缺任何字段的 ai-look:pass
+    永远只是 advisory。**行为类指控**（凭据/exfil/exec/网络）也可以
+    自动放行，但必须是 `depth:'fetched'` + 模型显式
+    `confidence:'high'` + 管线侧 `evidenceComplete:true`：claim 点名
+    或 scanner 指向的文件必须真的进入 judge 证据，小文件全量、大文件
+    用 scanner 行号驱动的证据窗口；没抓到关键文件的 unsupported+pass
+    不作为结论落地，而记 `evidence-incomplete` 下轮重试。满足门槛的
+    行为类高置信二审跳过 digest 异议窗口直接走 release gate（装测、
+    扫描、sha 等硬闸仍照常）；`material` 浅层复核永远没有放行权。
   失败记 `aiNote` 重试（预算 3，`<backend>-unavailable` 不计），
-  inconclusive 维持 held。
+  inconclusive 维持 held。历史 `depth:'material'` 的行为类
+  unsupported+pass 视为旧证据模型下的不可靠结论，会自动重新入队。
   默认每 sweep `CONCERN_LOOK_LIMIT=5`。
   三个后端，`CONCERN_LOOK_BACKEND` 选择（默认 `oneshot`）：
   - **`oneshot`**（默认，本地免费）：最多三轮——tier-0 judge 只凭
-    物料做 claim-check（物料已含 flagctx 窗口），结论自洽
-    （unsupported+pass / supported+concern）即收工；混合信号或
-    inconclusive 才升级——planner（think 关）看 claim+物料+
-    `unpkg ?meta` 文件清单点名 ≤5 个文件，管线机械抓取（每文件
-    ≤6KB、共 ≤24KB）后 judge（think 开）出终判。模型全程不碰
-    网络/工具，无注入面；GitHub 条目无文件清单时退回 flagged
-    路径。代价：只追一跳、覆盖不如 agentic，疑难件会 inconclusive
-    ——但成本约为 agentic 的 1/10。记录还带 `depth`（material=
-    仅凭物料复核 / fetched=抓取轮）+ `fetched`（抓了哪些文件及
-    unpkg/raw 链接），docket 渲染成「二审证据文件」抽查链接——
-    人审的是论证链，不是整包源码。
+    物料做 claim-check（物料已含 flagctx 窗口）。`supported+concern`
+    这种安全方向结论可短路；行为类 `unsupported+pass` 永不允许
+    material-only 短路，必须进入取证轮。planner（think 关）看
+    claim+物料+`unpkg ?meta` 文件清单点名 ≤5 个文件；与此同时
+    管线确定性提取 claim 点名文件/scanner 命中文件并强制加入抓取
+    集合，模型 planner 不能跳过关键文件。抓取时每文件 ≤16KB、共
+    ≤48KB：小文件全量进入证据，大文件截取文件头 + scanner 行号
+    附近窗口并显式标注 omitted range，最后 judge（think 开）出终判。
+    模型全程不碰网络/工具，无注入面；GitHub 条目无文件清单时退回
+    flagged 路径。记录还带 `depth`、`fetched`、`requiredFiles`、
+    `missingFiles`、`truncatedFiles`、`evidenceComplete`、`confidence`，
+    docket 渲染成「二审证据文件」抽查链接与证据强度——人审的是论证链，
+    不是整包源码。
   - **`opencode`**：`opencode run --auto` agentic 会话，cwd 是空
     tmpdir + 专用 opencode.json 把 bash/edit/task/websearch 等全
     deny、`external_directory:deny`——agent 物理上只剩 GET-only 的
@@ -544,7 +553,7 @@ skill 走 `installSkillTar` 独立路径，同步钉。
 |---|---|
 | 展示=批准版，装=批准版 | hold-by-default + 钉装，毒版到不了用户 |
 | 上架=机械+AI 都过 | release gate 要求 verified；verify 宕机=冻结不放毒 |
-| AI 无特赦权 | redFlags 只起草；source:ai pass 落红旗被拦截；误判方向恒保守 |
+| AI 无特赦权 | redFlags 只起草；source:ai pass 落红旗被拦截；唯一例外是证据完整的高置信 ai-look 二审（门槛字段由消费端独立复核）；误判方向恒保守 |
 | 输入去散文 + 严格 JSON 输出 | 注入面最小化，无自由文本藏私货 |
 | 本地零执行 | 装测全在云端零 token 沙箱 |
 | 日报≠审批，是反悔窗 | 人注意力归零时保底成立 |
@@ -582,7 +591,9 @@ skill 走 `installSkillTar` 独立路径，同步钉。
       `plugin update` 无法越过；升级=改写 `plugins` spec 后 resolve）
 - [x] clean 投稿 → ingest → entry 落 `pending`，不展示不安装
 - [x] AI pass → **上过日报后**下趟 catalog 变 `approved` 展示；
-      未上日报的不释放；run 开头先应用成熟 verdict 再跑发现比对
+      未上日报的不释放；run 开头先应用成熟 verdict 再跑发现比对。
+      例外：证据完整的高置信 ai-look 行为类二审 pass 直接走 release gate，
+      不再等日报异议窗（verify/scan/sha 硬闸不变）
 - [x] AI concern → 立即保持 pending + reason，进人工
 - [x] 红旗件 AI 写 concern + 草稿 reason（顺 verdict 进日报）
 - [x] `source:ai` 的 pass 落在 redFlags 条目 → run.ts 拦截忽略；

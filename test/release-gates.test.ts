@@ -43,7 +43,7 @@ const mkPu = (version: string, over: Partial<NonNullable<PluginEntry['pendingUpd
   ...over,
 })
 const mkVerdict = (name: string, version: string | null, verdict: 'pass' | 'concern', at: string,
-  source: 'ai' | 'human' = 'ai', reason?: string, sha?: string): AiVerdict => ({
+  source: 'ai' | 'human' | 'ai-look' = 'ai', reason?: string, sha?: string): AiVerdict => ({
     name, version, verdict, at, source,
     ...(reason ? { reason } : {}), ...(sha ? { sha } : {}),
   })
@@ -229,6 +229,43 @@ describe('G6: a newer pass clears the stale concern reason', () => {
     const v = mkVerdict('p', '1.0.0', 'concern', AFTER, 'human', 'malware')
     const r = applyMatureVerdicts(mkIndex([e]), [v], null)
     expect(r.index.plugins[0]!.approvalReason).toBe('malware')
+  })
+})
+
+
+// ————— high-confidence behavioral second look: user-delegated direct release —————
+describe('direct ai-look release: high-confidence behavioral dismissal skips only the maturity wait', () => {
+  const gated = (over: object = {}): AiVerdict => ({
+    ...mkVerdict('p', '1.0.0', 'pass', AFTER, 'ai-look'),
+    lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral',
+    lookConfidence: 'high', evidenceComplete: true,
+    ...over,
+  }) as AiVerdict
+
+  it('unannounced high-confidence behavioral ai-look:pass releases a pending slot', () => {
+    const e = mkEntry('p', { approval: 'pending', approvalReason: 'credential exfiltration suspected' })
+    const r = applyMatureVerdicts(mkIndex([e]), [gated()], null)   // no digest announcement
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+    expect(r.releases).toEqual(['p@1.0.0'])
+  })
+
+  it('medium confidence or incomplete evidence keeps the normal digest maturity gate', () => {
+    for (const v of [
+      gated({ lookConfidence: 'medium' }),
+      gated({ evidenceComplete: false }),
+    ]) {
+      const e = mkEntry('p', { approval: 'pending' })
+      const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+      expect(r.index.plugins[0]!.approval).toBe('pending')
+      expect(r.releases).toEqual([])
+    }
+  })
+
+  it('direct release still fails closed on unverified bytes', () => {
+    const e = mkEntry('p', { approval: 'pending', verification: { status: 'unverified' } })
+    const r = applyMatureVerdicts(mkIndex([e]), [gated()], null)
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
   })
 })
 

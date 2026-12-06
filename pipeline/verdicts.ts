@@ -125,6 +125,27 @@ export function latestVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdict> {
   return m
 }
 
+/** ai-look pass records the brake layer may treat as adjudication. The
+ *  fields are re-verified here rather than trusting the writer: mechanical
+ *  dismissals may use deterministic/fetched evidence; behavioral dismissals
+ *  must be fetched, high-confidence, and evidence-complete. */
+export const gatedAiLookPass = (v: AiVerdict): boolean =>
+  v.verdict === 'pass' && v.lookCheck === 'unsupported'
+  && (v.lookDepth === 'fetched' || v.lookDepth === 'deterministic')
+  && (v.claimClass === 'mechanical'
+    || (v.claimClass === 'behavioral' && v.lookDepth === 'fetched'
+      && v.lookConfidence === 'high' && v.evidenceComplete === true))
+
+/** High-confidence behavioral second-look passes are the user-delegated
+ *  direct-release lane: the second reviewer has already examined the exact
+ *  evidence the first concern cited, so the digest objection window is not
+ *  an additional review. Mechanical passes keep the normal window. */
+export const directAiLookPass = (v: AiVerdict | undefined): boolean =>
+  !!v && v.source === 'ai-look' && v.verdict === 'pass'
+  && v.claimClass === 'behavioral' && v.lookCheck === 'unsupported'
+  && v.lookDepth === 'fetched' && v.lookConfidence === 'high'
+  && v.evidenceComplete === true
+
 /** Latest HUMAN verdict per key — the brake layer under latestVerdicts.
  *  Shared by applyMatureVerdicts (R-4 stickiness) and display surfaces
  *  (docket/digest) that need to show "a human brake stands" context. */
@@ -136,13 +157,11 @@ export function latestHumanVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdic
     // the release direction ONLY when the verdict itself carries the gate
     // inputs: an evidence-backed (fetched-tier) dismissal of a mechanical
     // claim — verify/install/contract claims judge mostly from the verify
-    // log, where package content has little injection surface. The brake
+    // log, where package content has little injection surface — or a
+    // high-confidence behavioral dismissal with complete required evidence. The brake
     // re-verifies the fields rather than trusting the writer: an
     // ai-look:pass missing any gate field is advisory forever.
-    const aiLookBrake = v.source === 'ai-look' && (v.verdict === 'concern'
-      || (v.verdict === 'pass' && v.lookCheck === 'unsupported'
-        && (v.lookDepth === 'fetched' || v.lookDepth === 'deterministic')
-        && v.claimClass === 'mechanical'))
+    const aiLookBrake = v.source === 'ai-look' && (v.verdict === 'concern' || gatedAiLookPass(v))
     if (v.source !== 'human' && !aiLookBrake) continue
     if (!rankable(v.at, now)) continue
     const k = vkey(v.name, v.version)
@@ -557,7 +576,7 @@ export function applyMatureVerdicts(
           // that stale rationale
           if (e.approvalReason && e.approvalReason !== 'awaiting-review')
             e = { ...e, approvalReason: 'awaiting-review' }
-          if ((mature(v)
+          if ((mature(v) || directAiLookPass(v)
             || (opts.fastMatureAgeMs !== undefined && announced.has(akey(v)) && establishedAge(e, opts.fastMatureAgeMs)
               // a changed maintainer roster is the account-hijack shape the
               // window exists for — sec:maintainer-changed keeps the wait
@@ -606,7 +625,7 @@ export function applyMatureVerdicts(
           e = { ...e, pendingUpdate: { ...pu, reason } }
           held.push(`${e.name}@${pu.version}`)
         }
-      } else if (v && mature(v)
+      } else if (v && (mature(v) || directAiLookPass(v))
         // 没扫到 ≠ 安全: an AI pass may not release a slot the scanner never
         // ran on (scannedAt null) — same treatment as red flags. Human pass
         // stays an informed-decision escape hatch — and a standing one must

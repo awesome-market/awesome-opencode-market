@@ -235,9 +235,10 @@ export const AiVerdict = z.looseObject({
    *  compares stay lexicographic; rejecting offsets would drop the line. */
   at: z.iso.datetime({ offset: true }),
   /** stamped by our writers, never by the model — AI can't forge 'human'.
-   *  'ai-look' = the concern-look second-look auto-resolved a supported
-   *  claim as concern: terminal HOLD only (never pass), provenance kept
-   *  honest — the record itself says a machine made the call. */
+   *  'ai-look' = the concern-look second-look auto-resolved a claim.
+   *  Concern is terminal HOLD; pass is adjudicating only when the verdict
+   *  carries the independently re-checked look gate fields. Provenance
+   *  stays honest — the record itself says a machine made the call. */
   source: z.enum(['ai', 'human', 'ai-look']),
   /** sha of the reviewed tarball — same-sha re-tag/re-publish reuses the verdict */
   sha: z.string().optional(),
