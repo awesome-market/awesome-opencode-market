@@ -371,7 +371,7 @@ const behavioralClaim = (v: { reason?: string | undefined; reasonEn?: string | u
   BEHAVIORAL_CLAIM.test(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
 
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
-const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))/gi
+const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))(?![A-Za-z0-9_])/gi
 
 /** Files a behavioral dismissal is not allowed to ignore. Explicit paths in
  *  the claim win; otherwise fall back to scanner-hit paths for behavioral

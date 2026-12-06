@@ -672,6 +672,10 @@ describe('oneshotLook evidence plumbing', () => {
     expect(fetched).toContain('https://unpkg.com/pkg@1.0.0/skills/x/SKILL.md')
   })
 
+  it('a claim naming package.json requires package.json, not a package.js prefix', () => {
+    expect(requiredClaimFiles(entry(), { reason: '读取 package.json 的 bin 字段', reasonEn: 'reads package.json bin field' })).toEqual(['package.json'])
+  })
+
   it('"Node.js" in claim prose is not a required file', () => {
     expect(requiredClaimFiles(entry(), { reason: '运行于 Node.js 环境', reasonEn: 'runs on Node.js' })).toEqual([])
   })
