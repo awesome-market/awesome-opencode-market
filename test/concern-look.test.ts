@@ -1484,6 +1484,23 @@ describe('high-confidence behavioral auto-release', () => {
     expect(lines[0].reason).toContain('不存在')
   })
 
+  it('absence-refuted without model reasons still writes an honest fallback reason', async () => {
+    const s = setup([entry()], [verdict(BEHAVIORAL)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({
+        ...highPass,
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'medium' },
+        absentFiles: ['src/client.js'],
+      }),
+    })
+    const lines = readFileSync(vspool, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+    expect(lines).toHaveLength(1)
+    expect(lines[0].reason).toContain('claim unsupported')
+    expect(lines[0].reasonEn).toBeUndefined()
+  })
+
   it('absence alone without model agreement (no unsupported+pass) → still no verdict', async () => {
     const s = setup([entry()], [verdict(BEHAVIORAL)])
     const vspool = join(s.dir, 'vspool.jsonl')
