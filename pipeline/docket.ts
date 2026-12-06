@@ -928,7 +928,15 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
           : look.claimCheck === 'supported' ? '指控成立'
           : '证据不足无法判定'
         const why = look.reasonZh ? `——${clean(look.reasonZh, 200)}` : ''
-        L.push(`- 🔍 AI 复审（agentic 二审，${(look.at ?? '').slice(0, 10)}）：**${claim}** · 建议${sug}${why}——advisory 证据，放行仍需人工 verdict`)
+        const weakUnsupported = look.claimCheck === 'unsupported' && look.depth === 'material'
+        const shownClaim = weakUnsupported ? '模型倾向认为指控不成立' : claim
+        const conf = look.confidence === 'high' ? '高' : look.confidence === 'medium' ? '中' : look.confidence === 'low' ? '低' : null
+        const autoGate = look.claimCheck === 'unsupported' && look.suggestion === 'pass'
+          && look.depth === 'fetched' && look.confidence === 'high' && look.evidenceComplete === true
+        const authority = autoGate
+          ? '达到高置信自动放行门槛，是否上架仍由装测/扫描等放行闸决定'
+          : 'advisory 证据，放行仍需人工 verdict'
+        L.push(`- 🔍 AI 复审（agentic 二审，${(look.at ?? '').slice(0, 10)}）：**${shownClaim}** · 建议${sug}${conf ? ` · 置信度${conf}` : ''}${why}——${authority}`)
         // reviewer spot-check surface: which evidence tier answered and
         // exactly which package files it pulled — one click opens the same
         // bytes the judge saw. 'material' = tier-0 judged without new
