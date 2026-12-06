@@ -442,9 +442,11 @@ npx tsx pipeline/ai/flag-context.ts \
 
 # concern-look: second-look on AI-concern slots — a bounded reviewer
 # (oneshot/opencode/devin backend) verifies the concern CLAIM the 32KB
-# excerpt couldn't settle. Look records stay advisory; ONLY a supported
-# claim also writes an ai-look:concern verdict into the verdicts spool —
-# terminal HOLD, never a release. --vspool rides the same push as verdicts.
+# excerpt couldn't settle. Look records stay advisory unless they clear a
+# release gate: supported claims write ai-look:concern (terminal HOLD);
+# mechanical fetched dismissals and high-confidence evidence-complete
+# behavioral dismissals write gated ai-look:pass. --vspool rides the same
+# push as verdicts.
 { cat "$CAT/concern-looks.jsonl" 2>/dev/null; cat "$LOOK_SPOOL" 2>/dev/null; } \
   | sort -u > "$VLOOK" 2>/dev/null || : > "$VLOOK"
 npx tsx pipeline/ai/concern-look.ts \
