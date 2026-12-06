@@ -118,7 +118,7 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
       expect(calls.some(c => c.cmd === 'sudo' && c.args.includes('pkill'))).toBe(true)
     }
     // serve spawned through the wrapper with the binary restored as argv[0]
-    expect(calls.some(c => c.cmd.endsWith('sb.sh') && c.args[0] === 'opencode' && c.args[1] === 'serve')).toBe(true)
+    expect(calls.some(c => c.cmd.endsWith('sb.sh') && c.args[0] === 'env' && c.args[1]?.startsWith('OPENCODE_PASSWORD=') && c.args[2] === 'opencode' && c.args[3] === 'serve')).toBe(true)
     // plugin-executing commands (opencode/sh/env/npx/tsx) went through <home>/sb.sh;
     // runner-side harness calls (curl, the version probe) legitimately didn't
     const untrusted = calls.filter(c => c.cmd !== 'sudo' && c.cmd !== 'curl')
@@ -292,7 +292,7 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
       calls.push({ cmd, args })
       return { stdout: 'x', stderr: '' }
     }) as unknown as ExecFn
-    // serve boots (listening line) but /api/plugin never lists the package —
+    // serve answers the runner probe but /api/plugin never lists the package —
     // no curl writes plugins.json → absent from api → honest package failure
     const r = await verifyPackage('pkg', { home, sandboxUser: 'nobody', execFn: fake,
       spawnFn: serveSpawn(calls), bootWaitMs: 20, apiWaitMs: 30 })
@@ -320,13 +320,14 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
     const calls: Rec[] = []
     const fake = (async (cmd: string, args: string[]) => {
       calls.push({ cmd, args })
+      if (cmd === 'curl') throw new Error('connection refused')
       return { stdout: 'x', stderr: '' }
     }) as unknown as ExecFn
     // boot silence can only be a runner/harness fault — plugin code is loaded
     // lazily AFTER serve announces its listener, so the package never even ran
     await expect(verifyPackage('pkg', { home, sandboxUser: 'nobody', execFn: fake,
       spawnFn: serveSpawn(calls, ''), bootWaitMs: 20 }))
-      .rejects.toThrow('serve did not announce a listener')
+      .rejects.toThrow('serve never answered the runner-chosen loopback port')
     const results = await verifyShard(['pkg'], join(home, 'r.json'), { execFn: fake,
       spawnFn: serveSpawn(calls, ''), bootWaitMs: 20 })
     expect(results).toHaveLength(1)

@@ -162,7 +162,7 @@ describe('verifyPackage (injected exec)', () => {
     const fake = (async () => ({ stdout: 'opencode v2.3.0', stderr: '' })) as unknown as import('../pipeline/verify/verify.ts').ExecFn
     await expect((await import('../pipeline/verify/verify.ts'))
       .verifyPackage('gone', { home, execFn: fake, spawnFn: deadSpawn, bootWaitMs: 30 }))
-      .rejects.toThrow('serve did not announce a listener')
+      .rejects.toThrow('serve never answered the runner-chosen loopback port')
   })
   it('server-reported failed state → excerpt says so (V-4 deterministic vs timeout)', async () => {
     const home = vHome()
