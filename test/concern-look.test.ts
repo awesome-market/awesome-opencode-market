@@ -1739,7 +1739,8 @@ describe('oneshotLook file-list tolerance', () => {
       const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
       await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
       const plan1 = calls.find(c => c[1]!.content.includes('Package files:'))!
-      expect(plan1[1]!.content).toContain('src/ok.ts')
+      expect(plan1[1]!.content).toContain('src/ok2.ts')
+      expect(plan1[1]!.content).not.toContain('src/ok.ts')
       expect(plan1[1]!.content).not.toContain('Package files:\n\n')
       await oneshotLook(entry({ latestVersion: null, source: { kind: 'npm', id: 'pkg', version: '2.0.0' } as never }), verdict(), null, { chat: fn, fetchText: async () => 'x' })
       const plan2 = calls.filter(c => c[1]!.content.includes('Package files:')).at(-1)!
