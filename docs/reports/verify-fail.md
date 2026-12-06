@@ -1,11 +1,11 @@
-# 装测失败日报 — 2026-12-05
+# 装测失败日报 — 2026-12-06
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
 
 ## 汇总
-- 当前装测失败条目：**128**
-- 按阶段：**install** 70 · **load** 46 · **structure** 9 · **render** 2 · **interactive** 1
+- 当前装测失败条目：**131**
+- 按阶段：**install** 72 · **load** 46 · **structure** 10 · **render** 2 · **interactive** 1
 - AI 判过但装不上：**235**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
@@ -23,6 +23,7 @@
 | anandpant/opencode-palantir | — | install | Error: Plugin package has no server, GUI, or TUI entrypoint: anandpant/opencode-palantir#a8ffe2b9e8aac3b5380d3db3eec34ad3414f1f47 |
 | anargia-pixels/opencode-automode-plugin | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install anar |
 | AnotiaWang/opencode-web-plugin | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install Anot |
+| antoinedc/MantaUI | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install anto |
 | apelabs-dev/sur9e | — | install | 依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install apelabs-dev/sur9e#303edc6f14a7bdc3e8e377a8ec338f450d8b2e7a: git dep preparation failed |
 | Ar5en1c/localqa | — | install | Error: Plugin package has no server, GUI, or TUI entrypoint: Ar5en1c/localqa#fe4891f61c8c16b9dc69e223bfa2d3228655933a |
 | arthurfiorette/opencode-super-sessions | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install arth |
@@ -63,6 +64,7 @@
 | leohenon/opencode-vim-plugin | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install leoh |
 | lichenzhao060507/opencode-tavily-proxy-quota | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install lich |
 | Looted/kibi | — | install | 依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install Looted/kibi#efce7931768f632f5532ac1852d7ea21a2f76e7a: git dep preparation failed |
+| major/opencode-mythos-plugin | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install majo |
 | marcusrbrown/systematic | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install marc |
 | Mte90/opencode-auto-resume | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install Mte9 |
 | pixincreate/opencode-global-sessions | — | install | 上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install pixi |
@@ -136,6 +138,7 @@
 | ashikonik/skills-library-mcp | — | structure | (无日志摘录) |
 | bthavanish/demiurge | — | structure | no parseable SKILL.md frontmatter in bthavanish/demiurge#3bd448bb56d7cee99fbbf9eea35991446e3286fd (checked 12: demiurge-3bd448bb56d7cee99fbbf9eea35991446e3286fd |
 | dilanrojas/dotfiles | — | structure | (无日志摘录) |
+| fnodotdev/fno | — | structure | (无日志摘录) |
 | NeoMei/SuperWagie | — | structure | (无日志摘录) |
 | openchamber/openchamber | — | structure | (无日志摘录) |
 | wangyufengsky/agent-workflow | — | structure | (无日志摘录) |
@@ -157,7 +160,6 @@
 | @involvex/oh-my-gui | 0.12.0 |
 | @jack-yang/opencode-quota | 4.11.1 |
 | @jacob-z/opencode-token-usage | 0.1.0 |
-| @johorion/magpie-agentone | 0.1.2 |
 | @justmpm/agent-runner | 0.10.1 |
 | @justsilver/opencode-team | 0.2.9 |
 | @kimchi-dev/opencode-kimchi | 1.0.6 |
@@ -229,6 +231,7 @@
 | denggui-ai/shy-cameo-skill | — |
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
 | easydev991/opencode-memory-991 | — |
+| Eric-huang799/duplex | — |
 | gazacode | 2.0.2 |
 | gitnexus-opencode | 0.5.3 |
 | goatcode-sh | 0.1.9 |
@@ -242,7 +245,6 @@
 | lazyopencode-core | 0.0.4 |
 | magpie-agy-acp | 0.1.12 |
 | magpie-wakatime | 0.2.0 |
-| major/opencode-mythos-plugin | — |
 | memory-bank-skill | 7.4.3 |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
@@ -250,6 +252,7 @@
 | oc-nonstop-router | 1.0.1 |
 | oc-ping | 0.0.3 |
 | oh-my-groundcontrol | 0.0.1 |
+| oh-my-opencode-slim | 3.0.9 |
 | oh-my-research | 0.1.0 |
 | omctest | 0.0.3 |
 | omo-stable | 3.6.0 |
@@ -287,7 +290,6 @@
 | opencode-kickbacks | 0.1.1 |
 | opencode-langgraph | 0.13.3 |
 | opencode-lark | 0.2.2 |
-| opencode-links | 0.1.1 |
 | opencode-lookout | 0.1.3 |
 | opencode-mad | 1.1.0 |
 | opencode-magpie-models | 0.1.2 |
@@ -378,6 +380,7 @@
 | status-provider | 0.3.1 |
 | VincentChuWaiChow/vanguard-frontier-agentic | — |
 | YonCZ/OpenCode-Presence | — |
+| zademy/opencode-context-mode | — |
 
 > 数据源：catalog 分支 index.json + ai-verdicts.jsonl（governing concern 判词 reason 以 装测失败 开头的目标；另含 ai:pass + verify:failed 目标）。
 > 对应历史 issue：closed issues label:concern:verify / label:ai:pass → https://github.com/awesome-market/awesome-opencode-market/issues?q=is%3Aissue+label%3Aconcern%3Averify
