@@ -1157,6 +1157,12 @@ describe('behavioral evidence gate regression (#8103)', () => {
     }))).toEqual([])
   })
 
+  it('requiredClaimFiles tolerates absent reason fields and absent scanner arrays', () => {
+    expect(requiredClaimFiles(entry(), {})).toEqual([])
+    const unscannedShape = entry({ capabilities: { scannedAt: 't' } as never })
+    expect(requiredClaimFiles(unscannedShape, { reason: '网络外发' })).toEqual([])
+  })
+
   it('behavioral tier0 unsupported+pass cannot short-circuit; the named file is fetched even when the planner asks for nothing', async () => {
     const { fn, calls } = router(JUDGE_HIGH, JUDGE_HIGH)
     const fetched: string[] = []
@@ -1194,7 +1200,7 @@ describe('behavioral evidence gate regression (#8103)', () => {
     const claim = { reason: 'big.js 存在网络外发行为', reasonEn: 'big.js performs network exfiltration' }
     const lines = Array.from({ length: 400 }, (_, i) => `line ${i + 1} ${'x'.repeat(60)}`)
     lines[0] = 'import x from "x"'
-    lines[179] = 'line 180 fetch(url)'
+    lines[179] = `line 180 fetch(url) ${'y'.repeat(300)}`
     const { fn, calls } = router(INCONCLUSIVE, JUDGE_HIGH)
     await oneshotLook(e, verdict(claim), '1.0.0', {
       chat: fn,
@@ -1207,6 +1213,44 @@ describe('behavioral evidence gate regression (#8103)', () => {
     expect(prompt).toContain('[lines 140-220]')
     expect(prompt).toContain('line 180')
     expect(prompt).toContain('[omitted lines')
+  })
+
+  it('overlapping head/scanner windows merge into one evidence range', async () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: ['network-call:package/big.js — L75: fetch(url)'], redFlags: [] } })
+    const claim = { reason: 'big.js 存在网络外发行为', reasonEn: 'big.js performs network exfiltration' }
+    const lines = Array.from({ length: 400 }, (_, i) => `line ${i + 1} ${'x'.repeat(60)}`)
+    lines[74] = 'line 75 fetch(url)'
+    const { fn, calls } = router(INCONCLUSIVE, JUDGE_HIGH)
+    await oneshotLook(e, verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['big.js'],
+      fetchText: async () => lines.join('\n'),
+    })
+    const prompt = calls.at(-1)![1]!.content
+    expect(prompt).toContain('[fetched big.js — targeted]')
+    expect(prompt).toContain('[lines 1-155]')
+    expect(prompt).not.toContain('[lines -5-155]')
+    expect(prompt).toContain('line 75 fetch(url)')
+  })
+
+  it('held upgrades fetch the pendingUpdate bytes, never the displayed old version', async () => {
+    const held = entry({
+      approval: 'approved',
+      pendingUpdate: {
+        version: '2.0.0', heldAt: 'h',
+        capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: ['network-call:package/bun-transport.mjs — L9: fetch(url)'], redFlags: [] },
+        verification: { status: 'unverified' },
+      },
+    })
+    const { fn } = router(INCONCLUSIVE, JUDGE_HIGH)
+    const fetched: string[] = []
+    await oneshotLook(held, verdict(CLAIM), '2.0.0', {
+      chat: fn,
+      listFiles: async () => ['bun-transport.mjs'],
+      fetchText: async (url) => { fetched.push(url); return 'export const clean = true' },
+    })
+    expect(fetched).toEqual(['https://unpkg.com/pkg@2.0.0/bun-transport.mjs'])
+    expect(fetched[0]).not.toContain('@1.0.0')
   })
 })
 
@@ -1282,7 +1326,7 @@ describe('auto-release gate: mechanical claims only, fetched tier only', () => {
   // mechanical but NOT installability — the deterministic lane refuses
   // it (claim isn't about install failure), so it reaches the LLM look
   const MECH = { reason: 'manifest schema 校验不符合插件契约', reasonEn: 'manifest schema violates plugin contract' }
-  const deepPass = { resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', reason_zh: '端点硬编码', reason_en: 'hardcoded' }, raw: '', depth: 'fetched' as const }
+  const deepPass = { resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', reason_zh: '端点硬编码', reason_en: 'hardcoded' }, raw: '', depth: 'fetched' as const, evidenceComplete: true }
 
   it('unsupported+pass + fetched + mechanical claim → ai-look:pass with gate fields', async () => {
     const s = setup([entry()], [verdict(MECH)])
@@ -1298,6 +1342,17 @@ describe('auto-release gate: mechanical claims only, fetched tier only', () => {
     expect(lines[0].lookCheck).toBe('unsupported')
     expect(lines[0].lookDepth).toBe('fetched')
     expect(lines[0].claimClass).toBe('mechanical')
+    expect(lines[0].evidenceComplete).toBe(true)
+  })
+
+  it('mechanical fetched dismissal without complete evidence → NO pass verdict', async () => {
+    const s = setup([entry()], [verdict(MECH)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({ ...deepPass, evidenceComplete: false, missingFiles: ['package.json'] }),
+    })
+    expect(existsSync(vspool)).toBe(false)
   })
 
   it('behavioral claim without high-confidence evidence metadata → NO pass verdict even at fetched depth', async () => {
@@ -1341,7 +1396,7 @@ describe('high-confidence behavioral auto-release', () => {
   }
 
   it('unsupported+pass + high confidence + complete evidence → ai-look:pass behavioral verdict', async () => {
-    const s = setup([entry()], [verdict(BEHAVIORAL)])
+    const s = setup([entry({ integrity: 'sha512-reviewed' })], [verdict(BEHAVIORAL)])
     const vspool = join(s.dir, 'vspool.jsonl')
     await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
       devinUp: async () => true,
@@ -1354,6 +1409,7 @@ describe('high-confidence behavioral auto-release', () => {
     expect(lines[0].claimClass).toBe('behavioral')
     expect(lines[0].lookConfidence).toBe('high')
     expect(lines[0].evidenceComplete).toBe(true)
+    expect(lines[0].sha).toBe('sha512-reviewed')
   })
 
   it.each([
@@ -1369,6 +1425,21 @@ describe('high-confidence behavioral auto-release', () => {
     expect(existsSync(vspool)).toBe(false)
   })
 
+  it('auto-release verdict reason falls back honestly when the model omits zh/en reasons', async () => {
+    const s = setup([entry()], [verdict(BEHAVIORAL)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({
+        ...highPass,
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'high' },
+      }),
+    })
+    const v = JSON.parse(readFileSync(vspool, 'utf8').trim())
+    expect(v.reason).toContain('claim unsupported')
+    expect(v.reasonEn).toBeUndefined()
+  })
+
   it('legacy material-depth behavioral dismissals are requeued for evidence-backed review', () => {
     const prior = look({
       depth: 'material', claimCheck: 'unsupported', suggestion: 'pass',
@@ -1382,6 +1453,16 @@ describe('high-confidence behavioral auto-release', () => {
 
 describe('deterministic lane: installability claims settle without an LLM', () => {
   const CLAIM = { reason: '装测失败（verify load 级）：Plugin must export a default definition', reasonEn: 'verify load failed: missing default export' }
+
+  it('claim classification tolerates verdicts with no reason fields', async () => {
+    const bare = { name: 'pkg', version: '1.0.0', verdict: 'concern', at: '2026-02-01T00:00:00Z', source: 'ai' }
+    const s = setup([entry()], [bare])
+    await lookMain([...args(s), '--limit', '1'], {
+      devinUp: async () => false,
+      look: async () => ({ resp: null, raw: '' }),
+    })
+    expect(loadConcernLooks(s.spool)[0]!.aiNote).toBe('oneshot-unavailable')
+  })
   let llmCalls = 0
   const spyLook = async () => { llmCalls++; return { resp: { claim_check: 'supported', verdict_suggestion: 'concern', reason_zh: 'r', reason_en: 'r' }, raw: '' } }
 
@@ -1411,6 +1492,28 @@ describe('deterministic lane: installability claims settle without an LLM', () =
       expect(v.lookDepth).toBe('deterministic')
       expect(v.claimClass).toBe('mechanical')
     })
+
+  it('held upgrade: deterministic lane reads the candidate verification, not the displayed version', async () => {
+    llmCalls = 0
+    const held = entry({
+      approval: 'approved',
+      verification: { status: 'verified' },
+      pendingUpdate: {
+        version: '2.0.0', heldAt: 'h',
+        capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: [] },
+        verification: { status: 'failed' },
+        integrity: 'sha512-candidate',
+      },
+      integrity: 'sha512-displayed',
+    })
+    const s = setup([held], [{ ...verdict(CLAIM), version: '2.0.0' }])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(0)
+    const v = JSON.parse(readFileSync(vspool, 'utf8').trim())
+    expect(v.verdict).toBe('concern')   // pu verify=failed wins over displayed verify=verified
+    expect(v.sha).toBe('sha512-candidate')  // never the displayed tarball's anchor
+  })
 
   it('behavioral claim on a failed entry → still goes to the LLM (deterministic lane refuses)', async () => {
     llmCalls = 0
@@ -1448,7 +1551,7 @@ describe('ai-look verdict semantics', () => {
     expect(m1.get('p\u00001.0.0')?.verdict).toBe('concern')
     // gated ai-look:pass — carries the three gate fields → brakes like human
     const m2 = latestHumanVerdicts([
-      mk('ai-look', 'pass', { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'mechanical' }),
+      mk('ai-look', 'pass', { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'mechanical', evidenceComplete: true }),
       mk('ai', 'concern'),
     ])
     expect(m2.get('p\u00001.0.0')?.verdict).toBe('pass')
@@ -1477,7 +1580,8 @@ describe('ai-look verdict semantics', () => {
       { lookCheck: 'unsupported', lookDepth: 'fetched' },
       { lookCheck: 'unsupported', claimClass: 'mechanical' },
       { lookCheck: 'supported', lookDepth: 'fetched', claimClass: 'mechanical' },
-      { lookCheck: 'unsupported', lookDepth: 'material', claimClass: 'mechanical' },
+      { lookCheck: 'unsupported', lookDepth: 'material', claimClass: 'mechanical', evidenceComplete: true },
+      { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'mechanical' },
     ]) {
       expect(latestHumanVerdicts([mk('ai-look', 'pass', extra)]).size).toBe(0)
     }

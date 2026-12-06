@@ -498,7 +498,8 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     docket 行消失、issue drift 关闭。
   - **unsupported+pass → 分两类自动放行**：
     机械类（装测/契约/宿主 CLI——判词主要看 verify 日志与 manifest，
-    包内容注入面小）且二审真的抓了新证据（`depth:'fetched'`）时写
+    包内容注入面小）且二审真的抓齐证据（`depth:'fetched'` +
+    `evidenceComplete:true`；空抓/截断不足不算）时写
     ai-look:pass verdict，附带 `lookCheck/lookDepth/claimClass`
     门槛字段——刹车层消费端独立复核，缺任何字段的 ai-look:pass
     永远只是 advisory。**行为类指控**（凭据/exfil/exec/网络）也可以

@@ -30,7 +30,7 @@ import { promisify } from 'node:util'
 import { exit, env } from 'node:process'
 import { isMain } from '../main-guard.ts'
 import { CatalogIndex } from '../../src/schema.ts'
-import { latestHumanVerdicts, latestVerdicts, loadVerdicts, vkey, candidateVer } from '../verdicts.ts'
+import { latestHumanVerdicts, latestVerdicts, loadVerdicts, vkey, candidateVer, candidateSlot } from '../verdicts.ts'
 import { reviewMaterial, materialPrompt, flagLocations } from './diagnose.ts'
 import { contextUrl, SCAN_FLAG_RE } from './flag-context.ts'
 import { installMarketProxy } from '../net.ts'
@@ -201,23 +201,49 @@ Reply with ONLY a JSON object:
 {"claim_check":"supported"|"unsupported"|"inconclusive","verdict_suggestion":"pass"|"concern","confidence":"high"|"medium"|"low","reason_zh":"<一句话中文理由>","reason_en":"<one-sentence English reason>"}
 - verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".`
 
+/** Evidence must describe the slot under review, not the currently
+ *  displayed release. For an approved entry holding pendingUpdate@ver,
+ *  overlay the candidate's scan/verify/version fields onto a temporary
+ *  entry view; otherwise unpkg ?meta, scanner line references and fetch
+ *  URLs would silently inspect the OLD bytes while the verdict keys the
+ *  NEW ones. Pending first-admission entries are already their own
+ *  candidate and pass through unchanged. */
+const evidenceEntry = (
+  e: CatalogIndex['plugins'][number], ver: string | null,
+): CatalogIndex['plugins'][number] => {
+  const slot = candidateSlot(e)
+  if (!slot || slot.version !== ver) return e
+  return {
+    ...e,
+    latestVersion: slot.version,
+    capabilities: slot.capabilities,
+    verification: slot.verification,
+    contains: slot.contains ?? e.contains,
+    // absent means the candidate has no publish stamp; inheriting the
+    // displayed version's date would show the OLD bytes' age to the judge
+    publishedAt: slot.publishedAt ?? null,
+    source: { ...e.source, version: slot.version },
+  }
+}
+
 /** entry summary for the prompt — name/version/source plus the same
  *  material blocks the first-pass judge saw, so the second look starts
  *  from identical evidence and only ADDS reach. */
 function lookUser(e: CatalogIndex['plugins'][number], v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined }, ver: string | null): string {
-  const s = e.source
-  const material = materialPrompt(reviewMaterial(e))
-  const flagged = flagLocations(e.capabilities)
+  const ee = evidenceEntry(e, ver)
+  const s = ee.source
+  const material = materialPrompt(reviewMaterial(ee))
+  const flagged = flagLocations(ee.capabilities)
     .slice(0, 12)
     .map(f => {
-      const url = contextUrl(e, f.path)
+      const url = contextUrl(ee, f.path)
       return `- ${f.rule}:${f.path} L${f.line}${url ? ` — ${url}` : ''}`
     })
   // schema guarantees verification; reviewMaterial above already dereferences it
-  const verInfo = `verification: ${e.verification.status}`
+  const verInfo = `verification: ${ee.verification.status}`
   const src = s.kind === 'npm'
-    ? `npm package ${s.id}@${e.latestVersion ?? s.version ?? '?'} (unpkg base: https://unpkg.com/${s.id}@${e.latestVersion ?? s.version})`
-    : `github repo ${s.repo ?? e.name} @ ${s.version ?? '?'} (raw base: https://raw.githubusercontent.com/${s.repo ?? e.name}/${s.version})`
+    ? `npm package ${s.id}@${ee.latestVersion ?? s.version ?? '?'} (unpkg base: https://unpkg.com/${s.id}@${ee.latestVersion ?? s.version})`
+    : `github repo ${s.repo ?? ee.name} @ ${s.version ?? '?'} (raw base: https://raw.githubusercontent.com/${s.repo ?? ee.name}/${s.version})`
   return `Package under review: ${e.name} (${src})
 Slot version: ${ver ?? 'unknown'}
 ${verInfo}
@@ -518,7 +544,8 @@ export async function oneshotLook(
   const tier0Raw = await chat([{ role: 'system', content: LOOK_SYSTEM }, { role: 'user', content: tier0User }], true)
   const tier0 = parseLookOutput(tier0Raw)
   const behavioral = behavioralClaim(v)
-  const requiredFiles = requiredClaimFiles(e, v)
+  const ee = evidenceEntry(e, ver)
+  const requiredFiles = requiredClaimFiles(ee, v)
   // supported+concern is fail-safe and may short-circuit. A behavioral
   // unsupported+pass never may: disproving behavior requires the package
   // bytes, so force the deterministic fetch round even when tier-0 sounds
@@ -529,11 +556,11 @@ export async function oneshotLook(
   if (consistent) {
     return { resp: tier0, raw: tier0Raw, depth: 'material' }
   }
-  const files = await (opts.listFiles?.() ?? pkgFileList(e))
+  const files = await (opts.listFiles?.() ?? pkgFileList(ee))
   // planner candidates: real tree when we have it, else flagged paths from
   // the material (github entries / meta failure degrade gracefully)
   const flagged = [...new Set(
-    [...(e.capabilities.findings ?? []), ...(e.capabilities.redFlags ?? [])]
+    [...(ee.capabilities.findings ?? []), ...(ee.capabilities.redFlags ?? [])]
       .map(f => SCAN_FLAG_RE.exec(f)?.[2])
       .filter((p): p is string => !!p)
       .map(p => p.replace(/^package\//, '')),
@@ -563,11 +590,11 @@ export async function oneshotLook(
   const sufficientlyCovered = new Set<string>()
   let total = 0
   for (const p of picks) {
-    const url = contextUrl(e, p)
+    const url = contextUrl(ee, p)
     if (!url || total >= ONESHOT_TOTAL_CAP) continue
     const text = await fetchText(url)
     if (!text) continue
-    const refs = lineRefsForPath(e, p)
+    const refs = lineRefsForPath(ee, p)
     const ev = evidenceSlice(text, refs)
     const budget = Math.min(ONESHOT_FILE_CAP, ONESHOT_TOTAL_CAP - total)
     const slice = ev.text.length > budget ? `${ev.text.slice(0, budget)}\n…[evidence truncated]` : ev.text
@@ -740,11 +767,21 @@ export async function main(
   const detQueue: typeof queue = []
   const llmQueue: typeof queue = []
   for (const w of queue) (installabilityClaim(w.v) ? detQueue : llmQueue).push(w)
+  // Pin every auto verdict to the bytes actually reviewed. For a held
+  // pendingUpdate the anchor must be pu.integrity — entry.integrity pins
+  // the displayed old release and must never fall through. Missing anchor
+  // means no sha field (legacy/unpinned), never the wrong one. GitHub slots
+  // use their resolved commit as the anchor, matching diagnose/shaAnchor.
+  const shaOf = (e: Plugin): string | undefined => {
+    if (e.source.kind === 'github') return e.source.version ?? undefined
+    const slot = candidateSlot(e)
+    return (slot ? slot.integrity : e.integrity) ?? undefined
+  }
   let wrote = 0
   if (detQueue.length) {
     console.log(`[concern-look] ${detQueue.length} slot(s) resolve deterministically via verification.status (no LLM)`)
     for (const w of detQueue) {
-      const st = w.e.verification?.status ?? 'unverified'
+      const st = (candidateSlot(w.e)?.verification ?? w.e.verification)?.status ?? 'unverified'
       const supported = st === 'failed'
       const rec: ConcernLook = {
         name: w.e.name, version: w.ver, verdictAt: w.v.at, at: new Date().toISOString(),
@@ -764,6 +801,7 @@ export async function main(
             : `确定性复核推翻机械类指控（装测实测 ${st}），自动结案放行（concern-look deterministic）`,
           reasonEn: `deterministic second look: verification.status=${st} → ${supported ? 'claim supported, auto-held' : 'mechanical claim refuted, auto-released'}`,
           at: rec.at, source: 'ai-look',
+          ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
           ...(supported ? {} : { lookCheck: 'unsupported', lookDepth: 'deterministic', claimClass: 'mechanical' }),
         }
         appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
@@ -856,6 +894,7 @@ export async function main(
         reason: `AI 二审坐实指控，自动结案扣押（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim supported'}`,
         ...(rec.reasonEn ? { reasonEn: `AI second-look confirmed the claim — auto-held (${backendName}): ${rec.reasonEn}` } : {}),
         at: rec.at, source: 'ai-look',
+        ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
       }
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-held (ai-look:concern)`)
@@ -868,13 +907,15 @@ export async function main(
     // stays advisory. Behavioral claims do not use this mechanical lane;
     // their separate high-confidence evidence-complete gate is below.
     if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
-        && rec.depth === 'fetched' && mechanicalClaim(w.v)) {
+        && rec.depth === 'fetched' && mechanicalClaim(w.v) && rec.evidenceComplete === true) {
       const verdict = {
         name: w.e.name, version: w.ver, verdict: 'pass',
         reason: `AI 二审推翻机械类指控，自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
         ...(rec.reasonEn ? { reasonEn: `AI second-look refuted a mechanical claim — auto-released (${backendName}): ${rec.reasonEn}` } : {}),
         at: rec.at, source: 'ai-look',
         lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'mechanical',
+        evidenceComplete: true,
+        ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
       }
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, mechanical)`)
@@ -894,6 +935,7 @@ export async function main(
         at: rec.at, source: 'ai-look',
         lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral',
         lookConfidence: 'high', evidenceComplete: true,
+        ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
       }
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}
 `)

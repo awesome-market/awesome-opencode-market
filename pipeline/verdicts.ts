@@ -132,7 +132,13 @@ export function latestVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdict> {
 export const gatedAiLookPass = (v: AiVerdict): boolean =>
   v.verdict === 'pass' && v.lookCheck === 'unsupported'
   && (v.lookDepth === 'fetched' || v.lookDepth === 'deterministic')
-  && (v.claimClass === 'mechanical'
+  && ((v.claimClass === 'mechanical'
+      // deterministic installability decisions need no file evidence — the
+      // verify result is the ground truth; a fetched mechanical dismissal
+      // must carry the same deterministic evidence-complete attestation as
+      // a behavioral one, otherwise "depth:fetched" can be a fetch round
+      // that pulled zero bytes.
+      && (v.lookDepth === 'deterministic' || v.evidenceComplete === true))
     || (v.claimClass === 'behavioral' && v.lookDepth === 'fetched'
       && v.lookConfidence === 'high' && v.evidenceComplete === true))
 
@@ -176,6 +182,11 @@ export function latestHumanVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdic
  *  override a human 'pass' (conservative direction stays open). */
 export function effectiveVerdict(v: AiVerdict | undefined, human: Map<string, AiVerdict>): AiVerdict | undefined {
   const h = v ? human.get(vkey(v.name, v.version)) : undefined
+  // an ai-look:pass missing the independently-checked gate fields is advisory
+  // forever — it must not become release authority merely by surviving the
+  // digest window. It also must not shadow an existing human/gated pass: an
+  // advisory line is evidence prose, not a newer adjudication.
+  if (v?.source === 'ai-look' && v.verdict === 'pass' && !gatedAiLookPass(v)) return h
   return v?.verdict === 'pass' && v.source === 'ai' && h?.verdict === 'concern' ? h : v
 }
 
@@ -458,6 +469,31 @@ export interface VerdictApplyResult {
   held: string[]
 }
 
+/** Release-scope checks for machine passes, decomposed so explainEntry can
+ *  report exactly which structural gate fired. AI passes are hollow unless a
+ *  human/ai-look pass already covers the key; an ai-look pass is itself
+ *  machine evidence, so it never gets the human escape hatch. Machine passes
+ *  never release never-scanned bytes. Red flags normally require an explicit
+ *  flagsReviewed mark; the single delegated exception is the high-confidence
+ *  evidence-complete BEHAVIORAL second look — that lane exists precisely to
+ *  adjudicate the flagged behavior, unlike a mechanical install/contract
+ *  second look, which proves nothing about red-flag evidence. */
+const machinePassBlockers = (
+  v: AiVerdict, human: Map<string, AiVerdict>, name: string, version: string | null,
+  tomb: Map<string, string>, redFlags: number, unscanned: boolean,
+): { flags: boolean; noScan: boolean } => {
+  const machine = v.verdict === 'pass'
+    && (v.source === 'ai-look' || (v.source === 'ai' && !humanPassCovers(human, name, version, tomb)))
+  return {
+    flags: machine && redFlags > 0 && !v.flagsReviewed && !directAiLookPass(v),
+    noScan: machine && unscanned,
+  }
+}
+const machinePassBlocked = (...args: Parameters<typeof machinePassBlockers>): boolean => {
+  const b = machinePassBlockers(...args)
+  return b.flags || b.noScan
+}
+
 /** Apply mature verdicts to an index. Semantics per AI-DIAGNOSIS §10:
  *  - `pass` matures only when its exact verdict LINE appears in
  *    `digest.announced` — set membership, not a timestamp check
@@ -581,8 +617,8 @@ export function applyMatureVerdicts(
               // a changed maintainer roster is the account-hijack shape the
               // window exists for — sec:maintainer-changed keeps the wait
               && !e.capabilities.findings.includes('sec:maintainer-changed')))
-            && !(v.source === 'ai' && !humanPassCovers(latestHuman, e.name, e.latestVersion, latestTomb)
-              && ((e.capabilities.redFlags.length > 0 && !v.flagsReviewed) || e.capabilities.scannedAt === null))
+            && !machinePassBlocked(v, latestHuman, e.name, e.latestVersion, latestTomb,
+              e.capabilities.redFlags.length, e.capabilities.scannedAt === null)
             && shaOk(v, shaAnchor(e))
             && releasableFor(e)) {
             e = { ...e, approval: 'approved', approvalReason: undefined }
@@ -631,8 +667,8 @@ export function applyMatureVerdicts(
         // stays an informed-decision escape hatch — and a standing one must
         // not be shadowed by a later AI pass of the same verdict (the ignore
         // exists for hollow AI verdicts, not to un-release human decisions)
-        && !(v.source === 'ai' && !humanPassCovers(latestHuman, e.name, pu.version, latestTomb)
-          && ((pu.capabilities.redFlags.length > 0 && !v.flagsReviewed) || pu.capabilities.scannedAt === null))
+        && !machinePassBlocked(v, latestHuman, e.name, pu.version, latestTomb,
+          pu.capabilities.redFlags.length, pu.capabilities.scannedAt === null)
         // only pu.integrity describes the CANDIDATE's bytes — e.integrity
         // pins the displayed version and would false-block every legacy
         // hold (pre-pu.integrity) whose verdict carries a sha
@@ -737,6 +773,10 @@ export function explainEntry(
     // releases under the human's authority, so '被拦截' would lie
     const humanCover = v?.verdict === 'pass' && v.source === 'ai'
       && humanPassCovers(latestHuman, e.name, version, tombs)
+    const machineBlockers = v?.verdict === 'pass'
+      ? machinePassBlockers(v, latestHuman, e.name, version, tombs, redFlags, unscanned)
+      : { flags: false, noScan: false }
+    const direct = v?.verdict === 'pass' && directAiLookPass(v)
     const base = {
       slot, version,
       verdict: v?.verdict ?? null,
@@ -744,8 +784,8 @@ export function explainEntry(
       at: v?.at ?? null,
       announced: v ? announced.has(akey(v)) : false,
       stickyHuman: raw !== undefined && raw !== v && !packageBrake,
-      aiBlockedByFlags: v?.verdict === 'pass' && v.source === 'ai' && !humanCover && redFlags > 0 && !v.flagsReviewed,
-      aiBlockedByNoScan: v?.verdict === 'pass' && v.source === 'ai' && !humanCover && unscanned,
+      aiBlockedByFlags: machineBlockers.flags,
+      aiBlockedByNoScan: machineBlockers.noScan,
       verification,
     }
     // trusted-upgrade automatic-gate mirror — MUST precede the !v early
@@ -798,14 +838,16 @@ export function explainEntry(
     if (base.aiBlockedByNoScan) return { ...base, outcome: 'wait', why: `${pre}ai pass 落在未扫描槽位 — 没扫到 ≠ 安全，被忽略` }
     if (v.sha && integrity && v.sha !== integrity)
       return { ...base, outcome: 'wait', why: `${pre}verdict 钉的字节（${v.sha.slice(0, 20)}…）与槽位锚（integrity / github commit）不符 — 疑似同版本换包或仓库前移，等复审` }
-    if (!base.announced && !gf) return { ...base, outcome: 'wait', why: `${pre}pass 未成熟 — verdict 行未进 digest 公示` }
+    if (!base.announced && !gf && !direct) return { ...base, outcome: 'wait', why: `${pre}pass 未成熟 — verdict 行未进 digest 公示` }
     // announced in the LATEST digest — the objection window is still open:
     // maturity needs the line to survive one more render (dayAnnounced
-    // membership), same gate applyMatureVerdicts applies
-    if (!gf && dayAnnounced.has(akey(v!))) return { ...base, outcome: 'wait', why: `${pre}pass 已进最新日报 — 异议窗开放中，下期日报后成熟` }
+    // membership), same gate applyMatureVerdicts applies. A high-confidence
+    // evidence-complete behavioral ai-look pass is the delegated direct lane:
+    // it skips ONLY this temporal objection window, never the hard gates above.
+    if (!gf && !direct && dayAnnounced.has(akey(v!))) return { ...base, outcome: 'wait', why: `${pre}pass 已进最新日报 — 异议窗开放中，下期日报后成熟` }
     if (!RELEASABLE.has(verification)) return { ...base, outcome: 'wait', why: `${pre}verification=${verification} 不可放行` }
     return { ...base, outcome: 'release',
-      why: `${pre}pass 成熟 + 可放行 → 生效${humanCover ? '（人工 pass 覆盖旗标/未扫描豁免）' : ''}` }
+      why: `${pre}${direct ? '高置信 ai-look 二审 pass 直接放行' : 'pass 成熟'} + 可放行 → 生效${humanCover ? '（人工 pass 覆盖旗标/未扫描豁免）' : ''}` }
   }
   const displayed = slotOf('displayed', e.latestVersion, e.capabilities.redFlags.length,
     e.capabilities.scannedAt === null, e.verification.status,

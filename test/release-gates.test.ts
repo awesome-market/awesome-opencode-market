@@ -261,10 +261,100 @@ describe('direct ai-look release: high-confidence behavioral dismissal skips onl
     }
   })
 
+  it('ungated ai-look:pass stays advisory even when digest-mature', () => {
+    const e = mkEntry('p', { approval: 'pending', approvalReason: 'credential exfiltration suspected' })
+    const ungated = mkVerdict('p', '1.0.0', 'pass', AFTER, 'ai-look')
+    const r = applyMatureVerdicts(mkIndex([e]), [ungated], digestStateOf(DIGEST, [ungated]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
+  })
+
   it('direct release still fails closed on unverified bytes', () => {
     const e = mkEntry('p', { approval: 'pending', verification: { status: 'unverified' } })
     const r = applyMatureVerdicts(mkIndex([e]), [gated()], null)
     expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
+  })
+
+  it('high-confidence behavioral ai-look passes may clear red flags, but never unscanned bytes', () => {
+    const flagged = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['credential-read:package/x.js — L1: x'] },
+    })
+    const rf = applyMatureVerdicts(mkIndex([flagged]), [gated()], null)
+    expect(rf.index.plugins[0]!.approval).toBe('approved')
+    expect(rf.releases).toEqual(['p@1.0.0'])
+
+    const unscanned = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
+    })
+    const us = applyMatureVerdicts(mkIndex([unscanned]), [gated()], null)
+    expect(us.index.plugins[0]!.approval).toBe('pending')
+    expect(us.releases).toEqual([])
+  })
+
+  it('mechanical ai-look passes are not red-flag clearance even after maturing normally', () => {
+    const e = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['credential-read:package/x.js — L1: x'] },
+    })
+    const v = gated({ claimClass: 'mechanical', lookConfidence: undefined, evidenceComplete: undefined })
+    const r = applyMatureVerdicts(mkIndex([e]), [v], digestStateOf(DIGEST, [v]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
+    expect(r.releases).toEqual([])
+  })
+
+  it('held upgrade: unannounced high-confidence ai-look:pass releases when hard gates pass', () => {
+    const e = mkEntry('p', {
+      approval: 'approved', contains: ['plugin'],
+      pendingUpdate: mkPu('2.0.0', {
+        verification: { status: 'skipped' },   // clean skipped: trusted-upgrade fast path refuses, forcing the verdict lane
+        contains: ['plugin'],
+      }),
+    })
+    const v = { ...gated(), version: '2.0.0' } as AiVerdict
+    const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(r.index.plugins[0]!.latestVersion).toBe('2.0.0')
+    expect(r.releases).toEqual(['p@2.0.0'])
+  })
+
+  it('explainEntry mirrors the direct lane instead of reporting a spurious maturity wait', () => {
+    const e = mkEntry('p', { approval: 'pending' })
+    const [s] = explainEntry(e, [gated()], null)
+    expect(s!.outcome).toBe('release')
+    expect(s!.why).toContain('高置信 ai-look 二审 pass 直接放行')
+  })
+
+  it('explainEntry mirrors machine hard gates for ai-look passes', () => {
+    const unscanned = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
+    })
+    const [us] = explainEntry(unscanned, [gated()], null)
+    expect(us!.outcome).toBe('wait')
+    expect(us!.why).toContain('未扫描槽位')
+
+    const flagged = mkEntry('p', {
+      approval: 'pending',
+      capabilities: { scannedAt: 't', rulesetVersion: 'r', findings: [], redFlags: ['credential-read:package/x.js — L1: x'] },
+    })
+    const mechanical = gated({ claimClass: 'mechanical', lookConfidence: undefined, evidenceComplete: true })
+    const [fs] = explainEntry(flagged, [mechanical], digestStateOf(DIGEST, [mechanical]))
+    expect(fs!.outcome).toBe('wait')
+    expect(fs!.why).toContain('redFlag 槽位')
+  })
+
+  it('held upgrade: even high-confidence ai-look:pass cannot release unscanned bytes', () => {
+    const e = mkEntry('p', {
+      approval: 'approved',
+      pendingUpdate: mkPu('2.0.0', {
+        capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
+      }),
+    })
+    const v = { ...gated(), version: '2.0.0' } as AiVerdict
+    const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(r.index.plugins[0]!.latestVersion).toBe('1.0.0')
     expect(r.releases).toEqual([])
   })
 })
@@ -928,16 +1018,16 @@ describe('trusted-upgrade fast path: mechanical gates + no objection → release
   describe('explainEntry mirrors the fast path', () => {
     it('verified + no objection → release, 免裁决放行', () => {
       const s = puSlot(held())
-      expect(s.outcome).toBe('release')
-      expect(s.why).toContain('免裁决')
-      expect(s.why).toContain('免人工')
+      expect(s!.outcome).toBe('release')
+      expect(s!.why).toContain('免裁决')
+      expect(s!.why).toContain('免人工')
     })
     it('unverified/failed → wait on verify, not on a verdict', () => {
       for (const status of ['unverified', 'failed'] as const) {
         const e = held({ pendingUpdate: mkPu('2.0.0', { verification: { status } }) })
         const s = puSlot(e)
-        expect(s.outcome).toBe('wait')
-        expect(s.why).toContain('verify')
+        expect(s!.outcome).toBe('wait')
+        expect(s!.why).toContain('verify')
       }
     })
     it('skipped → falls through to the verdict chain (none without a verdict)', () => {
