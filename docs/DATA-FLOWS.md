@@ -200,6 +200,8 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
         sha 会永远误报）
       repo 漂移检测（release 锚）：已放行条目最新 human pass 钉的
         verdict.sha ≠ HEAD → **redFlag** `sec:repo-moved-since-release:<新sha12>`
+        （已入库 GitHub 升级信号；不再单开人工审核单——flag-delta 自动审
+        delta，AI concern 写机器裁决并在下一班 fold 扣押展示条目）
         ——sha 入旗名使每次前移都是新 flag 集合（flaggedAt 重盖→每次前移
         重新提问，裸旗名会被上一次裁决永久"已决议"）；verdict sha 由
         submit/concern 流程在裁决时盖（seed.version → index
@@ -474,7 +476,7 @@ discoverNpm + discoverGithub（并行；npm keyword ×6（opencode-plugin/openco
      同轮必被 notified 标记跳过，故无"已上架"相位（notify 评论即是）
 ```
 
-**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。其中 approved 条目的干净+verified 在押版本走**可信升级 fast path**（v3.6）：机械闸全过且无 standing concern 即免成熟窗放行，结果归因进 `fastReleases`（⊆ `releases`）；concern（ai/human、槽位级或包级刹车）仍是唯一扣押理由，pending/legacy 入库人工审核不变。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
+**前置步骤（顺序负载）**：`generate` 开头先把 catalog 分支取下来，跑 `applyMatureVerdicts(old, verdicts, digestState)`——成熟裁决先作用于旧 index，再做发现比对（否则高频包的 pendingUpdate 会被下一班 npm bump 覆盖，永远饥饿）。其中 approved/legacy 条目的在押 npm 版本走**升级自动门禁**：不进人工 `[review]` 队列；无红旗候选在扫描+`verified` 后免裁决放行，有红旗候选需 AI `flagsReviewed` pass 或 human pass 才放行（红旗导致的 payload-carrying `skipped` 可按既有 informed-skip 规则放行），concern（ai/human、槽位级或包级刹车）仍扣押；结果归因进 `fastReleases`（⊆ `releases`）。`approval:'pending'` 的初始入库审核不变。取分支走 `ls-remote --exit-code --heads` **三分支**：分支真缺席（exit 2）才合法首跑 bootstrap；旧 index 缺失/损坏 → 直接拒跑；**ls-remote 其他非零（网络/认证挂）同样拒跑**——盲跑会把全目录回 pending、blocklist 按"未配置"静默禁用、墓碑对照史丢失（WF-1，不盲跑；publish 侧 worktree 同款三分支）。
 
 **mergeEntries 双层语义**：
 - 身份层（name 匹配）：firstSeenAt/slug/aliases/discoveredVia 跨版本保留

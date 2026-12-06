@@ -35,15 +35,27 @@ describe('docketTargets', () => {
     expect(docketTargets(idx([e()]), [ver], announced)[0]!.maturity).toBe('announced')
     expect(docketTargets(idx([e()]), [ver], null)[0]!.maturity).toBe('pending-announce')
   })
-  it('ai concern on pendingUpdate → open decision for THAT version', () => {
+  it('ai concern on an approved entry pendingUpdate → automatic upgrade gate, no human issue', () => {
     const t = docketTargets(idx([e({
       approval: 'approved',
       pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
     })]), [v({ version: '2.0.0', verdict: 'concern' })])
-    expect(t).toEqual([{ name: 'pkg', version: '2.0.0', verdict: 'concern', verification: 'verified', maturity: 'pending-announce',
-      slug: 'o/pkg', findings: 0, redFlags: 0, sitePage: true, scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
-      description: 'a pkg', prevRef: { kind: 'version', value: '1.0.0' } }])
+    expect(t).toEqual([])
   })
+  it('ai concern on a LEGACY entry pendingUpdate is also automatic-upgrade owned', () => {
+    const t = docketTargets(idx([e({
+      approval: 'legacy',
+      pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
+    })]), [v({ version: '2.0.0', verdict: 'concern' })])
+    expect(t).toEqual([])
+  })
+  it('upgrade-delta automatic brake is terminal — no re-admission issue', () => {
+    const t = docketTargets(idx([e({
+      approval: 'pending', approvalReason: '升级 delta 自动复核判定有风险：新增凭据外发',
+    })]), [v({ verdict: 'concern' })])
+    expect(t).toEqual([])
+  })
+
   it('human verdict already rules → no docket entry', () => {
     expect(docketTargets(idx([e()]), [v({ source: 'human' })])).toEqual([])
   })
@@ -439,10 +451,10 @@ describe('issueBody', () => {
     const body = issueBody(pending[0]!, { repo: 'o/r', pagesBase: 'https://pages' })
     expect(body).not.toContain('详情页：https://pages/')
     expect(body).toContain('完整清单见index.json')
-    // approved entry's held slot → the entry renders → link emitted
-    const held = docketTargets(idx([e({ approval: 'approved',
-      pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' } })]), [v({ version: '2.0.0', verdict: 'concern' })])
-    const body2 = issueBody(held[0]!, { repo: 'o/r', pagesBase: 'https://pages' })
+    // a site-visible target renders the detail link (upgrade targets are no
+    // longer generated, so construct the rendering input directly)
+    const body2 = issueBody({ name: 'pkg', version: '2.0.0', verdict: 'concern', sitePage: true, slug: 'o/pkg' },
+      { repo: 'o/r', pagesBase: 'https://pages' })
     expect(body2).toContain('详情页：https://pages/p/o/pkg.html')
   })
   it('mechanical-flag reason tail stripped once — annotation kept, list rendered in 红旗清单', () => {
@@ -591,25 +603,22 @@ describe('type:skill label', () => {
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['skill'] })]), [v()])[0]!.skill).toBe(true)
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.skill).toBe(true)
   })
-  it('held candidate parts decide — pendingUpdate.contains, not the display', () => {
+  it('held upgrade candidates no longer create issues — skill labels stay admission-only', () => {
     const hold = (contains: PluginEntry['contains'], over: Partial<PluginEntry> = {}) => e({
-      approval: 'approved', ...over,
+      approval: 'legacy', ...over,
       pendingUpdate: { version: '2.0.0', contains, capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
     })
-    // display plugin + held skill candidate → the issue reviews skill bytes
-    expect(docketTargets(idx([hold(['skill'])]), [v({ version: '2.0.0' })])[0]!.skill).toBe(true)
-    // display skill + held plugin-only candidate → candidate wins
-    expect(docketTargets(idx([hold(['plugin'], { type: 'skill' })]), [v({ version: '2.0.0' })])[0]!.skill).toBeUndefined()
+    expect(docketTargets(idx([hold(['skill'])]), [v({ version: '2.0.0' })])).toEqual([])
+    expect(docketTargets(idx([hold(['plugin'], { type: 'skill' })]), [v({ version: '2.0.0' })])).toEqual([])
   })
-  it('flag target labels by the DISPLAYED release — diverges from a held candidate', () => {
-    const both = docketTargets(idx([e({ type: 'skill', approval: 'approved',
+  it('displayed sec-flag target still labels by the DISPLAYED release; the held upgrade stays silent', () => {
+    const both = docketTargets(idx([e({ type: 'skill', approval: 'legacy',
       capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] },
       pendingUpdate: { version: '2.0.0', contains: ['plugin'], capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
     })]), [v({ version: '2.0.0' })])
     const flagT = both.find(t => t.verdict === 'flag')!
-    const heldT = both.find(t => t.version === '2.0.0' && t.verdict !== 'flag')!
     expect(flagT.skill).toBe(true)          // displayed release is skill-bearing
-    expect(heldT.skill).toBeUndefined()    // the held candidate is plugin-only
+    expect(both.some(t => t.version === '2.0.0' && t.verdict !== 'flag')).toBe(false)
   })
   it('aggregate backlog issues stay unmarked', () => {
     const t = docketTargets(idx([e({ type: 'skill', latestVersion: null })]), [])
@@ -1050,7 +1059,7 @@ describe('docket main', () => {
     expect(sm).toContain('更新 1')
   })
 
-  it('version-drift adoption never steals an issue whose title is still wanted — two-slot name keeps one ticket each', async () => {
+  it('upgrade suppression never steals the displayed flag issue — no held-version ticket is created', async () => {
     const { mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const { join } = await import('node:path')
@@ -1058,12 +1067,12 @@ describe('docket main', () => {
     const dir = mkdtempSync(join(tmpdir(), 'dk8-'))
     const idxPath = join(dir, 'index.json')
     const vPath = join(dir, 'v.jsonl')
-    // approved+flagged entry with an update in flight → TWO wanted targets
+    // legacy+flagged entry with an update in flight → TWO wanted targets
     // under one name: flag@1.0.0 and concern@2.0.0 (concern outranks flag as
     // the name's canonical). The open pkg@1.0.0 issue is the FLAG slot's own
     // ticket — the concern target must create its own, not retitle it away.
     writeFileSync(idxPath, JSON.stringify(idx([e({
-      approval: 'approved',
+      approval: 'legacy',
       capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:demo-flag'], flaggedAt: '2026-06-01T00:00:00Z' },
       pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
     })])))
@@ -1081,7 +1090,7 @@ describe('docket main', () => {
     try {
       await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
     } finally { process.env.GH_REPO = saved }
-    expect(calls.some(c => c.includes('create') && c.join(' ').includes('[review] pkg@2.0.0'))).toBe(true)
+    expect(calls.some(c => c.includes('create') && c.join(' ').includes('[review] pkg@2.0.0'))).toBe(false)
     expect(calls.filter(c => c[1] === 'edit' && c[4] === '20').map(c => c.join(' ')).join('\n')).not.toContain('--title')
     expect(calls.some(c => c.includes('close'))).toBe(false)
   })
@@ -1789,7 +1798,7 @@ describe('main — repo-moved flag compare evidence', () => {
     const flagged = e({
       name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
       source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
-      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777', 'sec:integrity-drift'], flaggedAt: '2026-11-15T00:00:00Z' },
     })
     writeFileSync(idxPath, JSON.stringify(idx([flagged])))
     writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')
@@ -1843,7 +1852,7 @@ describe('main — repo-moved flag compare evidence', () => {
     const flagged = e({
       name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
       source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
-      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777', 'sec:integrity-drift'], flaggedAt: '2026-11-15T00:00:00Z' },
     })
     writeFileSync(idxPath, JSON.stringify(idx([flagged])))
     writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')
@@ -1880,7 +1889,7 @@ describe('main — repo-moved flag compare evidence', () => {
     const flagged = e({
       name: 'o/plugin', slug: 'o/plugin', approval: 'approved', latestVersion: null,
       source: { kind: 'github', id: 'o/plugin', repo: 'o/plugin', version: 'newsha999888777' },
-      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777'], flaggedAt: '2026-11-15T00:00:00Z' },
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:newsha999888777', 'sec:integrity-drift'], flaggedAt: '2026-11-15T00:00:00Z' },
     })
     writeFileSync(idxPath, JSON.stringify(idx([flagged])))
     writeFileSync(vPath, JSON.stringify(v({ name: 'o/plugin', version: null, source: 'human', sha: 'oldsha111222333', at: '2026-11-14T00:00:00Z' })) + '\n')

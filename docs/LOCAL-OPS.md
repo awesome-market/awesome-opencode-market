@@ -112,7 +112,8 @@ cd <repo> && set -a && . ~/.config/opencode-market/ai.env && set +a
    pendingUpdate → verify-failed 终态短路 → L0.5 分类器批量打分 →
    全量审 → 写 ai-verdicts.jsonl → 入 `$STATED/pending-verdicts.jsonl` spool
 2. **flag-delta.ts**（`--limit 30`）：`sec:*` 身份漂移（repo-moved 等）的
-   差异初筛 → `$STATED/flag-assessments.jsonl`
+   差异初筛 → `$STATED/flag-assessments.jsonl`；AI 判 concern 的已入库
+   升级同时向 verdict spool 写机器 concern，供下一班 catalog 自动扣押
 3. **flag-context.ts**（`--limit 20`）：扫描红旗行级预读——抓 flag 所在
    文件 ±35 行发判官；lifecycle/pack/prepare 类 flag 还会顺命令抓被调
    脚本的入口区（`script` 字段记录解析到的叶子路径）→

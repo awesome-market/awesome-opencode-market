@@ -331,44 +331,57 @@ export const establishedAge = (
   return Number.isFinite(t) && t <= now - ms
 }
 
-/** Trusted-upgrade fast path (TRUSTED-UPGRADE-PLAN §3.1): an APPROVED
- *  entry's held pendingUpdate may release without the verdict-maturity
- *  window — the objection window exists for fresh names and unreviewed
- *  releases; a slot that already passed admission review, scans clean and
- *  verifies on the pinned bytes does not need another calendar delay, and
- *  a dead diagnose daemon must not freeze clean upgrades (the 86%
- *  no-verdict backlog this plan exists for).
- *  This predicate covers ONLY the mechanical half — "no standing
- *  objection" is the caller's job via verdictFor (package brake + R-4 +
- *  epoch already merged there): any non-concern verdict, or none at all,
- *  passes; every concern — ai or human, slot-level or package brake —
- *  blocks. Deliberately silent on verdict sha: the caller keeps shaOk so
- *  a sha-pinned verdict that can't describe the pinned bytes blocks the
- *  fast path exactly like it blocks the verdict path (G2).
- *  - approval==='approved': pending/legacy keep the verdict+human path —
-    admission review is untouched
- *  - source.kind==='npm': pendingUpdate holds are an npm-kind shape;
- *    github HEAD moves re-anchor directly. Defensive narrowing — a
- *    missing/unknown source fails closed to the verdict path
- *  - redFlags.length===0: a flagged candidate takes the original verdict
- *    route (flagsReviewed ai pass / human pass)
- *  - scannedAt!=null: 没扫到 ≠ 安全 — an unscanned slot stays
- *    human-pass-only, same ignore rule the verdict path applies
- *  - verification?.status==='verified': STRICTLY verified — 'skipped'
- *    means the run was short-circuited (flags) or there was no install
- *    payload; 'failed'/'unverified' haven't earned the release. Optional
- *    chaining defends hand-built fixtures missing the field (fail-closed). */
+/** Trusted-upgrade automatic gate: an APPROVED entry's held pendingUpdate
+ *  may release without the verdict-maturity window or a human review issue.
+ *  Admission review for pending/legacy entries is unchanged; this gate only
+ *  covers upgrades of a package already live in the catalog (approved or legacy).
+ *
+ *  Mechanical half only:
+ *  - approval is 'approved' or 'legacy' (both are already live), and source.kind==='npm'
+ *  - scannedAt!=null — 没扫到 ≠ 安全
+ *  - verification is releasable for the payload ('verified', or a legitimate
+ *    payload-carrying 'skipped'; failed/unverified/empty-payload skipped wait)
+ *
+ *  Red-flag/AI half is applied by the caller because it needs the merged
+ *  verdict chain: a clean upgrade needs no verdict at all; a flagged upgrade
+ *  needs an explicit pass that engaged the flag evidence (AI flagsReviewed)
+ *  or a human pass. Any standing concern remains a hold. */
+const trustedUpgradeVerificationOk = (
+  pu: Pick<PendingUpdate, 'capabilities' | 'verification' | 'contains'>,
+  e: { source?: { kind?: string | null } | null | undefined; contains?: readonly string[] | null | undefined },
+): boolean =>
+  pu.verification.status === 'verified'
+  // Red-flagged candidates are deliberately verify-skipped; once the AI flag
+  // gate clears them as benign, the same informed-skip release rule the old
+  // verdict path used applies. A CLEAN skipped slot has no such excuse and
+  // still needs a real measurement.
+  || (pu.capabilities.redFlags.length > 0 && releasableFor({
+    verification: pu.verification,
+    source: e.source,
+    contains: pu.contains ?? e.contains,
+  }))
+
 export const trustedUpgradeEligible = (e: {
   approval: string
-  pendingUpdate?: Pick<PendingUpdate, 'capabilities' | 'verification'> | null | undefined
+  pendingUpdate?: Pick<PendingUpdate, 'capabilities' | 'verification' | 'contains'> | null | undefined
   source?: { kind?: string | null } | null | undefined
+  contains?: readonly string[] | null | undefined
 }): boolean => {
   const pu = e.pendingUpdate
-  if (!pu || e.approval !== 'approved' || e.source?.kind !== 'npm') return false
-  return pu.capabilities.redFlags.length === 0
-    && pu.capabilities.scannedAt != null
-    && pu.verification?.status === 'verified'
+  if (!pu || (e.approval !== 'approved' && e.approval !== 'legacy') || e.source?.kind !== 'npm') return false
+  return pu.capabilities.scannedAt != null && trustedUpgradeVerificationOk(pu, e)
 }
+
+/** Automatic red-flag clearance for trusted upgrades. Clean upgrades need no
+ *  AI review; flagged upgrades require an informed pass. An AI pass without
+ *  flagsReviewed did not engage the flag evidence, so it is not clearance. */
+const trustedUpgradeFlagCleared = (
+  pu: Pick<PendingUpdate, 'capabilities'>,
+  v: AiVerdict | undefined,
+  humanCover: boolean,
+): boolean =>
+  pu.capabilities.redFlags.length === 0
+  || (v?.verdict === 'pass' && (v.source === 'human' || v.flagsReviewed === true || humanCover))
 
 /** Promote a held pendingUpdate to the displayed slot — shared by the
  *  verdict path (mature pass + all gates) and the trusted-upgrade fast
@@ -580,7 +593,8 @@ export function applyMatureVerdicts(
       // shaOk stays on the fast path too: a sha-pinned verdict that can't
       // describe the pinned bytes blocks here exactly like on the verdict
       // path (G2). Mechanical gates live in trustedUpgradeEligible.
-      if (v?.verdict !== 'concern' && (!v || shaOk(v, pu.integrity)) && trustedUpgradeEligible(e)) {
+      if (v?.verdict !== 'concern' && (!v || shaOk(v, pu.integrity)) && trustedUpgradeEligible(e)
+        && trustedUpgradeFlagCleared(pu, v, humanPassCovers(latestHuman, e.name, pu.version, latestTomb))) {
         e = promotePu(e, pu)
         releases.push(`${e.name}@${pu.version}`)
         fastReleases.push(`${e.name}@${pu.version}`)
@@ -658,8 +672,8 @@ export interface SlotExplain {
  *  gates applyMatureVerdicts evaluates, decomposed for `release.ts --explain`
  *  instead of a bare releases/held count. */
 export function explainEntry(
-  e: Pick<PluginEntry, 'name' | 'latestVersion' | 'approval' | 'capabilities' | 'verification' | 'integrity'>
-    & { pendingUpdate?: Pick<PendingUpdate, 'version' | 'capabilities' | 'verification' | 'integrity'> | undefined
+  e: Pick<PluginEntry, 'name' | 'latestVersion' | 'approval' | 'capabilities' | 'verification' | 'integrity' | 'contains'>
+    & { pendingUpdate?: Pick<PendingUpdate, 'version' | 'capabilities' | 'verification' | 'integrity' | 'contains'> | undefined
       // optional so test/partial fixtures stay valid — same shaAnchor rule as
       // applyMatureVerdicts: github-kind verdicts pin source.version, not SRI
       source?: Pick<PluginEntry['source'], 'kind' | 'version'> | undefined
@@ -713,27 +727,27 @@ export function explainEntry(
       aiBlockedByNoScan: v?.verdict === 'pass' && v.source === 'ai' && !humanCover && unscanned,
       verification,
     }
-    // trusted-upgrade fast path mirror (TRUSTED-UPGRADE-PLAN §3.3) — MUST
-    // precede the !v early return: an eligible hold with NO verdict would
-    // otherwise misreport '无裁决—等评审' while applyMatureVerdicts
-    // fast-path releases it in the same pass. Mirrors the gate's
-    // `v?.verdict !== 'concern' && (!v || shaOk) && trustedUpgradeEligible`
-    // — slotOf's v already merges package brake + R-4, so concerns fall
-    // through to the concern branch below unchanged. 'skipped' verification
-    // falls through too: the fast path demands strictly 'verified', and a
-    // skipped slot's honest route stays the verdict path — '等 verify'
-    // would promise a transition that never comes.
-    if (slot === 'pendingUpdate' && v?.verdict !== 'concern' && e.approval === 'approved'
+    // trusted-upgrade automatic-gate mirror — MUST precede the !v early
+    // return: a clean eligible hold needs no verdict at all, and a flagged
+    // eligible hold waits for the automatic AI flag review rather than for
+    // a human docket issue.
+    if (slot === 'pendingUpdate' && v?.verdict !== 'concern' && (e.approval === 'approved' || e.approval === 'legacy')
         && e.source?.kind === 'npm' && e.pendingUpdate
-        && e.pendingUpdate.capabilities.redFlags.length === 0
         && e.pendingUpdate.capabilities.scannedAt != null
         && (!v || !v.sha || !integrity || v.sha === integrity)) {
-      if (verification === 'verified')
+      const pu = e.pendingUpdate
+      const puReleasable = trustedUpgradeVerificationOk(pu, e)
+      const flagCleared = trustedUpgradeFlagCleared(pu, v,
+        humanPassCovers(latestHuman, e.name, version, tombs))
+      if (puReleasable && flagCleared)
         return { ...base, outcome: 'release',
-          why: '可信升级：已上架+干净扫描+实测通过+无异议 → 免裁决放行' }
+          why: '可信升级：已上架+自动扫描/验证通过+红旗已自动清零或无红旗 → 免裁决/免人工放行' }
+      if (puReleasable && !flagCleared)
+        return { ...base, outcome: 'wait',
+          why: '等 AI 红旗复核（升级自动门禁，不进人工队列）' }
       if (verification !== 'skipped')
         return { ...base, outcome: 'wait',
-          why: `等 verify 实测（免裁决通道，不需裁决；当前 verification=${verification}）` }
+          why: `等 verify 实测（升级自动门禁，不进人工队列；当前 verification=${verification}）` }
     }
     if (!v) return { ...base, outcome: 'none', why: '无裁决 — 等评审' }
     const pre = packageBrake ? '包级刹车（version=null human concern）→ ' : ''

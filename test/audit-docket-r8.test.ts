@@ -53,18 +53,12 @@ describe('§8: pending+hold evidence slot follows candidateSlot', () => {
     expect(t!.heldAt).toBe('2026-01-10T00:00:00Z')
   })
 
-  it('approved+hold still renders the HOLD\'s evidence for its own version', () => {
+  it('approved+hold is automatic-upgrade owned → no human evidence issue at all', () => {
     const entry = e({
       approval: 'approved',
       pendingUpdate: pu() as never,
     })
-    const [t] = docketTargets(idx([entry]), [v({ version: '2.0.0', verdict: 'concern' })],
-      null, { now: '2026-01-21T00:00:00Z' })
-    expect(t).toBeDefined()
-    expect(t!.version).toBe('2.0.0')
-    expect(t!.verification).toBe('failed')          // hold side — correct for approved
-    expect(t!.redFlags).toBe(1)
-    expect(t!.integrity).toBe('sha512-hold')
-    expect(t!.heldAt).toBe('2026-01-05T00:00:00Z')   // hold's heldAt
+    expect(docketTargets(idx([entry]), [v({ version: '2.0.0', verdict: 'concern' })],
+      null, { now: '2026-01-21T00:00:00Z' })).toEqual([])
   })
 })

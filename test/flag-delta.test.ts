@@ -216,6 +216,37 @@ describe('flag-delta main', () => {
     expect(lines[0]!.riskyFiles).toEqual(['package.json'])
     expect(lines[0]!.flag).toBe('sec:repo-moved-since-release:newsha999888777')
   })
+  it('AI concern also writes a machine concern verdict to --vspool (automatic brake input)', async () => {
+    const s = setup([ghEntry()])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await flagDeltaMain([...args(s), '--vspool', vspool, '--limit', '5'], {
+      compareFn: async () => ({ aheadBy: 1, commitsTotal: 1, filesTotal: 1, additions: 20, deletions: 1,
+        commits: [{ sha: 'c1', msg: 'add install script' }], files: [
+          { path: 'package.json', status: 'modified', add: 20, del: 1, patch: '@@ postinstall' },
+        ], truncated: false }),
+      judge: async () => ({ verdict: 'concern', reasonZh: '新增凭据外发', reasonEn: 'adds credential exfiltration' }),
+    })
+    const verdicts = readFileSync(vspool, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+    expect(verdicts).toHaveLength(1)
+    expect(verdicts[0]).toMatchObject({
+      name: 'o/plugin', version: null, verdict: 'concern', source: 'ai', sha: 'newsha999888777',
+    })
+    expect(verdicts[0].reason).toContain('升级 delta')
+    expect(verdicts[0].reason).toContain('凭据外发')
+  })
+  it('AI pass does NOT write a verdict — upgrades default live without positive adjudication', async () => {
+    const s = setup([ghEntry()])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await flagDeltaMain([...args(s), '--vspool', vspool, '--limit', '5'], {
+      compareFn: async () => ({ aheadBy: 1, commitsTotal: 1, filesTotal: 1, additions: 3, deletions: 1,
+        commits: [{ sha: 'c1', msg: 'docs' }], files: [
+          { path: 'README.md', status: 'modified', add: 3, del: 1, patch: '@@ docs' },
+        ], truncated: false }),
+      judge: async () => ({ verdict: 'pass', reasonZh: '仅文档', reasonEn: 'docs only' }),
+    })
+    expect(existsSync(vspool)).toBe(false)
+  })
+
   it('skips already-assessed flags (ai!=null) but retries ai:null lines', async () => {
     const done = assess({ flag: 'sec:repo-moved-since-release:newsha999888777', newSha: 'newsha999888777' })
     const pending = assess({ flag: 'sec:repo-moved-since-release:newsha999888777', newSha: 'newsha999888777',
