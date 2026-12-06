@@ -1752,3 +1752,57 @@ describe('oneshotLook file-list tolerance', () => {
     } finally { globalThis.fetch = orig }
   })
 })
+
+describe('oneshotLook absent-file evidence and spaced paths', () => {
+  const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
+  const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+  const router = (plan: string, judge: string) => {
+    const calls: { role: string; content: string }[][] = []
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      calls.push(msgs)
+      const u = msgs[1]!.content
+      if (u.includes('judge ONLY from the material above')) return J
+      if (u.includes('Package files:')) return plan
+      return judge
+    }
+    return { fn, calls }
+  }
+  const exfil = { reason: 'credentis.js 外发凭据', reasonEn: 'credentis.js exfiltrates credentials' }
+
+  it('scanner flags with spaces in the path still parse into required files', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: ['base64-blob:Fase 2/Evidencias Proyecto/auth.service.ts — L89: return atob(x);'], redFlags: [] } })
+    expect(requiredClaimFiles(e, { reason: 'base64 解码凭据', reasonEn: 'base64 decodes credentials' })).toEqual(['Fase 2/Evidencias Proyecto/auth.service.ts'])
+  })
+
+  it('a required file absent from the tree is evidence, not a retry loop', async () => {
+    const { fn, calls } = router('{"fetch":[]}', OK)
+    const r = await oneshotLook(entry(), verdict(exfil), '1.0.0', {
+      chat: fn, listFiles: async () => ['dist/credentials.js', 'package.json'],
+      fetchText: async (url) => url.includes('credentis.js') ? null : 'x',
+    })
+    expect(r.note).toBeUndefined()
+    expect(r.resp?.claim_check).toBe('unsupported')
+    expect(r.evidenceComplete).toBe(true)
+    expect(r.absentFiles).toEqual(['credentis.js'])
+    expect(r.missingFiles).toEqual([])
+    expect(calls.at(-1)![1]!.content).toContain('[absent credentis.js')
+  })
+
+  it('a required file that IS in the tree but fails to fetch stays evidence-incomplete', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const r = await oneshotLook(entry(), verdict({ reason: 'credentis.js 外发凭据', reasonEn: 'credentis.js exfiltrates credentials' }), '1.0.0', {
+      chat: fn, listFiles: async () => ['credentis.js', 'package.json'], fetchText: async () => null,
+    })
+    expect(r.note).toBe('evidence-incomplete')
+    expect(r.missingFiles).toEqual(['credentis.js'])
+    expect(r.absentFiles ?? []).toEqual([])
+  })
+
+  it('a failed/empty tree listing cannot prove absence — still evidence-incomplete', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const r = await oneshotLook(entry(), verdict(exfil), '1.0.0', {
+      chat: fn, listFiles: async () => [], fetchText: async () => null,
+    })
+    expect(r.note).toBe('evidence-incomplete')
+  })
+})

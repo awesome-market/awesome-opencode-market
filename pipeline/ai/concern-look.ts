@@ -77,6 +77,8 @@ export interface ConcernLook {
   requiredFiles?: string[]
   /** required files that could not be fetched — non-empty means unsupported is forbidden */
   missingFiles?: string[]
+  /** required files proven absent from the package tree — absence is itself evidence */
+  absentFiles?: string[]
   /** files represented by targeted windows rather than complete bytes */
   truncatedFiles?: string[]
   /** deterministic gate: every required file reached the judge with usable evidence */
@@ -96,6 +98,7 @@ export type LookResult = {
   fetched?: { path: string; url: string; coverage?: 'full' | 'targeted' }[]
   requiredFiles?: string[]
   missingFiles?: string[]
+  absentFiles?: string[]
   truncatedFiles?: string[]
   evidenceComplete?: boolean
 }
@@ -678,7 +681,19 @@ export async function oneshotLook(
         || (ev.coverage === 'targeted' && refs.length > 0 && ev.text.length <= budget)) sufficientlyCovered.add(p)
   }
   const fetchedPaths = new Set(fetched.map(f => f.path))
-  const missingFiles = requiredFiles.filter(p => !fetchedPaths.has(p))
+  // A required file that does not exist anywhere in the package tree is not
+  // a fetch failure — its absence is itself decisive evidence about a claim
+  // that names it (typo'd or hallucinated paths are common in first-pass
+  // verdicts). Surface the absence to the judge instead of retrying a
+  // guaranteed miss forever. Only trust absence when the listing is complete
+  // (under the slice cap); a truncated or failed listing can't prove it.
+  const treeComplete = files.length > 0 && files.length < 300
+  const absentFiles = treeComplete
+    ? requiredFiles.filter(p => !fetchedPaths.has(p) && !files.includes(p))
+    : []
+  for (const p of absentFiles)
+    blocks.push(`[absent ${p} — the claim names this file, but no such file exists anywhere in the package tree]`)
+  const missingFiles = requiredFiles.filter(p => !fetchedPaths.has(p) && !absentFiles.includes(p))
   const insufficientFiles = requiredFiles.filter(p => fetchedPaths.has(p) && !sufficientlyCovered.has(p))
   // No explicit target files means the planner's fetched set itself is the
   // evidence base; require at least one sufficiently-covered file. With
@@ -702,7 +717,7 @@ export async function oneshotLook(
     judgeRaw = `${judgeRaw}\n---retry---\n${retryRaw}`
     resp = parseLookOutput(retryRaw)
   }
-  const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, truncatedFiles, evidenceComplete }
+  const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, absentFiles, truncatedFiles, evidenceComplete }
   const raw = `${tier0Raw}\n---\n${planRaw}\n---\n${judgeRaw}`
   if (!resp) return { resp: null, raw, note: 'parse-failed', ...meta }
   // A behavioral dismissal without the required evidence is not a bad
@@ -922,6 +937,7 @@ export async function main(
     let fetched: LookResult['fetched']
     let requiredFiles: LookResult['requiredFiles']
     let missingFiles: LookResult['missingFiles']
+    let absentFiles: LookResult['absentFiles']
     let truncatedFiles: LookResult['truncatedFiles']
     let evidenceComplete: LookResult['evidenceComplete']
     let rawTail: string | undefined
@@ -933,6 +949,7 @@ export async function main(
       fetched = r.fetched
       requiredFiles = r.requiredFiles
       missingFiles = r.missingFiles
+      absentFiles = r.absentFiles
       truncatedFiles = r.truncatedFiles
       evidenceComplete = r.evidenceComplete
       if (note === 'parse-failed' && r.raw) rawTail = r.raw.slice(-600)
@@ -952,6 +969,7 @@ export async function main(
       ...(fetched?.length ? { fetched } : {}),
       ...(requiredFiles?.length ? { requiredFiles } : {}),
       ...(missingFiles?.length ? { missingFiles } : {}),
+      ...(absentFiles?.length ? { absentFiles } : {}),
       ...(truncatedFiles?.length ? { truncatedFiles } : {}),
       ...(typeof evidenceComplete === 'boolean' ? { evidenceComplete } : {}),
       ...(resp?.confidence === 'high' || resp?.confidence === 'medium' || resp?.confidence === 'low' ? { confidence: resp.confidence } : {}),
