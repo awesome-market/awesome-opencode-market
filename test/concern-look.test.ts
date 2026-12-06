@@ -1719,3 +1719,31 @@ describe('oneshotLook planner file lists and path resolution', () => {
     })
   })
 })
+
+describe('oneshotLook file-list tolerance', () => {
+  const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
+  it('tree and meta entries missing path/type/size are skipped, not listed as ""', async () => {
+    const orig = globalThis.fetch
+    globalThis.fetch = (async (u: string) => String(u).includes('api.github.com')
+      ? new Response(JSON.stringify({ tree: [{ type: 'blob' }, { path: 'src/ok.ts' }, { path: 'src/ok2.ts', type: 'blob' }] }))
+      : new Response(JSON.stringify({ files: [{}, { path: '/src/meta.js' }] }))) as typeof fetch
+    try {
+      const calls: { role: string; content: string }[][] = []
+      const fn = async (msgs: { role: string; content: string }[]) => {
+        calls.push(msgs)
+        const u = msgs[1]!.content
+        if (u.includes('judge ONLY from the material above')) return '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+        if (u.includes('Package files:')) return '{"fetch":[]}'
+        return OK
+      }
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      const plan1 = calls.find(c => c[1]!.content.includes('Package files:'))!
+      expect(plan1[1]!.content).toContain('src/ok.ts')
+      expect(plan1[1]!.content).not.toContain('Package files:\n\n')
+      await oneshotLook(entry({ latestVersion: null, source: { kind: 'npm', id: 'pkg', version: '2.0.0' } as never }), verdict(), null, { chat: fn, fetchText: async () => 'x' })
+      const plan2 = calls.filter(c => c[1]!.content.includes('Package files:')).at(-1)!
+      expect(plan2[1]!.content).toContain('src/meta.js')
+    } finally { globalThis.fetch = orig }
+  })
+})
