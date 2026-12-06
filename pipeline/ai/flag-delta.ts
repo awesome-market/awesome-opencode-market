@@ -249,12 +249,13 @@ function parseArgs(args: string[]) {
   const die = (m: string): never => { console.error(m); exit(1) }
   const arg = (k: string) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : undefined }
   const numArg = (k: string, d: number) => { const n = Number(arg(k) ?? d); return Number.isFinite(n) && n >= 0 ? n : die(`usage: ${k} must be a non-negative number`) }
-  const usage = 'usage: --index <p> --verdicts <p> --assessments <p> --spool <p> [--limit N] [--dry] [-m local|devin|devin:<model>|<model>] [-p <proxy>]'
+  const usage = 'usage: --index <p> --verdicts <p> --assessments <p> --spool <p> [--vspool <p>] [--limit N] [--dry] [-m local|devin|devin:<model>|<model>] [-p <proxy>]'
   return {
     idxPath: arg('--index') ?? die(usage),
     verdictsPath: arg('--verdicts') ?? die(usage),
     assessPath: arg('--assessments'),
     spoolPath: arg('--spool'),
+    vspoolPath: arg('--vspool'),
     dry: args.includes('--dry'),
     limit: numArg('--limit', 30),
     model: arg('--model') ?? arg('-m'), proxy: arg('--proxy') ?? arg('-p'),
@@ -269,7 +270,7 @@ export async function main(
     transport?: (args: string[]) => Promise<string>
   } = {},
 ): Promise<void> {
-  const { idxPath, verdictsPath, assessPath, spoolPath, dry, limit, model, proxy } = parseArgs(args)
+  const { idxPath, verdictsPath, assessPath, spoolPath, vspoolPath, dry, limit, model, proxy } = parseArgs(args)
   installMarketProxy(proxy)
 
   const idx = CatalogIndex.parse(JSON.parse(readFileSync(idxPath, 'utf8')))
@@ -316,6 +317,26 @@ export async function main(
   console.log(`[flag-delta] ${queue.length} of ${works.length} drift assessments pending (${assessed.size} already judged)`)
 
   let wrote = 0
+  // An AI-risk delta is not a human-review request anymore: it becomes a
+  // normal machine concern verdict. applyMatureVerdicts then brakes the
+  // live displayed entry back to pending on the next catalog fold — the
+  // "扣押" half of the automatic upgrade gate. Passes stay assessment-only
+  // because the upgraded bytes are already the default-live state.
+  const emitRiskVerdict = (
+    w: { e: CatalogIndex['plugins'][number]; newSha: string },
+    at: string,
+    ai: FlagAssessment['ai'],
+  ): void => {
+    if (!vspoolPath || dry || ai?.verdict !== 'concern') return
+    const verdict = {
+      name: w.e.name, version: w.e.latestVersion, verdict: 'concern',
+      reason: `升级 delta 自动复核判定有风险：${ai.reasonZh}`,
+      reasonEn: `upgrade delta automatic review found risk: ${ai.reasonEn}`,
+      at, source: 'ai', sha: w.newSha,
+    }
+    appendFileSync(vspoolPath, `${JSON.stringify(verdict)}
+`)
+  }
   for (const [i, w] of queue.entries()) {
     const cmp = await compareFn(w.repo, w.oldSha, w.newSha)
     if (!cmp) {
@@ -340,6 +361,7 @@ export async function main(
       const line = JSON.stringify(a)
       if (dry) console.log(line)
       else if (spoolPath) appendFileSync(spoolPath, line + '\n')
+      emitRiskVerdict(w, a.at, ai)
       wrote++
       console.log(`[flag-delta] ${w.e.name} ${w.flag.slice(0, 44)} → ${ai ? ai.verdict : aiNote} [${i + 1}/${queue.length}]`)
       continue
@@ -380,6 +402,7 @@ export async function main(
     const line = JSON.stringify(a)
     if (dry) console.log(line)
     else if (spoolPath) appendFileSync(spoolPath, line + '\n')
+    emitRiskVerdict(w, a.at, ai)
     wrote++
     console.log(`[flag-delta] ${w.e.name} ${w.flag.slice(0, 44)} → ${ai ? ai.verdict : 'no-ai'}${cls.trivial ? ' (trivial)' : ''}${autoResolved ? ' AUTO-RESOLVE' : ''} [${i + 1}/${queue.length}]`)
   }

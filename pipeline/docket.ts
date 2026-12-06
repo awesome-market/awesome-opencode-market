@@ -374,17 +374,20 @@ export function docketTargets(
       const flag = e.capabilities.flaggedAt
       const postdates = (v: AiVerdict | undefined) =>
         v !== undefined && flag !== undefined && atCmp(v.at, flag) > 0
-      // a provably-inert drift (flag-delta autoResolved: every file docs/
-      // assets, compare untruncated, zero risky paths, zero flagged-file
-      // overlap, judge pass) retires the flag without spending the human
-      // slot — the assessment key embeds the flag's sha, so only a verdict
-      // about THIS drift counts, same freshness semantics as flaggedAt
-      // assessment key mirrors latestAssessments: name\0flag — the flag
-      // string embeds the drift's newSha so only THIS drift's judgment counts
+      // repo-moved drift itself is now owned by the automatic upgrade gate;
+      // only a post-flag human verdict retires independent sec:* surfaces here.
+      // assessment key mirrors latestAssessments: name\0flag — retained for
+      // the AI-evidence rendering below, not as a human-decision shortcut.
       const aKey = (f: string) => `${e.name.toLowerCase()}\0${f}`
       const decided = postdates(hv) || postdates(hvPkg)
-        || flags.some(f => opts.assessments?.get(aKey(f))?.autoResolved === 'trivial')
-      if (flags.length && !decided) {
+      // repo-moved-since-release is the GitHub upgrade signal. Upgrades are
+      // owned by the automatic gate now: pass/autoResolved drift simply stays
+      // live, and an AI-risk verdict brakes the entry through the normal
+      // verdict path. The signal therefore no longer opens a human review
+      // issue when it is the only flag; other independent sec:* identity
+      // flags (integrity drift, repo recreation, name reuse, …) still do.
+      const humanFlags = flags.filter(f => !f.startsWith('sec:repo-moved-since-release:'))
+      if (flags.length && humanFlags.length && !decided) {
         const prior = hv ?? hvPkg
         // repo-moved-since-release carries its own evidence need: WHICH
         // bytes the standing verdict covered vs which bytes the pin drifted
@@ -428,6 +431,21 @@ export function docketTargets(
         })
       }
     }
+    // A live entry already detained by the upgrade-delta AI gate must not
+    // re-enter the human queue as a fresh pending admission: the brake is
+    // the terminal automatic action. A later human pass can still release it
+    // through the normal verdict path; the issue surface itself would only
+    // recreate the upgrade-review backlog the policy removed.
+    if (e.approval === 'pending' && e.approvalReason?.startsWith('升级 delta 自动复核判定有风险')) continue
+
+    // Trusted-upgrade automation owns held updates on already-live (approved/legacy)
+    // entries: clean/verified upgrades release without a verdict, flagged
+    // ones wait for the automatic AI flag gate, and AI risk holds them.
+    // None of those states is a human-review target — opening [review]
+    // issues here recreates the upgrade backlog the policy removed. The
+    // DISPLAYED slot's independent sec:* flag handling above still runs.
+    if (slot !== e && (e.approval === 'approved' || e.approval === 'legacy')) continue
+
     const ver = candidateVer(e) ?? null
     if (!ver) {
       // repo-only pending (latestVersion null): the github slot verdict keys
@@ -1373,7 +1391,10 @@ export async function main(
     // it: ONE fetch total, delta block and AI 初筛 guaranteed the same
     // snapshot, and the body never goes bare from a render-time hiccup
     // (#6296/#6320). Live fetch stays the fallback for unassessed flags.
-    const asmt = t.reason ? assessments?.get(`${t.name.toLowerCase()}\0${t.reason}`) : undefined
+    const asmt = (t.redFlagList ?? [])
+      .filter(f => f.startsWith('sec:repo-moved-since-release:'))
+      .map(f => assessments?.get(`${t.name.toLowerCase()}\0${f}`))
+      .find(Boolean)
     if (asmt && asmt.files.length > 0) {
       const base = `https://github.com/${d.repo}/compare/${d.oldSha}...${d.newSha}`
       compareOf.set(issueTitle(t), {

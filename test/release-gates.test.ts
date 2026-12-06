@@ -796,10 +796,10 @@ describe('trusted-upgrade fast path: mechanical gates + no objection → release
     expect(r.releases).toEqual(['p@2.0.0'])
     expect(r.fastReleases).toEqual([])   // RELEASABLE admits skipped on the verdict path only
   })
-  it('8. legacy entry + clean verified hold + no verdict → verdict path only', () => {
+  it('8. legacy entry + clean verified hold + no verdict → automatic gate release (legacy is already live)', () => {
     const r = applyMatureVerdicts(mkIndex([held({ approval: 'legacy' })]), [], null)
-    expect(r.releases).toEqual([])
-    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+    expect(r.index.plugins[0]!.latestVersion).toBe('2.0.0')
   })
   it('9. pending entry + stale hold → R-9 drops it, fast-path unreachable', () => {
     const e = mkEntry('p', { approval: 'pending', pendingUpdate: mkPu('2.0.0') })
@@ -860,11 +860,40 @@ describe('trusted-upgrade fast path: mechanical gates + no objection → release
     expect(r.fastReleases).toEqual(['p@2.0.0'])
   })
 
+  it('17. red-flagged hold + flagsReviewed ai pass + payload-carrying skipped verify → fast release', () => {
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['sec:x'] },
+      verification: { status: 'skipped' }, contains: ['plugin'],
+    }) })
+    const v = { ...mkVerdict('p', '2.0.0', 'pass', BEFORE, 'ai'), flagsReviewed: true }
+    const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+  it('18. red-flagged hold + ai pass without flagsReviewed → waits for automatic re-review', () => {
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['sec:x'] },
+    }) })
+    const v = mkVerdict('p', '2.0.0', 'pass', BEFORE, 'ai')
+    const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(r.releases).toEqual([])
+    expect(r.fastReleases).toEqual([])
+    expect(r.index.plugins[0]!.pendingUpdate?.version).toBe('2.0.0')
+  })
+  it('19. red-flagged hold + human pass → fast release (human is informed clearance)', () => {
+    const e = held({ pendingUpdate: mkPu('2.0.0', {
+      capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['sec:x'] },
+    }) })
+    const v = mkVerdict('p', '2.0.0', 'pass', BEFORE, 'human')
+    const r = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(r.fastReleases).toEqual(['p@2.0.0'])
+  })
+
   describe('explainEntry mirrors the fast path', () => {
     it('verified + no objection → release, 免裁决放行', () => {
       const s = puSlot(held())
       expect(s.outcome).toBe('release')
-      expect(s.why).toContain('免裁决放行')
+      expect(s.why).toContain('免裁决')
+      expect(s.why).toContain('免人工')
     })
     it('unverified/failed → wait on verify, not on a verdict', () => {
       for (const status of ['unverified', 'failed'] as const) {
@@ -882,18 +911,19 @@ describe('trusted-upgrade fast path: mechanical gates + no objection → release
       const v = mkVerdict('p', '2.0.0', 'concern', BEFORE, 'ai', 'nope')
       expect(puSlot(held(), [v]).outcome).toBe('concern')
     })
-    it('red-flagged / unscanned holds → not fast-path (none without a verdict)', () => {
+    it('red-flagged holds wait for the automatic AI flag gate; unscanned stays off-path', () => {
       const flagged = held({ pendingUpdate: mkPu('2.0.0', {
         capabilities: { scannedAt: 't2', rulesetVersion: 'r', findings: [], redFlags: ['x'] },
       }) })
       const unscanned = held({ pendingUpdate: mkPu('2.0.0', {
         capabilities: { scannedAt: null, rulesetVersion: 'r', findings: [], redFlags: [] },
       }) })
-      expect(puSlot(flagged).outcome).toBe('none')
+      expect(puSlot(flagged).outcome).toBe('wait')
+      expect(puSlot(flagged).why).toContain('AI 红旗复核')
       expect(puSlot(unscanned).outcome).toBe('none')
     })
-    it('legacy entry → fast path closed, verdict chain reports as before', () => {
-      expect(puSlot(held({ approval: 'legacy' })).outcome).toBe('none')
+    it('legacy entry → same automatic gate (legacy is already live)', () => {
+      expect(puSlot(held({ approval: 'legacy' })).outcome).toBe('release')
     })
   })
 })

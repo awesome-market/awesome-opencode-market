@@ -134,19 +134,22 @@ const ghIdx = (plugins: PluginEntry[]): CatalogIndex => ({
 const aMap = (a: Partial<FlagAssessment>): Map<string, FlagAssessment> =>
   new Map([['pkg\0sec:repo-moved-since-release:bbb2222', a as FlagAssessment]])
 
-describe('docketTargets — autoResolved trivial drift', () => {
-  it('retires the flag without a human slot', () => {
-    const t = docketTargets(ghIdx([ghFlagEntry()]), [], null,
+describe('docketTargets — repo-moved drift is automatic-upgrade owned', () => {
+  it('repo-moved-only drift never opens a human flag issue, even before assessment', () => {
+    expect(docketTargets(ghIdx([ghFlagEntry()]), [], null,
+      { assessments: aMap({ autoResolved: 'trivial' }) })).toEqual([])
+    expect(docketTargets(ghIdx([ghFlagEntry()]), [], null,
+      { assessments: aMap({ ai: { verdict: 'pass', reasonZh: '', reasonEn: '' } }) })).toEqual([])
+    expect(docketTargets(ghIdx([ghFlagEntry()]), [])).toEqual([])
+  })
+  it('an independent sec flag still surfaces — trivial drift cannot launder it away', () => {
+    const mixed = ghFlagEntry({ capabilities: {
+      scannedAt: 't', findings: [], flaggedAt: '2026-01-02T00:00:00Z',
+      redFlags: ['sec:repo-moved-since-release:bbb2222', 'sec:integrity-drift'],
+    } })
+    const t = docketTargets(ghIdx([mixed]), [], null,
       { assessments: aMap({ autoResolved: 'trivial' }) })
-    expect(t).toEqual([])
-  })
-  it('assessment lacking autoResolved does NOT retire — key carries the sha', () => {
-    const t = docketTargets(ghIdx([ghFlagEntry()]), [], null,
-      { assessments: aMap({ ai: { verdict: 'pass', reasonZh: '', reasonEn: '' } }) })
     expect(t.some(x => x.verdict === 'flag')).toBe(true)
-  })
-  it('no assessments map → flag surface unchanged', () => {
-    expect(docketTargets(ghIdx([ghFlagEntry()]), []).some(x => x.verdict === 'flag')).toBe(true)
   })
 })
 

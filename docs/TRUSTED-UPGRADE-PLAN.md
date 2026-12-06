@@ -3,6 +3,17 @@
 > 状态：待评审。本文为开发计划，不是设计依据；合入后以
 > `docs/AI-DIAGNOSIS.md` §10 修订记录 + `docs/DATA-FLOWS.md` 为准。
 >
+
+> **2026-12-06 实施修订（当前语义以此为准）**：计划中的 v3.6 已落地，
+> 并按“升级全自动门禁”进一步扩展：approved/legacy 条目的 npm
+> pendingUpdate 不再进入人工 `[review]` 队列；无红旗升级在扫描+实测
+> 通过后直接放行；有红旗升级等待 AI 对红旗证据作出 `flagsReviewed`
+> pass（或人工 pass）后放行，AI/human concern 则扣押。GitHub 条目的
+> `sec:repo-moved-since-release` 也不再单开人工审核单，而由 flag-delta
+> 自动审 delta；AI 判 concern 时写入机器 concern verdict，下一班
+> catalog fold 把已展示条目刹回 pending（扣押），且该自动刹车不再生成
+> 新的入库审核单。`approval:'pending'` 的初始入库审核不受影响。
+>
 > 关联背景：用户反馈"人工审核导致升级 delay"。线上数据（2026-12-04
 > catalog 分支实测）：434 个在押 pendingUpdate 中 **372 个（86%）无任何
 > 裁决**——不是在等人审，是在等本机 diagnose 守护进程（ai-verdicts.jsonl

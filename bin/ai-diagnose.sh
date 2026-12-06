@@ -424,7 +424,7 @@ npx tsx pipeline/ai/diagnose.ts \
   | sort -u > "$VASSESS" 2>/dev/null || : > "$VASSESS"
 npx tsx pipeline/ai/flag-delta.ts \
   --index "$CAT/index.json" --verdicts "$VVIEW" \
-  --assessments "$VASSESS" --spool "$ASSESS_SPOOL" \
+  --assessments "$VASSESS" --spool "$ASSESS_SPOOL" --vspool "$SPOOL" \
   --limit "${FLAG_DELTA_LIMIT:-30}" \
   || log "flag-delta failed (non-fatal) — verdicts still push"
 
