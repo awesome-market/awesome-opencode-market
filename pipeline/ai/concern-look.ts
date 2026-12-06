@@ -196,6 +196,7 @@ Rules:
 - "unsupported" means you found evidence the concern claim is WRONG (e.g. the feared exfiltration destination doesn't exist, the exec call uses a fixed argv array). "supported" means the feared behavior is real. "inconclusive" means the evidence you could reach doesn't settle it — say what is still missing.
 - Never include secrets, tokens, or long verbatim file dumps in your output. Cite paths and line numbers instead.
 - If the concern is about behavior you cannot observe statically (runtime network calls, server-side logic), say so — inconclusive is a valid, honest answer.
+- Work efficiently: this is a focused claim check, not a full-package audit. Once decisive evidence is found, stop exploring and answer; keep the analysis concise.
 
 Reply with ONLY a JSON object:
 {"claim_check":"supported"|"unsupported"|"inconclusive","verdict_suggestion":"pass"|"concern","confidence":"high"|"medium"|"low","reason_zh":"<一句话中文理由>","reason_en":"<one-sentence English reason>"}
@@ -370,7 +371,7 @@ const behavioralClaim = (v: { reason?: string | undefined; reasonEn?: string | u
   BEHAVIORAL_CLAIM.test(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
 
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
-const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json))/gi
+const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))/gi
 
 /** Files a behavioral dismissal is not allowed to ignore. Explicit paths in
  *  the claim win; otherwise fall back to scanner-hit paths for behavioral
@@ -391,6 +392,9 @@ ${v.reasonEn ?? ''}`
     const captureAt = m.index + m[0].indexOf(m[1]!)
     const prefix = text.slice(Math.max(0, captureAt - 8), captureAt)
     if (m[1]!.startsWith('//') || /https?:\/\/$/.test(prefix) || prefix.endsWith('//') || prefix.endsWith(':/')) continue
+    // "Node.js" in prose is the runtime, not a package file; treating it
+    // as required evidence would make the gate retry a guaranteed miss.
+    if (p.toLowerCase() === 'node.js') continue
     if (!p.includes('..') && !explicit.includes(p)) explicit.push(p)
   }
   if (explicit.length) return explicit.slice(0, 3)
@@ -492,19 +496,38 @@ const omlxChat: ChatFn = async (messages, think) => {
         max_tokens: think ? 8192 : 4096,
         messages,
       }),
-      signal: AbortSignal.timeout(300_000),
+      signal: AbortSignal.timeout(900_000),
     })
     if (!res.ok) throw new Error(`omlx ${res.status}`)
     const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
     return data.choices?.[0]?.message?.content ?? ''
   }
 
-/** unpkg ?meta file listing — one request gives the whole tree so the
- *  planner picks real paths instead of guessing. GitHub entries skip this
- *  (tree API would need auth) and plan over flagged paths only. */
+/** Real file listing for the planner — unpkg ?meta for npm, GitHub's
+ *  recursive tree for pinned repo commits. The GitHub API is rate-limited
+ *  unauthenticated, but one call per second-look is far below the budget and
+ *  is the difference between evidence-based review and guessing blindly. */
 async function pkgFileList(e: CatalogIndex['plugins'][number]): Promise<string[]> {
   const s = e.source
-  if (s.kind !== 'npm') return []
+  const wanted = (p: string) => /\.(m?[jt]sx?|cjs|json|sh|bash|zsh|py|rb|ya?ml|toml)$|(^|\/)SKILL\.md$/i.test(p) && !p.includes('node_modules')
+  if (s.kind === 'github') {
+    const repo = s.repo ?? e.name
+    const sha = s.version
+    if (!repo || !sha) return []
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/git/trees/${sha}?recursive=1`, {
+        headers: { accept: 'application/vnd.github+json', 'user-agent': 'opencode-market-concern-look' },
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (!res.ok) return []
+      const data = (await res.json()) as { tree?: { path?: string; type?: string; size?: number }[] }
+      return (data.tree ?? [])
+        .filter(f => f.type === 'blob' && (f.size ?? 0) < 1_000_000)
+        .map(f => (f.path ?? '').replace(/^\//, ''))
+        .filter(wanted)
+        .slice(0, 300)
+    } catch { return [] }
+  }
   const v = e.latestVersion ?? s.version
   if (!v) return []
   try {
@@ -512,7 +535,7 @@ async function pkgFileList(e: CatalogIndex['plugins'][number]): Promise<string[]
     if (!res.ok) return []
     const data = (await res.json()) as { files?: { path?: string }[] }
     return (data.files ?? []).map(f => (f.path ?? '').replace(/^\//, ''))
-      .filter(p => /\.(m?[jt]sx?|cjs|json)$/.test(p) && !p.includes('node_modules'))
+      .filter(wanted)
       .slice(0, 300)
   } catch { return [] }
 }
@@ -525,6 +548,29 @@ const parseFetchPlan = (text: string, allowed: Set<string>): string[] => {
   for (const q of m[1]!.matchAll(/["'`]([^"'`]+)["'`]/g)) {
     const p = q[1]!.replace(/^package\//, '').replace(/^\/+/, '')
     if (allowed.has(p) && !p.includes('..') && out.length < ONESHOT_FETCH_CAP && !out.includes(p)) out.push(p)
+  }
+  return out
+}
+
+/** Claims often say "install.mjs" while scanner paths/package trees carry
+ *  the real location "bin/install.mjs". Resolve a required path against the
+ *  real tree only when the match is unique; ambiguity stays unresolved and
+ *  therefore fail-closed. */
+const baseName = (p: string) => (p.split('/').pop() ?? p).toLowerCase()
+const resolvePkgPath = (p: string, files: string[]): string => {
+  const clean = normPkgPath(p)
+  if (!files.length || files.includes(clean)) return clean
+  const suffix = files.filter(f => f.toLowerCase().endsWith(`/${clean.toLowerCase()}`))
+  if (suffix.length === 1) return suffix[0]!
+  const base = baseName(clean)
+  const basenames = files.filter(f => baseName(f) === base)
+  return basenames.length === 1 ? basenames[0]! : clean
+}
+const resolveRequiredFiles = (paths: string[], files: string[]): string[] => {
+  const out: string[] = []
+  for (const p of paths) {
+    const r = resolvePkgPath(p, files)
+    if (!out.includes(r)) out.push(r)
   }
   return out
 }
@@ -545,7 +591,7 @@ export async function oneshotLook(
   const tier0 = parseLookOutput(tier0Raw)
   const behavioral = behavioralClaim(v)
   const ee = evidenceEntry(e, ver)
-  const requiredFiles = requiredClaimFiles(ee, v)
+  const requiredFiles0 = requiredClaimFiles(ee, v)
   // supported+concern is fail-safe and may short-circuit. A behavioral
   // unsupported+pass never may: disproving behavior requires the package
   // bytes, so force the deterministic fetch round even when tier-0 sounds
@@ -557,6 +603,7 @@ export async function oneshotLook(
     return { resp: tier0, raw: tier0Raw, depth: 'material' }
   }
   const files = await (opts.listFiles?.() ?? pkgFileList(ee))
+  const requiredFiles = resolveRequiredFiles(requiredFiles0, files)
   // planner candidates: real tree when we have it, else flagged paths from
   // the material (github entries / meta failure degrade gracefully)
   const flagged = [...new Set(
@@ -575,6 +622,27 @@ export async function oneshotLook(
   for (const p of [...requiredFiles, ...parseFetchPlan(planRaw, allowed)]) {
     const clean = normPkgPath(p)
     if (!clean.includes('..') && picks.length < ONESHOT_FETCH_CAP && !picks.includes(clean)) picks.push(clean)
+  }
+  // Many skill repos have no scanner path and a vague manifest claim; the
+  // planner then has nothing concrete to anchor on and may return an empty
+  // plan. Deterministically seed the obvious evidence files instead of
+  // judging from nothing: manifest/readme/skill docs first, then stable
+  // tree order as a last resort.
+  if (!picks.length && files.length) {
+    const priority = (p: string): number => {
+      const b = baseName(p).toLowerCase()
+      if (b === 'package.json') return 0
+      if (b === 'skill.md') return 1
+      if (b === 'readme.md') return 2
+      if (/^(install|setup)\.(?:sh|[cm]?[jt]s)$/.test(b)) return 3
+      return 9
+    }
+    const seeds = [...files].sort((a, b) =>
+      priority(a) - priority(b) || a.split('/').length - b.split('/').length || a.localeCompare(b))
+    for (const p of seeds) {
+      if (picks.length >= Math.min(3, ONESHOT_FETCH_CAP)) break
+      picks.push(p)
+    }
   }
   // mechanical fetch — the model never touches the network itself
   const fetchText = opts.fetchText ?? (async (url: string) => {
@@ -661,7 +729,9 @@ export function parseLookOutput(out: string): LookResp | null {
       if (tail[j] !== '}') continue
       try {
         const v = JSON.parse(tail.slice(0, j + 1)) as LookResp
-        if (v && typeof v === 'object' && ('claim_check' in v || 'verdict_suggestion' in v)) return v
+        if (v && typeof v === 'object'
+            && ['supported', 'unsupported', 'inconclusive'].includes(String(v.claim_check))
+            && ['pass', 'concern'].includes(String(v.verdict_suggestion))) return v
       } catch { /* keep looking */ }
     }
   }

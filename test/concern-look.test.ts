@@ -628,27 +628,52 @@ describe('oneshotLook evidence plumbing', () => {
     } finally { globalThis.fetch = orig }
   })
 
-  it('github-source entries skip the file listing entirely', async () => {
+  it('github-source entries list the pinned tree via the git trees API', async () => {
     const orig = globalThis.fetch
-    let hit = false
-    globalThis.fetch = (async () => { hit = true; return new Response('{}') }) as typeof fetch
+    const urls: string[] = []
+    globalThis.fetch = (async (u: string) => { urls.push(String(u)); return new Response('{"tree":[]}') }) as typeof fetch
     try {
       const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never, capabilities: { scannedAt: 't', findings: ['network-call:src/n.js — L1: x'], redFlags: [] } })
       const { fn, calls } = router('{"fetch":["src/n.js"]}', OK)
       await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
-      expect(hit).toBe(false)
+      expect(urls).toEqual(['https://api.github.com/repos/a/b/git/trees/deadbeef?recursive=1'])
       const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
       expect(plan[1]!.content).toContain('src/n.js')
     } finally { globalThis.fetch = orig }
   })
 
-  it('planner prose without a fetch array degrades to no picks', async () => {
+  it('planner prose without a fetch array falls back to deterministic seed files', async () => {
     const { fn, calls } = router('I think src/index.js looks important', OK)
+    const fetched: string[] = []
     const r = await oneshotLook(entry(), verdict(), '1.0.0', {
-      chat: fn, listFiles: async () => ['src/index.js'], fetchText: async () => 'x',
+      chat: fn, listFiles: async () => ['src/index.js'], fetchText: async (url) => { fetched.push(url); return 'x' },
     })
     expect(r.resp?.claim_check).toBe('unsupported')
-    expect(calls[calls.length - 1]![1]!.content).toContain('(no additional files fetched)')
+    expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/src/index.js'])
+    expect(calls[calls.length - 1]![1]!.content).not.toContain('(no additional files fetched)')
+  })
+
+  it('claim naming a bare basename is fetched at its real tree path', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const fetched: string[] = []
+    await oneshotLook(entry(), verdict({ reason: '安装脚本 install.mjs 会外发数据', reasonEn: 'install.mjs exfiltrates data' }), '1.0.0', {
+      chat: fn, listFiles: async () => ['bin/install.mjs', 'src/a.js'], fetchText: async (url) => { fetched.push(url); return 'x' },
+    })
+    expect(fetched).toContain('https://unpkg.com/pkg@1.0.0/bin/install.mjs')
+  })
+
+  it('seed fallback prefers manifest and skill docs when the planner picks nothing', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const fetched: string[] = []
+    await oneshotLook(entry(), verdict(), '1.0.0', {
+      chat: fn, listFiles: async () => ['docs/notes.js', 'skills/x/SKILL.md', 'package.json'], fetchText: async (url) => { fetched.push(url); return 'x' },
+    })
+    expect(fetched[0]).toBe('https://unpkg.com/pkg@1.0.0/package.json')
+    expect(fetched).toContain('https://unpkg.com/pkg@1.0.0/skills/x/SKILL.md')
+  })
+
+  it('"Node.js" in claim prose is not a required file', () => {
+    expect(requiredClaimFiles(entry(), { reason: '运行于 Node.js 环境', reasonEn: 'runs on Node.js' })).toEqual([])
   })
 
   it('tier0 supported+concern also short-circuits (consistent pair)', async () => {
@@ -1597,5 +1622,100 @@ describe('ai-look verdict semantics', () => {
     ]) {
       expect(latestHumanVerdicts([mk('ai-look', 'pass', extra)]).size).toBe(0)
     }
+  })
+})
+
+describe('oneshotLook planner file lists and path resolution', () => {
+  const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+  const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
+  const router = (plan: string, judge: string) => {
+    const calls: { role: string; content: string }[][] = []
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      calls.push(msgs)
+      const u = msgs[1]!.content
+      if (u.includes('judge ONLY from the material above')) return J
+      if (u.includes('Package files:')) return plan
+      return judge
+    }
+    return { fn, calls }
+  }
+  const withFetch = async (impl: typeof fetch, run: () => Promise<void>) => {
+    const orig = globalThis.fetch
+    globalThis.fetch = impl
+    try { await run() } finally { globalThis.fetch = orig }
+  }
+
+  it('ambiguous basename stays unresolved instead of guessing a path', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const fetched: string[] = []
+    await oneshotLook(entry(), verdict({ reason: 'install.mjs 外发数据', reasonEn: 'install.mjs exfiltrates' }), '1.0.0', {
+      chat: fn, listFiles: async () => ['a/install.mjs', 'b/install.mjs'], fetchText: async (url) => { fetched.push(url); return 'x' },
+    })
+    expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/install.mjs'])
+  })
+
+  it('seed fallback is capped at three files', async () => {
+    const { fn } = router('{"fetch":[]}', OK)
+    const fetched: string[] = []
+    await oneshotLook(entry(), verdict(), '1.0.0', {
+      chat: fn, listFiles: async () => ['a.js', 'b.js', 'c.js', 'd.js', 'e.js'], fetchText: async (url) => { fetched.push(url); return 'x' },
+    })
+    expect(fetched).toHaveLength(3)
+  })
+
+  it('github tree listing keeps code and skill files, drops oversized and non-blob entries', async () => {
+    await withFetch((async () => new Response(JSON.stringify({ tree: [
+      { path: 'src/a.ts', type: 'blob', size: 10 },
+      { path: 'skills/x/SKILL.md', type: 'blob', size: 10 },
+      { path: 'README.md', type: 'blob', size: 10 },
+      { path: 'big.js', type: 'blob', size: 2_000_000 },
+      { path: 'src', type: 'tree' },
+    ] }))) as typeof fetch, async () => {
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
+      expect(plan[1]!.content).toContain('src/a.ts')
+      expect(plan[1]!.content).toContain('skills/x/SKILL.md')
+      expect(plan[1]!.content).not.toContain('README.md')
+      expect(plan[1]!.content).not.toContain('big.js')
+    })
+  })
+
+  it('github listing failure degrades to flagged paths without throwing', async () => {
+    await withFetch((async () => { throw new Error('offline') }) as typeof fetch, async () => {
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never, capabilities: { scannedAt: 't', findings: ['network-call:src/n.js — L1: x'], redFlags: [] } })
+      await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
+      expect(plan[1]!.content).toContain('src/n.js')
+    })
+  })
+
+  it('github entries without a pinned sha or repo do not query the tree API', async () => {
+    let hit = false
+    await withFetch((async () => { hit = true; return new Response('{}') }) as typeof fetch, async () => {
+      const { fn } = router('{"fetch":[]}', OK)
+      await oneshotLook(entry({ source: { kind: 'github', repo: 'a/b', version: null } as never }), verdict(), null, { chat: fn, fetchText: async () => 'x' })
+      expect(hit).toBe(false)
+    })
+  })
+
+  it('github tree HTTP error degrades to an empty listing', async () => {
+    await withFetch((async () => new Response('nope', { status: 500 })) as typeof fetch, async () => {
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      await oneshotLook(entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never }), verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      expect(calls.find(c => c[1]!.content.includes('Package files:'))![1]!.content).toContain('no file list available')
+    })
+  })
+
+  it('npm meta listing keeps SKILL.md and drops README prose', async () => {
+    await withFetch((async () => new Response(JSON.stringify({ files: [{ path: '/skills/y/SKILL.md' }, { path: '/README.md' }] }))) as typeof fetch, async () => {
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      await oneshotLook(entry(), verdict(), '1.0.0', { chat: fn, fetchText: async () => 'x' })
+      const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
+      expect(plan[1]!.content).toContain('skills/y/SKILL.md')
+      expect(plan[1]!.content).not.toContain('README.md')
+    })
   })
 })
