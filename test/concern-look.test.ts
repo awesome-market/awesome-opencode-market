@@ -1466,6 +1466,55 @@ describe('high-confidence behavioral auto-release', () => {
     expect(existsSync(vspool)).toBe(false)
   })
 
+  it('absence-refuted: medium confidence + every named artifact absent from the tree → ai-look:pass anyway', async () => {
+    const s = setup([entry({ integrity: 'sha512-reviewed' })], [verdict(BEHAVIORAL)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({
+        ...highPass,
+        resp: { ...highPass.resp, confidence: 'medium' },
+        absentFiles: ['src/client.js'],
+      }),
+    })
+    const lines = readFileSync(vspool, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+    expect(lines).toHaveLength(1)
+    expect(lines[0].verdict).toBe('pass')
+    expect(lines[0].claimClass).toBe('behavioral')
+    expect(lines[0].reason).toContain('不存在')
+  })
+
+  it('absence-refuted without model reasons still writes an honest fallback reason', async () => {
+    const s = setup([entry()], [verdict(BEHAVIORAL)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({
+        ...highPass,
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'medium' },
+        absentFiles: ['src/client.js'],
+      }),
+    })
+    const lines = readFileSync(vspool, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+    expect(lines).toHaveLength(1)
+    expect(lines[0].reason).toContain('claim unsupported')
+    expect(lines[0].reasonEn).toBeUndefined()
+  })
+
+  it('absence alone without model agreement (no unsupported+pass) → still no verdict', async () => {
+    const s = setup([entry()], [verdict(BEHAVIORAL)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({
+        ...highPass,
+        resp: { ...highPass.resp, claim_check: 'inconclusive', verdict_suggestion: 'concern', confidence: 'medium' },
+        absentFiles: ['src/client.js'],
+      }),
+    })
+    expect(existsSync(vspool)).toBe(false)
+  })
+
   it('auto-release verdict reason falls back honestly when the model omits zh/en reasons', async () => {
     const s = setup([entry()], [verdict(BEHAVIORAL)])
     const vspool = join(s.dir, 'vspool.jsonl')

@@ -27,7 +27,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e()]), [v()])
     // 't' fixtures are unparseable → heldAt is OMITTED, never rendered as garbage
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
   })
   it('ai pass maturity phase follows digest-state membership', () => {
     const ver = v()
@@ -93,7 +93,7 @@ describe('docketTargets', () => {
       capabilities: { scannedAt: '2020-06-01T00:00:00Z', findings: [], redFlags: [] },
     })]), [], null, { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z', src: { kind: 'npm', id: 'pkg' },
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' },
       description: 'a pkg' }])
   })
   it('unparseable hold clock → fail-VISIBLE none issue, never silent suppression', () => {
@@ -209,7 +209,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e({ firstSeenAt: '2026-01-01T00:00:00Z' })]), [], null,
       { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' },
       description: 'a pkg' }])
   })
   it('young hold without verdict stays AI-owned — no issue inside the age window', () => {
@@ -611,6 +611,12 @@ describe('type:skill label', () => {
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['skill'] })]), [v()])[0]!.skill).toBe(true)
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.skill).toBe(true)
   })
+  it('every entry type mints a parts list — plugin included, dual payloads carry both', () => {
+    expect(docketTargets(idx([e()]), [v()])[0]!.parts).toEqual(['plugin'])
+    expect(docketTargets(idx([e({ type: 'skill' })]), [v()])[0]!.parts).toEqual(['skill'])
+    expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.parts).toEqual(['plugin', 'skill'])
+    expect(docketTargets(idx([e({ type: 'skill', contains: [] })]), [v()])[0]!.parts).toBeUndefined()
+  })
   it('held upgrade candidates no longer create issues — skill labels stay admission-only', () => {
     const hold = (contains: PluginEntry['contains'], over: Partial<PluginEntry> = {}) => e({
       approval: 'legacy', ...over,
@@ -653,6 +659,57 @@ describe('type:skill label', () => {
     } finally { process.env.GH_REPO = saved }
     const create = calls.find(c => c.includes('create'))!.join(' ')
     expect(create).toContain('--label type:skill')
+    expect(create).not.toContain('--label type:plugin')
+  })
+  it('main creates a dual-payload issue with both type labels', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-dual-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })])))
+    writeFileSync(vPath, JSON.stringify(v()) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => { calls.push(args); return args.includes('list') ? '[]' : '' }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const create = calls.find(c => c.includes('create'))!.join(' ')
+    expect(create).toContain('--label type:plugin')
+    expect(create).toContain('--label type:skill')
+  })
+  it('drift-sync keeps a correct type label in place — neither added nor removed', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-type-keep-'))
+    const idxPath = join(dir, 'index.json'); const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([e()]))
+    )
+    writeFileSync(vPath, JSON.stringify(v()) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([{
+        number: 5, title: '[review] pkg@1.0.0',
+        labels: [{ name: 'review:pending' }, { name: 'ai:pass' }, { name: 'type:plugin' }],
+        body: 'x',
+      }])
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    const edits = calls.filter(c => c.includes('edit')).map(c => c.join(' ')).join('\n')
+    expect(edits).not.toContain('--add-label type:plugin')
+    expect(edits).not.toContain('--remove-label type:plugin')
   })
   it('drift-sync adds a missing type:skill and removes a stale one', async () => {
     const { mkdtempSync, writeFileSync } = await import('node:fs')

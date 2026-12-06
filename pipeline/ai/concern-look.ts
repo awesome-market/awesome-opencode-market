@@ -203,7 +203,8 @@ Rules:
 
 Reply with ONLY a JSON object:
 {"claim_check":"supported"|"unsupported"|"inconclusive","verdict_suggestion":"pass"|"concern","confidence":"high"|"medium"|"low","reason_zh":"<一句话中文理由>","reason_en":"<one-sentence English reason>"}
-- verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".`
+- verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".
+- Evidence of ABSENCE is direct disproof, not partial coverage: when the file a claim names does not exist anywhere in the package tree, when a flagged script references paths outside the shipped package, or when a flagged lifecycle script (prepack/prepublish/prepare) never executes for users installing the published registry tarball, the claim is disproven with certainty — report confidence "high", not "medium". Reserve "medium"/"low" for cases where a residual path for the feared behavior genuinely remains open.`
 
 /** Evidence must describe the slot under review, not the currently
  *  displayed release. For an approved entry holding pendingUpdate@ver,
@@ -1033,6 +1034,30 @@ export async function main(
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}
 `)
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, behavioral/high-confidence)`)
+    }
+    // Absence-refuted behavioral release: when EVERY artifact the claim
+    // names is deterministically absent from the complete package tree,
+    // the refutation rests on a verifiable fact (the file does not exist),
+    // not on model self-assessment — a medium-confidence self-report must
+    // not keep the slot in the human queue. The model still has to agree
+    // (unsupported+pass after seeing the tree), so a wrong-file claim on a
+    // package that is independently suspicious does not launder through.
+    if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
+        && rec.depth === 'fetched' && !mechanicalClaim(w.v) && rec.confidence !== 'high'
+        && rec.evidenceComplete === true
+        && (rec.requiredFiles?.length ?? 0) > 0
+        && rec.requiredFiles!.every(p => rec.absentFiles?.includes(p))) {
+      const verdict = {
+        name: w.e.name, version: w.ver, verdict: 'pass',
+        reason: `AI 二审推翻行为类指控——指控点名的文件在包内不存在（确定性事实），自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
+        ...(rec.reasonEn ? { reasonEn: `AI second-look refuted a behavioral claim — every named artifact is absent from the package tree, auto-released (${backendName}): ${rec.reasonEn}` } : {}),
+        at: rec.at, source: 'ai-look',
+        lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral',
+        lookConfidence: rec.confidence ?? 'medium', evidenceComplete: true,
+        ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
+      }
+      appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
+      console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, behavioral/absence-refuted)`)
     }
     wrote++
     console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → ${rec.claimCheck ?? 'fail'}${rec.suggestion ? ` (${rec.suggestion})` : ''}${note ? ` [${note}]` : ''}`)
