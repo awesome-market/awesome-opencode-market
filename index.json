@@ -60131,7 +60131,7 @@
         "engines": "node >=22.13"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install agentic-swe/agentic-swe#1ec00942a5e2791aa5f891d50ba8fc56a19f8f40: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "agenticfactorylabs/agentic-loop-evals",
@@ -156108,7 +156108,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（tarball超过32MB），实际包内代码不可见，仅能依赖元数据/扫描/测试证据，而唯一1个red flag（concat-cloak长URL）及多处下载外部资源的脚本行为未被证实，需人工复查。"
+      "approvalReason": "红旗在案，AI 判 concern：因 tarball 过大无法提取包内原文，标记的网络调用（含 oauth_broker 转发 fetch）与 concat-cloak 长 URL 测试均无法确认实际行为，且无证据表明凭证是否流向无关目的地，故存疑。"
     },
     {
       "name": "dibstern/conduit",
@@ -167705,7 +167705,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包体超过32MB导致源码提取失败，无法验证实际行为，而manifest宣称完整桌面应用/账户与配额管理/本地LLM等能力，可见证据仅见CI脚本、i18n错误字符串、docs/website脚本，动态fetch与Bearer token调用去向不明，需人工审查。"
+      "approvalReason": "红旗在案，AI 判 concern：打包内容因超过32MB上限提取失败，评审仅能依赖元数据与扫描结果，13个红旗项（含postinstall运行patch-package、动态fetch(module_or_path)等）未接触真实源码即无法确认其实际行为"
     },
     {
       "name": "EDMUND-RUSSELL/sidebranch",
@@ -174239,12 +174239,17 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-06T01:55:05.084Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47595448423/job/145911365968",
+        "integrity": "06dfca4c5199cef4d91355e029d7266a84babc87",
+        "harnessGen": 2
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时而失败，无法查看实际代码；现有扫描证据（读取 ~/.ssh、多个网络调用、子进程执行、eval 模式）均未显示任何密钥被发往无关目标，但包行为不可验证且含凭据读取红标，需人工排查。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@seangle/opencode-remember",
@@ -206347,7 +206352,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容因tarball过大（>32MB）无法提取，仅能依赖元数据/扫描证据；且扫描结果指向与清单宣称的‘AI agent防病毒/防火墙’插件行为完全无关的庞大产品代码（web dashboard/rust crate/ci/benchmarks），未见opencode插件入口（setup/transform/apiKey），也未显示任何密钥的实际去向，声明可能与实际不符。"
+      "approvalReason": "红旗在案，AI 判 concern：扫描结果全是测试用例、CI脚本和UI文档字符串，未展示插件实际运行时行为；且tarball超过33MB提取失败，无法查看setup()/transform()及凭据/网络调用的实际去向，需人工复核。"
     },
     {
       "name": "hashicorp/design-system",
@@ -284394,7 +284399,7 @@
         "peer": "typescript@^5.0.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该清单为营销口号式套话（SOTA everything、24/7 results、best AI harness）而非准确的功能说明，且其 onboarding 文档通过 curl|bash 从外部域名（如 openclaw.ai）执行远程安装脚本，存在供应链与远程执行风险。"
+      "approvalReason": "红旗在案，AI 判 concern：该包清单描述纯为营销套话、未说明实际功能，且材料中可见 `curl ... | bash` 远程脚本管道执行、JWT 的 base64 解码取凭证，以及大量凭证读取与去向不明的网络调用。"
     },
     {
       "name": "marcusrbrown/opencode-copilot-delegate",
@@ -400222,7 +400227,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该插件显式扫描 .ssh/.aws/.gnupg/.azure 等凭证目录并读取钥匙串/安全存储凭证，配合 base64 解码、带鉴权头的本地网络调用、子进程执行及 new Function 混淆，呈现超出其'代理互发消息'声明的凭证抓取/外泄行为。"
+      "approvalReason": "红旗在案，AI 判 concern：该包显式扫描并读取.ssh/.aws/.gnupg/.azure等凭证目录，同时伴随向本地127.0.0.1 hook端点发送带authorization头的POST请求、使用new Function动态执行代码、以及base64转二进制解码等多重模式，存在凭证读取与潜在数据外传嫌疑，但材料未显示这些敏感数据最终发往何处。"
     },
     {
       "name": "@omacode/context",
@@ -422777,7 +422782,8 @@
       "compat": {
         "engines": "node 26.13.0; pnpm 12.16.1"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "红旗在案，AI 判 concern：仓库在已验证的发布提交之后被移动，导致信任链断裂——无法确认当前仓库内容仍与已发布/已审查的提交 c142193 一致，且未在材料中显示密钥发送去向或各网络调用的实际目的以排除风险。"
     },
     {
       "name": "opencode-jira",
@@ -442226,8 +442232,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "红旗在案，AI 判 concern：已审代码中未见明确的凭证外传、shell注入、prompt注入、混淆或误导性声明，但扫描报告标记的发布提交在发布后已移动/更名，且约31个文件超出评审预算未进入审计（被显式标注为体量异常、需人工关注），因此无法从现有材料确认 shipped 代码与可信版本一致，证据不足。"
     },
     {
       "name": "sxsxhhi/music-tag-lyrics",
@@ -443613,7 +443619,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取超时导致无法查看实际源码，仅能依据元数据与扫描行号标记，虽未见外泄/注入证据，但需人工复核"
+      "approvalReason": "红旗在案，AI 判 concern：可见代码安全、manifest 描述与内容相符，但红牌生命周期脚本 postinstall.js（npm 安装时自动执行）的内容未被纳入审阅（93 个文件超预算未覆盖），且材料自身提示未审阅体量是需人工留意的可疑信号，故以『证据缺失』标记为 concern。"
     },
     {
       "name": "syyzit/opencode-agent-sound",
@@ -457981,7 +457987,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该插件清单声称是'架构治理/需求设计'，但扫描证据显示其包含执行远程安装脚本的管道（curl -fsSL … | bash）、读取 SSH 密钥（id_rsa/.ssh/authorized_keys）超出声明的凭证存储范围、动态代码执行（new Function）与 base64 解码，且包内容提取超时失败，声明与实际行为严重不符，需人工复核。"
+      "approvalReason": "红旗在案，AI 判 concern：扫描结果中多个红牌标记读取 .ssh/id_rsa、.ssh/authorized_keys 与 .env 等含凭证的文件，且存在 network fetch 调用；又因 tarball 过大导致包内容提取失败、无法审阅实际代码，故不能确认密钥是否被发送至无关目的地。"
     },
     {
       "name": "tractorjuice/arckit-opencode",
@@ -458049,8 +458055,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "红旗在案，AI 判 concern：包内590个文件超出评审预算并被明确标注为异常，同时检出repo-moved-since-release使已验证结构过时，而真正的插件代码（setup/opencode.json/commands）未出现在材料中，凭证去向与网络调用的证据缺失，无法确认其安全性。"
     },
     {
       "name": "opencode-claude-code",
@@ -474445,7 +474451,8 @@
       "compat": {
         "engines": "node >=22.18.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——红旗在案，AI 判 concern：扫描命中2个红旗（读取 .npmrc 本地凭证、仓库发布后迁移），且 259 个文件因超出评审预算未被覆盖，凭证读取与网络调用的去向在材料中未展示，证据缺口使 shipped 快照与审查结果不一致，需人工复核。"
     },
     {
       "name": "opencode-permission-reviewer",
@@ -487335,7 +487342,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：描述与内容一致，但扫描报告含6个红旗（3处 new Function(spec.showJs) 动态执行代码、headless chrome 读取本地密码存储）且包内容提取超时、未审到内部原文，需人工确认这些 bundled 技能片段的实际行为。"
+      "approvalReason": "红旗在案，AI 判 concern：清单声称是'日常技术记录/代码片段/笔记'，但实际捆绑了大量与描述无关的组件与技能（assistant-ui、PPT/视频生成、网页克隆等），且 spec.showJs 经 new Function 动态执行、chrome.mjs 读取 Chrome 密码库，存在不可信来源的代码执行与凭据读取，描述与内容严重不符。"
     },
     {
       "name": "YardonYan/for-my-self-skills",
@@ -495074,14 +495081,22 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.3.1",
+        "verifiedAt": "2026-12-06T01:55:05.081Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47595448423/job/145911365968",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/zademy_opencode-context-mode-5b9ae706dc2b.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install zademy/opencode-context-mode#5b9ae706dc2b8a5af940a49df9b0c32db07b3a07: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-zz237e4f.js:3:2967)\n    at Npm.reify (/$bunfs/root/chunk-zz237e4f.js:3:3006)\n    at Npm.add (/$bunfs/root/chunk-d1t7nwsr.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-zz237e4f.js:3:4704)\n    at cli.plugin.add (/$bunfs/root/chunk-wt5b8zsd.js:7:23383)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-d1t7nwsr.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-wmhdg2vw.js:8:4481)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly/postinstall makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "5b9ae706dc2b8a5af940a49df9b0c32db07b3a07",
+        "retries": 1,
+        "harnessGen": 2
       },
       "compat": {
         "engines": "node >=22.5.0"
       },
       "approval": "pending",
-      "approvalReason": "对账：postinstall 中的 installBun 会实际执行 curl | bash 网络下载安装 Bun，其调用点涉及真实网络与系统级命令执行，未受已审查行证据覆盖。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-error-explainer",
