@@ -468,7 +468,17 @@ jobs:
           LATEST=$(curl -sf --max-time 20 'https://registry.npmjs.org/@opencode%2fcli/latest' | grep -oE '"version":"[^"]+"' | head -1 | cut -d'"' -f4 || true)
           [ -n "$LATEST" ] || { echo "::warning::npm latest probe failed — skipping drift check"; exit 0; }
           echo "pinned=$PINNED latest=$LATEST"
-          [ "$LATEST" = "$PINNED" ] && { echo "host pin current — no drift"; exit 0; }
+          if [ "$LATEST" = "$PINNED" ]; then
+            echo "host pin current — no drift"
+            # self-heal the alert too: a one-way warning otherwise stays open
+            # forever after the pin bump that resolved it.
+            EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "opencode host drift in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
+            if [ -n "$EX" ]; then
+              gh issue comment "$EX" -R "$GH_REPO" --body "自愈：host pin 已为 $PINNED，与 npm latest 一致——告警条件消失，自动关闭。" || true
+              gh issue close "$EX" -R "$GH_REPO" || true
+            fi
+            exit 0
+          fi
           gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
           EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "opencode host drift in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           BODY="npm latest \`@opencode/cli\` is \`$LATEST\` but the verify host pin is \`$PINNED\` (pipeline/publish/merge.ts) — new 'verified' stamps measure a host users no longer install, and every existing stamp is host-stale."
