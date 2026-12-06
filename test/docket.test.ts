@@ -27,7 +27,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e()]), [v()])
     // 't' fixtures are unparseable → heldAt is OMITTED, never rendered as garbage
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
-      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
+      slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
   })
   it('ai pass maturity phase follows digest-state membership', () => {
     const ver = v()
@@ -93,7 +93,7 @@ describe('docketTargets', () => {
       capabilities: { scannedAt: '2020-06-01T00:00:00Z', findings: [], redFlags: [] },
     })]), [], null, { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z', src: { kind: 'npm', id: 'pkg' },
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2020-06-01T00:00:00Z', scannedAt: '2020-06-01T00:00:00Z', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' },
       description: 'a pkg' }])
   })
   it('unparseable hold clock → fail-VISIBLE none issue, never silent suppression', () => {
@@ -209,7 +209,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx([e({ firstSeenAt: '2026-01-01T00:00:00Z' })]), [], null,
       { now: '2026-01-05T00:00:00Z' })
     expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'none', verification: 'verified',
-      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't', src: { kind: 'npm', id: 'pkg' },
+      slug: 'o/pkg', findings: 0, redFlags: 0, heldAt: '2026-01-01T00:00:00Z', scannedAt: 't', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' },
       description: 'a pkg' }])
   })
   it('young hold without verdict stays AI-owned — no issue inside the age window', () => {
@@ -610,6 +610,12 @@ describe('type:skill label', () => {
     expect(docketTargets(idx([e({ type: 'skill', contains: [] })]), [v()])[0]!.skill).toBeUndefined()
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['skill'] })]), [v()])[0]!.skill).toBe(true)
     expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.skill).toBe(true)
+  })
+  it('every entry type mints a parts list — plugin included, dual payloads carry both', () => {
+    expect(docketTargets(idx([e()]), [v()])[0]!.parts).toEqual(['plugin'])
+    expect(docketTargets(idx([e({ type: 'skill' })]), [v()])[0]!.parts).toEqual(['skill'])
+    expect(docketTargets(idx([e({ type: 'plugin', contains: ['plugin', 'skill'] })]), [v()])[0]!.parts).toEqual(['plugin', 'skill'])
+    expect(docketTargets(idx([e({ type: 'skill', contains: [] })]), [v()])[0]!.parts).toBeUndefined()
   })
   it('held upgrade candidates no longer create issues — skill labels stay admission-only', () => {
     const hold = (contains: PluginEntry['contains'], over: Partial<PluginEntry> = {}) => e({

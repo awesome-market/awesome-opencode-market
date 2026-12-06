@@ -142,6 +142,11 @@ export interface DocketTarget {
    *  Candidate-scoped for held versions (verifyPartsOf), displayed-scoped
    *  for flag targets; absent on aggregate backlog issues */
   skill?: boolean
+  /** the reviewed payload's installable parts — every part earns a
+   *  `type:<part>` issue label (type:plugin/type:skill/type:mcp/…) so the
+   *  queue is filterable by what the bytes actually ship. Same scoping as
+   *  `skill`; absent on aggregate backlog issues, whose rows are mixed */
+  parts?: string[]
   /** aggregate backlog — a per-entry standing issue per target floods the
    *  tracker (hundreds of rows and growing); the aggregate carries the queue
    *  in ONE issue whose body regenerates. Versioned 'none' rows carry
@@ -347,6 +352,7 @@ export function docketTargets(
       // ISSUE reviews (a held skill update on a plugin display still
       // earns the label; verifyPartsOf owns the contains/type rule)
       ...(verifyPartsOf(e).includes('skill') ? { skill: true } : {}),
+      ...(verifyPartsOf(e).length ? { parts: verifyPartsOf(e) as string[] } : {}),
     }
     // flag target: identity-level sec:* redFlags on the DISPLAYED slot of a
     // live entry. Held entries already have a review channel (the held
@@ -1582,7 +1588,7 @@ export async function main(
       const args = ['issue', 'create', '-R', repo, '--title', title,
         '--label', 'review:pending', ...(t.verdict === 'pass' || t.verdict === 'concern' ? ['--label', `ai:${t.verdict}`] : []),
         ...(cl ? ['--label', cl] : []),
-        ...(t.skill ? ['--label', 'type:skill'] : []),
+        ...(t.parts ?? (t.skill ? ['skill'] : [])).flatMap(pt => ['--label', `type:${pt}`]),
         ...(humanRequired(t) ? ['--label', 'review:human'] : []),
         '--body', issueBody(t, { repo, pagesBase, paused, compare: compareOf.get(issueTitle(t)) ?? null, assessments: assessments ?? null, flagContexts: flagContexts ?? null, concernLooks: concernLooks ?? null, deadCtx, deadDelta })]
       if (dry) { created.push(title); continue }
@@ -1613,10 +1619,11 @@ export async function main(
     const staleConcern = [...curLabels].filter(l => l.startsWith('concern:') && l !== wantConcern)
     const missingConcern = wantConcern && !curLabels.has(wantConcern) ? wantConcern : null
     // type:* labels follow the same drift rule — a contains/type change
-    // (or a hand-added label) converges; today only type:skill is minted
-    const wantType = t.skill ? 'type:skill' : null
-    const staleType = [...curLabels].filter(l => l.startsWith('type:') && l !== wantType)
-    const missingType = wantType && !curLabels.has(wantType) ? wantType : null
+    // (or a hand-added label) converges. Every installable part mints a
+    // type:<part> label; issues predating the scheme converge on the next pass
+    const wantTypes = new Set((t.parts ?? (t.skill ? ['skill'] : [])).map(pt => `type:${pt}`))
+    const staleType = [...curLabels].filter(l => l.startsWith('type:') && !wantTypes.has(l))
+    const missingType = [...wantTypes].filter(l => !curLabels.has(l))
     // EVERY stuck verdict:* label folds into the body, not just the first —
     // verdict:blocked counts too: it means the last label attempt failed to
     // resolve (concern.yml already commented once, but the standing body is
@@ -1638,7 +1645,7 @@ export async function main(
     for (const l of staleConcern) edit.push('--remove-label', l)
     if (missingConcern) edit.push('--add-label', missingConcern)
     for (const l of staleType) edit.push('--remove-label', l)
-    if (missingType) edit.push('--add-label', missingType)
+    for (const l of missingType) edit.push('--add-label', l)
     if (!curLabels.has('review:pending')) edit.push('--add-label', 'review:pending')
     // same drift rule as ai:* — a rescan clearing the flags (or a landing
     // human verdict) retires the human-only gate, so the label must follow
