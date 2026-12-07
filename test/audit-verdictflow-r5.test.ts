@@ -87,6 +87,20 @@ describe('audit#5 — workflow contract guards', () => {
   })
 
   it('labeled events require an affirmative permission gate (fail-closed)', () => {
-    expect(YML).toContain("github.event.action != 'labeled' || steps.gate.outputs.allowed == '1'")
+    // positive form: an empty/crashed gate output fails closed — and never
+    // relies on loose-comparison coercion ('' numerically equals '0', the
+    // trap that killed the comment channel)
+    expect(YML).toContain("steps.gate.outputs.allowed == '1'")
+    expect(YML).not.toContain("steps.gate.outputs.allowed != '0'")
+  })
+
+  it('gate runs unconditionally with explicit passthrough — comment/form channels stay live', () => {
+    // regression guard: the gate used to be `if:`-restricted to labeled
+    // events, leaving `allowed` empty for comment/form events; the empty
+    // output coerced equal to '0' and silently killed both channels forever
+    // (1119 ledger verdicts via label vs zero via comment)
+    const seg = YML.slice(YML.indexOf('- name: actor gate'), YML.indexOf('id: gate'))
+    expect(seg).not.toMatch(/^\s+if:/m)
+    expect(YML).toContain('if [ "$EVENT_NAME $ACTION" != "issues labeled" ]; then')
   })
 })

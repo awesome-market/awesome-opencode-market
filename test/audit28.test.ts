@@ -20,9 +20,10 @@ const ev = (over: Partial<VerdictEvent> = {}): VerdictEvent => ({
 describe('concern.yml — labeled gate is fail-closed', () => {
   const yml = readFileSync(join(__dirname, '..', '.github/workflows/concern.yml'), 'utf8')
 
-  it('resolve step requires an affirmative allowed for labeled events', () => {
+  it('resolve step requires an affirmative allowed — positive form fails closed', () => {
     const seg = yml.slice(yml.indexOf('resolve verdict record'), yml.indexOf('id: v'))
-    expect(seg).toContain("github.event.action != 'labeled' || steps.gate.outputs.allowed == '1'")
+    expect(seg).toContain("steps.gate.outputs.allowed == '1'")
+    expect(seg).not.toContain("steps.gate.outputs.allowed != '0'")
   })
 
   it('exists step requires a resolved name — no cascade on a skipped resolve', () => {
