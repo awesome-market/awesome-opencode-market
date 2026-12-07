@@ -730,13 +730,32 @@ export async function oneshotLook(
     resp = parseLookOutput(retryRaw)
   }
   const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, absentFiles, truncatedFiles, evidenceComplete }
-  const raw = `${tier0Raw}\n---\n${planRaw}\n---\n${judgeRaw}`
+  let raw = `${tier0Raw}\n---\n${planRaw}\n---\n${judgeRaw}`
   if (!resp) return { resp: null, raw, note: 'parse-failed', ...meta }
   // A behavioral dismissal without the required evidence is not a bad
   // answer to annotate — it is no answer at all. Mark it retryable so the
   // next sweep fetches again instead of laundering a guess into advice.
   if (behavioral && resp.claim_check === 'unsupported' && resp.verdict_suggestion === 'pass' && !evidenceComplete) {
     return { resp: null, raw, note: 'evidence-incomplete', ...meta }
+  }
+  // Hedge challenge (#8081): a refutation at medium/low confidence despite
+  // deterministically COMPLETE evidence coverage is usually model hedging,
+  // not genuine uncertainty. Force the model to separate the two: either it
+  // names the specific residual fact it could not verify (a real unknown —
+  // the slot stays in the human queue), or it cannot and must confirm high.
+  // One extra round, only in exactly this lane.
+  if (resp.claim_check === 'unsupported' && resp.verdict_suggestion === 'pass'
+      && evidenceComplete && (resp.confidence === 'medium' || resp.confidence === 'low')) {
+    const challengeRaw = await chat([
+      ...judgeMsgs,
+      { role: 'assistant', content: JSON.stringify(resp) },
+      { role: 'user', content: 'The evidence deterministically covered every file the claim names — coverage was NOT partial. Either name the ONE specific fact you could not verify that still leaves the feared behavior possible (then keep your answer unchanged), or, if no such residual fact exists, correct your confidence to "high". Reply with ONLY the JSON object, same shape.' },
+    ], true)
+    const r2 = parseLookOutput(challengeRaw)
+    raw = `${raw}\n---challenge---\n${challengeRaw}`
+    if (r2 && r2.claim_check === 'unsupported' && r2.verdict_suggestion === 'pass' && r2.confidence === 'high') {
+      resp = { ...resp, confidence: 'high' }
+    }
   }
   return { resp, raw, ...meta }
 }
