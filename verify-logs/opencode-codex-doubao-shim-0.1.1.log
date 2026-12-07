@@ -1,15 +1,13 @@
 spec: opencode-codex-doubao-shim@0.1.1
-apiNames: opencode-codex-doubao-shim
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-1S9PZm/u"},"data":[]}
-
---- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:44061
-server password [redacted]
-[doubao-shim] FATAL: ARK_KEY env var is required. See README.
-
-
---- opencode log (tail 256k) ---
-timestamp=2026-11-18T11:57:33.057Z level=INFO run=1221815f message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-codex-doubao-shim@0.1.1\"]" role=cli
+install failed:
+NpmInstallFailedError: Failed to install opencode-codex-doubao-shim@0.1.1: unable to resolve dependency tree
+    at catch (/$bunfs/root/chunk-ygqrfp25.js:3:3164)
+    at Npm.reify (/$bunfs/root/chunk-ygqrfp25.js:3:3203)
+    at Npm.add (/$bunfs/root/chunk-r28kvr8a.js:2:1408)
+    at Npm.add (definition) (/$bunfs/root/chunk-ygqrfp25.js:3:4929)
+    at cli.plugin.add (/$bunfs/root/chunk-rc37snqj.js:7:24371)
+    at cli.plugin.add (definition) (/$bunfs/root/chunk-r28kvr8a.js:2:1220) {
+  [cause]: Error: unable to resolve dependency tree
+      at #E (/$bunfs/root/chunk-k5dcdg0v.js:107:6794)
+      at #j (/$bunfs/root/chunk-k5dcdg0v.js:107:6727)
+}
