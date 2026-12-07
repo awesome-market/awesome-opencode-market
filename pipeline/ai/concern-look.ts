@@ -915,7 +915,17 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     const shallowBehavioralDismissal = look?.depth === 'material'
       && look.claimCheck === 'unsupported' && look.suggestion === 'pass'
       && behavioralClaim(v)
-    if (look && look.verdictAt && look.at >= v.at && !shallowBehavioralDismissal) continue
+    // A null-answer record is an ATTEMPT, not an answer: judge-error,
+    // backend-unavailable notes, parse-failed and evidence-incomplete all
+    // land claimCheck null by design — the evidence-incomplete one explicitly
+    // documented as "retryable so the next sweep fetches again". Counting
+    // them as answers made one transient failure suppress the slot forever
+    // and retired the entire retry-budget machinery into dead code
+    // (oficina@3.4.3: one judge-error:fetch-failed held a verified update
+    // for 18 days). The dead-key budget still caps total attempts, so a
+    // genuinely poisonous slot stops burning compute after RETRY_BUDGET.
+    const answered = look?.claimCheck != null
+    if (look && look.verdictAt && look.at >= v.at && answered && !shallowBehavioralDismissal) continue
     out.push({ e, v, ver })
   }
   return out

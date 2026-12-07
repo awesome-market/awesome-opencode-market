@@ -1722,6 +1722,50 @@ describe('deterministic lane: coverage-only claims refuted by scanner state', ()
   })
 })
 
+describe('null-answer look records are attempts, not answers (oficina retry bug)', () => {
+  it('judge-error record does not suppress requeue', () => {
+    const s = setup([entry()], [verdict()], [
+      look({ claimCheck: null, suggestion: null, aiNote: 'judge-error:fetch failed' }),
+    ])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('evidence-incomplete record does not suppress requeue — retryable by design', () => {
+    const s = setup([entry()], [verdict()], [
+      look({ claimCheck: null, suggestion: null, aiNote: 'evidence-incomplete' }),
+    ])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('backend-unavailable note does not suppress requeue — a real look must follow recovery', () => {
+    const s = setup([entry()], [verdict()], [
+      look({ claimCheck: null, suggestion: null, aiNote: 'oneshot-unavailable' }),
+    ])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('an ANSWERED look still suppresses requeue — inconclusive is an answer', () => {
+    const s = setup([entry()], [verdict()], [
+      look({ claimCheck: 'inconclusive', suggestion: 'concern' }),
+    ])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(0)
+  })
+
+  it('retry budget still kills a poisonous slot after repeated attempts', () => {
+    const attempts = Array.from({ length: 3 }, (_, i) => ({
+      ...look({ claimCheck: null, suggestion: null, aiNote: `judge-error:x` }),
+      at: `2026-02-0${i + 2}T00:00:00Z`,
+    }))
+    const s = setup([entry()], [verdict()], attempts)
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(0)   // dead-keyed, not answer-suppressed
+  })
+})
+
 describe('ai-look verdict semantics', () => {
   it('latestHumanVerdicts brakes on ai-look:concern and on GATED ai-look:pass only', async () => {
     const { latestHumanVerdicts } = await import('../pipeline/verdicts.ts')
