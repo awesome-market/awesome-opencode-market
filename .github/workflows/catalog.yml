@@ -432,7 +432,28 @@ jobs:
         if: env.PUBLISHED == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run verify.yml || echo "::warning::verify dispatch failed — next scheduled verify covers it (~1h)"
+        run: |
+          # queue-depth pre-check: most catalog pushes carry no freshly
+          # measurable targets (verdict writes, digest updates) — planning
+          # here costs seconds inside an already-warm job, while a wasted
+          # verify run costs a full plan job. Fail-OPEN toward measurement:
+          # a broken check dispatches anyway, since an empty run self-skips
+          # for near-zero cost while a missed measurement delays a release.
+          git fetch --depth=1 origin '+refs/heads/catalog:refs/remotes/origin/catalog' 2>/dev/null || { echo "::warning::catalog fetch failed — dispatching anyway"; gh workflow run verify.yml || true; exit 0; }
+          git show origin/catalog:index.json > /tmp/v-index.json 2>/dev/null || { echo "::warning::index unreadable — dispatching anyway"; gh workflow run verify.yml || true; exit 0; }
+          if git show origin/catalog:ai-verdicts.jsonl > /tmp/v-verdicts.jsonl 2>/dev/null; then true; else : > /tmp/v-verdicts.jsonl; fi
+          mkdir -p /tmp/vplan
+          if ! npx tsx pipeline/verify/plan.ts /tmp/v-index.json /tmp/vplan /tmp/v-verdicts.jsonl > /tmp/vplan.out 2>&1; then
+            echo "::warning::queue pre-check failed — dispatching anyway"
+            gh workflow run verify.yml || echo "::warning::verify dispatch failed — next scheduled verify covers it (~1h)"; exit 0
+          fi
+          N=$(sed -nE 's/^plan: ([0-9]+) targets.*/\1/p' /tmp/vplan.out | head -1)
+          echo "verify queue pre-check: ${N:-0} eligible targets"
+          if [ "${N:-0}" -gt 0 ]; then
+            gh workflow run verify.yml || echo "::warning::verify dispatch failed — next scheduled verify covers it (~1h)"
+          else
+            echo "queue empty — skipping verify dispatch (no wasted run)"
+          fi
 
   alert:
     needs: [generate, publish]
