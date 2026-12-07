@@ -121,7 +121,15 @@ export function verifyQueued(
   // is spent, but the measurement predates the fixed harness.
   const harnessStaleFail = ver?.status === 'failed'
     && (ver.harnessGen ?? 0) < HARNESS_GEN
-  return t.unverified || ver?.status === 'skipped' || retryable(ver) || t.hostStale || hostStaleFail || harnessStaleFail
+  // the mirror amnesty for PASSES: gen-3 tightened the skill structure check
+  // (it now simulates the client install), so a 'verified/structure' minted
+  // under a looser harness asserts installability the current harness may
+  // not repeat. Re-measure once — same one-shot shape as harnessStaleFail.
+  // Scoped to structure: plugin-chain levels were not redefined by gen 3.
+  const harnessStaleVerified = ver?.status === 'verified'
+    && ver.level === 'structure'
+    && (ver.harnessGen ?? 0) < HARNESS_GEN
+  return t.unverified || ver?.status === 'skipped' || retryable(ver) || t.hostStale || hostStaleFail || harnessStaleFail || harnessStaleVerified
 }
 
 /** The installable parts a verify run must prove, normalized from `contains`.

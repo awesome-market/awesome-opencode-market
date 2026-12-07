@@ -201,6 +201,48 @@ describe('installSkillTar', () => {
     expect(existsSync(join(root, 'docsonly'))).toBe(false)
   })
 
+  it('visible nested layouts need no lift — opencode discovers them recursively', async () => {
+    // opencode.ai/docs/skills: the source root is scanned recursively
+    // (≤6 levels, hidden dirs skipped) — `skills/x/` inside the package dir
+    // is loadable exactly where extraction leaves it. Failing these was the
+    // false 'no loadable skill' the honesty gate used to throw.
+    const gz = makeGz(
+      ['myrepo-abc1234/skills/x/SKILL.md', '---\nname: x\n---\n# x'],
+      ['myrepo-abc1234/README.md', 'hi'])
+    const summary = await installSkillTar({ name: 'o/myrepo', gzipped: gz, root })
+    expect(summary).toContain('wrote')
+    expect(existsSync(join(root, 'myrepo', 'skills', 'x', 'SKILL.md'))).toBe(true)
+    // a deeper visible layout is loadable too — src/x sits 2 levels into the
+    // package dir, well within the depth budget
+    const gz2 = makeGz(
+      ['pkg2-abc/src/y/SKILL.md', '---\nname: y\n---\n# y'],
+      ['pkg2-abc/README.md', 'hi'])
+    await installSkillTar({ name: 'o/pkg2', gzipped: gz2, root })
+    expect(existsSync(join(root, 'pkg2', 'src', 'y', 'SKILL.md'))).toBe(true)
+  })
+
+  it('hidden-only non-lifted nests still fail — discovery skips dotdirs', async () => {
+    // `.github/skills/x` is not in the lift list AND `.github` is hidden, so
+    // opencode can never load it — the gate must stay honest here. This is
+    // also the CI sim's canary: the member-scan probe passes this tarball.
+    const gz = makeGz(
+      ['myrepo-abc/.github/skills/x/SKILL.md', '---\nname: x\n---\n# x'],
+      ['myrepo-abc/README.md', 'hi'])
+    await expect(installSkillTar({ name: 'o/dotrepo', gzipped: gz, root }))
+      .rejects.toThrow('no loadable skill')
+  })
+
+  it('a SKILL.md beyond the discovery depth budget still fails', async () => {
+    // 6 visible levels into the package dir = 7 below the source root —
+    // past opencode's scan depth. (README.md defeats wrapper stripping so
+    // the depth is real.)
+    const gz = makeGz(
+      ['package/a/b/c/d/e/f/SKILL.md', '---\nname: deep\n---\n# d'],
+      ['package/README.md', 'hi'])
+    await expect(installSkillTar({ name: 'toodeep', gzipped: gz, root }))
+      .rejects.toThrow('no loadable skill')
+  })
+
   it('a member declaring more bytes than the buffer holds is corrupt, not silently truncated', async () => {
     const e = tarEntry('package/SKILL.md', '# s')
     e.write('00000010000', 124)   // declare 4096 bytes — the buffer holds ~6

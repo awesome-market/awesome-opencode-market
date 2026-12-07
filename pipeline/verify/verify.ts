@@ -92,8 +92,12 @@ export interface VerifyResult {
 /** Current harness measurement generation. Gen 1 = pre-generation records
  *  (implicit). Gen 2 = 0755 verify-home traversal + jsdom browser stubs
  *  (ResizeObserver/matchMedia/PointerEvent/idle callbacks) + empty-element
- *  renders legal under stub data + argv-eating CLI explanations. */
-export const HARNESS_GEN = 2
+ *  renders legal under stub data + argv-eating CLI explanations.
+ *  Gen 3 = the skill structure check now simulates the market client's real
+ *  installSkillTar instead of only scanning members — older 'verified'/
+ *  'structure' records assert an installability the new harness may not
+ *  repeat, so plan re-measures them once (harnessStaleVerified). */
+export const HARNESS_GEN = 3
 
 /** Shard input unit (verify.yml plan emits these). Legacy string shards coerce. */
 export interface VerifyTarget {
@@ -354,19 +358,97 @@ export async function checkSkillTgz(
     `(checked ${probe.length}${probe.length < skillEntries.length ? ` of ${skillEntries.length} — member list truncated at ${MAX_SKILL_MEMBERS}` : ''}: ${rejected.join(', ')})` }
 }
 
+/** Client-install simulation, bundled once per shard process. The sandbox uid
+ *  cannot read the repo checkout (same staging problem as the gui runtime),
+ *  so esbuild compiles skill-sim-entry.ts — and with it the market client's
+ *  REAL installSkillTar — into one self-contained .mjs under the world-
+ *  traversable tmpdir. A build failure is harness infrastructure: it THROWS,
+ *  never degrades into a skipped check (a skipped sim would silently restore
+ *  the member-scan semantics this exists to replace). */
+let simBundlePromise: Promise<string> | null = null
+export function skillSimBundle(): Promise<string> {
+  const p = simBundlePromise ?? (async () => {
+    const { build } = await import('esbuild')
+    const outfile = join(tmpdir(), `om-skill-sim-${process.pid}.mjs`)
+    await build({
+      entryPoints: [fileURLToPath(new URL('./skill-sim-entry.ts', import.meta.url))],
+      bundle: true, platform: 'node', format: 'esm', target: 'node18',
+      outfile, logLevel: 'silent',
+    })
+    // nobody-readable: the sandboxed sim process is not the runner uid
+    chmodSync(outfile, 0o644)
+    return outfile
+  })()
+  simBundlePromise = p
+  // a failed build (transient io, esbuild hiccup) must not disable the sim
+  // for every later target in the shard — clear so the next one retries
+  return p.then(r => r, e => { simBundlePromise = null; throw e })
+}
+
+/** Run the client install simulation against a downloaded tarball. Exit 0 =
+ *  the market client's install succeeds on this layout; nonzero = it throws
+ *  ('no loadable skill', corrupt tar, …). A spawn-level failure (node missing,
+ *  staged bundle unreadable) carries a STRING err.code — infrastructure, not
+ *  a package verdict — and is rethrown so the shard records harness; a plain
+ *  nonzero exit has a numeric code and stays a package verdict. */
+export async function checkClientInstall(
+  tgz: string, run: ExecFn, home: string, name: string,
+): Promise<{ ok: boolean; log?: string }> {
+  const bundle = await skillSimBundle()
+  try {
+    const out = await run('node', [bundle, tgz, name, join(home, 'skillsim')], { timeout: 60_000 })
+    return { ok: true, log: out.stdout.trim().slice(0, 200) }
+  } catch (e) {
+    const err = e as { code?: unknown; stderr?: string; message?: string }
+    if (typeof err.code === 'string') throw e
+    return { ok: false, log: String(err.stderr ?? err.message ?? e).trim().slice(0, 2000) }
+  }
+}
+
+/** Frontmatter probe AND install simulation must both pass. The probe proves
+ *  a parseable manifest exists somewhere; the sim proves the layout is one
+ *  the market client can actually install — the two drifted apart when
+ *  `.opencode/skill` (singular) passed the probe while every real install
+ *  reported 'no loadable skill'. Harness throws escape the download-only
+ *  try/catch on purpose: infrastructure is not a package verdict. */
+async function checkSkillPayload(
+  tgz: string, run: ExecFn, stripPrefix: RegExp, label: string, home: string, name: string,
+): Promise<{ ok: boolean; log?: string }> {
+  let probe: { ok: boolean; log?: string }
+  try {
+    probe = await checkSkillTgz(tgz, run, stripPrefix, label)
+  } catch (e) {
+    // same string-code infrastructure discrimination as the sim: a missing
+    // tar binary is harness; a corrupt/hostile tarball failing the probe is
+    // the package's own verdict (the pre-refactor outer catch treated every
+    // probe failure this way)
+    if (typeof (e as { code?: unknown }).code === 'string') throw e
+    return { ok: false, log: String((e as { stderr?: string }).stderr ?? (e as Error).message).slice(0, 2000) }
+  }
+  if (!probe.ok) return probe
+  const sim = await checkClientInstall(tgz, run, home, name)
+  if (!sim.ok) return { ok: false, log: `client install simulation failed: ${sim.log ?? 'unknown'}` }
+  return { ok: true }
+}
+
 /** npm-sourced skill check: `npm pack` of the pinned spec doubles as the
  *  download+integrity check (pacote validates dist.integrity on the way in).
  *  The same notion of "skill file" as the admission gate (hasSkillPath). */
 export async function checkSkillStructure(
   home: string, run: ExecFn, spec: string,
 ): Promise<{ ok: boolean; log?: string }> {
+  let tgz: string
   try {
     const pack = await run('npm', ['pack', spec, '--pack-destination', home], { timeout: 60_000 })
     const tgzName = pack.stdout.trim().split('\n').at(-1)!
-    return await checkSkillTgz(join(home, tgzName), run, /^package\//, spec)
+    tgz = join(home, tgzName)
   } catch (e) {
     return { ok: false, log: String((e as { stderr?: string }).stderr ?? (e as Error).message).slice(0, 2000) }
   }
+  // spec is `name@version`; the sim needs the bare entry name (assertSkillId
+  // rejects the '@version' charset). Same strip as the client's cleanSpec.
+  const name = spec.replace(/^((?:@[^/]+\/)?[^@]+)@.*$/, '$1')
+  return await checkSkillPayload(tgz, run, /^package\//, spec, home, name)
 }
 
 /** github-kind equivalent: the codeload tarball of the reviewed commit.
@@ -380,8 +462,8 @@ export async function checkSkillStructureGit(
   // merge's drift check. Throw, never silently fall back to HEAD.
   if (!sha)
     throw new Error(`git skill check for ${repo} has no pinned commit sha — refusing to certify unreviewed HEAD`)
+  const tgz = join(home, 'repo.tar.gz')
   try {
-    const tgz = join(home, 'repo.tar.gz')
     // same hardening as site/build's skill fetch: HTTPS-only redirect,
     // a byte cap (a repo tarball should never approach the 48MB client
     // install cap), bounded retries — -sfL alone would follow an http://
@@ -390,10 +472,12 @@ export async function checkSkillStructureGit(
       '--max-time', '60', '--retry', '2', '--retry-delay', '1',
       `https://codeload.github.com/${repo}/tar.gz/${sha}`, '-o', tgz],
       { timeout: 90_000 })
-    return await checkSkillTgz(tgz, run, /^[^/]+\//, `${repo}#${sha}`)
   } catch (e) {
     return { ok: false, log: String((e as { stderr?: string }).stderr ?? (e as Error).message).slice(0, 2000) }
   }
+  // the repo id doubles as the entry name — installSkillTar lifts under its
+  // basename, same as the client installing the catalog entry
+  return await checkSkillPayload(tgz, run, /^[^/]+\//, `${repo}#${sha}`, home, repo)
 }
 
 /** pacote's git-dep prepare step is broken upstream: a git plugin whose

@@ -81,6 +81,24 @@ export async function installSkillTar(opts: { name: string; gzipped: Uint8Array;
   const manifestOwner = (dir: string): string | undefined => {
     try { return (JSON.parse(readFileSync(join(dir, '.market-skills.json'), 'utf8')) as { name?: string }).name } catch { return undefined }
   }
+  // mirrors opencode's skill discovery (opencode.ai/docs/skills): the source
+  // root is scanned recursively up to 6 levels, hidden dirs are skipped, and
+  // a dir holding SKILL.md IS a skill — deeper ones are masked, which is
+  // irrelevant here because the masking parent is itself loadable. dest sits
+  // one level below the root, so content within 5 visible levels of dest is
+  // discoverable without any lift. Symlinked dirs can't exist in the tree —
+  // the extractor never writes them — so dirent type bits are trustworthy.
+  const discoverableSkillIn = (dir: string, depth = 5): boolean => {
+    if (depth < 0) return false
+    let ents
+    try { ents = readdirSync(dir, { withFileTypes: true }) } catch { return false }
+    for (const ent of ents) {
+      if (ent.isFile() && ent.name === 'SKILL.md') return true
+      if (ent.isDirectory() && depth > 0 && !ent.name.startsWith('.')
+        && discoverableSkillIn(join(dir, ent.name), depth - 1)) return true
+    }
+    return false
+  }
   // Default: install at the bare basename. A namespaced dir wins on reinstall;
   // a basename dir owned by a DIFFERENT package namespaces both sides.
   let id = base
@@ -276,8 +294,13 @@ export async function installSkillTar(opts: { name: string; gzipped: Uint8Array;
     // yields nothing opencode can load must not report success: 'wrote N,
     // lifted 0' with no SKILL.md at the package root means the tarball is
     // mis-packaged or its nests weren't recognized — a dead 'installed'
-    // badge is worse than an honest error (AGENTS: 报错三件套).
-    if (!paths.length && !existsSync(join(dest, 'SKILL.md')))
+    // badge is worse than an honest error (AGENTS: 报错三件套). The gate
+    // must answer the question opencode's discovery answers, though: per
+    // opencode.ai/docs/skills the source root is scanned recursively —
+    // a grouping dir without SKILL.md is descended (hidden dirs skipped),
+    // so a visible nested layout like `docs/SKILL.md` needs no lift at
+    // all and is NOT a failure.
+    if (!paths.length && !existsSync(join(dest, 'SKILL.md')) && !discoverableSkillIn(dest))
       throw new Error('no loadable skill in tarball (no SKILL.md found)')
     // lifts the previous version shipped but this one doesn't must go — left
     // behind they'd become manifest-less foreign dirs the user can never
