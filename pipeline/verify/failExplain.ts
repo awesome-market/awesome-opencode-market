@@ -80,13 +80,13 @@ export function egressBlockedExcerpt(log: string): boolean {
 
 /** The verify excerpt's upstream-bug annotation (verify.ts gitDepPrepNote) —
  *  a git dep declaring build/prepare-type scripts or workspaces cannot be
- *  `plugin add`ed on opencode ≤2.3.0 regardless of package quality
+ *  `plugin add`ed on hosts without the pacote npm fix, regardless of package quality
  *  (anomalyco/opencode#62817). Recognized ahead of the generic npm-failure
  *  signature so the reviewer sees "上游 bug，宿主修复后自动重测" instead of
  *  "依赖安装失败" — which reads like a package defect. */
 const UPSTREAM_GIT_DEP = /\[upstream opencode bug:[^\]]+\]/
 export const UPSTREAM_GIT_DEP_WHY =
-  '上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测'
+  '上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测'
 export function upstreamGitDepFail(log: string): boolean {
   return UPSTREAM_GIT_DEP.test(log)
 }
