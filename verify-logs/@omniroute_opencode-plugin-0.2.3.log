@@ -1,0 +1,31 @@
+spec: @omniroute/opencode-plugin@0.2.3
+apiNames: @omniroute/opencode-plugin, opencode-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-zdrPqg/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44817
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-07T06:48:26.871Z level=INFO run=4b899aeb message="cli starting" version=2.4.5 channel=latest local=false args="[\"plugin\",\"add\",\"@omniroute/opencode-plugin@0.2.3\"]" role=cli
+timestamp=2026-12-07T06:48:32.301Z level=INFO run=479b5428 message="cli starting" version=2.4.5 channel=latest local=false args="[\"serve\",\"--port\",\"44817\"]" role=cli
+timestamp=2026-12-07T06:48:32.601Z level=INFO run=479b5428 message="database schema bootstrap started" migrations=70 role=server
+timestamp=2026-12-07T06:48:32.849Z level=INFO run=479b5428 message="database schema bootstrap completed" migrations=70 durationMs=248 role=server
+timestamp=2026-12-07T06:48:32.982Z level=INFO run=479b5428 message="watcher subscribe" path=/tmp/verify-zdrPqg/u/.config/opencode type=directory ignores=6 http.span=73 role=server
+timestamp=2026-12-07T06:48:32.985Z level=INFO run=479b5428 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-07T06:48:32.986Z level=INFO run=479b5428 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-07T06:48:32.986Z level=INFO run=479b5428 message="watcher subscribe" path=/ type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-07T06:48:32.987Z level=INFO run=479b5428 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-07T06:48:32.987Z level=INFO run=479b5428 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-07T06:48:32.987Z level=INFO run=479b5428 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-07T06:48:32.987Z level=INFO run=479b5428 message="watcher subscribe" path=/tmp/verify-zdrPqg type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-07T06:48:32.987Z level=INFO run=479b5428 message="watcher started" path=/tmp/verify-zdrPqg type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-07T06:48:32.988Z level=INFO run=479b5428 message="watcher subscribe" path=/tmp/verify-zdrPqg/u type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-07T06:48:32.988Z level=INFO run=479b5428 message="watcher started" path=/tmp/verify-zdrPqg/u type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-07T06:48:33.003Z level=INFO run=479b5428 message="watcher started" path=/tmp/verify-zdrPqg/u/.config/opencode type=directory backend=inotify ignores=6 http.span=94 role=server
+timestamp=2026-12-07T06:48:33.017Z level=INFO run=479b5428 message="location services booted" directory=/tmp/verify-zdrPqg/u workspaceID=undefined durationMs=73 http.span=108 role=server
+timestamp=2026-12-07T06:48:33.022Z level=INFO run=479b5428 msg="loading plugin" id=@omniroute/opencode-plugin@0.2.3 entrypoint=file:///tmp/verify-zdrPqg/u/cache/opencode/npm/@omniroute/opencode-plugin@0.2.3/1796626112001/node_modules/@omniroute/opencode-plugin/dist/index.js http.span=113 role=server
+timestamp=2026-12-07T06:48:33.144Z level=WARN run=479b5428 message="failed to load plugin" target=@omniroute/opencode-plugin@0.2.3 ref=err_9e507958 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=235 role=server
