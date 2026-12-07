@@ -1,0 +1,59 @@
+spec: @mholtzscher/opencode-workflow-tools@2.0.0
+apiNames: @mholtzscher/opencode-workflow-tools, opencode-workflow-tools
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-waSLsh/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46719
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-07T06:52:12.431Z level=INFO run=0292bff2 message="cli starting" version=2.4.5 channel=latest local=false args="[\"plugin\",\"add\",\"@mholtzscher/opencode-workflow-tools@2.0.0\"]" role=cli
+timestamp=2026-12-07T06:52:25.408Z level=INFO run=a0a1c6fa message="cli starting" version=2.4.5 channel=latest local=false args="[\"serve\",\"--port\",\"46719\"]" role=cli
+timestamp=2026-12-07T06:52:25.538Z level=INFO run=a0a1c6fa message="database schema bootstrap started" migrations=70 role=server
+timestamp=2026-12-07T06:52:25.548Z level=INFO run=a0a1c6fa message="database schema bootstrap completed" migrations=70 durationMs=10 role=server
+timestamp=2026-12-07T06:52:25.634Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/.config/opencode type=directory ignores=6 http.span=27 role=server
+timestamp=2026-12-07T06:52:25.637Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/etc type=entries ignores=0 http.span=30 role=server
+timestamp=2026-12-07T06:52:25.637Z level=INFO run=a0a1c6fa message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=30 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/ type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher started" path=/ type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.638Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-07T06:52:25.639Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-07T06:52:25.650Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/.config/opencode type=directory backend=inotify ignores=6 http.span=43 role=server
+timestamp=2026-12-07T06:52:25.654Z level=INFO run=a0a1c6fa message="location services booted" directory=/tmp/verify-waSLsh/u workspaceID=undefined durationMs=37 http.span=47 role=server
+timestamp=2026-12-07T06:52:25.665Z level=INFO run=a0a1c6fa msg="loading plugin" id=@mholtzscher/opencode-workflow-tools@2.0.0 entrypoint=file:///tmp/verify-waSLsh/u/cache/opencode/npm/@mholtzscher/opencode-workflow-tools@2.0.0/1796626345149/node_modules/@mholtzscher/opencode-workflow-tools/index.ts http.span=58 role=server
+timestamp=2026-12-07T06:52:25.683Z level=WARN run=a0a1c6fa message="failed to load plugin" target=@mholtzscher/opencode-workflow-tools@2.0.0 ref=err_c15f565c cause="Cause([Die(Error: Cannot load \"effect/dist/unstable/process/index.js\" from plugin node_modules: \"effect/dist/unstable/process/index.js\" is not provided by OpenCode; plugins must use the host's \"effect\" and \"@opencode/plugin\" modules.)])" http.span=76 role=server
+timestamp=2026-12-07T06:52:25.979Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-07T06:52:25.980Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T06:52:25.980Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-07T06:52:25.987Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-07T06:52:25.987Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T06:52:25.987Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-07T06:52:25.987Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T06:52:26.023Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-07T06:52:26.023Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T06:52:26.024Z level=INFO run=a0a1c6fa message="watcher subscribe" path=/tmp/verify-waSLsh/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-07T06:52:26.024Z level=INFO run=a0a1c6fa message="watcher started" path=/tmp/verify-waSLsh/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T06:52:26.037Z level=INFO run=a0a1c6fa message=event event.id=evt_24f4670350010GQSce1wg9bv8C event.created=1796626346037 event.type=provider.updated event.location.directory=/tmp/verify-waSLsh/u event.location.workspaceID=undefined event.data={} http.span=430 role=server
+timestamp=2026-12-07T06:52:26.046Z level=INFO run=a0a1c6fa message=event event.id=evt_24f46703e001Xr15VObGgO9Iwi event.created=1796626346046 event.type=model.updated event.location.directory=/tmp/verify-waSLsh/u event.location.workspaceID=undefined event.data={} http.span=439 role=server
+timestamp=2026-12-07T06:52:26.049Z level=INFO run=a0a1c6fa message=event event.id=evt_24f467041001sMTlCKY6WTXnVy event.created=1796626346049 event.type=agent.updated event.location.directory=/tmp/verify-waSLsh/u event.location.workspaceID=undefined event.data={} http.span=442 role=server
+timestamp=2026-12-07T06:52:26.050Z level=INFO run=a0a1c6fa message=event event.id=evt_24f467042001Sw3bpg0qkOe8Qg event.created=1796626346050 event.type=command.updated event.location.directory=/tmp/verify-waSLsh/u event.location.workspaceID=undefined event.data={} http.span=443 role=server
+timestamp=2026-12-07T06:52:26.319Z level=ERROR run=a0a1c6fa message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=712 role=server
+timestamp=2026-12-07T06:52:26.417Z level=INFO run=a0a1c6fa message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-07T06:52:26.417Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-07T06:52:26.417Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-07T06:52:26.420Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/CLAUDE.md type=file role=server
+timestamp=2026-12-07T06:52:26.420Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/AGENTS.md type=file role=server
+timestamp=2026-12-07T06:52:26.420Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-07T06:52:26.430Z level=INFO run=a0a1c6fa message="watcher stopped" path=/etc type=entries http.span=823 role=server
+timestamp=2026-12-07T06:52:26.430Z level=INFO run=a0a1c6fa message="watcher stopped" path=/ type=entries http.span=823 role=server
+timestamp=2026-12-07T06:52:26.431Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp type=entries http.span=824 role=server
+timestamp=2026-12-07T06:52:26.431Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh type=entries http.span=824 role=server
+timestamp=2026-12-07T06:52:26.431Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u type=entries http.span=824 role=server
+timestamp=2026-12-07T06:52:26.431Z level=INFO run=a0a1c6fa message="watcher stopped" path=/tmp/verify-waSLsh/u/.config/opencode type=directory http.span=824 role=server
