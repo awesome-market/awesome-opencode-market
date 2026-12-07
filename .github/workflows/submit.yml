@@ -461,7 +461,6 @@ jobs:
             api.github.com:443
             github.com:443
       - name: association gate — non-collaborator commands get told, not dropped
-        if: github.event_name == 'issue_comment'
         id: perm
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -469,7 +468,15 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           ASSOC: ${{ github.event.comment.author_association }}
           BODY: ${{ github.event.comment.body }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          # 非 comment 事件(labeled)由下游 actor gate 把关,本步无责 —— 但必须显式
+          # 输出 '1' 透传:空输出在 GitHub 松散比较里数值强转后等于 '0',下游
+          # `!= '0'`/`== '1'` 都会走向"拒绝"(labeled 渠道因此从未生效过)。
+          if [ "$EVENT_NAME" != "issue_comment" ]; then
+            echo "allowed=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           LOW=${BODY,,}
           if [[ "$LOW" =~ ^[[:space:]]*/(approve|concern)([[:space:]]|$) ]]; then
             case " $ASSOC " in
@@ -492,7 +499,6 @@ jobs:
       # permission gates run BEFORE checkout+npm ci — a denied label/comment
       # shouldn't burn ~40s of runner install to discover 'no'
       - name: actor gate — labeled events carry no author_association for the labeler
-        if: github.event_name == 'issues' && github.event.action == 'labeled'
         id: gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -500,7 +506,16 @@ jobs:
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
           LABEL: ${{ github.event.label.name }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
         run: |
+          # 非 label 事件由 perm 的 association 检查把关,本步无责 —— 但必须显式
+          # 输出 '1' 透传:空输出在 GitHub 松散比较里数值强转后等于 '0',下游
+          # `!= '0'`/`== '1'` 都会走向"拒绝"(comment 渠道因此从未生效过)。
+          if [ "$EVENT_NAME $ACTION" != "issues labeled" ]; then
+            echo "allowed=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Retry once: a transient API failure must not masquerade as a
           # permission denial — a definitive answer (404 = not a collaborator,
           # or an explicit low permission) removes the label; a still-failing
@@ -528,7 +543,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: parse submission + resolve verdict record
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0'
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1'
         id: v
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
@@ -852,7 +867,7 @@ jobs:
           echo "entrykeys=$EKEYS" >> "$GITHUB_OUTPUT"
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
       - name: append verdict + apply to index.json on catalog branch
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && steps.v.outputs.skip != '1' && steps.v.outputs.dup != '1' && steps.v.outputs.noseed != '1' && steps.v.outputs.nosha != '1'
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && steps.v.outputs.skip != '1' && steps.v.outputs.dup != '1' && steps.v.outputs.noseed != '1' && steps.v.outputs.nosha != '1'
         id: app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -883,7 +898,7 @@ jobs:
       - name: heal — fold an already-recorded verdict into index.json
         # not nosha-gated: a recorded line should still fold — the refusal is
         # only about WRITING a sha-less pass, not about applying existing ones
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && steps.v.outputs.skip != '1' && steps.v.outputs.noseed != '1' && (steps.v.outputs.dup == '1' || steps.app.outputs.apply == 'degraded')
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && steps.v.outputs.skip != '1' && steps.v.outputs.noseed != '1' && (steps.v.outputs.dup == '1' || steps.app.outputs.apply == 'degraded')
         id: heal
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -899,7 +914,7 @@ jobs:
           echo "apply=$(cat /tmp/heal-status 2>/dev/null || echo unknown)" >> "$GITHUB_OUTPUT"
       - name: dispatch site rebuild — a brake only counts once the public index shows it
         # effective apply = heal's verdict when it ran, else the append's
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && steps.v.outputs.skip != '1' && steps.v.outputs.noseed != '1' && steps.v.outputs.verdict == 'concern' && (steps.heal.outputs.apply || steps.app.outputs.apply) != 'degraded'
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && steps.v.outputs.skip != '1' && steps.v.outputs.noseed != '1' && steps.v.outputs.verdict == 'concern' && (steps.heal.outputs.apply || steps.app.outputs.apply) != 'degraded'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -924,7 +939,7 @@ jobs:
         # it. withdraw also tombstones a submission-only pending entry (organic
         # entries are untouched — a brake, not a takedown). Late-ingest rebuilds
         # the seed if a later /approve reverses the decision.
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && steps.v.outputs.skip != '1' && steps.v.outputs.verdict == 'concern'
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && steps.v.outputs.skip != '1' && steps.v.outputs.verdict == 'concern'
           && (steps.heal.outputs.apply == 'ok' || steps.app.outputs.apply == 'ok')
         id: conseed
         env:
@@ -937,7 +952,7 @@ jobs:
             && echo "ret=1" >> "$GITHUB_OUTPUT" \
             || echo "::warning::seed retire failed — row stays live until the dead-sweep"
       - name: acknowledge on issue
-        if: steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && (steps.v.outputs.skip != '1' || steps.v.outputs.skipmsg == 'unparseable')
+        if: steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && (steps.v.outputs.skip != '1' || steps.v.outputs.skipmsg == 'unparseable')
         uses: actions/github-script@v7
         env:
           V: ${{ steps.v.outputs.verdict }}
@@ -1068,7 +1083,7 @@ jobs:
         # maintainer believes the verdict landed (HV-3). cancelled() too —
         # a concurrency-evicted pending event loses the whole run before any
         # step ran; the comment is the only residue that names the gap
-        if: (failure() || cancelled()) && steps.gate.outputs.allowed != '0' && steps.perm.outputs.allowed != '0' && steps.v.outputs.skip != '1'
+        if: (failure() || cancelled()) && steps.gate.outputs.allowed == '1' && steps.perm.outputs.allowed == '1' && steps.v.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
