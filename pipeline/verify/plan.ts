@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CatalogIndex, type AiVerdict, type PluginEntry } from '../../src/schema.ts'
-import { candidateHeldAt, isVerifyFailConcern } from '../ai/diagnose.ts'
+import { candidateHeldAt, isVerifyFailConcern, isLegacyHumanMechEcho } from '../ai/diagnose.ts'
 import { HARNESS_GEN } from './verify.ts'
 import { OPENCODE_VERSION } from '../publish/merge.ts'
 import { loadVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, tombEpochs, candidateSlot } from '../verdicts.ts'
@@ -92,15 +92,12 @@ export function verifyQueued(
   // a standing concern (slot-keyed or package brake) already judged these
   // bytes — re-verifying re-measures a condemned verdict. The verdict moving
   // re-enters the slot naturally; only --retest bypasses.
-  // EXCEPTION: the mechanical 装测失败 concern is not a judgment — it is the
-  // failed measurement echoed back as a verdict line. Treating it as
-  // condemnation deadlocks: the concern blocks re-measurement, so the stale
-  // evidence never refreshes, so the concern stands forever — even when the
-  // HARNESS was the thing at fault. A measurement echo carries no opinion
-  // the staleness gates below can't re-decide: when the slot re-fails under
-  // the current harness, the same concern rewrites cheaply.
+  // EXCEPTION: a mechanical concern is an echoed measurement, not a judgment.
+  // Legacy human ratifications are exempt only when they copied the exact
+  // pre-generation-2 install/load result; later human decisions remain terminal.
+  // The release brake is untouched: this only permits a fresh measurement.
   const vd = latest ? slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb) : undefined
-  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd)) return false
+  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd) && !isLegacyHumanMechEcho(vd)) return false
   const ver = t.verification
   // 'skipped' only exists because red flags vetoed a run — flags gone means
   // the skip reason no longer describes the slot, so it re-queues for an
@@ -164,7 +161,7 @@ export function hostStaleVerify(
   // verifyQueued — a measurement echo, not a judgment): the slot re-enters
   // the queue on its own staleness gates, so counting it here stays honest.
   const vd = latest ? slotVerdict(latest, latestHuman ?? new Map(), e.name, t.version, tomb) : undefined
-  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd)) return false
+  if (vd?.verdict === 'concern' && !isVerifyFailConcern(vd) && !isLegacyHumanMechEcho(vd)) return false
   const parts = verifyPartsOf(e)
   return parts.includes('plugin') || parts.includes('skill')
 }

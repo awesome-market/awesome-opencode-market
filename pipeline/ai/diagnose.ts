@@ -958,6 +958,36 @@ export const VERIFY_FAIL_RE = /装测失败（verify \w+ 级）/
 export const isVerifyFailConcern = (v: AiVerdict | undefined): boolean =>
   v?.verdict === 'concern' && v.source === 'ai' && VERIFY_FAIL_RE.test(v.reason ?? '')
 
+/** This is the specific 2026-11-14 cohort approved for one migration re-test,
+ *  not a general exception for every human concern that mentions installability. */
+const LEGACY_MECH_ECHO_NAMES = new Set([
+  'opencode-work-context', 'pi-opencode-go-provider', 'magpie-plugin-codar',
+  '@chatpanel/gateway', 'anoop2811/software-factory-template',
+  'opencode-schedule-center', 'belajarcarabelajar/vivera', '0xaldolim/prestige',
+  'orev7s/openpi', 'uncscode/particula', 'fahmi0812/lumitome',
+  'holobiomicslab/magnolia-ai', 'joungwoo-lee/opencode-mirror',
+  'volcengine/volcengine-agent-toolkit', 'neuland-ingolstadt/neuland.app-native',
+  'azerostart/ds-pet-in-anywhere', '@whatcode-ai/whatcode', 'opencode-tandem',
+  'opencode-token-metrics', '@morphllm/opencode-morph-plugin',
+  '@kevindevm/opencode-telegram-group-topics-bot', '@agentproto/adapter-opencode',
+  '@fish-under-sea/magpie-dragonapi', '@involvex/oh-my-gui', '@mastra/opencode',
+  '@melivo/opencode-model-fallback', '@moxxy/plugin-provider-acp',
+  '@nodeint/migent-adapters', 'magpie-marvis', 'opencode-plugin-hub',
+  '@reasoning-router/opencode', '@softprobe/opencode-plugin',
+  '@telemetry-dev/opencode', '@whatcode-ai/sdk', 'magpie-zszapi',
+  '@ai-sdk/harness-opencode', '@xiaoqiong0v0/opencode-browser-tool',
+])
+const LEGACY_HUMAN_MECH_ECHO_AT = '2026-11-14T19:23:02.358Z'
+const LEGACY_HUMAN_MECH_ECHO_RE =
+  /装测失败（(?:install|load) 级）.*→ 维持 concern 刹车/
+/** Only these exact human echoes from the 37-item migration cohort can pass
+ *  the concern gate. Later human decisions and lookalike concerns stay terminal. */
+export const isLegacyHumanMechEcho = (v: AiVerdict | undefined): boolean =>
+  v?.verdict === 'concern' && v.source === 'human'
+  && v.at === LEGACY_HUMAN_MECH_ECHO_AT
+  && LEGACY_MECH_ECHO_NAMES.has(v.name.toLowerCase())
+  && LEGACY_HUMAN_MECH_ECHO_RE.test(v.reason ?? '')
+
 /** A verify-fail concern asserts "装不上" against ONE measurement
  *  (vf.verifiedAt at verdict time). When the slot carries NEWER evidence —
  *  a retest after a harness fix, a host-version re-verify — the verdict

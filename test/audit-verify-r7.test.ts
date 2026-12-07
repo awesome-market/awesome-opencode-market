@@ -97,4 +97,34 @@ describe('harnessStaleFail + mechanical-concern exemption', () => {
     const e = entry({ verification: { ...cur, harnessGen: 1 } })
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(true)
   })
+  it('a pre-gen-2 human mechanical ratification re-measures an unverified slot', () => {
+    const e = entry({ name: '@mastra/opencode', verification: { status: 'unverified' } })
+    const oldHuman: AiVerdict = {
+      name: '@mastra/opencode', version: '2.0.0', verdict: 'concern',
+      at: '2026-11-14T19:23:02.358Z', source: 'human',
+      reason: '装测失败（install 级）：包无插件入口，确认非可装插件 → 维持 concern 刹车',
+    }
+    const vs: AiVerdict[] = [oldHuman]
+    expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(true)
+  })
+  it('a later human mechanical concern remains terminal', () => {
+    const e = entry({ name: '@mastra/opencode', verification: { status: 'unverified' } })
+    const newerHuman: AiVerdict = {
+      name: '@mastra/opencode', version: '2.0.0', verdict: 'concern',
+      at: '2026-11-17T12:00:00Z', source: 'human',
+      reason: '装测失败（install 级）：确认非可装插件 → 维持 concern 刹车',
+    }
+    const vs: AiVerdict[] = [newerHuman]
+    expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
+  })
+  it('a lookalike human echo outside the approved cohort remains terminal', () => {
+    const e = entry({ verification: { status: 'unverified' } })
+    const lookalike: AiVerdict = {
+      name: 'p', version: '2.0.0', verdict: 'concern',
+      at: '2026-11-14T19:23:02.358Z', source: 'human',
+      reason: '装测失败（install 级）：确认非可装插件 → 维持 concern 刹车',
+    }
+    const vs: AiVerdict[] = [lookalike]
+    expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
+  })
 })
