@@ -81,7 +81,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci   # tsx (parser + release.ts) needs deps before the resolve step
       - name: actor gate — labeled events carry no author_association for the labeler
-        if: github.event_name == 'issues' && github.event.action == 'labeled'
         id: gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -89,7 +88,18 @@ jobs:
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
           LABEL: ${{ github.event.label.name }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
         run: |
+          # 非 label 事件(comment/[concern] 表单)的 author_association 已在 job 级
+          # if 强制校验,无需额外权限 gate —— 但必须显式输出 '1' 透传,不能留空:
+          # GitHub 松散比较把空串数值强转后与 '0' 相等,下游 `== '1'`/`!= '0'`
+          # 在空输出下都会走向"拒绝"——comment/form 渠道曾因此整体静默失效
+          # (账本 1119 条 label 判词 vs 0 条 comment 判词)。
+          if [ "$EVENT_NAME $ACTION" != "issues labeled" ]; then
+            echo "allowed=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Retry once: a transient API failure must not masquerade as a
           # permission denial (H-6). A definitive answer (404 = not a
           # collaborator, or an explicit low permission) removes the label;
@@ -114,10 +124,10 @@ jobs:
           esac
       - name: resolve verdict record
         # labeled events require an AFFIRMATIVE gate answer — a crashed/empty
-        # gate step leaves `allowed` unset, and `!= '0'` would then treat an
-        # unverified actor as authorized (fail-open on the permission check).
-        # Non-labeled events don't run the gate at all.
-        if: steps.gate.outputs.allowed != '0' && (github.event.action != 'labeled' || steps.gate.outputs.allowed == '1')
+        # gate step leaves `allowed` unset, and the positive `== '1'` check
+        # fails closed on it (never confuse an unverified actor for authorized).
+        # Non-labeled events pass the gate via its explicit passthrough output.
+        if: steps.gate.outputs.allowed == '1'
         id: v
         env:
           EVENT: ${{ github.event_name }}
@@ -130,7 +140,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: npx tsx pipeline/human-verdict.ts >> "$GITHUB_OUTPUT"
       - name: feedback — command didn't resolve to a target
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == 'noresolve'
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == 'noresolve'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
@@ -161,7 +171,7 @@ jobs:
         # name non-empty gates the cascade: when the resolve step was skipped
         # (gated-out labeled event) `skip` is empty too and every downstream
         # step would otherwise run on a blank target
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.v.outputs.name != ''
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.v.outputs.name != ''
         id: exists
         env:
           NAME: ${{ steps.v.outputs.name }}
@@ -213,7 +223,7 @@ jobs:
           # version:null + commit sha there would wedge shaOk permanently.
           echo "kind=$EKIND" >> "$GITHUB_OUTPUT"
       - name: resolve version (index-first) + tarball sha + slot status
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1'
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1'
         id: n
         env:
           NAME: ${{ steps.exists.outputs.cname }}
@@ -383,7 +393,7 @@ jobs:
           fi
           echo "deadslot=$DEADSLOT" >> "$GITHUB_OUTPUT"
       - name: append verdict + apply to index.json on catalog branch
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && steps.n.outputs.dup != '1'
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && steps.n.outputs.dup != '1'
         id: app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -396,7 +406,7 @@ jobs:
           ./bin/catalog-append.sh
           echo "apply=$(cat /tmp/apply-status 2>/dev/null || echo unknown)" >> "$GITHUB_OUTPUT"
       - name: heal — fold an already-recorded verdict into index.json
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && (steps.n.outputs.dup == '1' || steps.app.outputs.apply == 'degraded')
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && (steps.n.outputs.dup == '1' || steps.app.outputs.apply == 'degraded')
         id: heal
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -418,7 +428,7 @@ jobs:
         # effective apply = heal's verdict when it ran, else the append's —
         # a healed fold (dup-retry or immediate retry) must still dispatch,
         # and a still-degraded one must not pretend the site is current
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && steps.v.outputs.verdict == 'concern' && (steps.heal.outputs.apply || steps.app.outputs.apply) != 'degraded'
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1' && steps.v.outputs.verdict == 'concern' && (steps.heal.outputs.apply || steps.app.outputs.apply) != 'degraded'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -441,7 +451,7 @@ jobs:
             else gh issue create -R "$REPO" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
       - name: acknowledge + mark decided
-        if: steps.gate.outputs.allowed != '0' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1'
+        if: steps.gate.outputs.allowed == '1' && steps.v.outputs.skip == '' && steps.exists.outputs.exists == '1' && steps.n.outputs.unresolved != '1'
         uses: actions/github-script@v7
         env:
           V: ${{ steps.v.outputs.verdict }}
@@ -587,7 +597,7 @@ jobs:
         # burst evicts the PENDING event — the whole run is cancelled before
         # any step ran and the verdict would otherwise vanish without a
         # trace (the label stays on the issue; the comment names the gap).
-        if: (failure() || cancelled()) && steps.gate.outputs.allowed != '0' && steps.v.outputs.skip != 'submit' && steps.v.outputs.skip != 'noresolve'
+        if: (failure() || cancelled()) && steps.gate.outputs.allowed == '1' && steps.v.outputs.skip != 'submit' && steps.v.outputs.skip != 'noresolve'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
