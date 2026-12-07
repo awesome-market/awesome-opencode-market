@@ -8,10 +8,10 @@ import { Plugin, Ipc, Panel, SettingsPage, Command, MenuItem } from '@opencode/p
 import { Schema } from 'effect'
 import { createSignal, createEffect } from 'solid-js'
 import { insert } from 'solid-js/web'
-import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras } from './spec.js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, appendLog, clearLog, redactLog, keyLines, loadState, saveState, sanitizeState, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, halvesToSync, halfState, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, t, tf, descOf, catLabel, setLangMode, langMode, EMPTY_STATE, scanSkillKeys, skillInstalledVer, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState } from './catalog.js'
+import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSpec } from './spec.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, appendLog, clearLog, redactLog, keyLines, loadState, saveState, sanitizeState, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halvesToSync, halfState, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, t, tf, descOf, catLabel, setLangMode, langMode, EMPTY_STATE, scanSkillKeys, skillInstalledVer, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
+import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
 import { PKG_VERSION } from './version.js'
 
 const Market = Ipc.define({
@@ -231,7 +231,7 @@ export default Plugin.define({
       // nothing this client can deliver (github plugin parts, malformed repos)
       // gets the honest "no target" label — not a fake verification status
       : !canInstall(e) ? t('noInstallTarget')
-      : t((e.verification?.status ?? 'unverified') as 'verified')
+      : t(verifyKeyOf(e.verification))
     }
 
     // ---- dom helpers -------------------------------------------------------
@@ -248,7 +248,7 @@ export default Plugin.define({
       b.style.color = '#fff'
       // color comes from the raw status, not the localized label — comparing
       // translated text to English literals silently breaks in zh mode
-      const st = installed()[e.name] || skillInstalledVer(installed(), e.name) ? 'installed' : e.verification?.status ?? 'unverified'
+      const st = installed()[e.name] || skillInstalledVer(installed(), e.name) ? 'installed' : verifyKeyOf(e.verification)
       b.style.background = st === 'installed' || st === 'verified' ? '#1a7' : st === 'failed' ? '#c33' : st === 'skipped' ? '#885' : '#666'
       wrap.appendChild(b)
       // tombstone: the installed name left the catalog — stronger than a
@@ -408,7 +408,7 @@ export default Plugin.define({
       // for an arbitrary older version.
       const label = usePick ? `${ver ? t('update') : t('add')} → v${pick}` : ver
         ? `${isDowngrade(e, ver) ? t('revertTo') : t('update')} → ${e.latestVersion ? `v${e.latestVersion}` : (e.modifiedAt ?? '?').slice(0, 10)}`
-        : t('add')
+        : skillOnlyOf(e) ? t('addSkillOnly') : t('add')
       const b = el('button', 'font-size:12px;cursor:pointer;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.5);border-radius:6px;padding:2px 14px', label) as HTMLButtonElement
       b.dataset.act = 'install'
       b.onclick = ev => {
@@ -1048,13 +1048,14 @@ export default Plugin.define({
         // shown for npm entries where the same field holds a semver
         ...(e.source?.kind === 'github' && e.source?.version ? [`commit: ${e.source.version.slice(0, 12)}`] : []),
         ...(e.integrity ? [`integrity: ${e.integrity.slice(0, 32)}…`] : []),
-        `verify: ${v?.status ?? 'unverified'}${v?.level ? ` · ${t('verifyLevel')}: ${v.level}` : ''}`,
+        `verify: ${t(verifyKeyOf(v))}${v?.level ? ` · ${t('verifyLevel')}: ${v.level}` : ''}`,
         `verified: ${v?.verifiedAt?.slice(0, 10) ?? '—'} (opencode ${v?.opencodeVersion ?? '?'})${v?.status === 'verified' && v.opencodeVersion && v.opencodeVersion !== 'unknown' && hostVersion && v.opencodeVersion !== hostVersion ? ` — ${t('verifyOldHost')}` : ''}`,
         `findings: ${caps?.findings?.length ?? 0} · redFlags: ${caps?.redFlags?.length ?? 0}`,
         `downloads30d: ${e.metrics?.npmDownloads30d ?? '—'} · stars: ${e.metrics?.stars ?? '—'}`,
       ]) info.appendChild(el('div', '', line))
       root.appendChild(info)
       root.appendChild(el('p', 'font-size:13px;line-height:1.5', descOf(e)))
+      if (skillOnlyOf(e)) root.appendChild(el('p', 'font-size:12px;line-height:1.5;opacity:.8;margin:6px 0', t('skillOnly')))
       // findings/redFlags stay collapsed into a <details> — AGENTS: 默认收起进详情页
       const fold = (title: string, items: string[], warn: boolean) => {
         const d = document.createElement('details')
@@ -1651,8 +1652,8 @@ export default Plugin.define({
             await withConfigLock(async () => {
               const cfg = await cfgPath()
               const d = await readJson(cfg)
-              const list = strArrayField(d, 'plugins')
-              const before = list.filter(s => cleanSpec(s) === clean)
+              const list = pluginEntries(d)
+              const before = list.map(pluginSpec).filter((s): s is string => s !== null && cleanSpec(s) === clean)
               d.plugins = dedupeToSpec(list, spec)
               await writeJsonAtomic(cfg, d)
               if (before.length !== 1 || before[0] !== spec) { push(`config deduped ${before.join(',')} → ${spec}`); lg(`install ${p.name}: config rewritten (${before.length} specs → ${spec})`) }
@@ -1726,8 +1727,8 @@ export default Plugin.define({
             await withConfigLock(async () => {
               const cfg = await cfgPath()
               const d = await readJson(cfg)
-              const list = strArrayField(d, 'plugins')
-              const before = list.filter(s => cleanSpec(s) === clean)
+              const list = pluginEntries(d)
+              const before = list.map(pluginSpec).filter((s): s is string => s !== null && cleanSpec(s) === clean)
               d.plugins = dedupeToSpec(list, pin)
               await writeJsonAtomic(cfg, d)
               if (before.length !== 1 || before[0] !== pin) { push(`config deduped ${before.join(',')} → ${pin}`); lg(`update ${p.name}: config rewritten (${before.length} specs → ${pin})`) }
@@ -1772,8 +1773,8 @@ export default Plugin.define({
           return withConfigLock(async () => {
             const cfg = await cfgPath()
             const d = await readJson(cfg)
-            const list = strArrayField(d, 'plugins')
-            let keep: string[]
+            const list = pluginEntries(d)
+            let keep: unknown[]
             try { keep = removeSpec(list, name, idByName) }
             catch { lg(`uninstall ${name}: no spec matched (plugins=${JSON.stringify(list)})`); throw new Error(`${name} not found in opencode.json plugins`) }
             d.plugins = keep

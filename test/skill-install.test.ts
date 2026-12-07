@@ -71,6 +71,16 @@ describe('installSkillTar', () => {
     expect(m.paths).toContain('alpha')
   })
 
+  it('lifts the singular .opencode/skill/* nest opencode also discovers', async () => {
+    // opencode scans <dir>/skill AND <dir>/skills (config-skill loader); a
+    // repo shipping the singular spelling verified fine but installed as
+    // "no loadable skill" because this extractor only knew the plural.
+    const gz = makeGz(
+      ['myrepo-abc1234/.opencode/skill/browser-automation/SKILL.md', '---\nname: browser-automation\n---\n# b'])
+    await installSkillTar({ name: 'o/myrepo', gzipped: gz, root })
+    expect(existsSync(join(root, 'browser-automation', 'SKILL.md'))).toBe(true)
+  })
+
   it('github codeload wrapper root is stripped — repo id installs + uninstalls clean', async () => {
     // codeload archives ship every path under `<repo>-<ref>/`; it must be
     // peeled like npm's package/ or skill nests stay one level too deep

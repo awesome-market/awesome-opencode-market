@@ -9,10 +9,10 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { useTerminalDimensions, useKeyboard } from '@opentui/solid'
 import { createSignal, createMemo, createEffect, For, Show, onMount, type JSX } from 'solid-js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
 import { dedupeToSpec, removeSpec, cleanSpec, featuresMap } from './spec.js'
 import { installSkillTar, uninstallSkillDir, globalSkillsRoot, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertSpecForName, skillId, readJson, strArrayField, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
+import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
 import { PKG_VERSION } from './version.js'
 
 type Tab = 'discover' | 'plugins' | 'skills' | 'favorites' | 'installed' | 'mySkills' | 'settings'
@@ -391,7 +391,7 @@ export default Plugin.define({
                   await withConfigLock(async () => {
                     const cfg = await configPath()
                     const d = await readJson(cfg)
-                    const list = strArrayField(d, 'plugins')
+                    const list = pluginEntries(d)
                     d.plugins = dedupeToSpec(list, pin)
                     await writeJsonAtomic(cfg, d)
                   })
@@ -583,7 +583,7 @@ export default Plugin.define({
             await withConfigLock(async () => {
               const cfg = await configPath()
               const d = await readJson(cfg)
-              const list = strArrayField(d, 'plugins')
+              const list = pluginEntries(d)
               d.plugins = removeSpec(list, e.name, installedIds())
               await writeJsonAtomic(cfg, d)
             })
@@ -828,7 +828,7 @@ export default Plugin.define({
         // entries with no deliverable part show an inert label — a clickable
         // control that only errors is a trap (AGENTS: 好理解)
         if (!canInstall(e)) return t('noInstallTarget')
-        return t('add')
+        return skillOnlyOf(e) ? t('addSkillOnly') : t('add')
       }
       const badge = (e: MarketEntry) => {
         const rm = removedOf(e.name)
@@ -838,8 +838,7 @@ export default Plugin.define({
         // nothing this client can deliver gets the honest "no target" label —
         // not a fake verification status (honest-label rule, AGENTS.md)
         if (!canInstall(e)) return `[${t('noInstallTarget')}]`
-        const s = e.verification?.status
-        const base = s ? `[${s === 'verified' ? t('verified') : s === 'failed' ? t('failed') : s === 'skipped' ? t('skipped') : t('unverified')}]` : ''
+        const base = e.verification?.status ? `[${t(verifyKeyOf(e.verification))}]` : ''
         return base + (e.deprecated ? `[${t('deprecated')}]` : '') + (e.approval === 'legacy' ? `[${t('legacy')}]` : '')
       }
       const openDetail = (e: MarketEntry) => { setFindingsOpen(false); setDetail(e) }
@@ -1304,7 +1303,8 @@ export default Plugin.define({
                     <Show when={e.integrity}><text fg={theme.text.muted}>integrity: {(e.integrity ?? '').slice(0, 32)}…</text></Show>
                     {/* verify story — status/level/date + run link + log excerpt
                         (AGENTS: 报错三件套 — 发生了什么/为什么/下一步) */}
-                    <text fg={theme.text.muted}>verify: {e.verification?.status ?? 'unverified'}{e.verification?.level ? ` · ${t('verifyLevel')}: ${e.verification.level}` : ''}{e.verification?.verifiedAt ? ` · ${e.verification.verifiedAt.slice(0, 10)}` : ''}{e.verification?.opencodeVersion ? ` (opencode ${e.verification.opencodeVersion})` : ''}{verifyStale(e) ? ` — ${t('verifyOldHost')}` : ''}</text>
+                    <Show when={skillOnlyOf(e)}><text fg={theme.text.base}>{t('skillOnly')}</text></Show>
+                    <text fg={theme.text.muted}>verify: {t(verifyKeyOf(e.verification))}{e.verification?.level ? ` · ${t('verifyLevel')}: ${e.verification.level}` : ''}{e.verification?.verifiedAt ? ` · ${e.verification.verifiedAt.slice(0, 10)}` : ''}{e.verification?.opencodeVersion ? ` (opencode ${e.verification.opencodeVersion})` : ''}{verifyStale(e) ? ` — ${t('verifyOldHost')}` : ''}</text>
                     <Show when={e.verification?.runUrl && /^https:\/\//.test(e.verification!.runUrl!)}>
                       <text fg={theme.text.muted}>{t('verifyRun')}: {e.verification!.runUrl}</text>
                     </Show>

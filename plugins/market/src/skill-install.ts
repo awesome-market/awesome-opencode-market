@@ -236,7 +236,7 @@ export async function installSkillTar(opts: { name: string; gzipped: Uint8Array;
     const root = dirname(dest)
     // paths we created on a previous install may be overwritten in place;
     // a foreign dir at the same name forces the <id>- prefix instead
-    const nests = ['.opencode/skills', '.claude/skills', '.agents/skills',
+    const nests = ['.opencode/skills', '.opencode/skill', '.claude/skills', '.agents/skills',
       ...(existsSync(join(dest, 'SKILL.md')) ? ['skills'] : [])]
     const paths: string[] = []
     // dest-relative sources the lift MOVES out of the package dir — their

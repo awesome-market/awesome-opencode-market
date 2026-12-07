@@ -525,6 +525,18 @@ describe('site extras (S-2/S-3/S-7/S-9/S-10)', () => {
     expect(html).toContain('>docs/my file.md<')   // display text stays human-readable
   })
 
+  it('structure-only verify never reads as 实测可装可用; skill-only plugin entry says so', async () => {
+    const { installHint } = await import('../pipeline/site/build.ts')
+    const s = verifyLabel(mk({ verification: { status: 'verified', level: 'structure' } }))
+    expect(s.text).toContain('not installed or run')
+    expect(s.zh).not.toContain('已实测')
+    expect(verifyLabel(mk({ verification: { status: 'verified', level: 'load' } })).zh).toContain('已实测可装可用')
+    const skillOnly = installHint(mk({ latestVersion: '1.0.0', contains: ['skill'] }))
+    expect(skillOnly).toContain('only the skill part installs here')
+    expect(skillOnly).toContain('skills catalog')
+    expect(installHint(mk({ latestVersion: '1.0.0', contains: ['plugin', 'skill'] }))).not.toContain('only the skill part')
+  })
+
   it('installHint mirrors installPlan — github plugin gets no bogus add line', async () => {
     const { installHint } = await import('../pipeline/site/build.ts')
     // npm plugin → pinned plugin add

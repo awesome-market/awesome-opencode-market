@@ -23,6 +23,14 @@ describe('dedupeToSpec', () => {
   it('keeps unrelated specs', () => {
     expect(dedupeToSpec(['a', '@x/y@0.4.1', 'b'], '@x/y@0.4.1')).toEqual(['a', 'b', '@x/y@0.4.1'])
   })
+  it('rewrites an object entry pin without dropping its options', () => {
+    const obj = { package: 'surfbird@0.5.1', options: { endpoint: 'x' } }
+    expect(dedupeToSpec(['a', obj, 'surfbird'], 'surfbird@0.6.0'))
+      .toEqual(['a', { package: 'surfbird@0.6.0', options: { endpoint: 'x' } }])
+  })
+  it('preserves entries it cannot model', () => {
+    expect(dedupeToSpec([{ broken: true }, 'a'], 'b')).toEqual([{ broken: true }, 'a', 'b'])
+  })
 })
 
 describe('removeSpec', () => {
@@ -31,6 +39,14 @@ describe('removeSpec', () => {
     expect(removeSpec(list, '@x/y', {})).toEqual(['other'])
     expect(removeSpec(list, '@x/y@0.4.1', {})).toEqual(['other'])
     expect(removeSpec(['@x/y@0.4.1'], 'x.server', { '@x/y': 'x.server' })).toEqual([])
+  })
+  it('removes an object-form entry by package or plugin id', () => {
+    const obj = { package: 'opencode-control-surfbird-for-kitesurf@0.5.1', options: { endpoint: 'x' } }
+    expect(removeSpec(['a', obj], 'opencode-control-surfbird-for-kitesurf', {})).toEqual(['a'])
+    expect(removeSpec([obj], 'surfbird', { 'opencode-control-surfbird-for-kitesurf': 'surfbird' })).toEqual([])
+  })
+  it('leaves unmodelable entries alone', () => {
+    expect(() => removeSpec([{ broken: true }], 'x', {})).toThrow('not found')
   })
   it('throws when nothing matches', () => {
     expect(() => removeSpec(['a'], 'b', {})).toThrow('not found')

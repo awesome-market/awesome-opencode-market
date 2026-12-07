@@ -9,7 +9,7 @@ import {
 } from '../src/catalog.ts'
 import type { MarketEntry, MarketIndex } from '../src/catalog.ts'
 import {
-  assertPkgName, assertSpecForName, strArrayField, marketLogPath, skillsRoot,
+  assertPkgName, assertSpecForName, strArrayField, pluginEntries, marketLogPath, skillsRoot,
   withConfigLock, appendBounded,
 } from '../src/hostx.ts'
 import { safeTarRel, installSkillTar, globalSkillsRoot, MAX_SKILL_TGZ } from '../src/skill-install.ts'
@@ -193,6 +193,13 @@ describe('hostx.ts input guards + env/log helpers', () => {
     expect(strArrayField({}, 'f')).toEqual([])
     expect(strArrayField({ f: ['a', 1, 'b', null] }, 'f')).toEqual(['a', 'b'])
     expect(() => strArrayField({ f: 'nope' }, 'f')).toThrow('not an array')
+  })
+
+  it('pluginEntries — keeps object-form entries strArrayField drops', () => {
+    const obj = { package: 'surfbird@0.5.1', options: { endpoint: 'x' } }
+    expect(pluginEntries({ plugins: ['a', obj, 1] })).toEqual(['a', obj, 1])
+    expect(pluginEntries({})).toEqual([])
+    expect(() => pluginEntries({ plugins: 'nope' })).toThrow('not an array')
   })
 
   it('marketLogPath/skillsRoot — env resolution', async () => {
