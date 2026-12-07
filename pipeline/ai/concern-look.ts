@@ -204,7 +204,8 @@ Rules:
 Reply with ONLY a JSON object:
 {"claim_check":"supported"|"unsupported"|"inconclusive","verdict_suggestion":"pass"|"concern","confidence":"high"|"medium"|"low","reason_zh":"<一句话中文理由>","reason_en":"<one-sentence English reason>"}
 - verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".
-- Evidence of ABSENCE is direct disproof, not partial coverage: when the file a claim names does not exist anywhere in the package tree, when a flagged script references paths outside the shipped package, or when a flagged lifecycle script (prepack/prepublish/prepare) never executes for users installing the published registry tarball, the claim is disproven with certainty — report confidence "high", not "medium". Reserve "medium"/"low" for cases where a residual path for the feared behavior genuinely remains open.`
+- Evidence of ABSENCE is direct disproof, not partial coverage: when the file a claim names does not exist anywhere in the package tree, when a flagged script references paths outside the shipped package, or when a flagged lifecycle script (prepack/prepublish/prepare) never executes for users installing the published registry tarball, the claim is disproven with certainty — report confidence "high", not "medium". Reserve "medium"/"low" for cases where a residual path for the feared behavior genuinely remains open.
+- COVERAGE claims ("N of M files were not reviewed, so risk cannot be ruled out") are not positive evidence: the deterministic scanner covers EVERY file in the package, and zero red flags means the full-coverage tripwire found nothing anywhere. Files not individually re-reviewed is the universal condition of every release, not a finding. Unless the claim names a specific file or behavior you can independently confirm as dangerous, judge it unsupported with confidence "high".`
 
 /** Evidence must describe the slot under review, not the currently
  *  displayed release. For an approved entry holding pendingUpdate@ver,
@@ -379,15 +380,32 @@ const installabilityClaim = (v: { reason?: string | undefined; reasonEn?: string
 const behavioralClaim = (v: { reason?: string | undefined; reasonEn?: string | undefined }): boolean =>
   BEHAVIORAL_CLAIM.test(claimOnly(`${v.reason ?? ''} ${v.reasonEn ?? ''}`))
 
+/** coverage-only claims: the worry is not any specific artifact but the
+ *  incompleteness of the LLM review itself — "N of M files unreviewed, so
+ *  risk cannot be ruled out". Two-part match required (an unreviewed-ness
+ *  phrase AND a file/coverage object) so a disclosure or hedging claim that
+ *  merely contains "无法确认" doesn't wander in. Positive-claim families
+ *  are excluded — behavioral by BEHAVIORAL_CLAIM, disclosure/provenance by
+ *  POSITIVE_CLAIM, and any claim naming concrete files: a mixed claim has
+ *  real evidence content the LLM lane must engage, deterministic refutation
+ *  would be answering a question nobody asked. */
+const COVERAGE_STATE = /未评审|未审查|未审阅|未纳入|未进入评审|无法确认其|无法排除|不能排除|难以排除|超出.{0,8}预算|评审预算|unreviewed|not\s+yet\s+reviewed|excluded from review|outside (?:the )?review|review budget|cannot rule out|can'?t rule out|unable to (?:verify|confirm)|unverified|incomplete coverage/i
+const COVERAGE_OBJECT = /文件|源码|代码表面|file count|files|coverage|覆盖|比例|数量|budget|预算/i
+const POSITIVE_CLAIM = /manifest|清单|描述|占位|placeholder|营销|boilerplate|仓库.{0,4}移动|repo.{0,4}moved|溯源|provenance|re-?tag|换包/i
+const coverageOnlyClaim = (v: { reason?: string | undefined; reasonEn?: string | undefined }): boolean => {
+  const t = claimOnly(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
+  if (BEHAVIORAL_CLAIM.test(t) || POSITIVE_CLAIM.test(t)) return false
+  if (!COVERAGE_STATE.test(t) || !COVERAGE_OBJECT.test(t)) return false
+  return explicitClaimFiles(v).length === 0
+}
+
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
 const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))(?![A-Za-z0-9_])/gi
 
-/** Files a behavioral dismissal is not allowed to ignore. Explicit paths in
- *  the claim win; otherwise fall back to scanner-hit paths for behavioral
- *  claims. This is deterministic evidence targeting — the planner may add
- *  context files, but cannot choose to skip these. */
-export function requiredClaimFiles(
-  e: CatalogIndex['plugins'][number],
+/** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
+ *  separated so claim-shape classifiers can ask "does the claim point at a
+ *  specific artifact" without inheriting the scanner-fallback additions. */
+export function explicitClaimFiles(
   v: { reason?: string | undefined; reasonEn?: string | undefined },
 ): string[] {
   const text = `${v.reason ?? ''}
@@ -406,6 +424,18 @@ ${v.reasonEn ?? ''}`
     if (p.toLowerCase() === 'node.js') continue
     if (!p.includes('..') && !explicit.includes(p)) explicit.push(p)
   }
+  return explicit
+}
+
+/** Files a behavioral dismissal is not allowed to ignore. Explicit paths in
+ *  the claim win; otherwise fall back to scanner-hit paths for behavioral
+ *  claims. This is deterministic evidence targeting — the planner may add
+ *  context files, but cannot choose to skip these. */
+export function requiredClaimFiles(
+  e: CatalogIndex['plugins'][number],
+  v: { reason?: string | undefined; reasonEn?: string | undefined },
+): string[] {
+  const explicit = explicitClaimFiles(v)
   // Scanner-flagged paths are ALWAYS part of the required evidence: the
   // judge sees the scan excerpts in the claim material and will treat them
   // as the coverage bar — extracting only the claim's explicit mentions
@@ -886,8 +916,22 @@ export async function main(
   // don't consume --limit. Both directions land verdicts through the
   // same ai-look gates as model looks (depth 'deterministic').
   const detQueue: typeof queue = []
+  const covQueue: typeof queue = []
   const llmQueue: typeof queue = []
-  for (const w of queue) (installabilityClaim(w.v) ? detQueue : llmQueue).push(w)
+  // coverage-only claims join the deterministic family, but ONLY when the
+  // scanner state can actually refute them: scanned (没扫到 ≠ 安全) and
+  // zero red flags. Flags present / unscanned fall through to the LLM lane
+  // — the deterministic refutation would be borrowing certainty the scan
+  // doesn't have.
+  const coverageClean = (e: Plugin): boolean => {
+    const caps = candidateSlot(e)?.capabilities ?? e.capabilities
+    return caps.scannedAt != null && caps.redFlags.length === 0
+  }
+  for (const w of queue) {
+    if (installabilityClaim(w.v)) detQueue.push(w)
+    else if (coverageOnlyClaim(w.v) && coverageClean(w.e)) covQueue.push(w)
+    else llmQueue.push(w)
+  }
   // Pin every auto verdict to the bytes actually reviewed. For a held
   // pendingUpdate the anchor must be pu.integrity — entry.integrity pins
   // the displayed old release and must never fall through. Missing anchor
@@ -928,6 +972,34 @@ export async function main(
         appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
       }
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → deterministic:${supported ? 'held' : 'released'} (verify=${st})`)
+      wrote++
+    }
+  }
+  if (covQueue.length) {
+    console.log(`[concern-look] ${covQueue.length} coverage-only claim(s) refuted deterministically via scanner state (no LLM)`)
+    for (const w of covQueue) {
+      const rec: ConcernLook = {
+        name: w.e.name, version: w.ver, verdictAt: w.v.at, at: new Date().toISOString(),
+        claimCheck: 'unsupported',
+        suggestion: 'pass',
+        reasonZh: '确定性复核：扫描器已覆盖全部文件且零红旗，"LLM 未逐文件评审"是每个放行版本的共同常态而非风险证据，指控亦未点名具体可疑文件',
+        reasonEn: 'deterministic check: scanner covered every file with zero red flags — unreviewed-by-LLM material is the universal release condition, not evidence, and the claim cites no specific artifact',
+        depth: 'deterministic',
+      }
+      appendFileSync(spoolPath!, `${JSON.stringify(rec)}\n`)
+      if (vspoolPath) {
+        const verdict = {
+          name: w.e.name, version: w.ver,
+          verdict: 'pass',
+          reason: '确定性复核推翻覆盖度指控：确定性扫描全覆盖且零红旗，未评审比例本身不构成风险证据（concern-look deterministic）',
+          reasonEn: 'deterministic second look: full scanner coverage with zero red flags refutes the coverage-only claim — incomplete LLM review material is not positive evidence',
+          at: rec.at, source: 'ai-look',
+          ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
+          lookCheck: 'unsupported', lookDepth: 'deterministic', claimClass: 'mechanical',
+        }
+        appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
+      }
+      console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → deterministic:released (coverage-only claim, scanner clean)`)
       wrote++
     }
   }
