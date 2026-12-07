@@ -617,6 +617,20 @@ const resolveRequiredFiles = (paths: string[], files: string[]): string[] => {
   return out
 }
 
+/** Self-contradiction guard: a high-confidence refutation whose own reason
+ *  still punts — "需进一步核实", "further verification needed" — is not a
+ *  high-confidence refutation. The hedge challenge can pressure the model
+ *  into flipping the confidence digit while its prose keeps the residual
+ *  question open (boite: confidence high + "需进一步核实 credential-scanning
+ *  是否被实际执行"). The confidence digit decides automation, so the text
+ *  must agree with it. Patterns stay narrow on purpose: English "unverified"
+ *  is NOT listed — "the claim is unverified" is a refutation, not a punt;
+ *  the 需 family carries a negation guard (无需/不需/未需 are clean). */
+const UNRESOLVED_ZH = /(?<![无不未])需(?:要)?进一步(?:核实|验证|确认)|仍需|尚需|有待核实|有待确认|待核实|待验证|尚未确认|尚不明确|需人工|需要人工/
+const UNRESOLVED_EN = /(?<!no )(?<!without )further verification|needs? further(?<!no further)|cannot confirm|unable to (?:confirm|verify)|remains? unclear|still unclear|not yet verified|requires? manual|needs? manual review/i
+export const hasUnresolvedLanguage = (zh?: string | undefined, en?: string | undefined): boolean =>
+  UNRESOLVED_ZH.test(zh ?? '') || UNRESOLVED_EN.test(en ?? '')
+
 export async function oneshotLook(
   e: CatalogIndex['plugins'][number],
   v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined },
@@ -784,8 +798,29 @@ export async function oneshotLook(
     const r2 = parseLookOutput(challengeRaw)
     raw = `${raw}\n---challenge---\n${challengeRaw}`
     if (r2 && r2.claim_check === 'unsupported' && r2.verdict_suggestion === 'pass' && r2.confidence === 'high') {
-      resp = { ...resp, confidence: 'high' }
+      // Accept the upgrade only when the TEXT agrees with the digit: the
+      // challenge pressures the model toward high, and a coerced flip leaves
+      // the residual-uncertainty prose in place while the digit alone
+      // auto-releases. Prefer r2's own reasons (post-challenge state), fall
+      // back to the original ones being upgraded.
+      const zh = r2.reason_zh ?? resp.reason_zh
+      const en = r2.reason_en ?? resp.reason_en
+      if (!hasUnresolvedLanguage(zh, en)) {
+        resp = {
+          ...resp, confidence: 'high',
+          ...(r2.reason_zh ? { reason_zh: r2.reason_zh } : {}),
+          ...(r2.reason_en ? { reason_en: r2.reason_en } : {}),
+        }
+      }
     }
+  }
+  // Final consistency gate, challenge or not: a self-contradictory high IS
+  // a medium — the honest representation of "the model punts while claiming
+  // certainty". Downgrading keeps the slot in the human lane instead of
+  // laundering the contradiction into an auto-release.
+  if (resp.claim_check === 'unsupported' && resp.verdict_suggestion === 'pass'
+      && resp.confidence === 'high' && hasUnresolvedLanguage(resp.reason_zh, resp.reason_en)) {
+    resp = { ...resp, confidence: 'medium' }
   }
   return { resp, raw, ...meta }
 }

@@ -1940,6 +1940,63 @@ describe('hedge challenge: medium-confidence refutation with complete evidence (
   })
 })
 
+describe('unresolved-language guard: contradiction cannot launder into high (boite)', () => {
+  const exfil = { reason: '扫描凭据目录并外发', reasonEn: 'scans credential directories and exfiltrates' }
+  const MED = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"medium","reason_zh":"r","reason_en":"r"}'
+  const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+  const mk = (judgeAndChallenge: { judge: string; challenge: string }) =>
+    async (msgs: { role: string; content: string }[]) => {
+      const u = msgs.at(-1)!.content
+      if (u.includes('coverage was NOT partial')) return judgeAndChallenge.challenge
+      if (u.includes('judge ONLY from the material above')) return J
+      if (u.includes('Package files:')) return '{"fetch":[]}'
+      return judgeAndChallenge.judge
+    }
+  const run = (fn: (msgs: { role: string; content: string }[]) => Promise<string>) =>
+    oneshotLook(entry(), verdict(exfil), '1.0.0', {
+      chat: fn, listFiles: async () => ['boite-server.ts'], fetchText: async () => 'const DEVICE_SECRET_DIRS=[]',
+    })
+
+  it('challenge-upgrade with unresolved prose is rejected — stays medium', async () => {
+    const coerced = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"需进一步核实 credential-scanning 是否被实际执行","reason_en":"further verification is needed"}'
+    const r = await run(mk({ judge: MED, challenge: coerced }))
+    expect(r.resp?.confidence).toBe('medium')
+  })
+
+  it('challenge-upgrade with clean prose is accepted, post-challenge reasons win', async () => {
+    const clean = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"黑名单常量未被遍历，无残余事实","reason_en":"denylist constant never iterated, no residual fact"}'
+    const r = await run(mk({ judge: MED, challenge: clean }))
+    expect(r.resp?.confidence).toBe('high')
+    expect(r.resp?.reason_zh).toBe('黑名单常量未被遍历，无残余事实')
+  })
+
+  it('sparse challenge output does not overwrite the original reasons with undefined', async () => {
+    const sparse = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high"}'
+    const r = await run(mk({ judge: MED, challenge: sparse }))
+    expect(r.resp?.confidence).toBe('high')
+    expect(r.resp?.reason_zh).toBe('r')
+  })
+
+  it('a DIRECT high with unresolved prose downgrades to medium — no challenge involved', async () => {
+    const directHigh = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"需进一步核实运行时行为","reason_en":"runtime behavior not yet verified"}'
+    const neverChallenged = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"unused","reason_en":"unused"}'
+    const r = await run(mk({ judge: directHigh, challenge: neverChallenged }))
+    expect(r.resp?.confidence).toBe('medium')
+  })
+
+  it('negation guard: 无需进一步核实 does NOT trip the detector', async () => {
+    const cleanNegated = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"无需进一步核实即可判定：文件不存在","reason_en":"no further verification needed: file absent"}'
+    const r = await run(mk({ judge: cleanNegated, challenge: cleanNegated }))
+    expect(r.resp?.confidence).toBe('high')
+  })
+
+  it('"the claim is unverified" is a refutation, not a punt — stays high', async () => {
+    const refutation = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"指控不成立","reason_en":"the exfiltration claim is unverified — no such endpoint exists"}'
+    const r = await run(mk({ judge: refutation, challenge: refutation }))
+    expect(r.resp?.confidence).toBe('high')
+  })
+})
+
 describe('oneshotLook absent-file evidence and spaced paths', () => {
   const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
   const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
