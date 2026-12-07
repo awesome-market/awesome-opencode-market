@@ -1374,10 +1374,12 @@ export async function main(
   // they're filtered OUT of wanted so existing concern:verify issues fall
   // into the close pass with a pointer instead of lingering.
   const isMech = (t: DocketTarget) => t.verdict === 'concern' && (t.reason ?? '').startsWith('装测失败')
-  // ai:pass + verify:failed — the verdict is fine but the bytes don't
-  // install, so the issue can never release and carries no decision.
-  // Same日报 surface as mechanical concerns;翻案靠重测/上游修复.
-  const isDeadPass = (t: DocketTarget) => t.verdict === 'pass' && t.verification === 'failed'
+  // verify:failed bytes can't ship no matter what the security verdict
+  // says — adjudicating their safety changes nothing, so pass/concern/none
+  // targets all fold into the same verify-fail日报 surface as mechanical
+  // concerns; 翻案靠重测/上游修复. FLAG targets stay: they surface identity
+  // signals on the displayed release, orthogonal to installability (#8034).
+  const isDeadPass = (t: DocketTarget) => t.verdict !== 'flag' && t.verification === 'failed'
   const issued = targets.filter(t => !isMech(t) && !isDeadPass(t))
   // keyed name\0ver (the aggregated-key pattern) so a same-name flag or
   // version-less issue title doesn't inherit the dead-pass close reason
