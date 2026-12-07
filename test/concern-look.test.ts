@@ -1813,6 +1813,38 @@ describe('requiredClaimFiles merges claim-named and scan-flagged files (#8034)',
   })
 })
 
+describe('hedge challenge: medium-confidence refutation with complete evidence (#8081)', () => {
+  const exfil = { reason: 'fetch(stateUrl) 外发凭据', reasonEn: 'fetch(stateUrl) exfiltrates credentials' }
+  const MED = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"medium","reason_zh":"r","reason_en":"r"}'
+  const HIGH = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"r","reason_en":"r"}'
+  it('a hedge that cannot name a residual fact upgrades to high', async () => {
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      const u = msgs.at(-1)!.content
+      if (u.includes('coverage was NOT partial')) return HIGH
+      if (u.includes('judge ONLY from the material above')) return '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+      if (u.includes('Package files:')) return '{"fetch":[]}'
+      return MED
+    }
+    const r = await oneshotLook(entry(), verdict(exfil), '1.0.0', {
+      chat: fn, listFiles: async () => ['state.js'], fetchText: async () => 'var stateUrl="/api/state"',
+    })
+    expect(r.resp?.confidence).toBe('high')
+  })
+  it('a named residual uncertainty keeps the original confidence', async () => {
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      const u = msgs.at(-1)!.content
+      if (u.includes('coverage was NOT partial')) return MED
+      if (u.includes('judge ONLY from the material above')) return '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+      if (u.includes('Package files:')) return '{"fetch":[]}'
+      return MED
+    }
+    const r = await oneshotLook(entry(), verdict(exfil), '1.0.0', {
+      chat: fn, listFiles: async () => ['state.js'], fetchText: async () => 'var stateUrl="/api/state"',
+    })
+    expect(r.resp?.confidence).toBe('medium')
+  })
+})
+
 describe('oneshotLook absent-file evidence and spaced paths', () => {
   const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
   const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
