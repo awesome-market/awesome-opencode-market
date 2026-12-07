@@ -31,6 +31,13 @@ on:
       targets: { required: false, type: string, default: '' }
       cap: { required: false, type: string, default: '' }
       retest: { required: false, type: boolean, default: false }
+# verify-pipeline mutex: at most one run in flight + one queued at any time,
+# no matter how many dispatches arrive (catalog pushes, drain self-dispatch,
+# cron, manual retests). Overlapping runs would plan the SAME queue head and
+# burn shard compute on duplicate measurements — the lock makes overlap
+# impossible at the platform level, and an evicted queued run loses nothing:
+# it had not started, and every catalog write re-triggers the chain anyway.
+concurrency: verify-pipeline
 permissions: {}
 jobs:
   plan:
@@ -435,6 +442,27 @@ jobs:
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$GITHUB_REPOSITORY" --body "$BODY" || true
             else gh issue create -R "$GITHUB_REPOSITORY" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
+      # drain loop: a real push means measurement capacity is hot and the
+      # queue likely has more — re-plan against the FRESH catalog head and
+      # self-dispatch while eligible targets remain. The verify-pipeline
+      # mutex makes the next run queue rather than overlap (no duplicate
+      # measurement). pushed=0 stops the loop: a merge that landed nothing
+      # (harness-drop storm) must not churn the same broken targets forever —
+      # the retry budget, next catalog event or hourly cron restarts it.
+      - name: drain — self-dispatch while the queue remains
+        if: steps.merge.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/drainplan
+          if ! npx tsx pipeline/verify/plan.ts /tmp/cat/index.json /tmp/drainplan /tmp/cat/ai-verdicts.jsonl > /tmp/drainplan.out 2>&1; then
+            echo "::warning::drain re-plan failed — hourly cron is the backstop"; exit 0
+          fi
+          N=$(sed -nE 's/^plan: ([0-9]+) targets.*/\1/p' /tmp/drainplan.out | head -1)
+          echo "drain check: ${N:-0} eligible targets remain"
+          if [ "${N:-0}" -gt 0 ]; then
+            gh workflow run verify.yml || echo "::warning::drain dispatch failed — hourly cron is the backstop"
+          fi
 
   host-drift:
     # Upstream release watch: when npm's latest @opencode/cli diverges from
