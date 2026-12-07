@@ -1802,6 +1802,17 @@ describe('oneshotLook file-list tolerance', () => {
   })
 })
 
+describe('requiredClaimFiles merges claim-named and scan-flagged files (#8034)', () => {
+  it('an L0.5 claim naming package.json still requires the scan-flagged code files', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: ['network-call:index.mjs — L33: fetch(x)', 'credential-read:lib/catalog.mjs — L101: read(y)'], redFlags: [] } })
+    const v = { reason: 'L0.5 命中注入信号（score 0.703，块 content:package.json）；LLM 判 pass：未见凭据外发', reasonEn: 'L0.5 injection hit on content:package.json' }
+    const got = requiredClaimFiles(e, v)
+    expect(got).toContain('package.json')
+    expect(got).toContain('index.mjs')
+    expect(got).toContain('lib/catalog.mjs')
+  })
+})
+
 describe('oneshotLook absent-file evidence and spaced paths', () => {
   const OK = '{"claim_check":"unsupported","verdict_suggestion":"pass","reason_zh":"r","reason_en":"r"}'
   const J = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'

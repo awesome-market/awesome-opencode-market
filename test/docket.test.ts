@@ -205,6 +205,24 @@ describe('docketTargets', () => {
     expect(t[0]!.humanVerdict?.verdict).toBe('concern')
     expect(t[0]!.humanVerdict?.reason).toBe('manual brake')
   })
+  it('concern + verify:failed folds out of the human queue — no issue created for uninstallable bytes (#8034)', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-deadfold-'))
+    const idxPath = join(dir, 'index.json'); const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([e({ verification: { status: 'failed' } })])))
+    writeFileSync(vPath, JSON.stringify(v({ verdict: 'concern' })) + '\n')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => { calls.push(args); return args.includes('list') ? '[]' : '' }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    expect(calls.some(c => c.includes('create'))).toBe(false)
+  })
   it('held past NO_VERDICT_AGE_MS with zero verdicts → standing none issue (diagnose stalled)', () => {
     const t = docketTargets(idx([e({ firstSeenAt: '2026-01-01T00:00:00Z' })]), [], null,
       { now: '2026-01-05T00:00:00Z' })
