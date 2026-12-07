@@ -3,11 +3,10 @@ apiNames: a-saeedia/bource-mcp, bource-mcp
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-kEmNVT/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-igiMOB/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:46823
-server password [redacted]
+server listening on http://127.0.0.1:40693
 
 [bource-mcp v0.1.0] read-only Iran Bourse bridge ready.
   market data : cdn.tsetmc.com (public, GET-only, no API key)
@@ -15,55 +14,53 @@ server password [redacted]
   contract    : READ-ONLY. No write tools exist. Guarded browser blocks every non-GET request.
   hint        : ask "is the Tehran market open?" or "quote farda" inside opencode.
 
-received SIGTERM again during shutdown; exiting. Still pending:
-  nothing tracked; the stuck finalizer is outside any LayerNode layer
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T10:22:29.229Z level=INFO run=1ffa837e message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0\"]" role=cli
-timestamp=2026-11-18T10:22:35.062Z level=INFO run=b6e8c300 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
-timestamp=2026-11-18T10:22:35.310Z level=INFO run=b6e8c300 message="database schema bootstrap started" migrations=62 role=server
-timestamp=2026-11-18T10:22:35.447Z level=INFO run=b6e8c300 message="database schema bootstrap completed" migrations=62 durationMs=137 role=server
-timestamp=2026-11-18T10:22:35.808Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/.config/opencode type=directory ignores=6 http.span=34 role=server
-timestamp=2026-11-18T10:22:35.815Z level=INFO run=b6e8c300 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=41 role=server
-timestamp=2026-11-18T10:22:35.818Z level=INFO run=b6e8c300 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=44 role=server
-timestamp=2026-11-18T10:22:35.818Z level=INFO run=b6e8c300 message="watcher subscribe" path=/ type=entries ignores=0 http.span=44 role=server
-timestamp=2026-11-18T10:22:35.820Z level=INFO run=b6e8c300 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=46 role=server
-timestamp=2026-11-18T10:22:35.820Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=46 role=server
-timestamp=2026-11-18T10:22:35.821Z level=INFO run=b6e8c300 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=47 role=server
-timestamp=2026-11-18T10:22:35.821Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT type=entries ignores=0 http.span=47 role=server
-timestamp=2026-11-18T10:22:35.821Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT type=entries backend=node ignores=0 http.span=47 role=server
-timestamp=2026-11-18T10:22:35.821Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u type=entries ignores=0 http.span=47 role=server
-timestamp=2026-11-18T10:22:35.822Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u type=entries backend=node ignores=0 http.span=48 role=server
-timestamp=2026-11-18T10:22:35.842Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/.config/opencode type=directory backend=inotify ignores=6 http.span=68 role=server
-timestamp=2026-11-18T10:22:35.864Z level=INFO run=b6e8c300 message="location services booted" directory=/tmp/verify-kEmNVT/u workspaceID=undefined durationMs=88 http.span=90 role=server
-timestamp=2026-11-18T10:22:35.874Z level=INFO run=b6e8c300 msg="loading plugin" id=a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0 entrypoint=file:///tmp/verify-kEmNVT/u/cache/opencode/npm/git-bource-mcp-204e43d27c36/1794997354860/node_modules/bource-mcp/server.js http.span=100 role=server
-timestamp=2026-11-18T10:22:36.902Z level=WARN run=b6e8c300 message="failed to load plugin" target=a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0 ref=err_8a36c4db cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=1128 role=server
-timestamp=2026-11-18T10:22:38.338Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/.config/opencode/AGENTS.md type=file ignores=0
-timestamp=2026-11-18T10:22:38.339Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-11-18T10:22:38.339Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/.claude/CLAUDE.md type=file ignores=0
-timestamp=2026-11-18T10:22:38.340Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/AGENTS.md type=file ignores=0
-timestamp=2026-11-18T10:22:38.340Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-11-18T10:22:38.340Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/CLAUDE.md type=file ignores=0
-timestamp=2026-11-18T10:22:38.340Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-11-18T10:22:38.369Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/.config/opencode/skill type=file ignores=0
-timestamp=2026-11-18T10:22:38.370Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-11-18T10:22:38.371Z level=INFO run=b6e8c300 message="watcher subscribe" path=/tmp/verify-kEmNVT/u/.config/opencode/skills type=file ignores=0
-timestamp=2026-11-18T10:22:38.372Z level=INFO run=b6e8c300 message="watcher started" path=/tmp/verify-kEmNVT/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-11-18T10:22:38.440Z level=INFO run=b6e8c300 message=event event.id=evt_1ee2e0f68001ZiKnmEcRM0kEKV event.created=1794997358440 event.type=provider.updated event.location.directory=/tmp/verify-kEmNVT/u event.location.workspaceID=undefined event.data={} http.span=2666 role=server
-timestamp=2026-11-18T10:22:38.506Z level=INFO run=b6e8c300 message=event event.id=evt_1ee2e0faa0018AAeL4K5SoeIIx event.created=1794997358506 event.type=model.updated event.location.directory=/tmp/verify-kEmNVT/u event.location.workspaceID=undefined event.data={} http.span=2732 role=server
-timestamp=2026-11-18T10:22:38.519Z level=INFO run=b6e8c300 message=event event.id=evt_1ee2e0fb6001AEQ553qpw70qxk event.created=1794997358518 event.type=agent.updated event.location.directory=/tmp/verify-kEmNVT/u event.location.workspaceID=undefined event.data={} http.span=2745 role=server
-timestamp=2026-11-18T10:22:38.524Z level=INFO run=b6e8c300 message=event event.id=evt_1ee2e0fbc001NZCVOLRJjKCs17 event.created=1794997358524 event.type=command.updated event.location.directory=/tmp/verify-kEmNVT/u event.location.workspaceID=undefined event.data={} http.span=2750 role=server
-timestamp=2026-11-18T10:22:38.649Z level=ERROR run=b6e8c300 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=2875 role=server
-timestamp=2026-11-18T10:22:38.952Z level=INFO run=b6e8c300 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-11-18T10:22:38.952Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/.config/opencode/skill type=file role=server
-timestamp=2026-11-18T10:22:38.952Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/.config/opencode/skills type=file role=server
-timestamp=2026-11-18T10:22:38.955Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/CLAUDE.md type=file role=server
-timestamp=2026-11-18T10:22:38.955Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/AGENTS.md type=file role=server
-timestamp=2026-11-18T10:22:38.955Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-11-18T10:22:38.974Z level=INFO run=b6e8c300 message="watcher stopped" path=/etc type=entries http.span=3200 role=server
-timestamp=2026-11-18T10:22:38.975Z level=INFO run=b6e8c300 message="watcher stopped" path=/ type=entries http.span=3201 role=server
-timestamp=2026-11-18T10:22:38.975Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp type=entries http.span=3201 role=server
-timestamp=2026-11-18T10:22:38.975Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT type=entries http.span=3201 role=server
-timestamp=2026-11-18T10:22:38.975Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u type=entries http.span=3201 role=server
-timestamp=2026-11-18T10:22:38.980Z level=INFO run=b6e8c300 message="watcher stopped" path=/tmp/verify-kEmNVT/u/.config/opencode type=directory http.span=3206 role=server
+timestamp=2026-12-07T00:30:18.183Z level=INFO run=01561fe6 message="cli starting" version=2.4.5 channel=latest local=false args="[\"plugin\",\"add\",\"a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0\"]" role=cli
+timestamp=2026-12-07T00:30:28.089Z level=INFO run=24eca389 message="cli starting" version=2.4.5 channel=latest local=false args="[\"serve\",\"--port\",\"40693\"]" role=cli
+timestamp=2026-12-07T00:30:28.673Z level=INFO run=24eca389 message="database schema bootstrap started" migrations=70 role=server
+timestamp=2026-12-07T00:30:28.755Z level=INFO run=24eca389 message="database schema bootstrap completed" migrations=70 durationMs=82 role=server
+timestamp=2026-12-07T00:30:29.022Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/.config/opencode type=directory ignores=6 http.span=139 role=server
+timestamp=2026-12-07T00:30:29.026Z level=INFO run=24eca389 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=143 role=server
+timestamp=2026-12-07T00:30:29.027Z level=INFO run=24eca389 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2026-12-07T00:30:29.028Z level=INFO run=24eca389 message="watcher subscribe" path=/ type=entries ignores=0 http.span=145 role=server
+timestamp=2026-12-07T00:30:29.028Z level=INFO run=24eca389 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=145 role=server
+timestamp=2026-12-07T00:30:29.028Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=145 role=server
+timestamp=2026-12-07T00:30:29.029Z level=INFO run=24eca389 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=146 role=server
+timestamp=2026-12-07T00:30:29.029Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB type=entries ignores=0 http.span=146 role=server
+timestamp=2026-12-07T00:30:29.030Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB type=entries backend=node ignores=0 http.span=147 role=server
+timestamp=2026-12-07T00:30:29.030Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u type=entries ignores=0 http.span=147 role=server
+timestamp=2026-12-07T00:30:29.030Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u type=entries backend=node ignores=0 http.span=147 role=server
+timestamp=2026-12-07T00:30:29.061Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/.config/opencode type=directory backend=inotify ignores=6 http.span=178 role=server
+timestamp=2026-12-07T00:30:29.114Z level=INFO run=24eca389 message="location services booted" directory=/tmp/verify-igiMOB/u workspaceID=undefined durationMs=153 http.span=231 role=server
+timestamp=2026-12-07T00:30:29.125Z level=INFO run=24eca389 msg="loading plugin" id=a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0 entrypoint=file:///tmp/verify-igiMOB/u/cache/opencode/npm/git-bource-mcp-204e43d27c36/1796603427422/node_modules/bource-mcp/server.js http.span=242 role=server
+timestamp=2026-12-07T00:30:30.226Z level=WARN run=24eca389 message="failed to load plugin" target=a-saeedia/bource-mcp#b19af6a38628813bebad0c52f4485fdf886d93a0 ref=err_00a01ea8 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=1343 role=server
+timestamp=2026-12-07T00:30:30.984Z level=ERROR run=24eca389 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=2101 role=server
+timestamp=2026-12-07T00:30:31.683Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-07T00:30:31.683Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T00:30:31.684Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-07T00:30:31.689Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-07T00:30:31.690Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T00:30:31.690Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-07T00:30:31.690Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T00:30:31.801Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-07T00:30:31.802Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T00:30:31.806Z level=INFO run=24eca389 message="watcher subscribe" path=/tmp/verify-igiMOB/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-07T00:30:31.806Z level=INFO run=24eca389 message="watcher started" path=/tmp/verify-igiMOB/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-07T00:30:31.890Z level=INFO run=24eca389 message=event event.id=evt_24de8cbd2001193RBHppW71BIX event.created=1796603431890 event.type=provider.updated event.location.directory=/tmp/verify-igiMOB/u event.location.workspaceID=undefined event.data={} http.span=3007 role=server
+timestamp=2026-12-07T00:30:31.914Z level=INFO run=24eca389 message=event event.id=evt_24de8cbea001V3KWokf7xcTAKp event.created=1796603431914 event.type=model.updated event.location.directory=/tmp/verify-igiMOB/u event.location.workspaceID=undefined event.data={} http.span=3031 role=server
+timestamp=2026-12-07T00:30:31.920Z level=INFO run=24eca389 message=event event.id=evt_24de8cbf0001Nc0SZTr8c5hE2W event.created=1796603431920 event.type=agent.updated event.location.directory=/tmp/verify-igiMOB/u event.location.workspaceID=undefined event.data={} http.span=3037 role=server
+timestamp=2026-12-07T00:30:31.921Z level=INFO run=24eca389 message=event event.id=evt_24de8cbf1001Ejhl4a2BbS0RD0 event.created=1796603431921 event.type=command.updated event.location.directory=/tmp/verify-igiMOB/u event.location.workspaceID=undefined event.data={} http.span=3038 role=server
+timestamp=2026-12-07T00:30:32.054Z level=INFO run=24eca389 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-07T00:30:32.054Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-07T00:30:32.055Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-07T00:30:32.062Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/CLAUDE.md type=file role=server
+timestamp=2026-12-07T00:30:32.062Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/AGENTS.md type=file role=server
+timestamp=2026-12-07T00:30:32.063Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-07T00:30:32.112Z level=INFO run=24eca389 message="watcher stopped" path=/etc type=entries http.span=3229 role=server
+timestamp=2026-12-07T00:30:32.113Z level=INFO run=24eca389 message="watcher stopped" path=/ type=entries http.span=3230 role=server
+timestamp=2026-12-07T00:30:32.113Z level=INFO run=24eca389 message="watcher stopped" path=/tmp type=entries http.span=3230 role=server
+timestamp=2026-12-07T00:30:32.113Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB type=entries http.span=3230 role=server
+timestamp=2026-12-07T00:30:32.113Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u type=entries http.span=3230 role=server
+timestamp=2026-12-07T00:30:32.115Z level=INFO run=24eca389 message="watcher stopped" path=/tmp/verify-igiMOB/u/.config/opencode type=directory http.span=3232 role=server
