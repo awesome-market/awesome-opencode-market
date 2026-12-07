@@ -75,7 +75,7 @@ describe('failExplain helpers', () => {
     expect(egressBlockedExcerpt('all quiet')).toBe(false)
   })
   it('upstreamGitDepFail recognizes the verify annotation, ignores plain npm failures', () => {
-    const note = '\n[upstream opencode bug: a git dep declaring build makes `plugin add` fail on every opencode ≤2.3.0 (anomalyco/opencode#62817) — not a package defect; auto-retested once a fixed host version ships]'
+    const note = '\n[upstream opencode bug: a git dep declaring build makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]'
     expect(upstreamGitDepFail(`NpmInstallFailedError: git dep preparation failed${note}`)).toBe(true)
     expect(upstreamGitDepFail('NpmInstallFailedError: git dep preparation failed')).toBe(false)
     expect(upstreamGitDepFail('PluginModule.LoadError: contract')).toBe(false)

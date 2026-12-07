@@ -85,15 +85,20 @@ describe('audit#3 — verifyPackage refuses unanswerable targets', () => {
 describe('audit#4 — gitDepPrepNote names the upstream opencode bug', () => {
   // pacote's in-clone prepare re-invokes the opencode binary as npm → every
   // git dep with build/prepare/install-type scripts or workspaces fails
-  // `plugin add` on ≤2.3.0 (anomalyco/opencode#62817). The excerpt must say
+  // `plugin add` until upstream ships the fix (anomalyco/opencode#62817).
+  // The excerpt must say
   // "upstream bug", not read as a package defect.
   const WHY = 'NpmInstallFailedError: Failed to install o/r#abc: git dep preparation failed'
   const GIT = { repo: 'o/r', sha: 'abc123' }
-  const fakeRun = (pkgJson: string | null, failTar = false) => (async (cmd: string, args: string[]) => {
-    if (failTar) throw new Error('tar exploded')
-    if (cmd === 'tar' && args[0] === 'tzf')
-      return { stdout: pkgJson === null ? 'r-abc/README.md\n' : `r-abc/package.json\nr-abc/src/index.ts\n`, stderr: '' }
-    if (cmd === 'tar' && args[0] === 'xzOf') return { stdout: pkgJson ?? '', stderr: '' }
+  // the helper fetches ONLY the root package.json via raw.githubusercontent —
+  // a whole-repo tarball would hit the 48MB cap on asset-heavy repos, and the
+  // tokenless shard can't rely on api.github.com's unauth rate limit
+  const fakeRun = (pkgJson: string | null, failFetch = false) => (async (cmd: string, args: string[]) => {
+    if (failFetch) throw new Error('curl: connection reset')
+    if (cmd === 'curl' && args.some(a => String(a).includes('raw.githubusercontent.com'))) {
+      if (pkgJson === null) throw new Error('curl: 404')
+      return { stdout: pkgJson, stderr: '' }
+    }
     return { stdout: '', stderr: '' }
   }) as unknown as ExecFn
 
@@ -117,7 +122,7 @@ describe('audit#4 — gitDepPrepNote names the upstream opencode bug', () => {
     expect(await gitDepPrepNote('npm 404', GIT, fakeRun('{"scripts":{"build":"x"}}'))).toBe('')
     expect(await gitDepPrepNote(WHY, { repo: 'o/r' }, fakeRun('{"scripts":{"build":"x"}}'))).toBe('') // sha-less
   })
-  it('codeload/tar failure degrades to no note — never blocks the failure path', async () => {
+  it('api fetch failure degrades to no note — never blocks the failure path', async () => {
     expect(await gitDepPrepNote(WHY, GIT, fakeRun('{"scripts":{"build":"x"}}', true))).toBe('')
     const bad = (async () => ({ stdout: 'not json', stderr: '' })) as unknown as ExecFn
     expect(await gitDepPrepNote(WHY, GIT, bad)).toBe('')

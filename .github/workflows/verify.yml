@@ -158,6 +158,9 @@ jobs:
       # registries it needs to install. Covers install AND activation phases.
       # codeload serves the github-kind tarballs (`plugin add owner/repo#sha`
       # and the repo-skill structure check) — github.com alone doesn't carry it.
+      # raw.githubusercontent serves gitDepPrepNote's pinned package.json probe
+      # (static bytes, same class as codeload — the tokenless shard can't rely
+      # on api.github.com's 60-req/hr unauth limit).
       - uses: step-security/harden-runner@v2
         with:
           egress-policy: block
@@ -167,6 +170,7 @@ jobs:
             api.github.com:443
             github.com:443
             codeload.github.com:443
+            raw.githubusercontent.com:443
             objects.githubusercontent.com:443
             release-assets.githubusercontent.com:443
       - uses: actions/checkout@v4
