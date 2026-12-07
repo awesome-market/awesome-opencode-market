@@ -20763,8 +20763,7 @@
       "compat": {
         "engines": "magpie >=0.1.5538"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@magpie-community/opencode-cline-auth",
@@ -22874,7 +22873,7 @@
         ],
         "integrity": "sha512-i8LEczhf66KsIjWokoav6TZaWXn22v2Uxwzn6OMXTdZRg5VnxWlw4+m/Xw5j0/lcCRW5aObTjT/KB7SwecOZDA==",
         "publishedAt": "2026-12-06T12:44:07.321Z",
-        "reason": "L0.5 命中注入信号（score 0.946 ≥ 0.662，块 manifest）；LLM 判 pass：该插件仅把当前会话数据读入本地文件/DB并注入到会话指令，代码与 README 均声明所有数据本地保存、无 apiKey、无网络调用或 shell 注入，manifest 描述与功能一致；唯一的 pack-script 是构建期同步规则脚本。",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-06T13:21:11.219Z"
       }
     },
@@ -42437,7 +42436,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包的安装后生命周期脚本（postinstall）会在安装期执行任意 shell 命令（patch-package 及 node 脚本），且包内容中含 curl 管道 bash 的远程取脚本执行模式；加之内容提取超时、未能核验实际行为，存在安装期代码执行与远程执行风险。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -43708,8 +43707,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@2jmalvarez/opencode-editor",
@@ -57398,7 +57396,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "agent-frontier/wgm",
@@ -59385,7 +59383,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install agirahman/righthand#1fe71a3c6cc2bc929e59fa8b3fe440f190012119: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "agisota/old-one",
@@ -69944,7 +69942,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install alibaba/loongsuite-pilot#f913e5decb147ebb111ec95d83193c86b6171951: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "alicankiraz1/SentinelXPrime",
@@ -71425,8 +71423,8 @@
       "compat": {
         "engines": "bun >=1.1"
       },
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：插件的网络调用均指向本地回环(127.0.0.1)且子进程调用使用 argv 数组、shell:false，未见凭证外传或命令注入；但安全扫描标记了 repo-moved-since-release，即仓库在发布提交之后已移动，已审查代码与用户实际安装代码可能存在不一致的供应链风险。"
     },
     {
       "name": "alookai/alook",
@@ -73390,7 +73388,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "该插件的整体 Manifest 声称其是 package-lock.json 中的 abab 包的元数据条目的弃用提示文本，与\"Better Agentic Development Environment\"的声明完全不符，且很多 findings 代码与 manifest 声明的功能相互矛盾，可信度存疑。"
     },
     {
       "name": "@nghyane/oh-my-opencode-slim",
@@ -75180,8 +75178,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "amit-mainemer/opencode-auto-continue",
@@ -76088,7 +76085,7 @@
         "engines": "node 24.x"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "amrahman90/agent-p",
@@ -86773,8 +86770,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "arch-governance-opencode",
@@ -89630,7 +89626,7 @@
         "peer": "@opentui/core@>=0.9.4, @opentui/solid@>=0.9.4, solid-js@^1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install arthurfiorette/opencode-super-sessions#ceb8d794617ee1931a1b063b0bc9c30dc492c545: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "ArthurHtr/opencode-team-studio",
@@ -92519,7 +92515,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ashutoshrathi0909-oss/everything-claude-code#da4db99c94cf272d3341910bc8c8a26d2e6e6960: git dep preparation failed"
+      "approvalReason": "红旗在案，AI 判 concern：manifest 描述为空（仅含包名、冒号后无任何实际说明），属于占位/缺失型描述，未说明包的作用；且有 494 个文件超出评审预算未纳入，体量异常需人工留意。"
     },
     {
       "name": "@ashutoshsinghpr7/opencode-headroom",
@@ -94605,7 +94601,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: atman-33/multi-agent-ff15#1d30afc6c5dfbf0734cba4f3b3a9b9de56909fa6"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "atqamz/hand",
@@ -96045,7 +96041,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包体量异常（940个文件仅评审206个，734个因超出预算未入评审，扫描注释明确称此为需人工留意的可疑信号），且含多个指向外部/自设端点的网络调用及本地SSH签名密钥、Apple keychain的读取，但材料中未见密钥实际去向的证据。"
+      "approvalReason": "红旗在案，AI 判 concern：已审材料中的网络调用（GitHub releases 版本检查、curl 可用性检测）与本地 git/codesign 签名凭证读取均无外泄或注入，但 content-coverage 明确指出 941 个文件中有 735 个因超预算未进入评审、且 install.sh 含 curl 下载后 | sh 模式，剩余约 78% 代码的风险无法从给定材料评估"
     },
     {
       "name": "autosquid/omo-mem",
@@ -99106,8 +99102,7 @@
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "opencode-team-lead",
@@ -99330,8 +99325,7 @@
         "integrity": "55d8667d5342d5dfb474606e9c8279b509cb5935"
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "B-A-M-N/opencode-xgoal",
@@ -104217,8 +104211,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "opencode-v2-antigravity-auth",
@@ -104812,7 +104805,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install belambert/opencode-livetrace#df1ef0246087f392b82a3cab056b9d5df80fb01d: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "belambert/opencode-trip-meter",
@@ -109571,7 +109564,7 @@
         "engines": "node >=24.15.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install BITRATE-Labs/vrchat-mcp#62ba8a54218909602961e10724d41198b9da23ad: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "bittencourtthulio/buildx",
@@ -110459,8 +110452,7 @@
       "compat": {
         "engines": "node >=25.0.0"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "bkoimett/opencode-ntfy-approve",
@@ -111556,7 +111548,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：捆绑的 Agentry MCP 服务器从 0.7.16 升级到 0.7.35，附带新二进制 tarball、新 sha256 与新来源证明，且仓库在上次人类审查后迁移，新增了保存模型、OAuth 连接、运行主机与组织托管设置等涉及凭据处理与生命周期的行为，已审查锚点未覆盖此变更。"
     },
     {
       "name": "Blankeos/crabcode",
@@ -112013,8 +112006,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "Blockether/spel",
@@ -112174,7 +112166,7 @@
         "peer": "@opencode-ai/plugin@*"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@bloodyeagle/megamemory",
@@ -115768,7 +115760,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install BrainerVirus/workit#59c4525f993c18693249f198ddc4f92589b1f29f: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@braintrust/trace-opencode",
@@ -132405,7 +132397,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单描述是与代码无关的营销/占位文本（'mass ulw' keyword、'master of graph engineering'），未说明插件实际功能；物料还显示其打包了整个OmO代码库并含大量子进程、keychain凭据读取与网络调用，但未显示任何密钥被发送到无关目标。"
+      "approvalReason": "红旗在案，AI 判 concern：manifest 描述是从无关项目 (OmO/oh-my-opencode) 复制的 boilerplate，内含 “mass ulw” 关键词/角色扮演的提示注入式声明，且与代码实际内容（完整桌面应用 monorepo、keychain、network 调用）不符。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -132836,7 +132828,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：未显示任何凭证被发送到无关目的地的证据（本地 ssh-add、GitHub/Cloudflare/自有内部 API 调用均属预期用途），但存在 repo-moved-since-release 严重性标记，且多篇 MCP/脚本使用 env 派生的 BASE/API_BASE 端点却未标明实际指向，验证快照与已发布内容可能不一致，因此标记为 concern。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "codesensehq/codesense",
@@ -133590,7 +133582,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：新增 pre-tool-use 挂钩在 Claude 环境下通过 hookSpecificOutput 静默重写 agent 的 model 字段并读取项目级 markdown 角色文件，同时引入未审计入口 bin/flow.mjs、MCP server 与 mods 注册等新的安装/生命周期表面。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：mods/claude-flow/hooks/register.mjs 的 tool.call 处理器确实在静默重写 subagent_type（flow-model-<role>），且读取/物化项目级角色 markdown 文件，并引入了 bin/flow.mjs、mcp_config.json、mcp-server.mjs 等新的安装面"
     },
     {
       "name": "Cognifair/memo-ankitransfer",
@@ -136492,7 +136484,7 @@
         "peer": "@opencode-ai/plugin@^1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install cosminfuica/opencode-prompt-optimizer#d7b75ffabc48136ff68d53c75ecf3d9b8984aa40: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "cosolar/agent-nexus",
@@ -141397,8 +141389,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "dangooddd/.dotfiles",
@@ -144891,8 +144882,7 @@
       "compat": {
         "peer": "effect@^4.0.0, @opencode/plugin@>=2.4.1, @opencode/schema@>=2.4.1"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@davy121/opencode-vigia",
@@ -145051,8 +145041,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：两个 agent 文档删除了对 n8n-api-key 凭据文件的显式 deny 规则，且主 agent 新增了 mailflow 批量同步/回填 Gmail 过滤器的能力，需确认默认权限语义与包装器守卫。"
     },
     {
       "name": "opencode-board",
@@ -151610,7 +151600,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：提交了 166 行的 secrets.mjs，会从受管 Pi 的 auth.json 读取用户密钥并加载进内存，虽声明仅用于从报告中脱敏、但这是锚点提交之后新增的凭据访问路径，且其 keys-revision 奇偶计数状态机逻辑复杂，若出现 bug 可能把密钥泄露进协调器报告。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-lmstudio-warm",
@@ -152220,8 +152210,7 @@
       "compat": {
         "engines": "node >=20.0.0"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@dikacode/telegram-mcp",
@@ -159487,7 +159476,7 @@
         "engines": "node >=20.3"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"id\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"id\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "dumbbunnyio/pathlight",
@@ -161882,7 +161871,7 @@
         "id": "@edemilorhea/code-mentor",
         "repo": "Edemilorhea/code-mentor",
         "repoId": 1455616551,
-        "version": "0.1.116"
+        "version": "0.1.123"
       },
       "description": {
         "en": "把本機 git diff 轉成情境導向的 code 導讀（單檔離線 HTML + Markdown）"
@@ -161904,9 +161893,9 @@
         "latest": "0.1.123"
       },
       "firstSeenAt": "2026-11-15T05:37:34.683Z",
-      "latestVersion": "0.1.116",
-      "publishedAt": "2026-11-23T01:32:53.286Z",
-      "integrity": "sha512-VnOQqxjNHAAbdUYPi0HuSABvw21yd3s4gLipI/whuyGv71YmRxnwKYnRwV8Fs5CWYbysD5GXoE+eN7X8tZWvqQ==",
+      "latestVersion": "0.1.123",
+      "publishedAt": "2026-11-30T16:14:58.358Z",
+      "integrity": "sha512-367w0koRW3z+AxhDqJ5/ZyeHGVHfICRHAHjgesQPSJmVlKRqlIJGk223qUzUn2ss3ulRqIbaaw2MtKDyP5fhwg==",
       "metrics": {
         "stars": 0,
         "npmDownloads30d": 3783,
@@ -161915,16 +161904,20 @@
         "checkedAt": "2026-12-05T14:21:04.983Z"
       },
       "capabilities": {
-        "scannedAt": "2026-11-23T01:56:26.962Z",
+        "scannedAt": "2026-12-05T14:21:04.983Z",
         "rulesetVersion": "r14",
         "findings": [
           "lifecycle-script:package/package.json — L15: \"postinstall\": \"node lib/postinstall.mjs\"",
           "child-process:package/lib/collect.mjs — L3: import { execFileSync } from 'node:child_process';",
           "child-process:package/lib/git.mjs — L1: import { execFileSync } from 'node:child_process';",
-          "child-process:package/lib/selftest.mjs — L5: import { execFileSync } from 'node:child_process';"
+          "obfuscation:package/lib/selftest.mjs — L151: const inl = new Function(src + '\\nreturn inl;')();",
+          "child-process:package/lib/selftest.mjs — L5: import { execFileSync } from 'node:child_process';",
+          "sec-delta:obfuscation",
+          "sec-delta:sec-delta"
         ],
         "redFlags": [
-          "lifecycle-script:package/package.json — L15: \"postinstall\": \"node lib/postinstall.mjs\""
+          "lifecycle-script:package/package.json — L15: \"postinstall\": \"node lib/postinstall.mjs\"",
+          "obfuscation:package/lib/selftest.mjs — L151: const inl = new Function(src + '\\nreturn inl;')();"
         ],
         "pluginModule": true,
         "skillPayload": true
@@ -161933,60 +161926,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-11-23T02:20:52.051Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/45099589758/job/137447245215",
-        "integrity": "sha512-VnOQqxjNHAAbdUYPi0HuSABvw21yd3s4gLipI/whuyGv71YmRxnwKYnRwV8Fs5CWYbysD5GXoE+eN7X8tZWvqQ==",
+        "verifiedAt": "2026-12-05T14:46:53.582Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47532358441",
+        "integrity": "sha512-367w0koRW3z+AxhDqJ5/ZyeHGVHfICRHAHjgesQPSJmVlKRqlIJGk223qUzUn2ss3ulRqIbaaw2MtKDyP5fhwg==",
         "harnessGen": 2
       },
       "compat": {
         "engines": "node >=18"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.1.123",
-        "capabilities": {
-          "scannedAt": "2026-12-05T14:21:04.983Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "lifecycle-script:package/package.json — L15: \"postinstall\": \"node lib/postinstall.mjs\"",
-            "child-process:package/lib/collect.mjs — L3: import { execFileSync } from 'node:child_process';",
-            "child-process:package/lib/git.mjs — L1: import { execFileSync } from 'node:child_process';",
-            "obfuscation:package/lib/selftest.mjs — L151: const inl = new Function(src + '\\nreturn inl;')();",
-            "child-process:package/lib/selftest.mjs — L5: import { execFileSync } from 'node:child_process';",
-            "sec-delta:obfuscation",
-            "sec-delta:sec-delta"
-          ],
-          "redFlags": [
-            "lifecycle-script:package/package.json — L15: \"postinstall\": \"node lib/postinstall.mjs\"",
-            "obfuscation:package/lib/selftest.mjs — L151: const inl = new Function(src + '\\nreturn inl;')();"
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.3.1",
-          "verifiedAt": "2026-12-05T14:46:53.582Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47532358441",
-          "integrity": "sha512-367w0koRW3z+AxhDqJ5/ZyeHGVHfICRHAHjgesQPSJmVlKRqlIJGk223qUzUn2ss3ulRqIbaaw2MtKDyP5fhwg==",
-          "harnessGen": 2
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=18"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-367w0koRW3z+AxhDqJ5/ZyeHGVHfICRHAHjgesQPSJmVlKRqlIJGk223qUzUn2ss3ulRqIbaaw2MtKDyP5fhwg==",
-        "publishedAt": "2026-11-30T16:14:58.358Z",
-        "reason": "红旗在案，AI 判 concern：標記的 postinstall.mjs 內容被截斷無法核對，且 selftest 以 new Function 動態執行拼裝字串（obfuscation），其資料來源與控制流在材料中未完整顯示。",
-        "heldAt": "2026-12-05T14:21:04.983Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "eef-install",
@@ -162403,7 +162351,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败、行为无法验证，且扫描中的多数'凭证'标志只是各语言 UI 错误字符串，真正的关注点在于 postinstall 任意代码执行（patch-package）以及一处目标不明的 Bearer token 网络调用，但未见凭证被发送至无关目的地的证据。"
     },
     {
       "name": "EDMUND-RUSSELL/sidebranch",
@@ -167978,7 +167926,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：扫描结果已将读取.ssh/.aws/.gnupg/.claude等敏感凭证目录标记为红牌，但未显示这些凭证最终发往何处，无法确认是否外泄"
     },
     {
       "name": "arch-governance-nfrega",
@@ -168492,7 +168440,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：该包有约 350/529 个文件（超过 66%）超出评审预算未审查，且被扫描报告自身标记为「文件数量/体量异常」需人工留意；另有 launcher.test.cjs 对去除 shebang 后的脚本执行 eval，其数据来源与用途在材料中未展示，发布前需人工审查。"
     },
     {
       "name": "@seangle/opencode-remember",
@@ -180132,7 +180080,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "frak-id/atelier",
@@ -186351,8 +186299,7 @@
         "engines": "node >=20",
         "peer": "@opencode-ai/plugin@>=1.17.0"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "opencode-geniffy",
@@ -187231,8 +187178,7 @@
         "engines": "node >=22",
         "peer": "@opentui/solid@>=0.8.0, @opencode/plugin@>=2.0.28"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "getpaseo/paseo",
@@ -192069,7 +192015,7 @@
         "peer": "@opencode/plugin@^2.4.1, effect@^4.1.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install gotenksIN/opencode-websearch-addons#53f958dad54c546da19100084db4bffa538a2861: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-quota-sidebar",
@@ -192399,7 +192345,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@grant-vine/wunderkind",
@@ -197500,7 +197446,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install hamzasoussi53/opencode-island#619f5dfd0a44394ae7e015f27394ae8a53ca2d63: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@laxture/vibe-pm",
@@ -198881,7 +198827,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时而失败，实际插件代码（setup()、凭证/网络调用去向）完全未被查看，而扫描结果高达55项发现、8个红旗，且项目结构庞大（前端dashboard、Rust守护进程、CI等）与「opencode插件」预期不符，安全行为无法评估。"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时失败，实际插件代码从未被审查，扫描中的真实网络调用与凭据读取以及8个红旗的去向/用途均无法从原文确认，且manifest的能力声明也无法用真实代码核验。"
     },
     {
       "name": "hashicorp/design-system",
@@ -202598,7 +202544,7 @@
         "peer": "@opencode/plugin@2.2.6 || 2.2.7 || 2.3.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install heyimteee/ensemble#2067dc4fe5304ba5b8998d6cb8beb48dc50681a6: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-surplus",
@@ -210917,7 +210863,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#2f7efd4be19f1375934c526943cdca7cd515ebfc: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -217161,7 +217107,7 @@
         "engines": "bun >=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install itsmeadarsh2008/opencode-senses#71903d8325eec254680bccae7f58a37b583a0fb6: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-bifrost",
@@ -218034,7 +217980,7 @@
         ],
         "integrity": "sha512-PLnisVwJrcnNS4nKsu0XgpImhonvrsZRGZ2mhA0qWwvKM2i5rtVqOX/2QW17bLLQhoEN1+e1lG5/ASHT7MqnEg==",
         "publishedAt": "2026-12-06T08:54:28.067Z",
-        "reason": "L0.5 命中注入信号（score 0.754 ≥ 0.662，块 flagctx:dist/tree/spawn.d.ts）；LLM 判 pass：扫描命中多为插件自身命名的 spawn 函数（误报），唯一真实子进程调用是以参数数组安全执行 git，且未见任何凭证外发或注入证据。",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-06T11:04:00.541Z"
       }
     },
@@ -229204,8 +229150,7 @@
       "compat": {
         "engines": "bun >=1.0.0"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "jn-s3s/opencode-tui-quota-usage",
@@ -230613,7 +230558,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: HOST_UNTESTED: inference supports >=2.4.1 <2.5.0, and OpenCode 2.3.1 is outside it. Next step: install OpenCode 2.4.1, or set allowUntestedHost.)])"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "joe-broadhead/opencode-jira",
@@ -231778,8 +231723,7 @@
         "integrity": "ab9338f1763b4cb4a6e30f734a64797f8e734e71"
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "opencode-swarm-plugin",
@@ -236858,7 +236802,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "CLAUDE.md 要求开发过程中将真实标识符、域名、sys_id 和事件“悄悄”擦除、不改提交信息、不公开披露，这种刻意“不留记录”的数据处理规则（配合脱敏/重命名真实凭证）与安全审阅标准不符。"
     },
     {
       "name": "opencode-resolve",
@@ -245563,7 +245507,7 @@
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install kipyin/opencode-hypa#2018e07783d8c50742c3c3a047c52f6155054ee7: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-adversarial-cooperation",
@@ -250343,7 +250287,7 @@
         "engines": "node >=24.15.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：插件运行时代码通过 fetch 向外部 rawEventsUrl 投递 'raw events'、并用子进程调用 CLI，但截断的物料未显示这些调用的去向与载荷，且 'lightweight' 的 manifest 描述与内部完整同步/云中继/加密 worker 基础设施不符，存在无法确认的潜在外泄/注入风险。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "kuoleroy/mv-image-pipeline",
@@ -252082,7 +252026,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：自人类审查锚点以来有 1107 个提交 / 300 个文件的巨大漂移，且比较载荷被截断、50 个文件未展示；新增带 contents:write 权限的 CI 工作流（向 refs 写入并响应跨仓库 workflow_run 事件），其安全影响无法在此部分 delta 中完整审计。"
+      "approvalReason": "红旗在案，AI 判 concern：该包的安装/连接路径执行 `curl xmatrix.sh/install.sh | bash -s -- --connect ${intentId}`——从网络取回并执行远程 shell 脚本，且把 id 插进 shell 字符串；其脚本内容与 id/数据的实际去向在材料中均未出现，存在远程代码执行与注入边界不明的风险。"
     },
     {
       "name": "@lambda-solver/opencode-effect-harness",
@@ -256350,7 +256294,7 @@
         "peer": "@opencode/plugin@>=2.0.25, @opentui/core@>=0.5.16, @opentui/solid@>=0.5.16"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install leohenon/opencode-vim-plugin#8401f1de095c6c0458b596c514409e578d71f7f9: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@leon135/opencode-learn",
@@ -258573,7 +258517,7 @@
         "engines": "node >=22.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install lichenzhao060507/opencode-tavily-proxy-quota#7d67fc32962086c24a3648a858e69a5600ba5c17: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@lifangjin/opencode-session-title-plugin",
@@ -266033,7 +265977,7 @@
         "engines": "node >=22.18.0"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：存储库自发布后已迁移到新名称（opencode-tool-inspector → tool-inspector-plugin），且对比补丁被截断、有52个文件未展示，叠加OpenCode 2插件API的大型版本跃迁，无法确认遗漏文件中的新生命周期/安装或主机交互行为变更。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "lunchbox-labs/prompt-composer-plugin",
@@ -270976,8 +270920,7 @@
       "compat": {
         "engines": "node >=22"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@jianmu-plugins/opencode-agy-cli-auth",
@@ -276111,8 +276054,8 @@
       "compat": {
         "engines": "node >=22.12"
       },
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：被评审的 548 个文件中约 370 个（约67%）超出覆盖预算未进入审查，加上存在 repo-moved-since-release 标志，已审查样本中表现良好的凭据/网络/文件行为无法代表未审查的绝大部分代码，需人工确认 shipped 代码与审查快照是否一致。"
     },
     {
       "name": "opencode-dollar-skills",
@@ -280843,7 +280786,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：扫描命中的子进程/网络调用/混淆等项多为打包的前端 minified 库（highlight.js、katex、markdown-it、mermaid）误报、且桥接测试仅用 vm.runInContext 执行字面量字符串、未见凭证外发或 shell 注入证据；但仓库自发布提交后已移动、内含运行时行为无法文本审查的原生 jar、且 335/516 文件超出评审预算未被审查，信息不足，放行前须人工确认。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@mcowger/opencode-plexus",
@@ -296980,8 +296923,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：manifest 只是模糊营销词（'All your work and agents in one place'），掩盖了实际行为：代码会扫描 ~/.ssh、~/.aws、~/.git、~/.kube、~/.docker、~/.gnupg 及 keychain 等大量凭据目录并发起大量网络调用；虽然截断材料未显示密钥被发送到无关目标（无法断定外泄），但隐藏的能力范围加上跨凭据目录扫描本身构成疑虑。"
     },
     {
       "name": "@mucsi96/opencode-copilot-bridge",
@@ -300906,7 +300849,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：新增 Devin 适配器采用 fail-open（默认放行）且引入无监督运行预授权放行路径，与 'trust-no' / fail-closed 核心原则相矛盾；且仓库自发布后已移动，112 个提交、300 个文件的大规模变更绝大多数未经人工复核。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-engram-learning",
@@ -305339,7 +305282,7 @@
         "engines": "node >=24.14.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "neoscaler/opencode-ai-usagebar",
@@ -319496,8 +319439,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "oh-my-groundcontrol",
@@ -323393,8 +323335,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@openagency.io/skill-router",
@@ -334540,8 +334481,7 @@
         "engines": "opencode >=2.0.9",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.6.6, @opentui/solid@>=0.6.6"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "opencode-glm-status",
@@ -342225,7 +342165,7 @@
         "id": "opencode-php-toolkit",
         "repo": "nexusnv/opencode-php-toolkit",
         "repoId": 1418201603,
-        "version": "0.4.0"
+        "version": "0.5.0"
       },
       "description": {
         "en": "Framework-agnostic PHP toolkit for OpenCode v2 — review, analyze, test, secure, modernize."
@@ -342247,9 +342187,9 @@
         "latest": "0.5.0"
       },
       "firstSeenAt": "2026-11-03T18:13:17.974Z",
-      "latestVersion": "0.4.0",
-      "publishedAt": "2026-12-01T14:07:27.397Z",
-      "integrity": "sha512-epf1Ft7sH6kVvLa6uiFxXI8cK2cBEAWQbjHQNovJoNoZs+NloTek9pjEb34swiZKDnVy1XBlTwA9EqmIOksh0g==",
+      "latestVersion": "0.5.0",
+      "publishedAt": "2026-12-02T03:44:28.760Z",
+      "integrity": "sha512-FqH2Ur9DWrq5sHtAittvJSF2JPqCmC9zKfeBsZIBiH7BIfoIAYP+hTobtEEp1N8DgXvMsRzAF+ca4JaLp6mk6A==",
       "metrics": {
         "stars": 1,
         "npmDownloads30d": null,
@@ -342258,16 +342198,15 @@
         "checkedAt": "2026-12-05T14:21:04.983Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-01T20:50:56.993Z",
+        "scannedAt": "2026-12-05T14:21:04.983Z",
         "rulesetVersion": "r14",
         "findings": [
           "child-process:package/dist/tools/runner.js — L1: import { execFile } from \"node:child_process\";",
-          "lifecycle-script:package/package.json — L31: \"postinstall\": \"node postinstall.mjs\",",
-          "pack-script:package/package.json — L36: \"prepublishOnly\": \"npm run build\""
+          "lifecycle-script:package/package.json — L32: \"postinstall\": \"node postinstall.mjs\",",
+          "pack-script:package/package.json — L37: \"prepublishOnly\": \"npm run build\""
         ],
         "redFlags": [
-          "lifecycle-script:package/package.json — L31: \"postinstall\": \"node postinstall.mjs\",",
-          "sec-delta:lifecycle-script"
+          "lifecycle-script:package/package.json — L32: \"postinstall\": \"node postinstall.mjs\","
         ],
         "pluginModule": true,
         "skillPayload": true
@@ -342276,55 +342215,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.3.1",
-        "verifiedAt": "2026-12-01T21:22:29.006Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/46747852350/job/143002903747",
-        "integrity": "sha512-epf1Ft7sH6kVvLa6uiFxXI8cK2cBEAWQbjHQNovJoNoZs+NloTek9pjEb34swiZKDnVy1XBlTwA9EqmIOksh0g==",
+        "verifiedAt": "2026-12-05T14:47:05.742Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47532358441",
+        "integrity": "sha512-FqH2Ur9DWrq5sHtAittvJSF2JPqCmC9zKfeBsZIBiH7BIfoIAYP+hTobtEEp1N8DgXvMsRzAF+ca4JaLp6mk6A==",
         "harnessGen": 2
       },
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.5.0",
-        "capabilities": {
-          "scannedAt": "2026-12-05T14:21:04.983Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/dist/tools/runner.js — L1: import { execFile } from \"node:child_process\";",
-            "lifecycle-script:package/package.json — L32: \"postinstall\": \"node postinstall.mjs\",",
-            "pack-script:package/package.json — L37: \"prepublishOnly\": \"npm run build\""
-          ],
-          "redFlags": [
-            "lifecycle-script:package/package.json — L32: \"postinstall\": \"node postinstall.mjs\","
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.3.1",
-          "verifiedAt": "2026-12-05T14:47:05.742Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47532358441",
-          "integrity": "sha512-FqH2Ur9DWrq5sHtAittvJSF2JPqCmC9zKfeBsZIBiH7BIfoIAYP+hTobtEEp1N8DgXvMsRzAF+ca4JaLp6mk6A==",
-          "harnessGen": 2
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=20"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-FqH2Ur9DWrq5sHtAittvJSF2JPqCmC9zKfeBsZIBiH7BIfoIAYP+hTobtEEp1N8DgXvMsRzAF+ca4JaLp6mk6A==",
-        "publishedAt": "2026-12-02T03:44:28.760Z",
-        "reason": "红旗在案，AI 判 concern：扫描器已标记 postinstall 生命周期脚本，但可见材料未包含 postinstall.mjs 的实际内容，无法确认安装时执行脚本的真实行为，证据缺失。",
-        "heldAt": "2026-12-05T14:21:04.983Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-piggy",
@@ -361051,7 +360950,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"id\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"id\\\"])))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode2-tps",
@@ -363338,8 +363237,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取超时，无法审阅实际代码，仅能依据元数据与扫描结论；现有扫描证据（多为 localhost 本地守护进程调用、own-repo 安装脚本、插件自身目录的 SSH 密钥管理）未显示密钥外泄至无关目标，但因未见包内原文，安全结论无法确认。"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：可见变更中新增了 CI 工作流：在 macOS 上从源码构建第三方二进制 tmux 并打包进每个发行版，且 payload 被截断、有 52 个文件未提供 patch、499 个提交未审，无法完整验证生命周期/凭据行为。"
     },
     {
       "name": "Parsifa1/magpie-zen",
@@ -365089,7 +364988,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：仓库在发布后已迁移（sec:repo-moved-since-release 命中）且 HEAD 领先 450 个未审提交，diff 又被截断、55 个文件因大文件被省略未显示，无法确认遗漏文件中是否含风险。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "pedropombeiro/opencode-plugins",
@@ -365166,7 +365065,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "扫描仅能看到代码行片段，无法确认 credential-read 结果是否外传、各 network-call 的目的地与命令是否受控，且内容提取失败、无法核对实际逻辑与 manifest 描述是否一致。"
     },
     {
       "name": "iron-horse-opencode",
@@ -374629,7 +374528,7 @@
         "peer": "@opencode/plugin@>=2"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：diff 移除了整个 install.ts（项目级安全安装/配置写入逻辑）及 layout 测试，且 8 个文件无补丁可见，新的 confinement 行为与安装路径变更无法确认安全。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "ptthien1012/opencode-opendeck",
@@ -393979,7 +393878,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "setup.sh 第54行用 /bin/bash -c \"$(curl ...)\" 注入并执行从 GitHub 远程拉取的安装脚本，且未通过可验证的 pin 控制来源，存在远程代码执行风险。"
     },
     {
       "name": "ropensci/ckanr",
@@ -395166,8 +395065,7 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "ruchernchong/simplycpf",
@@ -396398,7 +396296,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifeste/描述中明确写有“export your private messages and files”，但扫描到的网络调用仅用于Replit驱动备份上传，未展示其是否发送Slack凭据或原始数据到无关目标，证据缺失，且存在与描述不符的未解释行为，故标记为需要进一步核查。"
     },
     {
       "name": "@rvboris/opencode-decision-router",
@@ -397520,7 +397418,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install rynfar/meridian#a30e4ac588b0e0ad3adfeab14ea113c05ce70828: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@rynfar/meridian-plugin-opencode-scrub",
@@ -400029,7 +399927,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: Set CLIPROXYAPI_BASE_URL and CLIPROXYAPI_API_KEY or pass options)])"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：setup() 开头同步调用 resolveConnection(options)，当未设置 CLIPROXYAPI_BASE_URL/CLIPROXYAPI_API_KEY 且 options 不含 baseUrl/apiKey 时，该函数立即抛出与报错完全一致的错误，导致插件加载失败，代码直接支持此行为。"
     },
     {
       "name": "live-token-meter",
@@ -402680,8 +402578,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "scicco/oc-deepseek-pricing",
@@ -403974,7 +403871,7 @@
         "peer": "@opencode/plugin@2.0.14, effect@4.0.0-rc.112"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install seaweeduk/opencode-sleep-inhibit#937a54dfc26ce835e01c3de4a071006ebcbb9e22: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-kube-context",
@@ -410044,8 +409941,7 @@
       "compat": {
         "engines": "bun >=1.1; node >=24"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@showlotus/opencode-image-vision",
@@ -411917,7 +411813,7 @@
         "peer": "@opencode-ai/plugin@>=1.18.29 <2"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install silopolis/opencode-readonly-guard#79cd4d1f588a9e364f02a73fe8132d2bd690e262: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "herdr-ocx",
@@ -414850,7 +414746,7 @@
         "peer": "@opencode/plugin@>=2.0.28, @opentui/core@>=0.5.17, @opentui/solid@>=0.5.17, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install slkiser/opencode-quota#7af4a67ade24ed00e74073d6840b98ad662241f8: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-token-usage-footer",
@@ -425651,7 +425547,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：文件数量（529）与未评审比例（352/177）异常偏高，且未评审文件恰好处于“未进入评审视野”状态，无法确认其内容，需人工复核。"
     },
     {
       "name": "@subadeepan_y/vi3ion-opencode",
@@ -427761,7 +427658,8 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：仓库自发布后移动且 HEAD 漂移 16 个提交、225 个文件，新增 bin/nika-kit 的二进制选择逻辑、.lsp.json 启动语言服务器生命周期、connect.md 涉及 MCP 密钥处理，且 compare 载荷中省略了 55 个文件导致部分内容未被审查。"
     },
     {
       "name": "superoc",
@@ -429677,7 +429575,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "插件实际是Rust Feishu桥接机器人，但manifest描述声称‘OpenCode turns on one live card，permissions as buttons，code from your phone’，与Rust实现及桥接机器人的真实功能不符，且未说明实际行为。"
     },
     {
       "name": "sxsxhhi/music-tag-lyrics",
@@ -437677,7 +437575,7 @@
         "peer": "@opencode/plugin@>=2.2.5"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install thejohnd0e/opencode-answer-date#ade5f36e28c7fe1845e7ea50b28cdf71e630463b: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "thejohnd0e/opencode-discuss",
@@ -438504,7 +438402,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：扫描回显的内容提取失败（tar包过大无法解析源码），而postinstall/prepare等生命周期脚本被命中3条红旗、且核心逻辑（agent-runtime.ts、8bit-agent.mjs）存在未指定URL的fetch调用，无法确认其去向，需人工逐条审查。"
     },
     {
       "name": "agyforclaude",
@@ -439810,7 +439709,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install Thomashighbaugh/buchbinder#4103ce621da38a3f7c0182cd8774cb37333db30f: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "ThomasRumas/signoff",
@@ -440860,7 +440759,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install tickernelz/opencode-mem#28d743b4d9c9f85fcbab21c7b72fdfc5688ec1c3: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@tim_hilde/opencode-insights",
@@ -441381,7 +441280,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：自上次人工审核以来，已安装插件新增了运行时网络依赖 @opencode/client、更新了多个依赖（含 effect-gh 主版本升级），并重构/新增了引用共享外部工作流与 Cloudflare 密钥的 CI/部署工作流，引入了新的安装/生命周期与网络行为。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "timmyagentic/emomo",
@@ -445481,7 +445380,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败导致无法确认密钥/调用实际去向，而扫描证据显示该包读取 SSH 私钥（id_rsa、.ssh/authorized_keys）、执行 install pipe（curl|bash）并发起网络调用，这些能力与 manifest 声称的'企业架构治理/76 条命令'描述明显不符。"
     },
     {
       "name": "tractorjuice/arckit-opencode",
@@ -448240,8 +448139,7 @@
         "harnessGen": 2
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "@u007/opencode-advisor",
@@ -449222,7 +449120,7 @@
         "engines": "node >=22.18"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ultus-net/opencode-workflow-guard#944b8016e5d9cda710e68af0ed2ebaf13767bbce: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@uluops/setup",
@@ -451324,7 +451222,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：扫描显示1125个文件仅评审了198个，其余927个因体量过大未进入评审视野——文件数量与异常体量本身就是可疑信号。"
     },
     {
       "name": "opencode-plugin-goal-dsh",
@@ -461158,8 +461057,7 @@
       "compat": {
         "peer": "effect@^4.1.0, @opencode/plugin@^2.3.2"
       },
-      "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approval": "approved"
     },
     {
       "name": "claude-opencode-multiuser",
@@ -461862,7 +461760,7 @@
         "engines": "node >=24.19.0 <25"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "wannabemrrobot/opencode-desktop-notes",
@@ -467472,7 +467370,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "README把 stateUrl/liveUrl 写成无引号裸标识符、与 manifest 中提供 CLI 的声明不符，且 stateUrl 指向未知 URI；不过 stateUrl 既未被证明来自用户输入，也未在代码中显示其值或 fetch 去向，证据不足。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@wpro-eng/opencode-config",
@@ -477797,7 +477695,7 @@
         "peer": "@opencode-ai/plugin@>=1.18.29, @opencode/plugin@>=2.0.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install YonCZ/rich-opencode#63915cf91cd1c8508afe2d4be3110cbde6cec418: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "yoraudev/auto-mode",
@@ -479106,7 +479004,7 @@
         "peer": "@opencode/theme@>=2.4.5, @opentui/core@>=0.9.13, @opentui/solid@>=0.9.13, effect@^4.0.0, solid-js@>=1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify interactive 级）：tre-e04ffbea54c01abc0abe3749e72157b0fdb02847/skills/definitions/pr-canvas/SKILL.md, spectre-e04ffbea54c01abc0abe3749e72157b0fdb02847/skills/definitions/principle-attack-the-premise/SKILL.md, spectre-e04ffbea54c01abc0abe3749e72157b0fdb02847/skills/definitions/principle-boundary-discipline/SKILL.md, s"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-codex-websearch",
@@ -480156,7 +480054,7 @@
         "engines": "opencode >=1.18.29"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install yuhp/opencode-models-discovery#901e0a703eca56885a16b61ac2cd688a073836b5: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-gpt-imagegen",
@@ -480733,7 +480631,7 @@
         "engines": "node >=24"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: yurgeno/saut#94c4f9a8ff5ef2caefda7db8a61a1413c8c814a2"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@architectural-composition/opencode-hyperdcp",
@@ -487660,7 +487558,7 @@
         "engines": "node >=22.6.0"
       },
       "approval": "pending",
-      "approvalReason": "装测失败（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 在 ≤2.3.0 必失败（anomalyco/opencode#62817），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install zufall-upon/Sortie-dogs#5bf7c601b27c5c8440a8be3f4e8b25d1545cadbb: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-qoder-auth",
