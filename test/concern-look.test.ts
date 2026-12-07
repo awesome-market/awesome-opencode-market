@@ -1627,6 +1627,101 @@ describe('deterministic lane: installability claims settle without an LLM', () =
   })
 })
 
+describe('deterministic lane: coverage-only claims refuted by scanner state', () => {
+  const COV = {
+    reason: '文件数量（529）与未评审比例（352/177）异常偏高，且未评审文件恰好处于"未进入评审视野"状态，无法确认其内容，需人工复核。',
+    reasonEn: 'The package has an anomalous file count/volume with 352 of 529 files excluded from review, so their contents are unverified and require manual confirmation before release.',
+  }
+  let llmCalls = 0
+  const spyLook = async () => { llmCalls++; return { resp: { claim_check: 'inconclusive', verdict_suggestion: 'concern', reason_zh: 'r', reason_en: 'r' }, raw: '' } }
+
+  it('scanned + zero red flags → deterministic unsupported+pass, zero LLM calls', async () => {
+    llmCalls = 0
+    const s = setup([entry()], [verdict(COV)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(0)
+    const rec = JSON.parse(readFileSync(s.spool, 'utf8').trim())
+    expect(rec.claimCheck).toBe('unsupported')
+    expect(rec.depth).toBe('deterministic')
+    const v = JSON.parse(readFileSync(vspool, 'utf8').trim())
+    expect(v.verdict).toBe('pass')
+    expect(v.lookDepth).toBe('deterministic')
+    expect(v.claimClass).toBe('mechanical')
+  })
+
+  it('red flags present → deterministic lane refuses, falls to LLM', async () => {
+    llmCalls = 0
+    const s = setup(
+      [entry({ capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:repo-moved-since-release:x'] } })],
+      [verdict(COV)],
+    )
+    await lookMain([...args(s)], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(1)
+  })
+
+  it('never scanned (scannedAt null) → deterministic lane refuses, falls to LLM', async () => {
+    llmCalls = 0
+    const s = setup(
+      [entry({ capabilities: { scannedAt: null, findings: [], redFlags: [] } })],
+      [verdict(COV)],
+    )
+    await lookMain([...args(s)], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(1)
+  })
+
+  it('mixed disclosure+coverage claim → LLM lane (coverage is not the whole claim)', async () => {
+    llmCalls = 0
+    const mixed = {
+      reason: 'manifest 描述为空，属于占位/缺失型描述；且有 494 个文件超出评审预算未纳入，体量异常需人工留意。',
+      reasonEn: 'empty manifest description plus 494 files over review budget',
+    }
+    const s = setup([entry()], [verdict(mixed)])
+    await lookMain([...args(s)], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(1)
+  })
+
+  it('coverage claim naming a concrete file → LLM lane (there is something fetchable to check)', async () => {
+    llmCalls = 0
+    const named = { reason: 'index.mjs 等核心文件未审查，无法确认其行为。', reasonEn: 'core files like index.mjs were not reviewed' }
+    const s = setup([entry()], [verdict(named)])
+    await lookMain([...args(s)], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(1)
+  })
+
+  it('behavioral-flavored coverage claim → LLM lane (behavioral wins)', async () => {
+    llmCalls = 0
+    const behavioral = {
+      reason: '多个未审查的远程端点及网络调用，数据外发风险仍无法排除。',
+      reasonEn: 'unreviewed network endpoints remain, exfiltration risk cannot be ruled out',
+    }
+    const s = setup([entry()], [verdict(behavioral)])
+    await lookMain([...args(s)], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(1)
+  })
+
+  it('coverage lane reads the candidate slot scan state on held upgrades', async () => {
+    llmCalls = 0
+    const held = entry({
+      approval: 'approved',
+      capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:x'] },  // displayed slot flagged
+      pendingUpdate: {
+        version: '2.0.0', heldAt: 'h',
+        capabilities: { scannedAt: 't2', findings: [], redFlags: [] },      // candidate clean
+        verification: { status: 'unverified' },
+        integrity: 'sha512-candidate',
+      },
+    })
+    const s = setup([held], [{ ...verdict(COV), version: '2.0.0' }])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool], { devinUp: async () => true, look: spyLook })
+    expect(llmCalls).toBe(0)
+    const v = JSON.parse(readFileSync(vspool, 'utf8').trim())
+    expect(v.verdict).toBe('pass')
+    expect(v.sha).toBe('sha512-candidate')
+  })
+})
+
 describe('ai-look verdict semantics', () => {
   it('latestHumanVerdicts brakes on ai-look:concern and on GATED ai-look:pass only', async () => {
     const { latestHumanVerdicts } = await import('../pipeline/verdicts.ts')
