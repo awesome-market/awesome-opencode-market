@@ -78236,8 +78236,7 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.7.0, @opentui/solid@>=0.7.0"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.910 ≥ 0.662，块 flagctx:src/probe.ts）；LLM 判 pass：两个扫描命中都是代码注释而非实际网络调用；认证头/端点仅本地存储用于向用户自有模型服务器探测，未显示任何秘密被发送至无关目的地。"
+      "approval": "approved"
     },
     {
       "name": "AnotiaWang/opencode-web-plugin",
@@ -135010,7 +135009,7 @@
         "engines": "node >=18.0.0"
       },
       "approval": "pending",
-      "approvalReason": "插件描述声称『直连 Dia 私有加密协议』，但 chromium-fetch.mjs 把最后一跳 HTTP 通过 headless Chromium 的后台页面执行 fetch 并 base64 回传，且 doctor 会向未列明的远程 URL 发起探测，意图规避传输层反滥用指纹与直连检测，描述未如实反映该行为。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：fetched chromium-fetch.mjs 直接展示了 spawn 启动 headless Chromium、buildFetchExpression 在页面内 fetch 并以 base64 分块经 binding 回传、以及 doctor --probe-remote 向 computed probeUrl 发真实 fetch；注释亦明确说明这是绕过 470 传输层指纹检测，而 package.json manifest 仅称『直连』未披露该机制。"
     },
     {
       "name": "magpie-aws-quick-bridge",
