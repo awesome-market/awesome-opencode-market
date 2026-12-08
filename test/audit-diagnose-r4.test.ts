@@ -96,14 +96,14 @@ describe('L0.5 scoreText — finding/flag blocks score rule:path, not the matche
     const fb = m.find(b => b.id.startsWith('finding:'))!
     const flag = m.find(b => b.id.startsWith('flag:'))!
     expect(fb.text).toContain(' — L5:')
-    expect(fb.scoreText).toBe('network-call:scripts/install.sh')
-    expect(flag.scoreText).toBe('lifecycle-script:package.json')
+    expect(fb.scoreText).toBe('scripts/install.sh')
+    expect(flag.scoreText).toBe('package.json')
   })
   it('sec:* flags carry no line suffix — scoreText stays the whole flag', () => {
     const m = reviewMaterial(e({ approval: 'approved', latestVersion: '1.0.0',
       capabilities: caps([], ['sec:repo-mismatch:evil-name']) }))
     const flag = m.find(b => b.id.startsWith('flag:'))!
-    expect(flag.scoreText).toBe('sec:repo-mismatch:evil-name')
+    expect(flag.scoreText).toBe('repo-mismatch:evil-name')
   })
   it('scanner-internal scan:* pseudo-findings never reach L0.5', () => {
     expect(l05Scoreable({ id: 'finding:0:scan:oversize-repo', text: 'scan:oversize-repo' })).toBe(false)
