@@ -1,0 +1,46 @@
+spec: @igorvelho/opencode-dashboard-plugin@0.6.1
+apiNames: @igorvelho/opencode-dashboard-plugin, opencode-dashboard-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Zg4By6/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44373
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-08T08:40:39.666Z level=INFO run=e772a012 message="cli starting" version=2.4.5 channel=latest local=false args="[\"plugin\",\"add\",\"@igorvelho/opencode-dashboard-plugin@0.6.1\"]" role=cli
+timestamp=2026-12-08T08:40:45.014Z level=INFO run=1692afa0 message="cli starting" version=2.4.5 channel=latest local=false args="[\"serve\",\"--port\",\"44373\"]" role=cli
+timestamp=2026-12-08T08:40:45.339Z level=INFO run=1692afa0 message="database schema bootstrap started" migrations=70 role=server
+timestamp=2026-12-08T08:40:45.355Z level=INFO run=1692afa0 message="database schema bootstrap completed" migrations=70 durationMs=16 role=server
+timestamp=2026-12-08T08:40:45.429Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/.config/opencode type=directory ignores=6 http.span=31 role=server
+timestamp=2026-12-08T08:40:45.431Z level=INFO run=1692afa0 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=33 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher subscribe" path=/ type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.432Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6 type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-08T08:40:45.433Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6 type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-08T08:40:45.433Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u type=entries ignores=0 http.span=35 role=server
+timestamp=2026-12-08T08:40:45.433Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-08T08:40:45.444Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/.config/opencode type=directory backend=inotify ignores=6 http.span=46 role=server
+timestamp=2026-12-08T08:40:45.451Z level=INFO run=1692afa0 message="location services booted" directory=/tmp/verify-Zg4By6/u workspaceID=undefined durationMs=40 http.span=53 role=server
+timestamp=2026-12-08T08:40:45.461Z level=INFO run=1692afa0 msg="loading plugin" id=@igorvelho/opencode-dashboard-plugin@0.6.1 entrypoint=file:///tmp/verify-Zg4By6/u/cache/opencode/npm/@igorvelho/opencode-dashboard-plugin@0.6.1/1796719244855/node_modules/@igorvelho/opencode-dashboard-plugin/index.js http.span=63 role=server
+timestamp=2026-12-08T08:40:45.462Z level=WARN run=1692afa0 message="failed to load plugin" target=@igorvelho/opencode-dashboard-plugin@0.6.1 ref=err_2c886f1c cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=64 role=server
+timestamp=2026-12-08T08:40:45.792Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-08T08:40:45.792Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T08:40:45.792Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-08T08:40:45.793Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-08T08:40:45.793Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T08:40:45.793Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-08T08:40:45.793Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T08:40:45.807Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-08T08:40:45.807Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T08:40:45.808Z level=INFO run=1692afa0 message="watcher subscribe" path=/tmp/verify-Zg4By6/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-08T08:40:45.808Z level=INFO run=1692afa0 message="watcher started" path=/tmp/verify-Zg4By6/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T08:40:45.826Z level=INFO run=1692afa0 message=event event.id=evt_254cffa02001UgGXZ4GFL1LoRT event.created=1796719245826 event.type=provider.updated event.location.directory=/tmp/verify-Zg4By6/u event.location.workspaceID=undefined event.data={} http.span=428 role=server
+timestamp=2026-12-08T08:40:45.837Z level=INFO run=1692afa0 message=event event.id=evt_254cffa0d001YdGhgItjmGyeCM event.created=1796719245837 event.type=model.updated event.location.directory=/tmp/verify-Zg4By6/u event.location.workspaceID=undefined event.data={} http.span=439 role=server
+timestamp=2026-12-08T08:40:45.841Z level=INFO run=1692afa0 message=event event.id=evt_254cffa11001yKo72BskGlLcY3 event.created=1796719245841 event.type=agent.updated event.location.directory=/tmp/verify-Zg4By6/u event.location.workspaceID=undefined event.data={} http.span=443 role=server
+timestamp=2026-12-08T08:40:45.842Z level=INFO run=1692afa0 message=event event.id=evt_254cffa120017b8X1gddJCouyV event.created=1796719245842 event.type=command.updated event.location.directory=/tmp/verify-Zg4By6/u event.location.workspaceID=undefined event.data={} http.span=444 role=server
