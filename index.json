@@ -34759,12 +34759,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.4.5",
-        "verifiedAt": "2026-12-08T05:12:30.472Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47992189490/job/147227259174",
+        "verifiedAt": "2026-12-08T05:18:10.984Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47993014160/job/147229883073",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@thecto_opencode-debug-plugin-1.4.0.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-08T05:12:35.687Z level=WARN run=7754f66a message=\"failed to load plugin\" target=@thecto/opencode-debug-plugin@1.4.0 ref=err_6ff3c587 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=138 role=server\n--- stream tail ---\n05:12:36.596Z level=INFO run=7754f66a message=\"watcher stopped\" path=/tmp/verify-xyj7tI/u type=entries http.span=1047 role=server\ntimestamp=2026-12-08T05:12:36.596Z level=INFO run=7754f66a message=\"watcher stopped\" path=/tmp/verify-xyj7tI/u/.config/opencode type=directory http.span=1047 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-08T05:18:14.805Z level=WARN run=6ac51185 message=\"failed to load plugin\" target=@thecto/opencode-debug-plugin@1.4.0 ref=err_65143d11 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=108 role=server\n--- stream tail ---\n05:18:15.765Z level=INFO run=6ac51185 message=\"watcher stopped\" path=/tmp/verify-QvE8rI/u type=entries http.span=1068 role=server\ntimestamp=2026-12-08T05:18:15.773Z level=INFO run=6ac51185 message=\"watcher stopped\" path=/tmp/verify-QvE8rI/u/.config/opencode type=directory http.span=1076 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-kXeQs8vxgaylc71IcRg4AVCIm3dzKCqtaAeFSEof54ZxAOAT5teMm3sYDrNO++FYEVuJcC5kMjSfeEkvmTz2kA==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 4
       },
       "compat": {
@@ -56932,7 +56932,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：manifest 行 'Agents-Store/opencode-plugins: ' 确为空，且扫描结果覆盖 agent-guard-ops、document-generator-ops、grammy-dev、nocobase-dev、outline-ops、restic-dev、vercel-dev 等多个互不相关技能包，并含 2 条真实 credential-read 红旗（execSync 读取 keychain），支持'空 manifest + 体量异常 + 多数文件未评审'的 concern 判断。"
+      "approvalReason": "红旗在案，AI 判 concern：清单描述行仅含仓库名、冒号后为空的占位文本，未说明该包实际作用；扫描命中的凭据读取（读自家 macOS 钥匙串、调用自有 API）与测试用例均使用占位域名/IP，未见正向外泄或注入证据，但描述本身不合规。"
     },
     {
       "name": "@agentsfleet/orly",
@@ -71108,7 +71108,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "政策拒收（非安全裁决）：首次提交入库，仓库 star 数（38）低于 500 门槛，审核资源集中于高影响条目。本判词未对字节安全性作任何判断；项目达到 500 star 后留言或重新提交即可重审。"
+      "approvalReason": "扫描器检测到 src/lib/contractBench.ts 中的 exec 函数（L15）以及多个 sec:evidence-regressed 未展示证据，且报告整体存在内容覆盖缺口，需进一步人工审查这些未揭示具体的调用行为与secret去向。"
     },
     {
       "name": "@nghyane/oh-my-opencode-slim",
@@ -92359,11 +92359,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.4.5",
-        "verifiedAt": "2026-12-08T05:15:15.235Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47992606765/job/147228528773",
+        "verifiedAt": "2026-12-08T05:18:16.027Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47993014160/job/147229883073",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/atqamz_hand-6acb381f1e0d.log",
         "integrity": "6acb381f1e0d37bbc8214c08c6168b46f139cc1c",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 4
       },
       "compat": {},
@@ -158890,7 +158890,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifest声称‘通过Telegram对PC完全远程控制、抓取文件、全权控制’且脚本含硬编码绝对路径与自启动守护进程，虽未发现凭证外发或shell注入证据，但描述夸大且与权限/文件访问范围不符。"
     },
     {
       "name": "opencode-rehydar",
@@ -172349,14 +172349,19 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.4.5",
+        "verifiedAt": "2026-12-08T05:18:06.183Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47993014160/job/147229883073",
+        "integrity": "261e5d3e733bc93d6a6e2598d947fb778ce401e3",
+        "harnessGen": 4
       },
       "compat": {
         "engines": "node >=26.0"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：该补丁移除了所有 agent 变体中显式的 sandbox_mode（workspace-write/read-only）并删除了整个 .agents/oma-config.cue 配置架构，改变了 agent 生命周期/沙箱行为，可能使原本被限制为只读的 agent 获得更宽的文件系统访问。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "Fish-under-sea/opencode-meoo-auth",
@@ -178805,7 +178810,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "政策拒收（非安全裁决）：首次提交入库，仓库 star 数（453）低于 500 门槛，审核资源集中于高影响条目。本判词未对字节安全性作任何判断；项目达到 500 star 后留言或重新提交即可重审。"
+      "approvalReason": "manifest为无关占位文字，且官方无法提取包内容（tarball超过33MB，未做任何静态扫描），存在无法审查的未知代码"
     },
     {
       "name": "oc-anthropic-multi-account",
@@ -274714,7 +274719,7 @@
         "engines": "node >=22.6.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "opencode-message-rail",
@@ -333382,7 +333387,7 @@
         "id": "opencode-model-price-intel",
         "repo": "chris15joseph/opencode-model-price-intel",
         "repoId": 1440962292,
-        "version": "1.2.0"
+        "version": "1.2.1"
       },
       "description": {
         "en": "OpenCode 2 plugin that adds input/output/cache prices and Artificial Analysis Intelligence Index scores to /models, plus a full /model-pricing TUI dialog."
@@ -333404,9 +333409,9 @@
         "latest": "1.2.1"
       },
       "firstSeenAt": "2026-11-15T05:37:34.683Z",
-      "latestVersion": "1.2.0",
-      "publishedAt": "2026-11-14T23:49:44.498Z",
-      "integrity": "sha512-JczijtYgr4QsNyyOnnJ+sFXbjF2f7bommlG5OACZ+S5HG6U+f9+1RNqU3vLLdyOp6J89Itp0jyT7vzf3H+d65A==",
+      "latestVersion": "1.2.1",
+      "publishedAt": "2026-12-08T02:59:51.659Z",
+      "integrity": "sha512-tHpHu6vTNoyyfun/cgpC99ozA8y+vrF8IQzjUL0oMy8Qbe+TZVHbhKdo1CrxrJ3Tp6e33dTx/64/MjnfLFRAoQ==",
       "metrics": {
         "stars": 1,
         "npmDownloads30d": null,
@@ -333415,61 +333420,30 @@
         "checkedAt": "2026-12-08T04:33:07.793Z"
       },
       "capabilities": {
-        "scannedAt": "2026-11-19T17:31:16.677Z",
+        "scannedAt": "2026-12-08T04:33:07.793Z",
         "rulesetVersion": "r14",
         "findings": [
           "pack-script:package/package.json — L39: \"prepublishOnly\": \"npm run typecheck && npm test\"",
           "network-call:package/src/index.ts — L286: return fetch(input, { ...init, signal })"
         ],
-        "redFlags": []
+        "redFlags": [],
+        "pluginModule": true,
+        "skillPayload": false
       },
       "verification": {
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.4.5",
-        "verifiedAt": "2026-12-06T09:02:47.160Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47630863148/job/146022990455",
-        "integrity": "sha512-JczijtYgr4QsNyyOnnJ+sFXbjF2f7bommlG5OACZ+S5HG6U+f9+1RNqU3vLLdyOp6J89Itp0jyT7vzf3H+d65A==",
-        "harnessGen": 2
+        "verifiedAt": "2026-12-08T05:18:22.760Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/47993014160/job/147229883073",
+        "integrity": "sha512-tHpHu6vTNoyyfun/cgpC99ozA8y+vrF8IQzjUL0oMy8Qbe+TZVHbhKdo1CrxrJ3Tp6e33dTx/64/MjnfLFRAoQ==",
+        "harnessGen": 4
       },
       "compat": {
         "engines": "node >=20",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.6.6, @opentui/solid@>=0.6.6"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.2.1",
-        "capabilities": {
-          "scannedAt": "2026-12-08T04:33:07.793Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "pack-script:package/package.json — L39: \"prepublishOnly\": \"npm run typecheck && npm test\"",
-            "network-call:package/src/index.ts — L286: return fetch(input, { ...init, signal })"
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server",
-          "tui",
-          "rpc"
-        ],
-        "compat": {
-          "engines": "node >=20",
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.6.6, @opentui/solid@>=0.6.6"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-tHpHu6vTNoyyfun/cgpC99ozA8y+vrF8IQzjUL0oMy8Qbe+TZVHbhKdo1CrxrJ3Tp6e33dTx/64/MjnfLFRAoQ==",
-        "publishedAt": "2026-12-08T02:59:51.659Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-08T04:33:07.793Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-model-profile",
@@ -420020,7 +419994,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "政策拒收（非安全裁决）：首次提交入库，仓库 star 数（3）低于 500 门槛，审核资源集中于高影响条目。本判词未对字节安全性作任何判断；项目达到 500 star 后留言或重新提交即可重审。"
+      "approvalReason": "manifest 标题未确认代码是否与‘Rust/Feishu’一致，且其免责声明文案与全局提示词相互矛盾，需人工核对。"
     },
     {
       "name": "sxsxhhi/music-tag-lyrics",
