@@ -25,7 +25,7 @@ import { hostStaleVerify, retryable, verifyPartsOf, shard, planTargets, verifyTa
 import { mergeResults, VerifyResultFile } from '../pipeline/verify/merge.ts'
 import { judgeTuiPane, checkTui } from '../pipeline/verify/tui.ts'
 import { findGuiBundle, checkGuiBundle } from '../pipeline/verify/gui.ts'
-import { checkSkillStructure, writeDummyProvider } from '../pipeline/verify/verify.ts'
+import { checkSkillStructure, checkClientInstall, writeDummyProvider } from '../pipeline/verify/verify.ts'
 import { isDupVerdict, amendAt, splitSpec, titleTarget } from '../pipeline/human-verdict.ts'
 import { atCmp, akey, digestStateOf, latestVerdicts, latestHumanVerdicts, effectiveVerdict, vkey } from '../pipeline/verdicts.ts'
 import { renderDigest } from '../pipeline/ai/digest.ts'
@@ -776,5 +776,67 @@ describe('src/features.detectFeatures edge', () => {
     expect(detectFeatures({ exports: undefined, main: 'index.js' })).toContain('server')
     const r = detectFeatures({ exports: { './tui': './t.js' }, main: null, files: ['skills/x/SKILL.md'] })
     expect(r).toContain('tui')
+  })
+})
+
+describe('verify client-install sim error layering (branch coverage)', () => {
+  const good = '---\nname: my-skill\n---\n# body'
+  // mock exec matrix: npm pack / tar probe / node sim are distinguished by cmd
+  const mkRun = (simBehavior: 'ok' | 'fail' | 'harness', probeBehavior: 'ok' | 'fail-plain' | 'harness' = 'ok') =>
+    (async (cmd: string, args: string[]) => {
+      if (cmd === 'npm') return { stdout: 'pkg-1.0.0.tgz\n', stderr: '' }
+      if (cmd === 'tar') {
+        if (probeBehavior === 'harness') throw Object.assign(new Error('spawn tar ENOENT'), { code: 'ENOENT' })
+        if (probeBehavior === 'fail-plain') throw Object.assign(new Error('tar blew up'), { code: 2 })
+        if (args[0] === 'tzf') return { stdout: 'package/skills/x/SKILL.md', stderr: '' }
+        return { stdout: good, stderr: '' }
+      }
+      if (cmd === 'node') {
+        if (simBehavior === 'harness') throw Object.assign(new Error('spawn node ENOENT'), { code: 'ENOENT' })
+        if (simBehavior === 'fail') throw Object.assign(new Error('exit 1'), { code: 1, stderr: 'no loadable skill' })
+        return { stdout: 'installed ok', stderr: '' }
+      }
+      return { stdout: '', stderr: '' }
+    }) as never
+
+  it('checkClientInstall: success / numeric-exit package verdict / string-code harness rethrow', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'vci-'))
+    const okRun = (async () => ({ stdout: 'fine', stderr: '' })) as never
+    expect((await checkClientInstall('/tmp/x.tgz', okRun, home, 'p')).ok).toBe(true)
+    // numeric exit code → package verdict, stderr surfaces in log
+    const numRun = (async () => { throw Object.assign(new Error('exit 1'), { code: 1, stderr: 'skill id mismatch' }) }) as never
+    const bad = await checkClientInstall('/tmp/x.tgz', numRun, home, 'p')
+    expect(bad.ok).toBe(false)
+    expect(bad.log).toContain('skill id mismatch')
+    // error carrying message only (no stderr) → log falls back to message
+    const msgRun = (async () => { throw Object.assign(new Error('plain-message'), { code: 1 }) }) as never
+    expect((await checkClientInstall('/tmp/x.tgz', msgRun, home, 'p')).log).toContain('plain-message')
+    // non-Error throw (plain object, numeric code, no stderr/message) → still a package verdict
+    const bareRun = (async () => { throw { code: 1 } }) as never
+    expect((await checkClientInstall('/tmp/x.tgz', bareRun, home, 'p')).ok).toBe(false)
+    // string code → harness infrastructure, rethrown NOT degraded to a package verdict
+    const harnessRun = (async () => { throw Object.assign(new Error('spawn node ENOENT'), { code: 'ENOENT' }) }) as never
+    await expect(checkClientInstall('/tmp/x.tgz', harnessRun, home, 'p')).rejects.toThrow('ENOENT')
+  })
+
+  it('checkSkillStructure: probe-pass + sim-fail → package verdict mentioning the sim', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'vcs-'))
+    const r = await checkSkillStructure(home, mkRun('fail'), 'pkg@1.0.0')
+    expect(r.ok).toBe(false)
+    expect(r.log).toContain('client install simulation failed')
+    expect(r.log).toContain('no loadable skill')
+  })
+
+  it('checkSkillStructure: probe string-code throw escapes as harness; numeric probe failure is the package\'s verdict', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'vcs-'))
+    await expect(checkSkillStructure(home, mkRun('ok', 'harness'), 'pkg@1.0.0')).rejects.toThrow('ENOENT')
+    const plain = await checkSkillStructure(home, mkRun('ok', 'fail-plain'), 'pkg@1.0.0')
+    expect(plain.ok).toBe(false)
+    expect(plain.log).toContain('tar blew up')
+  })
+
+  it('checkSkillStructure: sim harness failure rethrows through the payload layer', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'vcs-'))
+    await expect(checkSkillStructure(home, mkRun('harness'), 'pkg@1.0.0')).rejects.toThrow('ENOENT')
   })
 })

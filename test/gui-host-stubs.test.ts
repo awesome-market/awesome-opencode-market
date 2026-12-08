@@ -212,3 +212,41 @@ describe('node builtins deep-stub — host-legal main halves measure instead of 
     expect(r.error).toContain('whitelist')
   })
 })
+
+describe('deep-stub trap matrix (valStub/objStub/deepStub access shapes)', () => {
+  it('every access shape a real bundle can hit resolves without crashing', async () => {
+    const src = `module.exports = { default: { async setup(ctx) {
+      const gui = require('@opencode/plugin/gui')
+      const kind = gui.UnmodeledThing          // contribStub
+      kind.then                                 // contrib then-trap stays undefined
+      const d = kind.deep.chain                 // deepStub via property chain
+      for (const _ of d) { throw new Error('deep must not iterate') }
+      if (d.length !== 0) throw new Error('deep length')
+      String(d); d.toString?.(); d.valueOf?.()  // toPrimitive/toString/valueOf traps
+      d.then(v => v)                            // deep then-trap: function res
+      d.then(0)                                 // deep then-trap: non-function res
+      const o = d()                             // apply → objStub
+      for (const _ of o) { throw new Error('obj must not iterate') }
+      if (o.length !== 0) throw new Error('obj length')
+      if (o.size !== 0) throw new Error('obj size')
+      String(o)                                 // obj toPrimitive
+      if (o.nodeType !== undefined) throw new Error('obj nodeType must stay undefined')
+      o.then(0)                                 // obj then-trap: non-function res
+      let sawVal = false
+      o.then(v => {                             // obj then-trap: function res → valStub
+        sawVal = true
+        for (const _ of v) { throw new Error('val must not iterate') }
+        if (v.length !== 0) throw new Error('val length')
+        String(v)                               // val toPrimitive
+        if (v.then !== undefined) throw new Error('val then must stay undefined')
+        if (v.nodeType !== undefined) throw new Error('val nodeType must stay undefined')
+        v.anything.at.all                       // val fallthrough → deepStub
+        const vv = v()                          // val apply → objStub again
+        if (!vv) throw new Error('val apply empty')
+      })
+      ctx.add(kind, () => ({ render: () => { const e = document.createElement('div'); e.textContent = 'x'; return e } }))
+    } } }`
+    const r = await checkGuiBundle(src)
+    expect(r.ok).toBe(true)
+  })
+})
