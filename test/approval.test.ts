@@ -32,7 +32,7 @@ const mkPu = (version: string, over: Partial<NonNullable<PluginEntry['pendingUpd
   ...over,
 })
 const mkVerdict = (name: string, version: string | null, verdict: 'pass' | 'concern', at: string,
-  source: 'ai' | 'human' = 'ai', reason?: string): AiVerdict => ({
+  source: 'ai' | 'human' | 'ai-look' = 'ai', reason?: string): AiVerdict => ({
     name, version, verdict, at, source, ...(reason ? { reason } : {}),
   })
 
@@ -167,6 +167,26 @@ describe('applyMatureVerdicts — pending entries', () => {
     const e = r.index.plugins[0]!
     expect(e.approval).toBe('pending')
     expect(e.approvalReason).toBe('malware reported')
+    expect(r.releases).toEqual([])
+  })
+  it('a deterministic verify-fail look echo does not stick over the fresh ai verdict', () => {
+    // The echo adds no judgment beyond verification=failed, which is already
+    // a hard release gate. Once a retest re-opens review and the fresh verdict
+    // is a mature pass, the stale mechanical wrap must not deadlock the slot.
+    const idx = mkIndex([mkEntry('p', { approval: 'pending' })])
+    const echo = mkVerdict('p', '1.0.0', 'concern', BEFORE, 'ai-look',
+      '确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）')
+    const ap = mkVerdict('p', '1.0.0', 'pass', AFTER, 'ai')
+    const r = apply(idx, [echo, ap], digestStateOf(DIGEST, [echo, ap]))
+    expect(r.index.plugins[0]!.approval).toBe('approved')
+    expect(r.releases).toEqual(['p@1.0.0'])
+  })
+  it('an evidence-backed ai-look concern stays sticky over a later ai pass', () => {
+    const idx = mkIndex([mkEntry('p', { approval: 'pending' })])
+    const look = mkVerdict('p', '1.0.0', 'concern', BEFORE, 'ai-look', 'fetched evidence confirms credential exfiltration')
+    const ap = mkVerdict('p', '1.0.0', 'pass', AFTER, 'ai')
+    const r = apply(idx, [look, ap], digestStateOf(DIGEST, [look, ap]))
+    expect(r.index.plugins[0]!.approval).toBe('pending')
     expect(r.releases).toEqual([])
   })
   it('a newer human pass lifts a human concern (only humans un-brake humans)', () => {

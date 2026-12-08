@@ -55,7 +55,7 @@ import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { t as tarList } from 'tar'
 import { CatalogIndex, AiVerdict, type PluginEntry } from '../../src/schema.ts'
-import { candidateVer, candidateSlot, latestVerdicts, latestHumanVerdicts, loadVerdicts, vkey, atCmp, brakeFor, tombEpochs, epochGoverning, rankable, humanPassCovers } from '../verdicts.ts'
+import { candidateVer, candidateSlot, latestVerdicts, latestHumanVerdicts, loadVerdicts, vkey, atCmp, brakeFor, tombEpochs, epochGoverning, rankable, humanPassCovers, VERIFY_FAIL_LOOK_RE } from '../verdicts.ts'
 import { fetchPackument, fetchTarball, readJsonCapped, type Packument } from '../fetch/npm.ts'
 import { retryable } from '../verify/retryable.ts'
 import { harnessFailAmnesty } from '../verify/verify.ts'
@@ -1028,7 +1028,6 @@ export const VERIFY_FAIL_RE = /(?:装测失败|实测：)[^（]*（verify \w+ �
  *  deadlock class, 18/29 of the gen-4 render wave). Behavioral confirmations
  *  (concern-look backfill/oneshot with feared-behavior evidence) are judgments
  *  and keep vetoing. */
-export const VERIFY_FAIL_LOOK_RE = /确定性复核坐实指控（装测实测 \w+），自动结案扣押（concern-look deterministic）/
 export const isVerifyFailConcern = (v: AiVerdict | undefined): boolean =>
   v?.verdict === 'concern' && (
     (v.source === 'ai' && VERIFY_FAIL_RE.test(v.reason ?? ''))
