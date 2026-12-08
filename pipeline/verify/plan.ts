@@ -65,6 +65,26 @@ import { retryable } from './retryable.ts'
  *  failure, host-stale, or a cleared 'skipped' — and not already condemned by
  *  a verdict. Keeping one predicate stops the digest from under-reporting the
  *  queue the worker sees. */
+/** Measurement levels each harness generation redefined (verify.ts
+ *  HARNESS_GEN log). Amnesty/re-measure for a record minted at gen g applies
+ *  only when some generation in (g, current] redefined ITS level — a gen
+ *  that touched only the gui eval cannot flip an install-level failure, and
+ *  re-measuring unflippable failures is pure sandbox burn. A generation
+ *  that changes the shared install/load path must list EVERY level here;
+ *  absent gen = scoped to nothing (pre-map generations' amnesty windows are
+ *  already history — what matters is what later gens can still flip). */
+export const HARNESS_REDEFINED: Record<number, readonly string[]> = {
+  3: ['structure'],
+  4: ['render'],
+}
+export function harnessRedefines(fromGen: number, toGen: number, level: string | undefined): boolean {
+  if (!level) return false
+  return Object.entries(HARNESS_REDEFINED).some(([g, levels]) => {
+    const n = Number(g)
+    return n > fromGen && n <= toGen && levels.includes(level)
+  })
+}
+
 export function verifyQueued(
   e: PluginEntry, _now = new Date(),
   latest?: Map<string, AiVerdict>, latestHuman?: Map<string, AiVerdict>,
@@ -119,16 +139,24 @@ export function verifyQueued(
   // harnessGen = pre-generation record = older than any bump. This is also
   // the escape hatch for the mech-concern deadlock above: the retry budget
   // is spent, but the measurement predates the fixed harness.
+  // SCOPED by what each gen actually redefined: a gui-eval change cannot
+  // flip an install-level failure — re-measuring those is pure sandbox burn
+  // (gen-4 roll call: 1743 pre-gen fails, only 37 render-level could flip).
+  const gen = HARNESS_GEN
+  const failGen = ver?.harnessGen ?? 0
   const harnessStaleFail = ver?.status === 'failed'
-    && (ver.harnessGen ?? 0) < HARNESS_GEN
+    && failGen < gen
+    && harnessRedefines(failGen, gen, ver.level)
   // the mirror amnesty for PASSES: gen-3 tightened the skill structure check
   // (it now simulates the client install), so a 'verified/structure' minted
   // under a looser harness asserts installability the current harness may
   // not repeat. Re-measure once — same one-shot shape as harnessStaleFail.
-  // Scoped to structure: plugin-chain levels were not redefined by gen 3.
+  // Same scoping: a structure pass minted UNDER gen 3 must not re-queue on
+  // the gen-4 bump — the render redefinition says nothing about skills.
   const harnessStaleVerified = ver?.status === 'verified'
     && ver.level === 'structure'
-    && (ver.harnessGen ?? 0) < HARNESS_GEN
+    && failGen < gen
+    && harnessRedefines(failGen, gen, 'structure')
   return t.unverified || ver?.status === 'skipped' || retryable(ver) || t.hostStale || hostStaleFail || harnessStaleFail || harnessStaleVerified
 }
 
