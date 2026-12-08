@@ -420,6 +420,19 @@ export async function checkGuiBundle(bundleSrc: string, opts: { domGlobals?: boo
       // sessions is itself a permissive surface — .list/.get/.watch and
       // friends beyond the modeled current()/all() resolve to contrib stubs
       sessions: hostModule({ current: () => deepStub, all: () => [] }),
+      // storage.memory is the host's tuple store: [state, setState]. The
+      // generic contrib stub iterates empty, so destructuring it made the
+      // first tuple member undefined and minted false setup failures for
+      // host-legal gui code (finshield's package-update handoff).
+      storage: hostModule({
+        memory: (_key: string, opts: { initial?: Record<string, unknown> } = {}) => {
+          const state = { ...(opts.initial ?? {}) }
+          return [state, (update: unknown) => {
+            if (typeof update === 'function') (update as (draft: Record<string, unknown>) => void)(state)
+            else if (update && typeof update === 'object') Object.assign(state, update)
+          }]
+        },
+      }),
       config: () => ({}),
       log: () => {},
     })

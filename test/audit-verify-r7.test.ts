@@ -154,7 +154,7 @@ describe('harnessStaleFail + mechanical-concern exemption', () => {
   })
   it('gen-5 cwd-signature install failure requeues even on the current host', () => {
     const e = entry({ verification: { status: 'failed', level: 'install',
-      opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3, harnessGen: HARNESS_GEN - 1,
+      opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3, harnessGen: 4,
       logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied" } })
     expect(verifyQueued(e)).toBe(true)
   })
