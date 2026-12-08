@@ -1,0 +1,59 @@
+spec: @camplus360/agent-memory-bridge-opencode@1.0.2
+apiNames: @camplus360/agent-memory-bridge-opencode, agent-memory-bridge-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-eYDSUc/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41443
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-08T00:24:30.899Z level=INFO run=64034f41 message="cli starting" version=2.4.5 channel=latest local=false args="[\"plugin\",\"add\",\"@camplus360/agent-memory-bridge-opencode@1.0.2\"]" role=cli
+timestamp=2026-12-08T00:24:31.476Z level=INFO run=4cc0ca21 message="cli starting" version=2.4.5 channel=latest local=false args="[\"serve\",\"--port\",\"41443\"]" role=cli
+timestamp=2026-12-08T00:24:31.632Z level=INFO run=4cc0ca21 message="database schema bootstrap started" migrations=70 role=server
+timestamp=2026-12-08T00:24:31.642Z level=INFO run=4cc0ca21 message="database schema bootstrap completed" migrations=70 durationMs=10 role=server
+timestamp=2026-12-08T00:24:31.820Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/.config/opencode type=directory ignores=6 http.span=28 role=server
+timestamp=2026-12-08T00:24:31.822Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=30 role=server
+timestamp=2026-12-08T00:24:31.823Z level=INFO run=4cc0ca21 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-08T00:24:31.823Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/ type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-08T00:24:31.823Z level=INFO run=4cc0ca21 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=31 role=server
+timestamp=2026-12-08T00:24:31.823Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=31 role=server
+timestamp=2026-12-08T00:24:31.824Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-08T00:24:31.824Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc type=entries ignores=0 http.span=32 role=server
+timestamp=2026-12-08T00:24:31.824Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-08T00:24:31.824Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u type=entries ignores=0 http.span=32 role=server
+timestamp=2026-12-08T00:24:31.824Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u type=entries backend=node ignores=0 http.span=32 role=server
+timestamp=2026-12-08T00:24:31.836Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/.config/opencode type=directory backend=inotify ignores=6 http.span=44 role=server
+timestamp=2026-12-08T00:24:31.847Z level=INFO run=4cc0ca21 message="location services booted" directory=/tmp/verify-eYDSUc/u workspaceID=undefined durationMs=44 http.span=55 role=server
+timestamp=2026-12-08T00:24:31.850Z level=INFO run=4cc0ca21 msg="loading plugin" id=@camplus360/agent-memory-bridge-opencode@1.0.2 entrypoint=file:///tmp/verify-eYDSUc/u/cache/opencode/npm/@camplus360/agent-memory-bridge-opencode@1.0.2/1796689471130/node_modules/@camplus360/agent-memory-bridge-opencode/index.js http.span=58 role=server
+timestamp=2026-12-08T00:24:31.853Z level=WARN run=4cc0ca21 message="failed to load plugin" target=@camplus360/agent-memory-bridge-opencode@1.0.2 ref=err_ab721c0f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=61 role=server
+timestamp=2026-12-08T00:24:32.243Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-08T00:24:32.243Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T00:24:32.243Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-08T00:24:32.244Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-08T00:24:32.244Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T00:24:32.244Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-08T00:24:32.244Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T00:24:32.256Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-08T00:24:32.256Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T00:24:32.257Z level=INFO run=4cc0ca21 message="watcher subscribe" path=/tmp/verify-eYDSUc/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-08T00:24:32.257Z level=INFO run=4cc0ca21 message="watcher started" path=/tmp/verify-eYDSUc/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-08T00:24:32.272Z level=INFO run=4cc0ca21 message=event event.id=evt_25309ab10001ZP28neq3MXRBpH event.created=1796689472272 event.type=provider.updated event.location.directory=/tmp/verify-eYDSUc/u event.location.workspaceID=undefined event.data={} http.span=480 role=server
+timestamp=2026-12-08T00:24:32.282Z level=INFO run=4cc0ca21 message=event event.id=evt_25309ab1a001qJiQm56iwquv2Y event.created=1796689472282 event.type=model.updated event.location.directory=/tmp/verify-eYDSUc/u event.location.workspaceID=undefined event.data={} http.span=490 role=server
+timestamp=2026-12-08T00:24:32.286Z level=INFO run=4cc0ca21 message=event event.id=evt_25309ab1e001VSp8TlButB5wqO event.created=1796689472286 event.type=agent.updated event.location.directory=/tmp/verify-eYDSUc/u event.location.workspaceID=undefined event.data={} http.span=494 role=server
+timestamp=2026-12-08T00:24:32.287Z level=INFO run=4cc0ca21 message=event event.id=evt_25309ab1f001GFPqinGYLBdbKg event.created=1796689472287 event.type=command.updated event.location.directory=/tmp/verify-eYDSUc/u event.location.workspaceID=undefined event.data={} http.span=495 role=server
+timestamp=2026-12-08T00:24:32.507Z level=ERROR run=4cc0ca21 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=715 role=server
+timestamp=2026-12-08T00:24:32.700Z level=INFO run=4cc0ca21 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-08T00:24:32.700Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-08T00:24:32.700Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-08T00:24:32.704Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/CLAUDE.md type=file role=server
+timestamp=2026-12-08T00:24:32.704Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/AGENTS.md type=file role=server
+timestamp=2026-12-08T00:24:32.704Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/etc type=entries http.span=926 role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/ type=entries http.span=926 role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp type=entries http.span=926 role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc type=entries http.span=926 role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u type=entries http.span=926 role=server
+timestamp=2026-12-08T00:24:32.718Z level=INFO run=4cc0ca21 message="watcher stopped" path=/tmp/verify-eYDSUc/u/.config/opencode type=directory http.span=926 role=server
