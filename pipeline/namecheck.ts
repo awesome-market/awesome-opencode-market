@@ -47,7 +47,16 @@ export function collisionOf(
   return { npmName: pkgName, npmRepo }
 }
 
-export async function main(file: string, opts: { dry?: boolean; fetchFn?: typeof fetch } = {}): Promise<NamecheckResult> {
+/** Decisions cache shape: per entry name, the pin the decision was computed
+ *  against and the collision verdict (null = clean). The apply mode replays
+ *  it network-free — the catalog-branch writer race (verify merges every few
+ *  minutes) makes a minutes-scale re-check per retry structurally unwinnable,
+ *  while a seconds-scale reapply + rebase loop converges. */
+export interface NamecheckCache { [entry: string]: { version: string; collision: PluginEntry['nameCollision'] | null } }
+
+export async function main(file: string, opts: {
+  dry?: boolean; fetchFn?: typeof fetch; cache?: string | undefined; apply?: string | undefined
+} = {}): Promise<NamecheckResult> {
   const dry = opts.dry ?? false
   const f = withTimeout(opts.fetchFn ?? fetch, 15_000)
   const idx = CatalogIndex.parse(JSON.parse(readFileSync(file, 'utf8')))
@@ -73,6 +82,23 @@ export async function main(file: string, opts: { dry?: boolean; fetchFn?: typeof
     changed = true
   }
 
+  if (opts.apply) {
+    // network-free replay: decisions keyed to the pin they measured — a slot
+    // that re-pinned since the check is skipped (its bytes changed; the next
+    // full pass judges it), everything else patches in milliseconds
+    const cache = JSON.parse(readFileSync(opts.apply, 'utf8')) as NamecheckCache
+    for (const e of idx.plugins) {
+      if (e.source?.kind !== 'github' || !e.source.version) continue
+      const c = cache[e.name]
+      if (!c || c.version !== e.source.version) continue
+      res.checked++
+      patch(e, c.collision ?? undefined)
+    }
+    if (changed && !dry) writeFileSync(file, JSON.stringify(idx, null, 2) + '\n')
+    return res
+  }
+
+  const decisions: NamecheckCache = {}
   for (const e of idx.plugins) {
     if (e.source?.kind !== 'github' || !e.source.id) continue
     const repo = e.source.id
@@ -83,18 +109,21 @@ export async function main(file: string, opts: { dry?: boolean; fetchFn?: typeof
       const r = await f(`https://raw.githubusercontent.com/${repo}/${ref}/package.json`)
       if (!r.ok) {                            // no package.json at the pin → nothing installable by name
         if (e.nameCollision) { patch(e, undefined) }
+        decisions[e.name] = { version: ref, collision: null }
         continue
       }
       const pkg = await readJsonCapped<RepoPkg>(r, 1024 * 1024)
       const npmName = typeof pkg.name === 'string' && pkg.name ? pkg.name : null
-      if (!npmName) { if (e.nameCollision) patch(e, undefined); continue }
+      if (!npmName) { if (e.nameCollision) patch(e, undefined); decisions[e.name] = { version: ref, collision: null }; continue }
       const collision = collisionOf(repo, npmName, await npmDocOf(npmName))
       patch(e, collision ? { ...collision, checkedAt: new Date().toISOString() } : undefined)
+      decisions[e.name] = { version: ref, collision: collision ? { ...collision, checkedAt: new Date().toISOString() } : null }
     } catch {
       res.failed.push(e.name)                 // infra failure — entry keeps whatever it had
     }
   }
 
+  if (opts.cache) writeFileSync(opts.cache, JSON.stringify(decisions))
   if (changed && !dry) writeFileSync(file, JSON.stringify(idx, null, 2) + '\n')
   return res
 }
@@ -103,7 +132,8 @@ if (isMain(import.meta.url)) {
   const file = process.argv[2]
   if (!file) { console.error('usage: namecheck <index.json> [--dry]'); process.exit(2) }
   const dry = process.argv.includes('--dry')
-  main(file, { dry }).then(r => {
+  const arg = (flag: string) => { const i = process.argv.indexOf(flag); return i >= 0 ? process.argv[i + 1] : undefined }
+  main(file, { dry, cache: arg('--cache'), apply: arg('--apply') }).then(r => {
     console.log(`checked ${r.checked} github entries — collided: ${r.collided.length}, cleared: ${r.cleared.length}, failed: ${r.failed.length}`)
     for (const n of r.collided) console.log(`  collision: ${n}`)
     if (r.failed.length) console.log(`  failed (unchanged): ${r.failed.join(', ')}`)

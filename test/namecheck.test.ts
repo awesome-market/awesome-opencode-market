@@ -97,6 +97,41 @@ describe('namecheck main — end-to-end patch', () => {
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 
+  it('cache/apply round-trip: decisions replay network-free; re-pinned slots skip', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nc-'))
+    const file = join(dir, 'index.json')
+    const cache = join(dir, 'cache.json')
+    try {
+      writeFileSync(file, idxOf([entry()]))
+      const fetchMock = fetchOf({
+        raw: { 'HadiAlizade77/opencode-browser-v2': { name: 'opencode-browser-v2' } },
+        npm: { 'opencode-browser-v2': { repository: { url: 'https://github.com/barrenechea/opencode-browser' } } },
+      })
+      await main(file, { fetchFn: fetchMock, cache })
+      const decisions = JSON.parse(readFileSync(cache, 'utf8'))
+      expect(decisions['browser-v2-repo'].version).toBe(SHA)
+      expect(decisions['browser-v2-repo'].collision.npmName).toBe('opencode-browser-v2')
+
+      // apply onto a FRESH base (same pin) with a fetch that always throws —
+      // apply must not touch the network at all
+      writeFileSync(file, idxOf([entry()]))
+      const dead = (async () => { throw new Error('network must not be consulted') }) as never
+      const r = await main(file, { apply: cache, fetchFn: dead })
+      expect(r.collided).toEqual(['browser-v2-repo'])
+      const written = JSON.parse(readFileSync(file, 'utf8'))
+      expect(written.plugins[0].nameCollision.npmRepo).toBe('barrenechea/opencode-browser')
+
+      // a slot re-pinned since the check is skipped — its bytes changed, the
+      // cached decision no longer describes them
+      const repinned = entry({ source: { kind: 'github', id: 'HadiAlizade77/opencode-browser-v2', repo: 'HadiAlizade77/opencode-browser-v2', version: 'b'.repeat(40) } })
+      writeFileSync(file, idxOf([repinned]))
+      const r2 = await main(file, { apply: cache, fetchFn: dead })
+      expect(r2.collided).toEqual([])
+      const written2 = JSON.parse(readFileSync(file, 'utf8'))
+      expect(written2.plugins[0].nameCollision).toBeUndefined()
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
   it('a fetch failure leaves the entry untouched (infra ≠ clean)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'nc-'))
     const file = join(dir, 'index.json')

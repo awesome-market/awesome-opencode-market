@@ -647,7 +647,11 @@ export async function verifyPackage(
 
   // install the PINNED spec (name@version) — the version users would get (DEV §4)
   try {
-    await urun('opencode', ['plugin', 'add', spec], { env, timeout })
+    // maxBuffer: 2.4.x forwards plugin stdout into the command output — a
+    // chatty install overflows execFile's 1MB default and the throw reads as
+    // a harness error instead of the install verdict it was measuring.
+    // 8MB matches the tar-member cap: hostile floods stay memory-bounded.
+    await urun('opencode', ['plugin', 'add', spec], { env, timeout, maxBuffer: 8 * 1024 * 1024 })
   } catch (e) {
     const why = String((e as { stderr?: string }).stderr ?? (e as Error).message)
     dumpDiag(`spec: ${spec}\ninstall failed:\n${why}`)

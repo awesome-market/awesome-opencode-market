@@ -24,11 +24,17 @@ jobs:
           git config user.name "market-bot"
           git fetch origin catalog
           git worktree add /tmp/cat origin/catalog
+          # full network check ONCE — minutes-scale. Retries replay the cached
+          # decisions network-free (seconds): the catalog branch moves every few
+          # minutes under verify merges, so a re-check per retry structurally
+          # cannot win the race; a rebase+reapply loop converges
+          npx tsx pipeline/namecheck.ts /tmp/cat/index.json --cache /tmp/nc-cache.json
           ok=0
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5 6 7 8 9 10; do
             git -C /tmp/cat reset --hard origin/catalog
-            # re-run on the fresh base each retry — the script is idempotent
-            npx tsx pipeline/namecheck.ts /tmp/cat/index.json
+            # replay cached decisions on the fresh base — pin-mismatched slots
+            # (re-pinned by a concurrent verify merge) skip; next run judges them
+            npx tsx pipeline/namecheck.ts /tmp/cat/index.json --apply /tmp/nc-cache.json
             git -C /tmp/cat add index.json
             git -C /tmp/cat commit -m "namecheck: npm name-collision patch (run ${GITHUB_RUN_ID})" || { ok=1; break; }
             git -C /tmp/cat push origin HEAD:catalog && { ok=1; break; }
