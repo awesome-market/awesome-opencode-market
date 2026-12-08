@@ -37,6 +37,7 @@ import { hasSkillPath } from '../discover/filter.ts'
 import { detectFeatures } from '../../src/features.ts'
 import { retryable } from './retryable.ts'
 import { egressBlockedExcerpt } from './failExplain.ts'
+import { harnessFailAmnesty } from './verify.ts'
 import { versionCmp } from '../publish/merge.ts'
 
 /** Forward-only cutoff (ISO): only verify failures measured at/after this
@@ -55,10 +56,15 @@ const isHarnessFail = (v: PluginEntry['verification'] | undefined): boolean =>
 
 /** Terminal verify failure = the attempts budget is spent and the failure
  *  is real package evidence. Retryable slots still belong to the verify
- *  loop; harness/egress artifacts belong to no verdict at all. */
+ *  loop; harness/egress artifacts belong to no verdict at all. A failure
+ *  eligible for harness amnesty likewise still belongs to the verify loop:
+ *  enforcement must wait for the fresh-generation measurement instead of
+ *  tombstoning evidence the old harness may have minted falsely. This covers
+ *  the pre-gen5 inaccessible-cwd rows whose excerpts were recorded before the
+ *  harness learned to throw them as infrastructure errors. */
 export const terminalVerifyFail = (v: PluginEntry['verification'] | undefined): boolean =>
   v?.status === 'failed' && !retryable(v) && !isHarnessFail(v)
-  && !egressBlockedExcerpt(v.logExcerpt ?? '')
+  && !egressBlockedExcerpt(v.logExcerpt ?? '') && !harnessFailAmnesty(v)
 
 /** Findings that are NOT tarball-scan output — mirror of run.ts
  *  keepFindings/keepFlags: identity/observation signals (sec:*, sec-delta:*)
