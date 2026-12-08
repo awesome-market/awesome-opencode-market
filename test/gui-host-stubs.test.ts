@@ -250,3 +250,18 @@ describe('deep-stub trap matrix (valStub/objStub/deepStub access shapes)', () =>
     expect(r.ok).toBe(true)
   })
 })
+
+describe('gui ctx.storage.memory host semantics', () => {
+  it('models the real tuple store so destructuring cannot false-fail setup', async () => {
+    const src = wrap(`
+      const [pendingUpdate, setPendingUpdate] = ctx.storage.memory('package-update', { initial: {} })
+      if (!pendingUpdate) throw new Error('memory tuple state is undefined')
+      setPendingUpdate(draft => { draft.fromVersion = '1.0.0' })
+      if (pendingUpdate.fromVersion !== '1.0.0') throw new Error('memory setter did not mutate state')
+      ctx.add({ cname: 'SettingsPage', name: 'SettingsPage' }, () => ({ render: () => { const e = document.createElement('div'); e.textContent = String(pendingUpdate.fromVersion); return e } }))
+    `)
+    const r = await checkGuiBundle(src)
+    expect(r.ok).toBe(true)
+    expect(r.error).toBeUndefined()
+  })
+})

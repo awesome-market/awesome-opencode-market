@@ -108,16 +108,19 @@ export interface VerifyResult {
  *  and minted false install failures (oc-web-rotate class). This is not a
  *  level-wide redefinition: only install failures carrying that cwd signature
  *  get the signature-scoped amnesty in plan.ts. */
-export const HARNESS_GEN = 5
+export const HARNESS_GEN = 6
 
 /** Measurement levels each harness generation redefined. Amnesty for a
  *  record minted at gen g applies only when some generation in (g, current]
  *  redefined ITS level — a gui-only fix cannot flip an install-level failure.
  *  Generation 5 is deliberately absent: its cwd fix is signature-scoped via
- *  inaccessibleCwdInstallFail rather than a level-wide install amnesty. */
+ *  inaccessibleCwdInstallFail rather than a level-wide install amnesty. Gen 6
+ *  redefines render because ctx.storage.memory now models the host tuple store
+ *  instead of destructuring to undefined through the generic stub. */
 export const HARNESS_REDEFINED: Record<number, readonly string[]> = {
   3: ['structure'],
   4: ['render'],
+  6: ['render'],
 }
 export function harnessRedefines(fromGen: number, toGen: number, level: string | undefined): boolean {
   if (!level) return false

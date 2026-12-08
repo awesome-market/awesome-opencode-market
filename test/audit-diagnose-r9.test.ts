@@ -348,7 +348,7 @@ describe('unreviewedTargets — re-measure pending defer gate', () => {
     expect(unreviewedTargets(idx([e]), [])).toHaveLength(1)
   })
   it('a cwd-signature install failure defers — the gen-5 re-measure owns it', () => {
-    const e = entry({ verification: { ...failedCur, level: 'install', harnessGen: HARNESS_GEN - 1,
+    const e = entry({ verification: { ...failedCur, level: 'install', harnessGen: 4,
       logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied" } })
     expect(unreviewedTargets(idx([e]), [])).toEqual([])
   })
