@@ -967,8 +967,21 @@ const VF_LEVEL_PHRASE: Record<string, string> = {
  *  Regex (not anchored): the re-tag annotation may precede it, same as the
  *  flag placeholder. */
 export const VERIFY_FAIL_RE = /(?:装测失败|实测：)[^（]*（verify \w+ 级）/
+/** The deterministic second-look wrap of the SAME measurement echo: when the
+ *  accusation targets the verify measurement itself, concern-look confirms it
+ *  without a model call — the measurement IS the evidence, so this is an echo,
+ *  not a judgment. Recognizing it matters most at the queue veto: a harness-
+ *  minted 'failed' cascades ai echo → deterministic auto-close, and without
+ *  this arm the harness-bump amnesty can never requeue the cohort (surfbird
+ *  deadlock class, 18/29 of the gen-4 render wave). Behavioral confirmations
+ *  (concern-look backfill/oneshot with feared-behavior evidence) are judgments
+ *  and keep vetoing. */
+export const VERIFY_FAIL_LOOK_RE = /确定性复核坐实指控（装测实测 \w+），自动结案扣押（concern-look deterministic）/
 export const isVerifyFailConcern = (v: AiVerdict | undefined): boolean =>
-  v?.verdict === 'concern' && v.source === 'ai' && VERIFY_FAIL_RE.test(v.reason ?? '')
+  v?.verdict === 'concern' && (
+    (v.source === 'ai' && VERIFY_FAIL_RE.test(v.reason ?? ''))
+    || (v.source === 'ai-look' && VERIFY_FAIL_LOOK_RE.test(v.reason ?? ''))
+  )
 
 /** This is the specific 2026-11-14 cohort approved for one migration re-test,
  *  not a general exception for every human concern that mentions installability. */

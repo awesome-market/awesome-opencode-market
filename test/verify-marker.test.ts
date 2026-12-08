@@ -32,7 +32,7 @@ it('OPENCODE_VERSION stays pinned to the version the serve contract was audited 
     'host bumped — re-audit the verify serve contract in pipeline/verify/verify.ts: ' +
     'async/background plugin loading must remain compatible with polling, /api/plugin must keep ' +
     'the parsed package-entry shape, and OPENCODE_PASSWORD must still be honored.')
-    .toBe('2.4.5')
+    .toBe('2.4.6')
 })
 
 const spawnOf = (out: string): SpawnFn => (() => ({

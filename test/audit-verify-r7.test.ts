@@ -95,6 +95,22 @@ describe('harnessStaleFail + mechanical-concern exemption', () => {
     const e = entry({ verification: { ...curRender, harnessGen: 1 } })
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
   })
+  it('ai-look DETERMINISTIC echo (装测实测 failed) is the same mechanical echo — render amnesty requeues (surfbird deadlock class)', () => {
+    // the exact shape concern-look mints: 18/29 of the gen-4 render wave was
+    // deadlocked behind this being read as a judgment
+    const vs: AiVerdict[] = [{ name: 'p', version: '2.0.0', verdict: 'concern',
+      at: '2026-01-03T00:00:00Z', source: 'ai-look' as never,
+      reason: '确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）' }]
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
+    expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(true)
+  })
+  it('ai-look BEHAVIORAL confirmation (oneshot/backfill with feared-behavior evidence) is a judgment — still vetoes', () => {
+    const vs: AiVerdict[] = [{ name: 'p', version: '2.0.0', verdict: 'concern',
+      at: '2026-01-03T00:00:00Z', source: 'ai-look' as never,
+      reason: 'AI 二审坐实指控，自动结案扣押（concern-look oneshot）：已获取代码中可直接证实两处 feared behavior：probeFetch 显式 rejectUnauthorized:false' }]
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
+    expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
+  })
   it('a mech concern on CURRENT harness gen with spent budget → still terminal (no churn)', () => {
     const e = entry({ verification: { ...curRender, harnessGen: HARNESS_GEN } })
     const vs: AiVerdict[] = [mechConcern]
