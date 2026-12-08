@@ -1056,6 +1056,7 @@ export default Plugin.define({
       root.appendChild(info)
       root.appendChild(el('p', 'font-size:13px;line-height:1.5', descOf(e)))
       if (skillOnlyOf(e)) root.appendChild(el('p', 'font-size:12px;line-height:1.5;opacity:.8;margin:6px 0', t('skillOnly')))
+      if (e.nameCollision) root.appendChild(el('p', 'font-size:12px;line-height:1.5;color:#c66;margin:6px 0', `⚠ ${t('nameCollision')}`))
       // findings/redFlags stay collapsed into a <details> — AGENTS: 默认收起进详情页
       const fold = (title: string, items: string[], warn: boolean) => {
         const d = document.createElement('details')

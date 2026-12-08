@@ -1304,6 +1304,7 @@ export default Plugin.define({
                     {/* verify story — status/level/date + run link + log excerpt
                         (AGENTS: 报错三件套 — 发生了什么/为什么/下一步) */}
                     <Show when={skillOnlyOf(e)}><text fg={theme.text.base}>{t('skillOnly')}</text></Show>
+                    <Show when={e.nameCollision}><text fg={theme.text.base}>⚠ {t('nameCollision')}</text></Show>
                     <text fg={theme.text.muted}>verify: {t(verifyKeyOf(e.verification))}{e.verification?.level ? ` · ${t('verifyLevel')}: ${e.verification.level}` : ''}{e.verification?.verifiedAt ? ` · ${e.verification.verifiedAt.slice(0, 10)}` : ''}{e.verification?.opencodeVersion ? ` (opencode ${e.verification.opencodeVersion})` : ''}{verifyStale(e) ? ` — ${t('verifyOldHost')}` : ''}</text>
                     <Show when={e.verification?.runUrl && /^https:\/\//.test(e.verification!.runUrl!)}>
                       <text fg={theme.text.muted}>{t('verifyRun')}: {e.verification!.runUrl}</text>

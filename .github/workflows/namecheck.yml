@@ -1,0 +1,45 @@
+name: namecheck
+# scope: fork-only — batch data patch, same shape as re-features
+# Detects npm/name collisions for github-kind entries: the repo's package.json
+# name is hosted on npm as a DIFFERENT work — a CLI install by name fetches
+# those bytes, not this repo. Batch because collisions are rare and slow-moving;
+# new entries go unchecked until the next manual/scheduled run.
+on:
+  workflow_dispatch:
+concurrency: catalog-branch   # same mutex as catalog.yml/verify.yml — serializes catalog writers
+permissions: {}
+jobs:
+  namecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4        # main — pipeline sources
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: patch nameCollision on catalog branch (retry on writer race)
+        run: |
+          git config user.email "market-bot@users.noreply.github.com"
+          git config user.name "market-bot"
+          git fetch origin catalog
+          git worktree add /tmp/cat origin/catalog
+          ok=0
+          for i in 1 2 3; do
+            git -C /tmp/cat reset --hard origin/catalog
+            # re-run on the fresh base each retry — the script is idempotent
+            npx tsx pipeline/namecheck.ts /tmp/cat/index.json
+            git -C /tmp/cat add index.json
+            git -C /tmp/cat commit -m "namecheck: npm name-collision patch (run ${GITHUB_RUN_ID})" || { ok=1; break; }
+            git -C /tmp/cat push origin HEAD:catalog && { ok=1; break; }
+            echo "push rejected (attempt $i) — retrying on fresh remote head"
+            git fetch origin catalog
+          done
+          [ "$ok" = 1 ] || { echo "catalog push failed after retries"; exit 1; }
+
+  # single Pages publisher — site.yml via workflow_call gets the skill cache,
+  # deploy gate and alert job for free; an inline copy drifted out of all three
+  site:
+    needs: namecheck
+    permissions: { pages: write, id-token: write, contents: read, actions: write, issues: write }   # called workflow's perms are capped by this grant — site.yml needs actions (cache prune) + issues (failure alert) too
+    uses: ./.github/workflows/site.yml

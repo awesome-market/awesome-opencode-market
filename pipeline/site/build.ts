@@ -167,6 +167,10 @@ export function installHint(e: PluginEntry, up = '../', landed?: Set<string>): s
   // doesn't expect the plugin to arrive with the skill (client skillOnlyOf)
   if (paths.skill && e.type !== 'skill' && !entryParts(e).includes('plugin'))
     bits.push(bi('only the skill part installs here — for the plugin, follow the repo\'s own instructions', '这里只能装技能部分——插件请按仓库说明手动安装'))
+  // same-name-different-package warning (pipeline/namecheck.ts) — the copy
+  // mirrors the client dict's nameCollision key
+  if (e.nameCollision)
+    bits.push(bi('⚠ an npm package with this name exists but is a different work — a CLI install by name fetches those bytes, not this repo', '⚠ npm 上有同名包，但不是同一个东西——按名字用命令行装，装到的不是这个仓库'))
   // landed = slugs whose skill files actually shipped this build — a fetch
   // failure or skip_skills run must not link an empty catalog slot. The npm/
   // codeload install path in the market client is unaffected, so degrade to
