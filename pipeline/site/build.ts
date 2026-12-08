@@ -59,7 +59,9 @@ export function scanLabel(e: PluginEntry): { text: string; cls: string; zh: stri
 }
 const verState = (v: Ver): { text: string; cls: string; zh: string } => {
   switch (v.status) {
-    case 'verified': return { text: `verified (${v.level ?? 'install'})`, cls: 'ok', zh: `已实测可装可用（${v.level ?? 'install'}）` }
+    case 'verified': return v.level === 'structure'
+      ? { text: 'structure checked (not installed or run)', cls: 'muted', zh: '只核对了结构——未实际安装或运行' }
+      : { text: `verified (${v.level ?? 'install'})`, cls: 'ok', zh: `已实测可装可用（${v.level ?? 'install'}）` }
     case 'failed': return { text: `verification failed${v.level ? ` (${v.level})` : ''}`, cls: 'bad', zh: `装不上或加载失败${v.level ? `（${v.level}）` : ''}` }
     case 'skipped': return { text: 'skipped (high risk)', cls: 'warn', zh: '有高危信号没跑' }
     default: return { text: 'unverified', cls: 'muted', zh: '还没验' }
@@ -161,6 +163,14 @@ export function installHint(e: PluginEntry, up = '../', landed?: Set<string>): s
       ? `${bi('plugin:', '插件：')} <code>opencode plugin add ${esc(e.source!.repo!)}#${esc(e.source!.version!)}</code>`
       : `${bi('plugin:', '插件：')} <code>opencode plugin add ${esc(e.name)}@${esc(e.latestVersion!)}</code>`)
   }
+  // a plugin-type entry whose parts list only the skill: say so, so a reader
+  // doesn't expect the plugin to arrive with the skill (client skillOnlyOf)
+  if (paths.skill && e.type !== 'skill' && !entryParts(e).includes('plugin'))
+    bits.push(bi('only the skill part installs here — for the plugin, follow the repo\'s own instructions', '这里只能装技能部分——插件请按仓库说明手动安装'))
+  // same-name-different-package warning (pipeline/namecheck.ts) — the copy
+  // mirrors the client dict's nameCollision key
+  if (e.nameCollision)
+    bits.push(bi('⚠ an npm package with this name exists but is a different work — a CLI install by name fetches those bytes, not this repo', '⚠ npm 上有同名包，但不是同一个东西——按名字用命令行装，装到的不是这个仓库'))
   // landed = slugs whose skill files actually shipped this build — a fetch
   // failure or skip_skills run must not link an empty catalog slot. The npm/
   // codeload install path in the market client is unaffected, so degrade to

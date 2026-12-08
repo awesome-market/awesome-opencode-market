@@ -431,10 +431,20 @@ describe('gui harness', () => {
     expect(r.ok).toBe(true)
   })
   it('non-whitelisted require → whitelist failure naming the module', async () => {
-    const r = await checkGuiBundle(`require('fs'); module.exports = {}`)
+    // gen-4: node builtins deep-stub instead of failing (host-legal main
+    // halves — see gui-host-stubs tests) — the whitelist negative example
+    // must be a module outside both the host surface and the builtin set
+    const r = await checkGuiBundle(`require('left-pad'); module.exports = {}`)
     expect(r.ok).toBe(false)
     expect(r.stage).toBe('whitelist')
-    expect(r.error).toContain('fs')
+    expect(r.error).toContain('left-pad')
+  })
+  it('node builtins deep-stub rather than fail at module load (gen-4)', async () => {
+    const r = await checkGuiBundle(`require('fs'); require('node:fs/promises'); module.exports = { default: { setup(ctx) {
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => { const d = document.createElement('div'); d.textContent = 'x'; return d } }))
+    } } }`)
+    expect(r.ok).toBe(true)
+    expect(r.rendered).toBe(1)
   })
   it('eval throw → evaluate failure', async () => {
     const r = await checkGuiBundle(`throw new Error('boom on import')`)
@@ -1187,7 +1197,9 @@ describe('verify audit batch — replay bounds, git-gui, tar cap, api states', (
   it('level structure is NOT host-stale — the check never ran the host', () => {
     const structStale = entry({
       type: 'skill', contains: ['skill'],
-      verification: verf('verified', { level: 'structure', opencodeVersion: 'oc-old' }),
+      // current-generation record: isolates host-stale semantics — a pre-gen
+      // structure pass re-queues for harness re-measure instead (tested below)
+      verification: verf('verified', { level: 'structure', opencodeVersion: 'oc-old', harnessGen: HARNESS_GEN }),
     })
     const runStale = entry({ name: 'r',
       verification: verf('verified', { level: 'load', opencodeVersion: 'oc-old' }),
@@ -1196,6 +1208,25 @@ describe('verify audit batch — replay bounds, git-gui, tar cap, api states', (
     expect(verifyTargetOf(runStale).hostStale).toBe(true)
     // the structure slot stays out of the staleHost priority tier entirely
     expect(planTargets(idx([structStale, runStale])).map(t => t.name)).toEqual(['r'])
+  })
+  it('pre-gen verified/structure re-queues once for harness re-measure; gen-current does not', () => {
+    // gen-3 tightened the structure check to simulate the client install —
+    // passes minted under the looser member-scan harness are suspect
+    const legacy = entry({
+      type: 'skill', contains: ['skill'],
+      verification: verf('verified', { level: 'structure', opencodeVersion: '2.2.5' }),
+    })
+    expect(verifyQueued(legacy)).toBe(true)
+    const current = entry({ name: 'c',
+      type: 'skill', contains: ['skill'],
+      verification: verf('verified', { level: 'structure', opencodeVersion: '2.2.5', harnessGen: HARNESS_GEN }),
+    })
+    expect(verifyQueued(current)).toBe(false)
+    // non-structure verified records are untouched by the gen-3 redefinition
+    const loadLevel = entry({ name: 'l',
+      verification: verf('verified', { level: 'load', opencodeVersion: 'unknown' }),
+    })
+    expect(verifyQueued(loadLevel)).toBe(false)
   })
   it('targetWeight charges staged routes, not free features', async () => {
     const { targetWeight } = await import('../pipeline/verify/plan.ts')

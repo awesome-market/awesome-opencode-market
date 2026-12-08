@@ -1,7 +1,7 @@
 /** Shared host-side hardening helpers. Every node access is a lazy dynamic
  *  import so the webview bundle (gui.cjs, platform 'browser') can import this
  *  module safely — requires only run when a host-side function is called. */
-import { cleanSpec } from './spec.js'
+import { cleanSpec, pluginSpec } from './spec.js'
 
 /** npm package name: first char alnum/_ (never '-' → argv-flag, never '.' →
  *  traversal), charset limited to what npm accepts. Scoped = `@seg/name`. */
@@ -100,6 +100,17 @@ export function strArrayField(d: Record<string, unknown>, field: string): string
   return v.filter((x): x is string => typeof x === 'string')
 }
 
+/** `plugins[]` as raw entries — spec strings OR `{ package, options }`
+ *  objects. opencode stores per-plugin options in the object form; reading
+ *  with strArrayField() silently dropped those entries, which made uninstall
+ *  report "not found" and made install/update dedupe delete them. */
+export function pluginEntries(d: Record<string, unknown>): unknown[] {
+  const v = d.plugins
+  if (v === undefined) return []
+  if (!Array.isArray(v)) throw new Error('malformed config: plugins is not an array')
+  return v
+}
+
 /** tmp-file + rename — a crash mid-write can't truncate the user's config. */
 export async function writeJsonAtomic(path: string, obj: unknown): Promise<void> {
   const { writeFileSync, renameSync, mkdirSync } = await import('node:fs')
@@ -159,7 +170,10 @@ export function withConfigLock<T>(fn: () => Promise<T>): Promise<T> {
 export async function overlayConfigPins(map: Record<string, string>): Promise<void> {
   try {
     const d = await readJson(await configPath())
-    for (const s of strArrayField(d, 'plugins')) {
+    for (const e of pluginEntries(d)) {
+      const spec = pluginSpec(e)
+      if (spec === null) continue
+      const s = spec
       const at = s.lastIndexOf('@')
       if (at <= 0) {
         // git spec: owner/repo#<sha> — the pinned commit IS the installed

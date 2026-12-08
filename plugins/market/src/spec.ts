@@ -20,17 +20,46 @@ export const cleanSpec = (s: string): string => {
     .replace(/#.*$/, '')
 }
 
-/** Replace every spec resolving to the same name with a single exact spec —
- *  the pinned form survives (update flow: dedupe old specs down to the
- *  approved pinned spec). */
-export function dedupeToSpec(list: readonly string[], spec: string): string[] {
-  return [...list.filter(s => cleanSpec(s) !== cleanSpec(spec)), spec]
+/** `plugins[]` entry → its spec. opencode accepts BOTH shapes: a bare spec
+ *  string, or `{ package, options }` (the object form is how per-plugin
+ *  options are stored). Anything else is unmodelable and must be preserved
+ *  untouched — dropping it would delete config we can't interpret. */
+export const pluginSpec = (e: unknown): string | null =>
+  typeof e === 'string'
+    ? e
+    : !!e && typeof e === 'object' && typeof (e as { package?: unknown }).package === 'string'
+      ? (e as { package: string }).package
+      : null
+
+/** Replace every entry resolving to the same name with a single spec — the
+ *  pinned form survives (update flow: dedupe old specs down to the approved
+ *  pinned spec). An object entry keeps its `options`: only the package pin is
+ *  rewritten, so dedupe can't silently erase user config. */
+export function dedupeToSpec(list: readonly unknown[], spec: string): unknown[] {
+  const clean = cleanSpec(spec)
+  const keep: unknown[] = []
+  let matchedObject: { package: string; [k: string]: unknown } | undefined
+  for (const e of list) {
+    const s = pluginSpec(e)
+    if (s !== null && cleanSpec(s) === clean) {
+      // first match wins; a later bare string must not overwrite options
+      if (matchedObject === undefined && typeof e === 'object' && e !== null) matchedObject = e as { package: string; [k: string]: unknown }
+      continue
+    }
+    keep.push(e)
+  }
+  keep.push(matchedObject ? { ...matchedObject, package: spec } : spec)
+  return keep
 }
 
-/** Remove every spec resolving to the plugin — by clean spec, raw name, or plugin id. */
-export function removeSpec(list: readonly string[], name: string, idByName: Record<string, string> = {}): string[] {
+/** Remove every entry resolving to the plugin — by clean spec, raw name, or
+ *  plugin id. Object-form entries are matched through their `package`, so an
+ *  options-carrying install is uninstallable, not "not found". */
+export function removeSpec(list: readonly unknown[], name: string, idByName: Record<string, string> = {}): unknown[] {
   const clean = cleanSpec(name)
-  const keep = list.filter(s => {
+  const keep = list.filter(e => {
+    const s = pluginSpec(e)
+    if (s === null) return true                    // unmodelable — preserve
     const c = cleanSpec(s)
     return c !== clean && s !== name && (idByName[c] ?? c) !== name
   })

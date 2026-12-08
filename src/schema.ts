@@ -183,6 +183,19 @@ export const PluginEntry = z.looseObject({
    *  verify/review candidate while the rolled-back display slot (the real
    *  candidate under re-measurement) starves unverified forever. */
   failedVerifyVersions: z.array(z.string()).optional(),
+  /** name-collision check (pipeline/namecheck.ts): the github repo's own
+   *  package.json carries a name that npm already hosts as a DIFFERENT work
+   *  (repository/author don't match) — a CLI install by that name fetches
+   *  the npm bytes, not this repo. Present only when a collision is live;
+   *  absent means unchecked or clean — the check is a batch patch, not a
+   *  per-entry pipeline stage. */
+  nameCollision: z.looseObject({
+    npmName: z.string(),
+    /** npm package's repository normalized (null = the npm package declares
+     *  none — itself a mismatch signal: same name, no shared origin) */
+    npmRepo: z.string().nullable(),
+    checkedAt: z.string(),
+  }).optional(),
 })
 export type PluginEntry = z.infer<typeof PluginEntry>
 

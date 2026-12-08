@@ -252,10 +252,10 @@ export function deadPassRows(targets: DocketTarget[]): DeadPassRow[] {
 
 /** 装测失败（verify load 级）：<说明> — the parenthesized stage is the only
  *  stable structure in a free-text reason; unparseable rows bucket 'other' */
-const VF_STAGE = /装测失败（verify (\S+) 级）：([\s\S]*)/
+const VF_STAGE = /（verify (\S+) 级）：([\s\S]*)/
 export function verifyFailRows(targets: DocketTarget[]): VerifyFailRow[] {
   return targets
-    .filter(t => t.verdict === 'concern' && (t.reason ?? '').startsWith('装测失败'))
+    .filter(t => t.verdict === 'concern' && ((t.reason ?? '').startsWith('装测失败') || (t.reason ?? '').startsWith('实测：')))
     .map(t => {
       const m = VF_STAGE.exec(t.reason ?? '')
       return {

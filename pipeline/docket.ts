@@ -1373,7 +1373,7 @@ export async function main(
   // surface is docs/reports/verify-fail.md + the standing 日报 issue; here
   // they're filtered OUT of wanted so existing concern:verify issues fall
   // into the close pass with a pointer instead of lingering.
-  const isMech = (t: DocketTarget) => t.verdict === 'concern' && (t.reason ?? '').startsWith('装测失败')
+  const isMech = (t: DocketTarget) => t.verdict === 'concern' && ((t.reason ?? '').startsWith('装测失败') || (t.reason ?? '').startsWith('实测：'))
   // verify:failed bytes can't ship no matter what the security verdict
   // says — adjudicating their safety changes nothing, so pass/concern/none
   // targets all fold into the same verify-fail日报 surface as mechanical
@@ -1482,7 +1482,7 @@ export async function main(
     if (t.verdict === 'flag') return 'concern:flags'
     if (t.verdict !== 'concern') return null
     const r = t.reason ?? ''
-    if (r.startsWith('装测失败')) return 'concern:verify'
+    if (r.startsWith('装测失败') || r.startsWith('实测：')) return 'concern:verify'
     if (r.startsWith('L0.5 命中')) return 'concern:l05'
     if (r.startsWith('机械红旗')) return 'concern:flags'
     return 'concern:llm'

@@ -951,10 +951,22 @@ export const isMechFlagConcern = (v: AiVerdict | undefined): boolean =>
   // never contains this marker — it is only written by the placeholder paths.
   v?.verdict === 'concern' && v.source === 'ai' && (v.reason ?? '').includes(MECH_FLAG_PREFIX)
 
+/** Plain-language leading phrase per verify level — the mechanical reason
+ *  must say what actually happened (AGENTS 报错三件套). '装测失败' alone read
+ *  as 'install failed' for every level; a render-level row is the opposite:
+ *  install AND load passed, only the gui sandbox check failed. */
+const VF_LEVEL_PHRASE: Record<string, string> = {
+  install: '装不上',
+  load: '装上了但宿主加载失败',
+  interactive: '宿主加载正常但 TUI 交互检查没过',
+  render: '宿主加载正常但 gui 渲染检查没过',
+  structure: '技能结构检查没过',
+}
+
 /** The verify-fail short-circuit's reason shape — `装测失败（verify <level> 级）：…`.
  *  Regex (not anchored): the re-tag annotation may precede it, same as the
  *  flag placeholder. */
-export const VERIFY_FAIL_RE = /装测失败（verify \w+ 级）/
+export const VERIFY_FAIL_RE = /(?:装测失败|实测：)[^（]*（verify \w+ 级）/
 export const isVerifyFailConcern = (v: AiVerdict | undefined): boolean =>
   v?.verdict === 'concern' && v.source === 'ai' && VERIFY_FAIL_RE.test(v.reason ?? '')
 
@@ -1770,7 +1782,7 @@ export async function main(
         ? UPSTREAM_GIT_DEP_WHY
         : (errLine ? explainVerifyFail(w.vf.level, errLine) : '')
       emit(w, verdictRecord(e, 'concern',
-        `装测失败（verify ${w.vf.level ?? 'install'} 级）：${why ? `${why} — ` : ''}${excerpt}`,
+        `实测：${VF_LEVEL_PHRASE[w.vf.level ?? 'install'] ?? '装测失败'}（verify ${w.vf.level ?? 'install'} 级）：${why ? `${why} — ` : ''}${excerpt}`,
         { reasonEn: `install/load verification failed at ${w.vf.level ?? 'install'}: ${excerpt === '(无日志摘录)' ? 'no log excerpt' : excerpt}`, sha: w.sha }))
       console.log(`[diagnose] ${e.name}@${ver} verify-failed → concern (no LLM call)${tag(wi)}`)
       continue

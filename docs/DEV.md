@@ -180,7 +180,7 @@ steps:
 **降级预案**：Level B（只验证 install 成功，不验证激活）→ 标 `level: install`；Level C（纯静态目录）→ 项目按约定重评。
 
 正式验证设计：
-- **按类型分级验证**：plugin → install + load（执行）；skill/agent/command → `level: structure`，只校验 SKILL.md/frontmatter 合法性（**不执行**）；mcp → manifest 结构校验；theme → 结构校验
+- **按类型分级验证**：plugin → install + load（执行）；skill/agent/command → `level: structure`，校验 SKILL.md/frontmatter 合法性 + **模拟客户端安装**（**不执行包代码**）：esbuild 把客户端真实的 `installSkillTar`（`plugins/market/src/skill-install.ts`）打成单文件 bundle，nobody 沙箱里用 node 对 tarball 实跑——成员扫描与客户端安装语义曾经漂移（`.opencode/skill` 单数目录扫描通过、实装全挂），从此结构上不可能再漂。模拟失败 = 包判定；harness 自身故障（esbuild/沙箱/spawn）抛出走 harness 失败路径，不落包裁决。mcp → manifest 结构校验；theme → 结构校验
 - **高危件不执行**：scan 命中 redFlag → `status: skipped`（§3 已定，这里呼应）
 - **增量验证**（防全量重跑超时）：缓存 key = `name@version + opencodeVersion`，只有新版本或宿主升级才重验；全量重验只在缓存失效时发生
 - **matrix 分片**：GH matrix 上限 256 job，默认 12 目标/片；片内 `VERIFY_LANES` 条并行 lane（默认 4，上限 8）——lane 是等待型并发（装/serve/轮询烧墙钟不吃 CPU），加宽它是在不增 matrix job 数的前提下提吞吐的主杠杆；`VERIFY_SHARD_SIZE` 可调片大小（默认 12，上限 64）——片大则 job 少但单 job 时长变长（timeout-minutes 要匹配）
@@ -188,6 +188,8 @@ steps:
 - **本地运行 = 本机执行不可信代码**：`VERIFY_SANDBOX_USER` 未设时，`plugin add`/`serve`/TUI/gui 评估全部以当前 uid 跑（gui 的 `node:vm` 不是安全边界）。shard 驱动对此打印显式警告——verify 是 CI-only 操作；本地只验你已经信任的包。CI 侧边界 = nobody uid + eBPF egress 白名单 + `permissions:{}`。**目录裁决必须产自 CI**——merge 把 `runUrl` 写进 verification 作为可审计出处，本地产出的结果没有可链接出处，不进信任链。
 
 ### OPENCODE_VERSION 升版 runbook
+
+**harness 升版同理**：verify 结果带 `harnessGen`（verify.ts 的 `HARNESS_GEN` 常量）。harness 语义收紧时（如 gen 3 给 structure 检查加了客户端安装模拟）把常量 +1——旧的 `verified`/`failed` structure 记录各一次性回队重测（verified 是预防性重测，failed 是赦免重测），gen 对齐即停，不会循环。升版前用 catalog index 量 `level=="structure" && harnessGen<新gen` 的条数评估爆发规模（gen 3 首秀约 1k 条；gen 4 是 gui render 内建模块深桩化）。**赦免按级别收窄**（plan.ts `HARNESS_REDEFINED`）：只有「(测量gen, 当前gen] 里有某代重定义过该失败级别」的记录才回队——gui 修复翻不了 install 级失败，钝刀全赦免在白烧沙箱（gen 4 实测：1743 条 pre-gen failed 里仅 37 条 render 级可翻）。改共享 install/load 路径的 gen 必须在 `HARNESS_REDEFINED` 里列全部级别。
 
 宿主大版本升级使**全部** `verified`（hostStale）与**旧宿主 terminal-failed**（hostStaleFail，每次升版一次赦免测量）同时回队——这是结构性爆发，规模 = 可算的 stale 计数。操作流程：
 

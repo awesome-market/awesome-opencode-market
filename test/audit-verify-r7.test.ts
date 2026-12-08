@@ -64,37 +64,46 @@ describe('harnessStaleFail + mechanical-concern exemption', () => {
     opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3 }
   const mechConcern: AiVerdict = { name: 'p', version: '2.0.0', verdict: 'concern',
     at: '2026-01-02T00:00:00Z', source: 'ai',
-    reason: '装测失败（verify load 级）：插件模块无法被宿主加载' }
-  it('failed@3 on current host but OLD harness gen → queued (amnesty)', () => {
-    const e = entry({ verification: { ...cur, harnessGen: 1 } })
+    reason: '装测失败（verify render 级）：gui 渲染检查未过' }
+  const curRender: PluginEntry['verification'] = { ...cur, level: 'render' }
+  it('failed@3 on current host but OLD harness gen, render level → queued (amnesty)', () => {
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
     expect(verifyQueued(e)).toBe(true)
   })
+  it('gen-4 scoping: LOAD-level fail on old harness gen → NOT queued (a gui-eval fix cannot flip it)', () => {
+    // roll call that motivated the scope: 1743 pre-gen4 fails, only 37 render —
+    // re-measuring unflippable levels is pure sandbox burn
+    const e = entry({ verification: { ...cur, harnessGen: 1 } })
+    expect(verifyQueued(e)).toBe(false)
+    const ei = entry({ verification: { ...cur, level: 'install', harnessGen: 1 } })
+    expect(verifyQueued(ei)).toBe(false)
+  })
   it('failed@3 on current host and current harness gen → terminal', () => {
-    const e = entry({ verification: { ...cur, harnessGen: HARNESS_GEN } })
+    const e = entry({ verification: { ...curRender, harnessGen: HARNESS_GEN } })
     expect(verifyQueued(e)).toBe(false)
   })
-  it('failed@3 with NO harnessGen (legacy record) → treated as old → queued', () => {
-    expect(verifyQueued(entry({ verification: { ...cur } }))).toBe(true)
+  it('failed@3 with NO harnessGen (legacy record), render level → treated as old → queued', () => {
+    expect(verifyQueued(entry({ verification: { ...curRender } }))).toBe(true)
   })
   it('a mechanical verify-fail concern does NOT veto the amnesty — it is the measurement echoed, not a judgment', () => {
-    const e = entry({ verification: { ...cur, harnessGen: 1 } })
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
     const vs: AiVerdict[] = [mechConcern]
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(true)
   })
   it('an LLM-judged concern still vetoes — it is a judgment, not a measurement echo', () => {
     const vs: AiVerdict[] = [{ ...mechConcern, reason: '红旗在案，AI 判 concern：可疑' }]
-    const e = entry({ verification: { ...cur, harnessGen: 1 } })
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
   })
   it('a mech concern on CURRENT harness gen with spent budget → still terminal (no churn)', () => {
-    const e = entry({ verification: { ...cur, harnessGen: HARNESS_GEN } })
+    const e = entry({ verification: { ...curRender, harnessGen: HARNESS_GEN } })
     const vs: AiVerdict[] = [mechConcern]
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
   })
   it('a retag-prefixed mech concern still exempts — emit() prepends the annotation', () => {
     const vs: AiVerdict[] = [{ ...mechConcern,
-      reason: '同版本换包（该键曾有人工裁决，re-tag 自动重审）——装测失败（verify load 级）：装不上' }]
-    const e = entry({ verification: { ...cur, harnessGen: 1 } })
+      reason: '同版本换包（该键曾有人工裁决，re-tag 自动重审）——装测失败（verify render 级）：渲染未过' }]
+    const e = entry({ verification: { ...curRender, harnessGen: 1 } })
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(true)
   })
   it('a pre-gen-2 human mechanical ratification re-measures an unverified slot', () => {
