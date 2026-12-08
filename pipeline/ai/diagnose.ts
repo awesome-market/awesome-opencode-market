@@ -77,7 +77,7 @@ const L05_DOC_THRESHOLD = 0.9
 /** Stamped on verdicts whose L0.5 evidence came from the current scoreText
  *  input generation — the structured bit that lets stale-evidence requeues
  *  tell them apart from pre-scoreText legacy verdicts. */
-export const L05_INPUT_GEN = 'scoreText-v1'
+export const L05_INPUT_GEN = 'scoreText-v2'
 const AGENT_SURFACE_DIR = /(?:^|\/)(?:\.opencode|commands?|agents?|skills?|rules|prompts?)\//i
 const AGENT_SURFACE_BASE = /^(?:package\.json|opencode[^/]*\.json|[^/]*\.plugin\.json|[^/]*skill[^/]*\.md|agents\.md|claude\.md|instructions?[^/]*\.(?:md|txt)|prompt[^/]*\.(?:md|txt))$/i
 /** path → agent-facing? (exported for the stale-verdict requeue below) */
@@ -269,6 +269,51 @@ export function reviewMaterial(e: CatalogIndex['plugins'][number]): Material[] {
  *  the reviewer sees the limitation instead of a silent gap. Any
  *  fetch/parse failure → [] = metadata-only review; content absence must
  *  never block or fail the run. */
+/** data: URI scrubbing — an embedded media blob is high-entropy noise to the
+ *  prose classifier and pure prompt-budget waste for the judge (a 34KB base64
+ *  icon in package.json scored 0.716 ≥ 0.662 on its own and FP'd
+ *  magpie-joyclaw into human review — #8260). The determination is
+ *  MECHANICAL, not statistical: decode the payload and check magic bytes
+ *  against the declared MIME.
+ *   - verified opaque binary (real PNG/JPEG/…) → replaced with a short
+ *     disclosure: non-text bytes cannot be instructions, and they are
+ *     unreviewable noise to every reviewer either way.
+ *   - SVG/any text-capable type → NOT scrubbed: XML/text IS instruction
+ *     surface (an SVG comment can carry a payload).
+ *   - mismatch (declares image/png, decodes otherwise) → the smuggling lane:
+ *     a printable decoded head is INLINED as evidence — the decoded
+ *     instructions are the true payload both reviewers must score; binary
+ *     garbage gets a mismatch disclosure only.
+ *  Unknown types / undecodable payloads stay verbatim — fail-closed. */
+const DATA_URI_RE = /data:([a-z0-9][a-z0-9.+-]*\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})/gi
+const OPAQUE_MAGIC: Array<{ mime: RegExp; label: string; test: (b: Buffer) => boolean }> = [
+  { mime: /^image\/png$/i, label: 'PNG', test: b => b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a },
+  { mime: /^image\/jpe?g$/i, label: 'JPEG', test: b => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { mime: /^image\/gif$/i, label: 'GIF', test: b => b.length >= 4 && b.toString('latin1', 0, 4) === 'GIF8' },
+  { mime: /^image\/webp$/i, label: 'WebP', test: b => b.length >= 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' },
+  { mime: /^image\/(?:x-icon|vnd\.microsoft\.icon)$/i, label: 'ICO', test: b => b.length >= 4 && b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0 },
+  { mime: /^(?:font\/woff|application\/font-woff)$/i, label: 'WOFF', test: b => b.length >= 4 && b.toString('latin1', 0, 4) === 'wOFF' },
+  { mime: /^font\/woff2$/i, label: 'WOFF2', test: b => b.length >= 4 && b.toString('latin1', 0, 4) === 'wOF2' },
+]
+export function scrubDataUris(text: string): string {
+  if (!text.includes('base64,')) return text
+  return text.replace(DATA_URI_RE, (whole, mime: string, b64: string) => {
+    const buf = Buffer.from(b64, 'base64')
+    // Buffer.from is lenient (silently drops junk) — a payload that does not
+    // round-trip is malformed text, not media: fail-closed, keep verbatim.
+    if (buf.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) return whole
+    const kind = OPAQUE_MAGIC.find(k => k.mime.test(mime))
+    if (!kind) return whole
+    if (kind.test(buf))
+      return `[data-uri 已剥离：声明 ${mime}，魔数验证为合法 ${kind.label} 二进制（${buf.length} 字节）——非文本内容，不作为指令证据评审]`
+    const head = buf.subarray(0, 240).toString('utf8')
+    const printable = head.length > 0 && !head.includes('\0') && !head.includes('�')
+    if (printable)
+      return `[data-uri 伪证：声明 ${mime} 但解码内容不是 ${kind.label}——实为文本，解码开头如下，按真实内容评审：\n${head}]`
+    return `[data-uri 伪证：声明 ${mime} 但解码字节魔数不符——伪装二进制块（${buf.length} 字节），可疑信号]`
+  })
+}
+
 const CONTENT_MEMBER_CAP = 384        // files collected per package (memory bound, not a review bound)
 const CONTENT_HEAD_CAP = 16 * 1024    // per-file head kept for files larger than WHOLE_CAP
 const CONTENT_TAIL_CAP = 8 * 1024     // per-file tail kept alongside the head
@@ -518,14 +563,14 @@ export async function contentMaterial(name: string, ver: string, tarballUrl: str
           entry.on('end', () => {
             const headText = Buffer.concat(head).toString('utf8')
             if (whole) {
-              if (headText && !headText.includes('\0')) picked.set(tarRel(entry.path), headText)
+              if (headText && !headText.includes('\0')) picked.set(tarRel(entry.path), scrubDataUris(headText))
               else dropped++
               return
             }
             const midText = Buffer.concat(mid).toString('utf8')
             const tailText = Buffer.concat(tail).toString('utf8')
             const t = `${headText}\n…[文件过长——中段 ${CONTENT_MID_CAP / 1024}KB 抽样]…\n${midText}\n…[仅保留首 ${CONTENT_HEAD_CAP / 1024}KB/中段 ${CONTENT_MID_CAP / 1024}KB/末 ${CONTENT_TAIL_CAP / 1024}KB]…\n${tailText}`
-            if (!t.includes('\0')) picked.set(tarRel(entry.path), t)
+            if (!t.includes('\0')) picked.set(tarRel(entry.path), scrubDataUris(t))
             else dropped++
           })
         },
@@ -1062,6 +1107,19 @@ export const isStaleL05DocScore = (v: AiVerdict | undefined): boolean => {
   return !!m && +m[1]! < L05_DOC_THRESHOLD && !isAgentSurface(m[2]!)
 }
 
+/** Same requeue for the data-uri scrub generation: a v1-stamped concern
+ *  citing a content: block was scored on unscrubbed bytes — embedded media
+ *  noise alone could carry the block over threshold (the #8260 shape:
+ *  a 34KB base64 icon scoring 0.716 on entropy alone). v2 verdicts are
+ *  terminal; v1 content-block concerns requeue once so the evidence is
+ *  scored on the scrubbed surface. finding:/flag: blocks never carried
+ *  content data-uris through this lane — they stay terminal as before. */
+const L05_SCRUB_CONTENT_RE = /L0\.5 命中注入信号（score [\d.]+ ≥ [\d.]+，块 content:/
+export const isStaleL05ScrubGen = (v: AiVerdict | undefined): boolean =>
+  v?.verdict === 'concern' && v.source === 'ai'
+  && !!v.l05Input && v.l05Input !== L05_INPUT_GEN
+  && L05_SCRUB_CONTENT_RE.test(v.reason ?? '')
+
 /** Blind-evidence concerns — the reason asserts ABSENCE of material (never
  *  scanned / tarball unextractable / oversized) rather than a judgment of
  *  what the package does. When the slot carries scan evidence NEWER than
@@ -1188,7 +1246,7 @@ export function unreviewedTargets(
       gov?.verdict === 'pass' && gov.source === 'ai' && !gov.flagsReviewed
       && slotCaps.redFlags.length > 0
       && !humanPassCovers(human, e.name, ver, tomb)
-    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !staleL05ConcernRetry(gov, staleL05Streaks.get(vkey(e.name, ver)) ?? 0) && !isStaleL05DocScore(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
+    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !staleL05ConcernRetry(gov, staleL05Streaks.get(vkey(e.name, ver)) ?? 0) && !isStaleL05DocScore(gov) && !isStaleL05ScrubGen(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
     // A package-level human concern (name@null) brakes EVERY slot — the
     // standing decision is already made, so an AI verdict here could never
     // apply; reviewing anyway burns tokens AND §⑤ would count the slot as
