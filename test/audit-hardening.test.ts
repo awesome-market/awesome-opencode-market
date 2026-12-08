@@ -263,7 +263,7 @@ describe('retryable vs terminal verify-failed (shared V-3 predicate)', () => {
     expect(calls).toBe(0)
     const got = outLines(op)[0]
     expect(got?.verdict).toBe('concern')
-    expect(got?.reason).toContain('装测失败')
+    expect(got?.reason).toContain('装不上（verify install 级）')
   })
 
   it('failure >7d with attempts LEFT still defers — the retry budget is attempt-bound, not wall-clock', async () => {

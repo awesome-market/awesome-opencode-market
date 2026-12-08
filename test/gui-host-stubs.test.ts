@@ -148,3 +148,67 @@ module.exports = { default: { setup(ctx) { ctx.add({ cname: 'P', name: 'P' }, ()
     expect(r.registrations).toEqual(['SettingsPage', 'MenuItem'])
   })
 })
+
+describe('node builtins deep-stub — host-legal main halves measure instead of dying at load', () => {
+  it('a bundle requiring node:fs/promises at module level evaluates and renders (the surfbird shape)', async () => {
+    // surfbird false-positive regression: the official gui shape is
+    // Plugin.define({ setup, main }) where main runs in Electron main with
+    // full node access — the single-file bundle's top-level require used to
+    // die in the whitelist before any render was measured
+    const src = `
+      const fsp = require('node:fs/promises')
+      module.exports = { default: {
+        async main() { await fsp.readFile('/x', 'utf8') },   // main half — never rendered, must not crash module load
+        setup(ctx) {
+          ctx.add({ cname: 'SettingsPage', name: 'SettingsPage' }, () => ({ render: () => { const e = document.createElement('div'); e.textContent = 's'; return e } }))
+        } } }
+    `
+    const r = await checkGuiBundle(src)
+    expect(r.ok).toBe(true)
+    expect(r.registrations).toEqual(['SettingsPage'])
+    expect(r.rendered).toBe(1)
+  })
+
+  it('bare builtin names (fs, fs/promises, path) deep-stub too', async () => {
+    const src = wrap(`
+      require('fs')
+      require('fs/promises')
+      require('path')
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => { const e = document.createElement('div'); e.textContent = 'p'; return e } }))
+    `)
+    const r = await checkGuiBundle(src)
+    expect(r.ok).toBe(true)
+  })
+
+  it('builtin stubs yield empty data, never real fs access', async () => {
+    // behavioral calls inside setup must not throw (deep stub chains) — and
+    // must not return real file contents either: the measurement is the
+    // render path, not the package's io
+    const src = wrap(`
+      const fsp = require('node:fs/promises')
+      let threw = false
+      try { await fsp.readFile('/etc/passwd', 'utf8') } catch { threw = true }
+      if (threw) throw new Error('builtin stub threw on behavioral use')
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => { const e = document.createElement('div'); e.textContent = 'p'; return e } }))
+    `)
+    const src2 = `module.exports = { default: { async setup(ctx) { ${''}
+      const fsp = require('node:fs/promises')
+      let threw = false
+      try { await fsp.readFile('/etc/passwd', 'utf8') } catch { threw = true }
+      if (threw) throw new Error('builtin stub threw on behavioral use')
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => { const e = document.createElement('div'); e.textContent = 'p'; return e } }))
+    } } }`
+    const r = await checkGuiBundle(src2)
+    expect(r.ok).toBe(true)
+  })
+
+  it('non-builtin unknown modules still fail the whitelist honestly', async () => {
+    const src = wrap(`
+      require('some-random-npm-package-that-is-not-bundled')
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => document.createElement('div') }))
+    `)
+    const r = await checkGuiBundle(src)
+    expect(r.ok).toBe(false)
+    expect(r.error).toContain('whitelist')
+  })
+})

@@ -189,7 +189,7 @@ steps:
 
 ### OPENCODE_VERSION 升版 runbook
 
-**harness 升版同理**：verify 结果带 `harnessGen`（verify.ts 的 `HARNESS_GEN` 常量）。harness 语义收紧时（如 gen 3 给 structure 检查加了客户端安装模拟）把常量 +1——旧的 `verified`/`failed` structure 记录各一次性回队重测（verified 是预防性重测，failed 是赦免重测），gen 对齐即停，不会循环。升版前用 catalog index 量 `level=="structure" && harnessGen<新gen` 的条数评估爆发规模（gen 3 首秀约 1k 条）。
+**harness 升版同理**：verify 结果带 `harnessGen`（verify.ts 的 `HARNESS_GEN` 常量）。harness 语义收紧时（如 gen 3 给 structure 检查加了客户端安装模拟）把常量 +1——旧的 `verified`/`failed` structure 记录各一次性回队重测（verified 是预防性重测，failed 是赦免重测），gen 对齐即停，不会循环。升版前用 catalog index 量 `level=="structure" && harnessGen<新gen` 的条数评估爆发规模（gen 3 首秀约 1k 条；gen 4 是 gui render 内建模块深桩化，只赦免 failed 不动 verified——旧 harness 更严，pass 依旧有效）。
 
 宿主大版本升级使**全部** `verified`（hostStale）与**旧宿主 terminal-failed**（hostStaleFail，每次升版一次赦免测量）同时回队——这是结构性爆发，规模 = 可算的 stale 计数。操作流程：
 

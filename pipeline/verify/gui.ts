@@ -9,13 +9,15 @@
  *    setup: ctx.main(IpcDesc) → async client; ctx.add(Panel|SettingsPage|Command, factory)
  *    contribution factory → { render(): HTMLElement }
  *  Whitelisted requires: @opencode/plugin/gui (stub), effect, solid-js* (real,
- *  renderer-side modules the host provides). Anything else → load failure. */
+ *  renderer-side modules the host provides). node builtins resolve to deep
+ *  stubs (the main half of an official gui is host-legal node code — blocking
+ *  it measures nothing); anything else → load failure. */
 import { createHash } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, copyFileSync, readdirSync, readFileSync, statSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRequire } from 'node:module'
+import { createRequire, builtinModules } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import vm from 'node:vm'
@@ -344,6 +346,18 @@ export async function checkGuiBundle(bundleSrc: string, opts: { domGlobals?: boo
         throw new Error(`module not in gui host whitelist: ${name}`)
       }
       if (name.startsWith('@opencode/plugin/') && PLUGIN_SUBS.has(name.slice(17))) return hostModule({})
+      // node builtins resolve to DEEP STUBS, never a throw and never the real
+      // module: the host's official gui shape is Plugin.define({ setup, main })
+      // where main runs in Electron main with full node access — a bundle
+      // importing node:fs/promises for its main half is host-legal, and
+      // blocking it at module load mints a harness failure before the render
+      // is ever measured (the surfbird false-positive: host-legal gui held
+      // as 'render 级 failed'). Deep stubs keep the measurement honest AND
+      // the containment posture: module loading succeeds, behavioral calls
+      // yield empty data (same treatment as every host API), and no real fs/
+      // net/process access ever happens in either the nobody sandbox or the
+      // local in-uid path.
+      if (name.startsWith('node:') || builtinModules.includes(name)) return hostModule({})
       throw new Error(`module not in gui host whitelist: ${name}`)
     }
 

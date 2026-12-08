@@ -431,10 +431,20 @@ describe('gui harness', () => {
     expect(r.ok).toBe(true)
   })
   it('non-whitelisted require → whitelist failure naming the module', async () => {
-    const r = await checkGuiBundle(`require('fs'); module.exports = {}`)
+    // gen-4: node builtins deep-stub instead of failing (host-legal main
+    // halves — see gui-host-stubs tests) — the whitelist negative example
+    // must be a module outside both the host surface and the builtin set
+    const r = await checkGuiBundle(`require('left-pad'); module.exports = {}`)
     expect(r.ok).toBe(false)
     expect(r.stage).toBe('whitelist')
-    expect(r.error).toContain('fs')
+    expect(r.error).toContain('left-pad')
+  })
+  it('node builtins deep-stub rather than fail at module load (gen-4)', async () => {
+    const r = await checkGuiBundle(`require('fs'); require('node:fs/promises'); module.exports = { default: { setup(ctx) {
+      ctx.add({ cname: 'Panel', name: 'Panel' }, () => ({ render: () => { const d = document.createElement('div'); d.textContent = 'x'; return d } }))
+    } } }`)
+    expect(r.ok).toBe(true)
+    expect(r.rendered).toBe(1)
   })
   it('eval throw → evaluate failure', async () => {
     const r = await checkGuiBundle(`throw new Error('boom on import')`)

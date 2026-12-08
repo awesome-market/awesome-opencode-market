@@ -96,8 +96,13 @@ export interface VerifyResult {
  *  Gen 3 = the skill structure check now simulates the market client's real
  *  installSkillTar instead of only scanning members — older 'verified'/
  *  'structure' records assert an installability the new harness may not
- *  repeat, so plan re-measures them once (harnessStaleVerified). */
-export const HARNESS_GEN = 3
+ *  repeat, so plan re-measures them once (harnessStaleVerified).
+ *  Gen 4 = the gui render check deep-stubs node builtins instead of failing
+ *  them at module load — the official gui shape (Plugin.define({setup,main}))
+ *  makes the main half host-legal node code, so gen ≤3 minted false 'render
+ *  级' failures for working guis (the surfbird hold). Passes stay valid (the
+ *  old harness was strictly harder), failures get the amnesty re-measure. */
+export const HARNESS_GEN = 4
 
 /** Shard input unit (verify.yml plan emits these). Legacy string shards coerce. */
 export interface VerifyTarget {

@@ -160,10 +160,25 @@ describe('ai/diagnose.main', () => {
     })
     const got = JSON.parse(readFileSync(op, 'utf8').trim()) as AiVerdict
     expect(got.verdict).toBe('concern')
-    expect(got.reason).toContain('装测失败')
+    expect(got.reason).toContain('装不上（verify install 级）')
     expect(got.reason).toContain('boom on load')
     expect(got.model).toBeUndefined()
     expect(called).toBe(false)
+  })
+  it('render-level failure says install+load PASSED — not 装测失败 (the surfbird misread)', async () => {
+    // the mechanical reason must state what actually happened per level:
+    // reaching render means install and load both passed — the old umbrella
+    // '装测失败' read as "can't install" and misled the review (AGENTS 报错三件套)
+    const failed = e({ approval: 'approved', pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'failed', level: 'render', logExcerpt: 'gui whitelist: x', retries: 3, opencodeVersion: OPENCODE_VERSION, harnessGen: HARNESS_GEN }, heldAt: 't' } })
+    const { ip, vp, op } = files([failed])
+    await diagnoseMain(argv(ip, vp, op), { l05: () => l05Map(), ornith: async () => { throw new Error('must not be called') }, sha: noSha })
+    const got = JSON.parse(readFileSync(op, 'utf8').trim()) as AiVerdict
+    expect(got.reason).not.toContain('装测失败')
+    expect(got.reason).toContain('宿主加载正常但 gui 渲染检查没过（verify render 级）')
+    // dual-format recognition: the NEW shape still registers as a mechanical
+    // verify-fail concern (amnesty/requeue machinery depends on it)
+    const { isVerifyFailConcern } = await import('../pipeline/ai/diagnose.ts')
+    expect(isVerifyFailConcern(got)).toBe(true)
   })
   it('red-flagged entry → AI pass with flagsReviewed when LLM says pass', async () => {
     const flagged = e({ approval: 'approved', pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: ['sec:exec:a.js'] }, verification: { status: 'skipped' }, heldAt: 't' } })
