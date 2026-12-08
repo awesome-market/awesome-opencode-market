@@ -301,7 +301,7 @@ export function scrubDataUris(text: string): string {
     const buf = Buffer.from(b64, 'base64')
     // Buffer.from is lenient (silently drops junk) — a payload that does not
     // round-trip is malformed text, not media: fail-closed, keep verbatim.
-    if (!buf.length || buf.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) return whole
+    if (buf.toString('base64').replace(/=+$/, '') !== b64.replace(/=+$/, '')) return whole
     const kind = OPAQUE_MAGIC.find(k => k.mime.test(mime))
     if (!kind) return whole
     if (kind.test(buf))

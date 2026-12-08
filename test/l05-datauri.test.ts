@@ -60,6 +60,16 @@ describe('scrubDataUris', () => {
     const woff2 = Buffer.concat([Buffer.from('wOF2'), Buffer.alloc(50, 1)]).toString('base64')
     expect(scrubDataUris(`data:font/woff2;base64,${woff2}`)).toContain('合法 WOFF2')
   })
+  it('webp/ico/woff magic lanes each verify through their own magic bytes', () => {
+    const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(40, 1)]).toString('base64')
+    expect(scrubDataUris(`data:image/webp;base64,${webp}`)).toContain('合法 WebP')
+    const ico = Buffer.concat([Buffer.from([0, 0, 1, 0]), Buffer.alloc(40, 1)]).toString('base64')
+    expect(scrubDataUris(`data:image/x-icon;base64,${ico}`)).toContain('合法 ICO')
+    const woff = Buffer.concat([Buffer.from('wOFF'), Buffer.alloc(40, 1)]).toString('base64')
+    expect(scrubDataUris(`data:font/woff;base64,${woff}`)).toContain('合法 WOFF')
+    const wrongMagic = Buffer.alloc(60, 9).toString('base64')
+    expect(scrubDataUris(`data:image/webp;base64,${wrongMagic}`)).toContain('data-uri 伪证')
+  })
   it('text without data uris is untouched', () => {
     const input = '# normal markdown\nno base64 here'
     expect(scrubDataUris(input)).toBe(input)
