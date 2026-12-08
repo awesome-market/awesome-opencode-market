@@ -58,7 +58,7 @@ import { CatalogIndex, AiVerdict, type PluginEntry } from '../../src/schema.ts'
 import { candidateVer, candidateSlot, latestVerdicts, latestHumanVerdicts, loadVerdicts, vkey, atCmp, brakeFor, tombEpochs, epochGoverning, rankable, humanPassCovers } from '../verdicts.ts'
 import { fetchPackument, fetchTarball, readJsonCapped, type Packument } from '../fetch/npm.ts'
 import { retryable } from '../verify/retryable.ts'
-import { HARNESS_GEN } from '../verify/verify.ts'
+import { harnessFailAmnesty } from '../verify/verify.ts'
 import { OPENCODE_VERSION } from '../publish/merge.ts'
 import { pickFailLine, unwrapLogLine, explainVerifyFail, egressBlockedExcerpt, upstreamGitDepFail, UPSTREAM_GIT_DEP_WHY } from '../verify/failExplain.ts'
 import { isMain } from '../main-guard.ts'
@@ -1216,15 +1216,16 @@ export function unreviewedTargets(
       // re-queue means the recorded measurement is about to refresh under new
       // machinery — a verdict minted on the stale evidence would be corrected
       // by staleVerifyFail anyway, so deferring skips the churn. The field
-      // checks mirror plan.ts's verifyQueued conditions (can't import it —
-      // plan→diagnose edge already exists); the parts gate keeps a slot whose
+      // checks mirror plan.ts's verifyQueued conditions; the harness half is
+      // the shared verify.ts predicate (can't import plan itself — the
+      // plan→diagnose edge already exists). The parts gate keeps a slot whose
       // payload shrank post-measure out of the defer — verifyQueued would
       // never queue it, so deferring would make it invisible forever.
       if (vf.status === 'failed' && !isHarnessFailure(vf) && hasVerifiableParts(e)
           && (retryable(vf)
             || (vf.level !== 'structure' && vf.opencodeVersion !== 'unknown'
               && vf.opencodeVersion !== OPENCODE_VERSION)
-            || (vf.harnessGen ?? 0) < HARNESS_GEN)) return false
+            || harnessFailAmnesty(vf))) return false
     }
     return true
   }).sort((a, b) => (candidateHeldAt(a) || 0) - (candidateHeldAt(b) || 0))

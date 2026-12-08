@@ -339,8 +339,17 @@ describe('flag-blocked AI passes re-queue for a flag-aware verdict', () => {
 describe('unreviewedTargets — re-measure pending defer gate', () => {
   const failedCur = { status: 'failed' as const, level: 'load' as const,
     opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3 }
-  it('a gen-stale failed slot defers review — the verify loop owns it', () => {
+  it('a gen-stale failed slot defers review only when a redefined level owns it', () => {
+    const e = entry({ verification: { ...failedCur, level: 'render', harnessGen: 1 } })
+    expect(unreviewedTargets(idx([e]), [])).toEqual([])
+  })
+  it('a gen-stale load failure does not defer — no harness generation redefined load', () => {
     const e = entry({ verification: { ...failedCur, harnessGen: 1 } })
+    expect(unreviewedTargets(idx([e]), [])).toHaveLength(1)
+  })
+  it('a cwd-signature install failure defers — the gen-5 re-measure owns it', () => {
+    const e = entry({ verification: { ...failedCur, level: 'install', harnessGen: HARNESS_GEN - 1,
+      logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied" } })
     expect(unreviewedTargets(idx([e]), [])).toEqual([])
   })
   it('a current-gen terminal failed slot reviews now (mech concern path)', () => {

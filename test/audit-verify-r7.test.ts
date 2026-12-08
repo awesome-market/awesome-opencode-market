@@ -152,4 +152,22 @@ describe('harnessStaleFail + mechanical-concern exemption', () => {
     const vs: AiVerdict[] = [lookalike]
     expect(verifyQueued(e, new Date(), latestVerdicts(vs), latestHumanVerdicts(vs), new Map())).toBe(false)
   })
+  it('gen-5 cwd-signature install failure requeues even on the current host', () => {
+    const e = entry({ verification: { status: 'failed', level: 'install',
+      opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3, harnessGen: HARNESS_GEN - 1,
+      logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied" } })
+    expect(verifyQueued(e)).toBe(true)
+  })
+  it('gen-5 scoping: an ordinary install failure without the cwd signature stays terminal', () => {
+    const e = entry({ verification: { status: 'failed', level: 'install',
+      opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3, harnessGen: HARNESS_GEN - 1,
+      logExcerpt: 'NpmInstallFailedError: unable to resolve dependency tree' } })
+    expect(verifyQueued(e)).toBe(false)
+  })
+  it('the cwd signature does not requeue non-install levels — those installs already succeeded', () => {
+    const e = entry({ verification: { status: 'failed', level: 'load',
+      opencodeVersion: OPENCODE_VERSION, verifiedAt: '2026-01-01T00:00:00Z', retries: 3, harnessGen: HARNESS_GEN - 1,
+      logExcerpt: "fatal: failed to stat '/home/runner/work/repo': Permission denied" } })
+    expect(verifyQueued(e)).toBe(false)
+  })
 })

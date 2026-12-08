@@ -315,6 +315,43 @@ describe('verifyPackage sandboxed (sandboxUser)', () => {
     expect(r.logExcerpt).toContain('egress')
   })
 
+  it('plugin add runs with the sandbox home as cwd, not the inherited checkout cwd', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'sb-'))
+    const execCalls: { cmd: string; args: string[]; o?: unknown }[] = []
+    const spawnCalls: Rec[] = []
+    const fake = (async (cmd: string, args: string[], o?: unknown) => {
+      execCalls.push({ cmd, args, o })
+      if (cmd === 'curl') {
+        const out = args.indexOf('-o')
+        if (out >= 0 && args[out + 1] !== '/dev/null') writeFileSync(args[out + 1]!, API('pkg'))
+      }
+      return { stdout: args.includes('--version') ? 'opencode v2.3.0' : '', stderr: '' }
+    }) as unknown as ExecFn
+    const r = await verifyPackage('pkg', { version: '1.0.0', home, sandboxUser: 'nobody',
+      execFn: fake, spawnFn: serveSpawn(spawnCalls) })
+    expect(r.status).toBe('verified')
+    const add = execCalls.find(c => c.cmd.endsWith('sb.sh') && c.args.includes('add'))
+    expect((add?.o as { cwd?: string } | undefined)?.cwd).toBe(join(home, 'u'))
+  })
+
+  it('inaccessible-cwd install errors are harness rows, not package failures', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'sb-'))
+    const out = join(home, 'r.json')
+    const fake = (async (cmd: string, args: string[]) => {
+      if (cmd.endsWith('sb.sh') && args.includes('add')) {
+        const err = new Error('install failed') as Error & { stderr?: string }
+        err.stderr = "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/awesome-opencode-market/awesome-opencode-market': Permission denied"
+        throw err
+      }
+      return { stdout: '', stderr: '' }
+    }) as unknown as ExecFn
+    const results = await verifyShard([{ name: 'p', version: '1.0.0' }], out,
+      { home, sandboxUser: 'nobody', execFn: fake, spawnFn: deadSpawn })
+    expect(results[0]).toMatchObject({ name: 'p', status: 'failed', level: 'install', harness: true })
+    expect(results[0]!.logExcerpt).toContain('harness error')
+    expect(results[0]!.logExcerpt).toContain('working directory')
+  })
+
   it('serve that never announces a listener throws → shard records harness, not package fail', async () => {
     const home = mkdtempSync(join(tmpdir(), 'sb-'))
     const calls: Rec[] = []

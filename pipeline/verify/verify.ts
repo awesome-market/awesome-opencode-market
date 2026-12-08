@@ -101,8 +101,44 @@ export interface VerifyResult {
  *  them at module load — the official gui shape (Plugin.define({setup,main}))
  *  makes the main half host-legal node code, so gen ≤3 minted false 'render
  *  级' failures for working guis (the surfbird hold). Passes stay valid (the
- *  old harness was strictly harder), failures get the amnesty re-measure. */
-export const HARNESS_GEN = 4
+ *  old harness was strictly harder), failures get the amnesty re-measure.
+ *  Gen 5 = install-phase commands run with the sandbox home as cwd instead of
+ *  inheriting the CI checkout. Git-backed dependency resolution otherwise
+ *  died before the network with 'failed to stat <checkout>: Permission denied'
+ *  and minted false install failures (oc-web-rotate class). This is not a
+ *  level-wide redefinition: only install failures carrying that cwd signature
+ *  get the signature-scoped amnesty in plan.ts. */
+export const HARNESS_GEN = 5
+
+/** Measurement levels each harness generation redefined. Amnesty for a
+ *  record minted at gen g applies only when some generation in (g, current]
+ *  redefined ITS level — a gui-only fix cannot flip an install-level failure.
+ *  Generation 5 is deliberately absent: its cwd fix is signature-scoped via
+ *  inaccessibleCwdInstallFail rather than a level-wide install amnesty. */
+export const HARNESS_REDEFINED: Record<number, readonly string[]> = {
+  3: ['structure'],
+  4: ['render'],
+}
+export function harnessRedefines(fromGen: number, toGen: number, level: string | undefined): boolean {
+  if (!level) return false
+  return Object.entries(HARNESS_REDEFINED).some(([g, levels]) => {
+    const n = Number(g)
+    return n > fromGen && n <= toGen && levels.includes(level)
+  })
+}
+
+/** True when a failed measurement predates a harness generation that could
+ *  actually flip it. Kept in verify.ts (not plan.ts) so both the verify
+ *  planner and diagnose's defer gate share one predicate without a cycle. */
+export function harnessFailAmnesty(
+  ver: { status?: string | undefined; level?: string | undefined; harnessGen?: number | undefined; logExcerpt?: string | undefined } | undefined,
+  toGen = HARNESS_GEN,
+): boolean {
+  const failGen = ver?.harnessGen ?? 0
+  return ver?.status === 'failed' && failGen < toGen
+    && (harnessRedefines(failGen, toGen, ver.level)
+      || (failGen < 5 && toGen >= 5 && inaccessibleCwdInstallFail(ver)))
+}
 
 /** Shard input unit (verify.yml plan emits these). Legacy string shards coerce. */
 export interface VerifyTarget {
@@ -281,8 +317,11 @@ async function setupSandbox(home: string, user: string, run: ExecFn): Promise<Sa
   // its dir watcher EACCES'd on home itself — real hosts run as the user, who
   // can always read their own project root. Making uh as
   // nobody (`sudo -u mkdir`) therefore EACCESes on a real runner: create it
-  // as the runner, then hand ownership to the sandbox uid.
+  // as the runner, then hand ownership to the sandbox uid. uh itself needs
+  // other-execute independent of the runner umask: the wrapper child still
+  // starts as the runner and chdirs there before sudo drops privileges.
   mkdirSync(uh, { recursive: true })
+  chmodSync(uh, 0o711)
   await run('sudo', ['-n', 'chown', user, uh], { timeout: 10_000 })
   const env = xdgEnv(uh)
   const kvs = Object.entries(env).map(([k, v]) => shq(`${k}=${v ?? ''}`)).join(' ')
@@ -537,6 +576,19 @@ async function measuredIntegrity(
   } catch { return undefined }
 }
 
+/** An install measurement that never reached the package: the child process
+ *  could not even read its working directory. Git-backed dependency resolution
+ *  surfaces this as 'unknown git error' + a failed-stat line; Arborist/node can
+ *  surface uv_cwd directly. Both are sandbox cwd/permission infrastructure,
+ *  never package evidence. */
+export const INACCESSIBLE_CWD_RE =
+  /fatal:\s*failed to stat '[^']+': Permission denied|EACCES: permission denied, uv_cwd/i
+export function inaccessibleCwdInstallFail(
+  v: { level?: string | undefined; logExcerpt?: string | undefined } | undefined,
+): boolean {
+  return v?.level === 'install' && INACCESSIBLE_CWD_RE.test(v.logExcerpt ?? '')
+}
+
 export async function verifyPackage(
   name: string,
   opts: { version?: string; git?: VerifyTarget['git']; features?: string[]; parts?: string[]; home?: string; timeoutMs?: number; execFn?: ExecFn;
@@ -555,11 +607,11 @@ export async function verifyPackage(
   // `env K=V` args because sudo strips the child env. Keys that collide with
   // the base env are OVERRIDES, not dropped — `env K=V cmd` semantics.
   const urun = ((cmd: string, args: string[], o: Record<string, unknown> = {}) => {
-    if (!sb) return run(cmd, args, { env, ...o })
+    if (!sb) return run(cmd, args, { env, cwd: uh, ...o })
     const { env: oe, ...rest } = o
     const extra = Object.entries((oe ?? {}) as Record<string, unknown>)
       .map(([k, v]) => `${k}=${v ?? ''}`)
-    return run(sb.wrapper, ['env', ...extra, cmd, ...args], { env: { PATH: env.PATH }, ...rest })
+    return run(sb.wrapper, ['env', ...extra, cmd, ...args], { env: { PATH: env.PATH }, cwd: uh, ...rest })
   }) as ExecFn
   const timeout = opts.timeoutMs ?? 45_000
   const tail = (s: string) => s.slice(-2048)
@@ -655,6 +707,10 @@ export async function verifyPackage(
   } catch (e) {
     const why = String((e as { stderr?: string }).stderr ?? (e as Error).message)
     dumpDiag(`spec: ${spec}\ninstall failed:\n${why}`)
+    if (INACCESSIBLE_CWD_RE.test(why)) {
+      const line = why.split('\n').find(l => INACCESSIBLE_CWD_RE.test(l)) ?? ''
+      throw new Error(`sandboxed install could not read its working directory — harness cwd/permissions, not package evidence: ${line}`)
+    }
     const note = await gitDepPrepNote(why, opts.git, run)
     return {
       ...base, status: 'failed', level: 'install',
