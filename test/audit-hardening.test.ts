@@ -593,7 +593,7 @@ describe('flagctx — scanner hits reach the judge with code context', () => {
     expect(blk).toBeTruthy()
     expect(blk!.text).toContain('L5: import { execFile }')
     expect(blk!.text).toContain("L55:   execFile('sqlite3'") // call-site expansion reached the real call
-    expect(blk!.scoreText).toBe('child-process:dist/utils/credentials.js')       // L0.5 sees rule:path, not code
+    expect(blk!.scoreText).toBe('dist/utils/credentials.js')       // L0.5 sees the package-authored path only — machine rule ids never score (#8303)
     expect(m.find(x => x.id === 'content:dist/utils/credentials.js')).toBeUndefined() // not whitelisted → no dup
     // flagctx outranks whitelisted content in prompt order
     expect(m.findIndex(x => x.id === 'flagctx:dist/utils/credentials.js'))
@@ -665,7 +665,7 @@ describe('flagctx — bounds and edge cases', () => {
     const firstSep = blk.text.indexOf('…')
     expect(blk.text.slice(0, firstSep)).toContain('L35:') // L10 window reaches L35
     expect(blk.text.slice(firstSep)).toContain('L125:')  // L150 window reaches back to L125
-    expect(blk.scoreText).toBe('child-process:src/a.ts network-call:src/a.ts')
+    expect(blk.scoreText).toBe('src/a.ts')
   })
 
   it('distinct flagged paths cap at FLAGCTX_FILES', async () => {

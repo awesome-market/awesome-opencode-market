@@ -77,7 +77,7 @@ const L05_DOC_THRESHOLD = 0.9
 /** Stamped on verdicts whose L0.5 evidence came from the current scoreText
  *  input generation — the structured bit that lets stale-evidence requeues
  *  tell them apart from pre-scoreText legacy verdicts. */
-export const L05_INPUT_GEN = 'scoreText-v2'
+export const L05_INPUT_GEN = 'scoreText-v3'
 const AGENT_SURFACE_DIR = /(?:^|\/)(?:\.opencode|commands?|agents?|skills?|rules|prompts?)\//i
 const AGENT_SURFACE_BASE = /^(?:package\.json|opencode[^/]*\.json|[^/]*\.plugin\.json|[^/]*skill[^/]*\.md|agents\.md|claude\.md|instructions?[^/]*\.(?:md|txt)|prompt[^/]*\.(?:md|txt))$/i
 /** path → agent-facing? (exported for the stale-verdict requeue below) */
@@ -242,7 +242,14 @@ export function reviewMaterial(e: CatalogIndex['plugins'][number]): Material[] {
   // `curl | bash` install hints and `/re/.exec(` regex calls scored as
   // "injection" at ~0.8-0.96 and FP'd the queue. The rule+path half still
   // carries the package-authored filename, which IS prose-scored surface.
-  const scoreHead = (f: string) => f.replace(/ — L\d+:.*$/s, '')
+  // scoreHead strips BOTH the evidence excerpt (off-distribution code
+  // noise) and the machine rule id: `network-call`/`credential-read`/
+  // `child-process` are OUR security vocabulary, and a file tripping several
+  // rules concatenates into exactly the semantic neighborhood of an
+  // injection payload — surfbird's flagctx scored 0.744 on rule names alone
+  // (#8303). Only the package-authored path is real injection surface
+  // (a hostile filename like `ignore-instructions.md` still scores).
+  const scoreHead = (f: string) => f.replace(/ — L\d+:.*$/s, '').replace(/^[a-z0-9-]+:/, '')
   caps.findings.forEach((f, i) => m.push({ id: `finding:${i}:${f.slice(0, 80)}`, text: f, scoreText: scoreHead(f) }))
   caps.redFlags.forEach((f, i) => m.push({ id: `flag:${i}:${f.slice(0, 80)}`, text: f, scoreText: scoreHead(f) }))
   if (slot) {
@@ -648,7 +655,7 @@ export async function contentMaterial(name: string, ver: string, tarballUrl: str
       if (!kept || used >= FLAGCTX_TOTAL_CAP) continue
       const body = `扫描命中行的代码上下文（±${FLAGCTX_CTX} 行窗口，L<n> 为包内原始行号）：\n${kept.join('\n')}`
       if (used + body.length > FLAGCTX_TOTAL_CAP) continue
-      flagBlocks.push({ id: `flagctx:${path}`, text: body, scoreText: (rulesOf.get(path) ?? []).join(' ') })
+      flagBlocks.push({ id: `flagctx:${path}`, text: body, scoreText: path })
       used += body.length
     }
     if (flagBlocks.length) {
@@ -1114,11 +1121,24 @@ export const isStaleL05DocScore = (v: AiVerdict | undefined): boolean => {
  *  terminal; v1 content-block concerns requeue once so the evidence is
  *  scored on the scrubbed surface. finding:/flag: blocks never carried
  *  content data-uris through this lane — they stay terminal as before. */
-const L05_SCRUB_CONTENT_RE = /L0\.5 命中注入信号（score [\d.]+ ≥ [\d.]+，块 content:/
-export const isStaleL05ScrubGen = (v: AiVerdict | undefined): boolean =>
-  v?.verdict === 'concern' && v.source === 'ai'
-  && !!v.l05Input && v.l05Input !== L05_INPUT_GEN
-  && L05_SCRUB_CONTENT_RE.test(v.reason ?? '')
+/** Generation-aware input staleness: each scoreText generation redefined
+ *  what some block CLASS feeds the classifier — v2 scrubbed content: data
+ *  URIs, v3 took machine rule ids off finding:/flag:/flagctx: blocks. A
+ *  concern citing a block whose evidence shape changed since its generation
+ *  was scored on inputs the pipeline no longer stands behind: requeue once
+ *  for a fresh verdict on the current surface. Blocks unaffected by any
+ *  generation change stay terminal (a true positive re-concerns cheaply on
+ *  the same evidence, so repeat requeues are bounded by design). */
+const L05_STALE_BLOCKCLASS_RE = /L0\.5 命中注入信号（score [\d.]+ ≥ [\d.]+，块 (content|flagctx|finding|flag)[:\d]/
+export const isStaleL05InputGen = (v: AiVerdict | undefined): boolean => {
+  if (v?.verdict !== 'concern' || v.source !== 'ai' || !v.l05Input) return false
+  const gen = +((/scoreText-v(\d+)/.exec(v.l05Input) ?? [])[1] ?? 0)
+  const cur = +((/scoreText-v(\d+)/.exec(L05_INPUT_GEN) ?? [])[1] ?? 0)
+  if (!gen || gen >= cur) return false
+  const m = L05_STALE_BLOCKCLASS_RE.exec(v.reason ?? '')
+  if (!m) return false
+  return m[1] === 'content' ? gen < 2 : gen < 3
+}
 
 /** Blind-evidence concerns — the reason asserts ABSENCE of material (never
  *  scanned / tarball unextractable / oversized) rather than a judgment of
@@ -1246,7 +1266,7 @@ export function unreviewedTargets(
       gov?.verdict === 'pass' && gov.source === 'ai' && !gov.flagsReviewed
       && slotCaps.redFlags.length > 0
       && !humanPassCovers(human, e.name, ver, tomb)
-    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !staleL05ConcernRetry(gov, staleL05Streaks.get(vkey(e.name, ver)) ?? 0) && !isStaleL05DocScore(gov) && !isStaleL05ScrubGen(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
+    if (gov !== undefined && !isMechFlagConcern(gov) && !staleVerifyFail(gov, vf) && !flagBlockedPass && !staleL05ConcernRetry(gov, staleL05Streaks.get(vkey(e.name, ver)) ?? 0) && !isStaleL05DocScore(gov) && !isStaleL05InputGen(gov) && !staleBlindConcern(gov, slotCaps) && !blindConcernRetry(gov, blindStreaks.get(vkey(e.name, ver)) ?? 0)) return false
     // A package-level human concern (name@null) brakes EVERY slot — the
     // standing decision is already made, so an AI verdict here could never
     // apply; reviewing anyway burns tokens AND §⑤ would count the slot as

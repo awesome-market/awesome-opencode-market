@@ -3,7 +3,7 @@
  *  package.json scored 0.716 ≥ 0.662 on entropy alone and forced a benign
  *  plugin into human review. */
 import { describe, it, expect } from 'vitest'
-import { scrubDataUris, isStaleL05ScrubGen, L05_INPUT_GEN } from '../pipeline/ai/diagnose.ts'
+import { scrubDataUris, isStaleL05InputGen, L05_INPUT_GEN } from '../pipeline/ai/diagnose.ts'
 
 const pngBytes = Buffer.concat([
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -83,26 +83,39 @@ describe('scrubDataUris', () => {
   })
 })
 
-describe('isStaleL05ScrubGen', () => {
+describe('isStaleL05InputGen', () => {
   const concern = (l05Input: string | undefined, block = 'content:package.json') => ({
     name: 'x', version: '1.0.0', verdict: 'concern' as const, source: 'ai' as const,
     reason: `L0.5 命中注入信号（score 0.716 ≥ 0.662，块 ${block}）`, at: '2026-01-01',
     ...(l05Input ? { l05Input } : {}),
   })
-  it('v1-stamped content-block concern is stale — requeue for scrubbed evidence', () => {
-    expect(isStaleL05ScrubGen(concern('scoreText-v1'))).toBe(true)
+  it('v1-stamped content-block concern is stale — never rescored since before the scrub', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v1'))).toBe(true)
   })
-  it('current-gen verdict is terminal', () => {
-    expect(isStaleL05ScrubGen(concern(L05_INPUT_GEN))).toBe(false)
+  it('v2-stamped content-block concern is terminal — content was already scrubbed when scored', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v2'))).toBe(false)
+  })
+  it('v1/v2 flagctx concerns are stale — rule-id vocabulary left the scored surface in v3', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v1', 'flagctx:dist/x.cjs'))).toBe(true)
+    expect(isStaleL05InputGen(concern('scoreText-v2', 'flagctx:dist/x.cjs'))).toBe(true)
+  })
+  it('finding/flag block concerns pre-v3 are stale', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v1', 'finding:0:x'))).toBe(true)
+    expect(isStaleL05InputGen(concern('scoreText-v2', 'flag:1:y'))).toBe(true)
+  })
+  it('current-gen verdicts are terminal on every block class', () => {
+    expect(isStaleL05InputGen(concern(L05_INPUT_GEN))).toBe(false)
+    expect(isStaleL05InputGen(concern(L05_INPUT_GEN, 'flagctx:dist/x.cjs'))).toBe(false)
+    expect(isStaleL05InputGen(concern(L05_INPUT_GEN, 'finding:0:x'))).toBe(false)
   })
   it('legacy unmarked verdicts are not this lane (isStaleL05Concern owns those)', () => {
-    expect(isStaleL05ScrubGen(concern(undefined))).toBe(false)
-  })
-  it('finding-block concerns are untouched — scrubbing never applied there', () => {
-    expect(isStaleL05ScrubGen(concern('scoreText-v1', 'finding:0:x'))).toBe(false)
+    expect(isStaleL05InputGen(concern(undefined))).toBe(false)
   })
   it('pass verdicts and human verdicts are never stale', () => {
-    expect(isStaleL05ScrubGen({ ...concern('scoreText-v1'), verdict: 'pass' as const })).toBe(false)
-    expect(isStaleL05ScrubGen({ ...concern('scoreText-v1'), source: 'human' as const })).toBe(false)
+    expect(isStaleL05InputGen({ ...concern('scoreText-v1'), verdict: 'pass' as const })).toBe(false)
+    expect(isStaleL05InputGen({ ...concern('scoreText-v1'), source: 'human' as const })).toBe(false)
+  })
+  it('the surfbird shape — v1 flagctx concern from the #8303 review round requeues', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v1', 'flagctx:dist/gui-experimental.cjs'))).toBe(true)
   })
 })
