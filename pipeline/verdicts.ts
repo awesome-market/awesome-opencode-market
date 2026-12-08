@@ -152,6 +152,17 @@ export const directAiLookPass = (v: AiVerdict | undefined): boolean =>
   && v.lookDepth === 'fetched' && v.lookConfidence === 'high'
   && v.evidenceComplete === true
 
+/** Deterministic verify-fail second-look wrap. Unlike a behavioral or
+ *  evidence-backed concern-look, this line adds no judgment beyond the
+ *  verify measurement it echoes: verification=failed is already a hard
+ *  release gate, and a fresh measurement re-opens review through
+ *  staleVerifyFail. Treating the echo itself as sticky human authority
+ *  makes that fresh AI verdict structurally unable to lift the stale
+ *  mechanical hold — the exact deadlock the re-review exists to break. */
+export const VERIFY_FAIL_LOOK_RE = /确定性复核坐实指控（装测实测 \w+），自动结案扣押（concern-look deterministic）/
+export const isVerifyFailLookEcho = (v: AiVerdict | undefined): boolean =>
+  v?.verdict === 'concern' && v.source === 'ai-look' && VERIFY_FAIL_LOOK_RE.test(v.reason ?? '')
+
 /** Latest HUMAN verdict per key — the brake layer under latestVerdicts.
  *  Shared by applyMatureVerdicts (R-4 stickiness) and display surfaces
  *  (docket/digest) that need to show "a human brake stands" context. */
@@ -167,7 +178,8 @@ export function latestHumanVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdic
     // high-confidence behavioral dismissal with complete required evidence. The brake
     // re-verifies the fields rather than trusting the writer: an
     // ai-look:pass missing any gate field is advisory forever.
-    const aiLookBrake = v.source === 'ai-look' && (v.verdict === 'concern' || gatedAiLookPass(v))
+    const aiLookBrake = v.source === 'ai-look'
+      && ((v.verdict === 'concern' && !isVerifyFailLookEcho(v)) || gatedAiLookPass(v))
     if (v.source !== 'human' && !aiLookBrake) continue
     if (!rankable(v.at, now)) continue
     const k = vkey(v.name, v.version)
