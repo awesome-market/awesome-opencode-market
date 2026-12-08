@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { applyVerifyFailRules, terminalVerifyFail, VERIFY_FAIL_RULE_SINCE } from '../pipeline/verify/fail-rule.ts'
+import { HARNESS_GEN } from '../pipeline/verify/verify.ts'
 import { mergeEntries } from '../pipeline/publish/merge.ts'
 import type { CatalogIndex, PluginEntry, RemovedEntry } from '../src/schema.ts'
 import type { Packument } from '../pipeline/fetch/npm.ts'
@@ -76,6 +77,15 @@ describe('terminalVerifyFail', () => {
   it('egress-blocked excerpt → not terminal (sandbox policy, not package)', () => {
     expect(terminalVerifyFail(termFail({ logExcerpt: 'install failed: ECONNREFUSED registry' }))).toBe(false)
   })
+  it('inaccessible-cwd install excerpt → not terminal (pre-gen5 harness artifact)', () => {
+    expect(terminalVerifyFail(termFail({
+      logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied",
+    }))).toBe(false)
+  })
+  it('any harness-amnesty failure defers enforcement to the fresh measurement', () => {
+    expect(terminalVerifyFail(termFail({ level: 'render', harnessGen: HARNESS_GEN - 2 }))).toBe(false)
+    expect(terminalVerifyFail(termFail({ level: 'render', harnessGen: HARNESS_GEN }))).toBe(true)
+  })
   it('non-failed statuses → not terminal', () => {
     expect(terminalVerifyFail({ status: 'verified' })).toBe(false)
     expect(terminalVerifyFail({ status: 'unverified' })).toBe(false)
@@ -106,6 +116,17 @@ describe('rule 1 — pending verify-fail → reject', () => {
     const res = await applyVerifyFailRules([e], [], mkDeps(null))
     expect(res.plugins).toHaveLength(1)
     expect(res.rejected.size).toBe(0)
+  })
+
+  it('inaccessible-cwd failure never tombstones a pending admission', async () => {
+    const e = mkEntry('cwd-pkg', { approval: 'pending', verification: termFail({
+      logExcerpt: "NpmInstallFailedError: unknown git error\nfatal: failed to stat '/home/runner/work/repo': Permission denied",
+    }) })
+    const removed: RemovedEntry[] = []
+    const res = await applyVerifyFailRules([e], removed, mkDeps(null))
+    expect(res.plugins).toHaveLength(1)
+    expect(res.rejected.size).toBe(0)
+    expect(removed).toHaveLength(0)
   })
 
   it('github-kind pending failure is left alone (no version pin available)', async () => {
