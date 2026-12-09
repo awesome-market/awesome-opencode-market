@@ -163,6 +163,17 @@ describe('parseLookOutput', () => {
     const r2 = parseLookOutput('{"foo":1} mid prose {"claim_check":"supported","verdict_suggestion":"concern"}')
     expect(r2?.claim_check).toBe('supported')
   })
+
+  it('rejects incoherent claim/suggestion pairs', () => {
+    for (const pair of [
+      ['supported', 'pass'],
+      ['inconclusive', 'pass'],
+    ]) {
+      expect(parseLookOutput(`{"claim_check":"${pair[0]}","verdict_suggestion":"${pair[1]}"}`)).toBeNull()
+    }
+    expect(parseLookOutput('{"claim_check":"inconclusive","verdict_suggestion":"concern"}')?.claim_check).toBe('inconclusive')
+    expect(parseLookOutput('{"claim_check":"unsupported","verdict_suggestion":"concern"}')?.claim_check).toBe('unsupported')
+  })
 })
 
 describe('main', () => {
@@ -474,8 +485,8 @@ describe('oneshotLook', () => {
     expect(fetched).toHaveLength(0)
   })
 
-  it('tier0 mixed signal escalates to the fetch round — depth fetched + spot-check urls', async () => {
-    const mixed = '{"claim_check":"unsupported","verdict_suggestion":"concern","reason_zh":"r","reason_en":"r"}'
+  it('tier0 inconclusive signal escalates to the fetch round — depth fetched + spot-check urls', async () => {
+    const mixed = '{"claim_check":"inconclusive","verdict_suggestion":"concern","reason_zh":"r","reason_en":"r"}'
     const { fn, calls } = chatRouter('{"fetch":["src/client.js"]}', JUDGE_OK, mixed)
     const fetched: string[] = []
     const r = await oneshotLook(entry(), verdict(), '1.0.0', {
@@ -568,7 +579,30 @@ describe('oneshotLook', () => {
     expect(retryMsgs).toHaveLength(4)
     expect(retryMsgs[2]!.role).toBe('assistant')
     expect(retryMsgs[2]!.content).toContain('{id, setup}')
-    expect(retryMsgs[3]!.content).toContain('not a valid JSON object')
+    expect(retryMsgs[3]!.content).toContain('not a valid review JSON object')
+  })
+
+  it('incoherent judge pair gets ONE corrective retry with the consistency contract', async () => {
+    let judgeCalls = 0
+    let retryMsgs: { role: string; content: string }[] = []
+    const incoherent = '{"claim_check":"supported","verdict_suggestion":"pass","confidence":"high","reason_zh":"文本不是注入","reason_en":"the text is not injection"}'
+    const chat = async (msgs: { role: string; content: string }[]) => {
+      const u = msgs[1]!.content
+      if (u.includes('judge ONLY from the material above')) return INCONCLUSIVE
+      if (u.includes('Package files:')) return '{"fetch":[]}'
+      judgeCalls++
+      if (judgeCalls === 1) return incoherent
+      retryMsgs = msgs
+      return JUDGE_OK
+    }
+    const r = await oneshotLook(entry(), verdict(), '1.0.0', {
+      chat, listFiles: async () => ['a.js'], fetchText: async () => null,
+    })
+    expect(r.resp?.claim_check).toBe('unsupported')
+    expect(judgeCalls).toBe(2)
+    expect(retryMsgs).toHaveLength(4)
+    expect(retryMsgs[2]!.content).toBe(incoherent)
+    expect(retryMsgs[3]!.content).toContain('pass is allowed only with claim_check unsupported')
   })
 
   it('double-malformed judge output still lands parse-failed (queue budget untouched by the retry)', async () => {
@@ -1382,6 +1416,20 @@ describe('auto-resolve: supported claim writes ai-look:concern verdict', () => {
     expect(existsSync(vspool)).toBe(false)
   })
 
+  it('incoherent backend pairs are retryable incoherent-verdict attempts, never terminal answers', async () => {
+    const s = setup([entry()], [verdict()])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({ resp: { claim_check: 'supported', verdict_suggestion: 'pass', reason_zh: 'r', reason_en: 'r' }, raw: '' }),
+    })
+    const rec = JSON.parse(readFileSync(s.spool, 'utf8').trim())
+    expect(rec.claimCheck).toBeNull()
+    expect(rec.suggestion).toBeNull()
+    expect(rec.aiNote).toBe('incoherent-verdict')
+    expect(existsSync(vspool)).toBe(false)
+  })
+
   it('parse-failed persists rawTail (last 600 chars) for diagnosis', async () => {
     const s = setup([entry()], [verdict()])
     const big = 'y'.repeat(700) + 'TAIL'
@@ -1629,6 +1677,17 @@ describe('high-confidence behavioral auto-release', () => {
     const s = setup([entry()], [verdict(l05)], [prior])
     const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
     expect(q).toHaveLength(0)
+  })
+
+  it('incoherent supported+pass looks are retryable attempts, not answers (#8447)', () => {
+    const prior = look({
+      depth: 'fetched', claimCheck: 'supported', suggestion: 'pass',
+      evidenceComplete: true, evidenceGen: CONCERN_EVIDENCE_GEN,
+    })
+    const l05 = { reason: 'L0.5 命中注入信号（score 0.666，块 flagctx:bin/bonez-session-sync.mjs）', reasonEn: 'L0.5 injection signal on bonez-session-sync.mjs' }
+    const s = setup([entry()], [verdict(l05)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
   })
 })
 
@@ -2126,7 +2185,7 @@ describe('residual-fact evidence escalation (#8435)', () => {
         redFlags: [],
       },
     })
-    const med = '{"claim_check":"unsupported","verdict_suggestion":"concern","confidence":"medium","reason_zh":"还需确认 harness 是否在调用处固定","reason_en":"whether harness is fixed at the caller still needs further verification"}'
+    const med = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"medium","reason_zh":"还需确认 harness 是否在调用处固定","reason_en":"whether harness is fixed at the caller still needs further verification"}'
     const high = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"调用处固定传入 opencode，无残余事实","reason_en":"the only caller passes the fixed opencode literal"}'
     const tier0 = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
     let resolutionPlans = 0
@@ -2175,7 +2234,7 @@ describe('residual-fact evidence escalation (#8435)', () => {
         redFlags: [],
       },
     })
-    const med = '{"claim_check":"unsupported","verdict_suggestion":"concern","confidence":"medium","reason_zh":"还需确认 harness 是否在调用处固定","reason_en":"whether harness is fixed at the caller still needs further verification"}'
+    const med = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"medium","reason_zh":"还需确认 harness 是否在调用处固定","reason_en":"whether harness is fixed at the caller still needs further verification"}'
     const high = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"调用处固定传入 opencode，无残余事实","reason_en":"the only caller passes the fixed opencode literal"}'
     const tier0 = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
     let resolutionPlans = 0
