@@ -31,7 +31,7 @@ import { exit, env } from 'node:process'
 import { isMain } from '../main-guard.ts'
 import { CatalogIndex } from '../../src/schema.ts'
 import { latestHumanVerdicts, latestVerdicts, loadVerdicts, vkey, candidateVer, candidateSlot, atCmp } from '../verdicts.ts'
-import { reviewMaterial, materialPrompt, flagLocations } from './diagnose.ts'
+import { reviewMaterial, materialPrompt, flagLocations, scrubDataUris } from './diagnose.ts'
 import { contextUrl, SCAN_FLAG_RE } from './flag-context.ts'
 import { installMarketProxy } from '../net.ts'
 
@@ -719,7 +719,7 @@ export async function oneshotLook(
     const text = await fetchText(url)
     if (!text) continue
     const refs = lineRefsForPath(ee, p)
-    const ev = evidenceSlice(text, refs)
+    const ev = evidenceSlice(scrubDataUris(text), refs)
     const budget = Math.min(ONESHOT_FILE_CAP, ONESHOT_TOTAL_CAP - total)
     const slice = ev.text.length > budget ? `${ev.text.slice(0, budget)}\n…[evidence truncated]` : ev.text
     blocks.push(`[fetched ${p} — ${ev.coverage}]\n${slice}`)
@@ -909,12 +909,15 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     const lk = `${e.name.toLowerCase()}\0${ver ?? ''}`
     if (dead.has(lk)) continue
     const look = prior.get(lk)
-    // Legacy shallow dismissals of behavioral claims were allowed before the
-    // evidence gate existed. They are not answers: requeue them so the fixed
-    // pipeline fetches the files the old look only claimed to have read.
-    const shallowBehavioralDismissal = look?.depth === 'material'
-      && look.claimCheck === 'unsupported' && look.suggestion === 'pass'
-      && behavioralClaim(v)
+    // Legacy dismissals of behavioral claims were allowed before the evidence
+    // gate existed — first as material-only looks, then as fetched looks whose
+    // truncated/missing evidence still produced an unsupported+pass answer.
+    // Neither shape is an answer under the current gate: requeue them so the
+    // fixed pipeline either covers the files or honestly records the retryable
+    // evidence-incomplete attempt.
+    const unprovenBehavioralDismissal = look?.claimCheck === 'unsupported'
+      && look.suggestion === 'pass' && behavioralClaim(v)
+      && !(look.depth === 'fetched' && look.evidenceComplete === true)
     // A null-answer record is an ATTEMPT, not an answer: judge-error,
     // backend-unavailable notes, parse-failed and evidence-incomplete all
     // land claimCheck null by design — the evidence-incomplete one explicitly
@@ -925,7 +928,7 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     // for 18 days). The dead-key budget still caps total attempts, so a
     // genuinely poisonous slot stops burning compute after RETRY_BUDGET.
     const answered = look?.claimCheck != null
-    if (look && look.verdictAt && look.at >= v.at && answered && !shallowBehavioralDismissal) continue
+    if (look && look.verdictAt && look.at >= v.at && answered && !unprovenBehavioralDismissal) continue
     out.push({ e, v, ver })
   }
   return out

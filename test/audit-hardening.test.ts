@@ -110,6 +110,50 @@ describe('contentMaterial — rank selection beats tar ordering', () => {
     expect(m).toHaveLength(9)                           // all 9 members, no count cap
   })
 
+  it('data URIs are scrubbed before head/mid sampling — a crossing payload cannot survive as fragments', async () => {
+    // #8260 root cause: package.json was only 36KB, just over the whole-file
+    // cap. Sampling first cut the base64 icon into invalid fragments, the
+    // round-trip guard refused to scrub them, and the noise still reached L0.5.
+    const { contentMaterial } = await import('../pipeline/ai/diagnose.ts')
+    const { create } = await import('tar')
+    const dir = mkdtempSync(join(tmpdir(), 'ct-datauri-'))
+    mkdirSync(join(dir, 'package'), { recursive: true })
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(34_000, 3),
+    ]).toString('base64')
+    writeFileSync(join(dir, 'package/package.json'),
+      `{"name":"p","icon":"data:image/png;base64,${png}","license":"MIT"}`)
+    const tgz = join(dir, 'p.tgz')
+    await create({ gzip: true, file: tgz, cwd: dir }, ['package/package.json'])
+    const fetchFn = (async () => new Response(readFileSync(tgz))) as unknown as typeof fetch
+    const m = await contentMaterial('p', '1.0.0', 'https://r.test/p.tgz', fetchFn)
+    const pkg = m.find(x => x.id === 'content:package.json')!
+    expect(pkg.text).toContain('data-uri 已剥离')
+    expect(pkg.text).toContain('合法 PNG')
+    expect(pkg.text).toContain('"license":"MIT"')
+    expect(pkg.text).not.toContain(png.slice(0, 500))
+    expect(pkg.text).not.toContain('文件过长')
+  })
+
+  it('files beyond the prescrub cap keep the streaming head/mid/tail lane', async () => {
+    const { contentMaterial } = await import('../pipeline/ai/diagnose.ts')
+    const { create } = await import('tar')
+    const dir = mkdtempSync(join(tmpdir(), 'ct-huge-'))
+    mkdirSync(join(dir, 'package'), { recursive: true })
+    const text = `HEAD-MARKER\n${'a'.repeat(560 * 1024)}\nMID-PAYLOAD-LINE\n${'b'.repeat(560 * 1024)}\nTAIL-PAYLOAD-LINE`
+    writeFileSync(join(dir, 'package/SKILL.md'), text)
+    const tgz = join(dir, 'p.tgz')
+    await create({ gzip: true, file: tgz, cwd: dir }, ['package/SKILL.md'])
+    const fetchFn = (async () => new Response(readFileSync(tgz))) as unknown as typeof fetch
+    const m = await contentMaterial('p', '1.0.0', 'https://r.test/p.tgz', fetchFn)
+    const skill = m.find(x => x.id === 'content:SKILL.md')!
+    expect(skill.text).toContain('HEAD-MARKER')
+    expect(skill.text).toContain('MID-PAYLOAD-LINE')
+    expect(skill.text).toContain('TAIL-PAYLOAD-LINE')
+    expect(skill.text).toContain('文件过长')
+  })
+
   it('oversized file keeps head AND tail — end-of-file payload survives collection', async () => {
     // audit A-2: the old 12KB head-only store meant a payload parked past
     // char ~4000 was invisible to both reviewers

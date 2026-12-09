@@ -77,7 +77,7 @@ const L05_DOC_THRESHOLD = 0.9
 /** Stamped on verdicts whose L0.5 evidence came from the current scoreText
  *  input generation — the structured bit that lets stale-evidence requeues
  *  tell them apart from pre-scoreText legacy verdicts. */
-export const L05_INPUT_GEN = 'scoreText-v3'
+export const L05_INPUT_GEN = 'scoreText-v4'
 const AGENT_SURFACE_DIR = /(?:^|\/)(?:\.opencode|commands?|agents?|skills?|rules|prompts?)\//i
 const AGENT_SURFACE_BASE = /^(?:package\.json|opencode[^/]*\.json|[^/]*\.plugin\.json|[^/]*skill[^/]*\.md|agents\.md|claude\.md|instructions?[^/]*\.(?:md|txt)|prompt[^/]*\.(?:md|txt))$/i
 /** path → agent-facing? (exported for the stale-verdict requeue below) */
@@ -327,6 +327,25 @@ const CONTENT_TAIL_CAP = 8 * 1024     // per-file tail kept alongside the head
 const CONTENT_MID_CAP = 8 * 1024      // middle slice — head+tail alone left a blind span for injection payloads
 const CONTENT_WHOLE_CAP = 32 * 1024   // files at or under this size are stored whole
 const CONTENT_TOTAL_CAP = 384 * 1024  // total content chars kept per candidate, rank-order fill
+// Data-uri scrubbing must happen BEFORE head/mid/tail sampling. Sampling
+// first cuts a long base64 payload into invalid fragments; the round-trip
+// guard then correctly refuses to scrub them and the high-entropy noise
+// still reaches L0.5 (#8260's package.json was only 36KB — just over the
+// whole-file cap). Buffer moderate text members once, scrub, then sample.
+// The cap bounds transient memory even for compressed-bomb-shaped inputs.
+const CONTENT_PRESCRUB_CAP = 1024 * 1024
+/** Apply the standard stored-content sampling to already-scrubbed text.
+ *  Caps are byte caps (as the stream implementation always intended), not
+ *  JS string-length caps. */
+const sampleScrubbedContent = (text: string): string => {
+  const buf = Buffer.from(text, 'utf8')
+  if (buf.length <= CONTENT_WHOLE_CAP) return buf.toString('utf8')
+  const midLo = Math.max(0, Math.floor((buf.length - CONTENT_MID_CAP) / 2))
+  const headText = buf.subarray(0, CONTENT_HEAD_CAP).toString('utf8')
+  const midText = buf.subarray(midLo, midLo + CONTENT_MID_CAP).toString('utf8')
+  const tailText = buf.subarray(Math.max(0, buf.length - CONTENT_TAIL_CAP)).toString('utf8')
+  return `${headText}\n…[文件过长——中段 ${CONTENT_MID_CAP / 1024}KB 抽样]…\n${midText}\n…[仅保留首 ${CONTENT_HEAD_CAP / 1024}KB/中段 ${CONTENT_MID_CAP / 1024}KB/末 ${CONTENT_TAIL_CAP / 1024}KB]…\n${tailText}`
+}
 /** transport cap ≠ review-surface cap: plugin packages legitimately ship
  *  multi-MB bundles (inlined web UIs) and prebuilt platform binaries — an
  *  8MB whole-tarball cap threw away the TEXT review surface along with the
@@ -532,7 +551,29 @@ export async function contentMaterial(name: string, ver: string, tarballUrl: str
             return
           }
           if (picked.size >= CONTENT_MEMBER_CAP) { overflow++; entry.resume(); return }
-          const whole = entry.size <= CONTENT_WHOLE_CAP
+          // Moderate text members are buffered once so opaque media URIs can
+          // be verified and removed before sampling. Without this ordering a
+          // base64 payload crossing the 16KB head boundary is malformed by
+          // construction and survives scrubDataUris as review noise.
+          const prescrub = entry.size <= CONTENT_PRESCRUB_CAP
+          if (prescrub) {
+            const full: Buffer[] = []
+            let fullN = 0
+            entry.on('data', (c: Buffer) => {
+              if (fullN >= CONTENT_PRESCRUB_CAP) return
+              const push = c.subarray(0, CONTENT_PRESCRUB_CAP - fullN)
+              full.push(push); fullN += push.length
+            })
+            entry.on('end', () => {
+              const raw = Buffer.concat(full).toString('utf8')
+              if (raw && !raw.includes('\0')) picked.set(tarRel(entry.path), sampleScrubbedContent(scrubDataUris(raw)))
+              else dropped++
+            })
+            return
+          }
+          // Oversized members stay streaming: head/mid/tail bounds memory,
+          // with the known limitation that a >1MB fragmented data URI may
+          // still reach L0.5 and be cleared by the evidence-backed second look.
           const head: Buffer[] = []
           let headN = 0
           const tail: Buffer[] = []
@@ -541,39 +582,27 @@ export async function contentMaterial(name: string, ver: string, tarballUrl: str
           let pos = 0
           const midLo = Math.max(0, Math.floor((entry.size - CONTENT_MID_CAP) / 2))
           entry.on('data', (c: Buffer) => {
-            if (whole) {
-              if (headN < CONTENT_WHOLE_CAP) {
-                const push = c.subarray(0, CONTENT_WHOLE_CAP - headN)
-                head.push(push); headN += push.length
-              }
-            } else {
-              // a payload parked mid-file was invisible to both the L0.5
-              // screen and the judge — keep a slice from the blind span
-              if (pos < midLo + CONTENT_MID_CAP && pos + c.length > midLo) {
-                const a = Math.max(0, midLo - pos)
-                mid.push(c.subarray(a, Math.min(c.length, midLo + CONTENT_MID_CAP - pos)))
-              }
-              pos += c.length
-              if (headN < CONTENT_HEAD_CAP) {
-                const push = c.subarray(0, CONTENT_HEAD_CAP - headN)
-                head.push(push); headN += push.length
-              }
-              tail.push(c); tailN += c.length
-              while (tailN > CONTENT_TAIL_CAP && tail.length) {
-                const f = tail[0]!
-                const excess = tailN - CONTENT_TAIL_CAP
-                if (f.length <= excess) { tailN -= f.length; tail.shift() }
-                else { tail[0] = f.subarray(excess); tailN = CONTENT_TAIL_CAP }
-              }
+            // a payload parked mid-file was invisible to both the L0.5
+            // screen and the judge — keep a slice from the blind span
+            if (pos < midLo + CONTENT_MID_CAP && pos + c.length > midLo) {
+              const a = Math.max(0, midLo - pos)
+              mid.push(c.subarray(a, Math.min(c.length, midLo + CONTENT_MID_CAP - pos)))
+            }
+            pos += c.length
+            if (headN < CONTENT_HEAD_CAP) {
+              const push = c.subarray(0, CONTENT_HEAD_CAP - headN)
+              head.push(push); headN += push.length
+            }
+            tail.push(c); tailN += c.length
+            while (tailN > CONTENT_TAIL_CAP && tail.length) {
+              const f = tail[0]!
+              const excess = tailN - CONTENT_TAIL_CAP
+              if (f.length <= excess) { tailN -= f.length; tail.shift() }
+              else { tail[0] = f.subarray(excess); tailN = CONTENT_TAIL_CAP }
             }
           })
           entry.on('end', () => {
             const headText = Buffer.concat(head).toString('utf8')
-            if (whole) {
-              if (headText && !headText.includes('\0')) picked.set(tarRel(entry.path), scrubDataUris(headText))
-              else dropped++
-              return
-            }
             const midText = Buffer.concat(mid).toString('utf8')
             const tailText = Buffer.concat(tail).toString('utf8')
             const t = `${headText}\n…[文件过长——中段 ${CONTENT_MID_CAP / 1024}KB 抽样]…\n${midText}\n…[仅保留首 ${CONTENT_HEAD_CAP / 1024}KB/中段 ${CONTENT_MID_CAP / 1024}KB/末 ${CONTENT_TAIL_CAP / 1024}KB]…\n${tailText}`
@@ -1113,16 +1142,11 @@ export const isStaleL05DocScore = (v: AiVerdict | undefined): boolean => {
   return !!m && +m[1]! < L05_DOC_THRESHOLD && !isAgentSurface(m[2]!)
 }
 
-/** Same requeue for the data-uri scrub generation: a v1-stamped concern
- *  citing a content: block was scored on unscrubbed bytes — embedded media
- *  noise alone could carry the block over threshold (the #8260 shape:
- *  a 34KB base64 icon scoring 0.716 on entropy alone). v2 verdicts are
- *  terminal; v1 content-block concerns requeue once so the evidence is
- *  scored on the scrubbed surface. finding:/flag: blocks never carried
- *  content data-uris through this lane — they stay terminal as before. */
 /** Generation-aware input staleness: each scoreText generation redefined
- *  what some block CLASS feeds the classifier — v2 scrubbed content: data
- *  URIs, v3 took machine rule ids off finding:/flag:/flagctx: blocks. A
+ *  what some block CLASS feeds the classifier — v4 completes the content:
+ *  data-uri scrub by applying it before head/mid sampling (the #8260 shape:
+ *  a 34KB base64 icon scoring 0.716 on entropy alone), v3 took machine
+ *  rule ids off finding:/flag:/flagctx: blocks. A
  *  concern citing a block whose evidence shape changed since its generation
  *  was scored on inputs the pipeline no longer stands behind: requeue once
  *  for a fresh verdict on the current surface. Blocks unaffected by any
@@ -1136,7 +1160,7 @@ export const isStaleL05InputGen = (v: AiVerdict | undefined): boolean => {
   if (!gen || gen >= cur) return false
   const m = L05_STALE_BLOCKCLASS_RE.exec(v.reason ?? '')
   if (!m) return false
-  return m[1] === 'content' ? gen < 2 : gen < 3
+  return m[1] === 'content' ? gen < 4 : gen < 3
 }
 
 /** Blind-evidence concerns — the reason asserts ABSENCE of material (never
