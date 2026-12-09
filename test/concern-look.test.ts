@@ -2042,6 +2042,19 @@ describe('requiredClaimFiles merges claim-named and scan-flagged files (#8034)',
     expect(got).toContain('lib/catalog.mjs')
   })
 
+  it('claim-name matching requires a real basename boundary before prioritizing scanner files', () => {
+    const findings = [
+      ...Array.from({ length: 4 }, (_, i) => `network-call:package/lib/filler${i}.mjs — L1: fetch()`),
+      'network-call:package/lib/shared/doctor-core.mjs — L105: curl | bash',
+    ]
+    const e = entry({ capabilities: { scannedAt: 't', findings, redFlags: [] } })
+    const v = {
+      reason: 'xxdoctor-corex 不是点名；doctor-core 才是点名的构建器',
+      reasonEn: 'xxdoctor-corex is not a mention; doctor-core is the named builder',
+    }
+    expect(requiredClaimFiles(e, v)[0]).toBe('lib/shared/doctor-core.mjs')
+  })
+
   it('claim-mentioned code beats doc-only scanner hits within the four-file cap (#8435)', () => {
     const findings = [
       'pack-script:package/package.json — L29: "prepack": "node ../memory-plugin-shared/sync.mjs"',
@@ -2280,6 +2293,51 @@ describe('residual-fact evidence escalation (#8435)', () => {
     const fetchedEvidence = judge.slice(judge.indexOf('[fetched lib/shared/index.mjs'))
     expect(fetchedEvidence).toContain('NETWORK_LINE')
     expect(fetchedEvidence).toContain('CRED_LINE')
+  })
+
+  it('empty plans seed manifest, skill, and readme evidence before fallback source files', async () => {
+    const behavioral = { reason: 'curl 外发执行', reasonEn: 'curl execution' }
+    const high = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"r","reason_en":"r"}'
+    const tier0 = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      const user = msgs[1]?.content ?? ''
+      if (user.includes('judge ONLY from the material above')) return tier0
+      if ((msgs[0]?.content ?? '').includes('up to 7 package files')) return '{"fetch":[]}'
+      return high
+    }
+    const fetched: string[] = []
+    await oneshotLook(entry(), verdict(behavioral), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['src/fallback.mjs', 'setup.sh', 'readme.md', 'skill.md', 'package.json'],
+      fetchText: async (url) => { fetched.push(url); return 'x' },
+    })
+    expect(fetched.slice(0, 3).map(u => u.split('/').pop())).toEqual(['package.json', 'skill.md', 'readme.md'])
+  })
+
+  it('caller scan drops generic credential identifiers and caps claim identifiers at three', async () => {
+    const behavioral = {
+      reason: 'apiKey stateUrl installHint extraCamel anotherCamel curl 外发执行',
+      reasonEn: 'apiKey stateUrl installHint extraCamel anotherCamel curl execution',
+    }
+    const high = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"r","reason_en":"r"}'
+    const tier0 = '{"claim_check":"inconclusive","verdict_suggestion":null,"reason_zh":"r","reason_en":"r"}'
+    const calls: { role: string; content: string }[][] = []
+    const fn = async (msgs: { role: string; content: string }[]) => {
+      calls.push(msgs)
+      const user = msgs[1]?.content ?? ''
+      if (user.includes('judge ONLY from the material above')) return tier0
+      if ((msgs[0]?.content ?? '').includes('up to 7 package files')) return '{"fetch":[]}'
+      return high
+    }
+    await oneshotLook(entry(), verdict(behavioral), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['scripts/a.mjs'],
+      fetchText: async () => 'export const x = 1',
+    })
+    const scanNote = calls.at(-1)![1]!.content.split('\n').find(l => l.includes('[caller scan — deterministic]')) ?? ''
+    expect(scanNote).toContain('identifiers: stateUrl, installHint, extraCamel')
+    expect(scanNote).not.toContain('anotherCamel')
+    expect(scanNote).not.toContain('apiKey')
   })
 
   it('caller scan caps selected hits at three and honestly marks incomplete scan coverage', async () => {

@@ -515,7 +515,7 @@ const LINE_REF_STOP = new Set([
 function lineRefsForPath(
   e: CatalogIndex['plugins'][number],
   path: string,
-  claim?: { reason?: string | undefined; reasonEn?: string | undefined },
+  claim: { reason?: string | undefined; reasonEn?: string | undefined },
 ): number[] {
   const rows: { line: number; excerpt: string }[] = []
   const variants = new Set([path, `package/${path}`])
@@ -525,7 +525,6 @@ function lineRefsForPath(
     const m = /—\s*L(\d+)[: ]\s*(.*)$/.exec(f)
     if (m && !rows.some(r => r.line === Number(m[1]))) rows.push({ line: Number(m[1]), excerpt: m[2] ?? '' })
   }
-  if (!claim) return rows.map(r => r.line)
   const claimText = `${claim.reason ?? ''} ${claim.reasonEn ?? ''}`.toLowerCase()
   const tokens = new Set([...claimText.matchAll(/[a-z][a-z0-9_.$-]{3,}/g)]
     .map(m => m[0]).filter(t => !LINE_REF_STOP.has(t)))
