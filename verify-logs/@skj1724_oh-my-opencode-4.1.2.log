@@ -1,0 +1,47 @@
+spec: @skj1724/oh-my-opencode@4.1.2
+apiNames: @skj1724/oh-my-opencode, oh-my-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-olNPMq/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40737
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T05:04:58.628Z level=INFO run=46984df4 message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"@skj1724/oh-my-opencode@4.1.2\"]" role=cli
+timestamp=2026-12-09T05:05:03.722Z level=INFO run=e37bdcb8 message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"40737\"]" role=cli
+timestamp=2026-12-09T05:05:03.835Z level=INFO run=e37bdcb8 message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T05:05:03.848Z level=INFO run=e37bdcb8 message="database schema bootstrap completed" migrations=74 durationMs=13 role=server
+timestamp=2026-12-09T05:05:03.955Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/.config/opencode type=directory ignores=6 http.span=53 role=server
+timestamp=2026-12-09T05:05:03.958Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-09T05:05:03.958Z level=INFO run=e37bdcb8 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-09T05:05:03.959Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/ type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-09T05:05:03.959Z level=INFO run=e37bdcb8 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-09T05:05:03.959Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-09T05:05:03.959Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-09T05:05:03.959Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-09T05:05:03.960Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-09T05:05:03.960Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-09T05:05:03.960Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-09T05:05:03.973Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/.config/opencode type=directory backend=inotify ignores=6 http.span=71 role=server
+timestamp=2026-12-09T05:05:03.982Z level=INFO run=e37bdcb8 message="location services booted" directory=/tmp/verify-olNPMq/u workspaceID=undefined durationMs=53 http.span=80 role=server
+timestamp=2026-12-09T05:05:03.987Z level=INFO run=e37bdcb8 msg="loading plugin" id=@skj1724/oh-my-opencode@4.1.2 entrypoint=file:///tmp/verify-olNPMq/u/cache/opencode/npm/@skj1724/oh-my-opencode@4.1.2/1796792703565/node_modules/@skj1724/oh-my-opencode/dist/index.js http.span=85 role=server
+timestamp=2026-12-09T05:05:04.064Z level=WARN run=e37bdcb8 message="failed to load plugin" target=@skj1724/oh-my-opencode@4.1.2 ref=err_f3e5fd85 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=162 role=server
+timestamp=2026-12-09T05:05:04.397Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T05:05:04.398Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:05:04.398Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T05:05:04.398Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T05:05:04.399Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:05:04.399Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T05:05:04.399Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:05:04.411Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-09T05:05:04.411Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:05:04.412Z level=INFO run=e37bdcb8 message="watcher subscribe" path=/tmp/verify-olNPMq/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-09T05:05:04.412Z level=INFO run=e37bdcb8 message="watcher started" path=/tmp/verify-olNPMq/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:05:04.429Z level=INFO run=e37bdcb8 message=event event.id=evt_25930ddad001q5XWy6Wh00iuU3 event.created=1796792704429 event.type=provider.updated event.location.directory=/tmp/verify-olNPMq/u event.location.workspaceID=undefined event.data={} http.span=527 role=server
+timestamp=2026-12-09T05:05:04.439Z level=INFO run=e37bdcb8 message=event event.id=evt_25930ddb7001dgyztk5CUTYlDR event.created=1796792704439 event.type=model.updated event.location.directory=/tmp/verify-olNPMq/u event.location.workspaceID=undefined event.data={} http.span=537 role=server
+timestamp=2026-12-09T05:05:04.443Z level=INFO run=e37bdcb8 message=event event.id=evt_25930ddbb0014DdEIISUVAi22y event.created=1796792704443 event.type=agent.updated event.location.directory=/tmp/verify-olNPMq/u event.location.workspaceID=undefined event.data={} http.span=541 role=server
+timestamp=2026-12-09T05:05:04.444Z level=INFO run=e37bdcb8 message=event event.id=evt_25930ddbc001kq4DXC7rM1lG4T event.created=1796792704444 event.type=command.updated event.location.directory=/tmp/verify-olNPMq/u event.location.workspaceID=undefined event.data={} http.span=542 role=server
+timestamp=2026-12-09T05:05:04.615Z level=ERROR run=e37bdcb8 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=713 role=server
