@@ -220,6 +220,13 @@ export const RemovedEntry = z.looseObject({
    *  dead bytes, re-admission would only re-burn the verify budget. A newer
    *  upstream version re-enters normally. */
   verifyFailedVersion: z.string().optional(),
+  /** harness generation + level of the terminal failure — written with the
+   *  pin so readmission can tell a CURRENT-regime failure (still terminal
+   *  evidence) from a pre-redefinition one (harnessFailAmnesty flips it).
+   *  Absent on pre-gen-aware tombstones: those predate the current
+   *  measurement regime by construction and are amnesty-eligible. */
+  verifyFailedGen: z.number().optional(),
+  verifyFailedLevel: z.string().optional(),
 })
 export type RemovedEntry = z.infer<typeof RemovedEntry>
 

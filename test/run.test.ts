@@ -767,3 +767,65 @@ describe('anchorIntegrity — same-version byte drift (re-tag guard)', () => {
     expect(r.capabilities).toBe(caps)
   })
 })
+
+describe('verify-fail tombstone readmission — harness-gen amnesty aware (#7657)', () => {
+  /** rediscovery delivers a package whose name carries a verify-fail
+   *  tombstone in the old index — the admission worker must consult the
+   *  pin's measurement regime, not just the version equality. */
+  const fixture = () => (async (input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.includes('/-/v1/search')) {
+      return new Response(JSON.stringify({ objects: [
+        { package: { name: 'zom-pkg', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/zom' }, date: 't' } },
+      ] }))
+    }
+    if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
+    if (url.includes('registry.npmjs.org') && url.includes('zom-pkg')) {
+      return new Response(JSON.stringify({
+        'dist-tags': { latest: '1.0.0' },
+        versions: { '1.0.0': { repository: 'https://github.com/o/zom', license: 'MIT', keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/t.tgz' } } },
+        time: { '1.0.0': 't' },
+      }))
+    }
+    if (url.includes('x/t.tgz')) return new Response(new Uint8Array(mkTgz()))
+    if (url.includes('api.npmjs.org/downloads')) return new Response(JSON.stringify({ downloads: 0 }))
+    return new Response('', { status: 404 })
+  }) as typeof fetch
+
+  const oldWithTomb = (dir: string, tomb: Record<string, unknown>) => {
+    writeFileSync(join(dir, 'old.json'), JSON.stringify({
+      version: '1', generatedAt: 'x', categories: {}, plugins: [],
+      removed: [{
+        slug: 'zom-pkg', name: 'zom-pkg',
+        lastSource: { kind: 'npm', id: 'zom-pkg', version: '1.0.0' },
+        disappearedAt: '2026-12-04T00:00:00Z', reason: 'filtered',
+        verifyFailedVersion: '1.0.0', ...tomb,
+      }],
+    }))
+    return join(dir, 'old.json')
+  }
+
+  it('current-regime pin (gen 6 render) still blocks — same bytes would re-burn budget', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'zt-'))
+    const idx = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldWithTomb(d, { verifyFailedGen: 6, verifyFailedLevel: 'render' }), fetchFn: fixture(), now: 't', forceGate: true })
+    expect(idx.plugins.find(p => p.name === 'zom-pkg')).toBeUndefined()
+  })
+
+  it('pre-gen6 render failure reopens — gen 6 redefined render (the finshield shape)', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'zt-'))
+    const idx = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldWithTomb(d, { verifyFailedGen: 5, verifyFailedLevel: 'render' }), fetchFn: fixture(), now: 't' })
+    expect(idx.plugins.find(p => p.name === 'zom-pkg')).toBeTruthy()
+  })
+
+  it('pre-gen6 install failure stays blocked — gen 6 redefines render only', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'zt-'))
+    const idx = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldWithTomb(d, { verifyFailedGen: 5, verifyFailedLevel: 'install' }), fetchFn: fixture(), now: 't', forceGate: true })
+    expect(idx.plugins.find(p => p.name === 'zom-pkg')).toBeUndefined()
+  })
+
+  it('legacy pin without gen data reopens — predates the measurement regime by construction', async () => {
+    const d = mkdtempSync(join(tmpdir(), 'zt-'))
+    const idx = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldWithTomb(d, {}), fetchFn: fixture(), now: 't' })
+    expect(idx.plugins.find(p => p.name === 'zom-pkg')).toBeTruthy()
+  })
+})

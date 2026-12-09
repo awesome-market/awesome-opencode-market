@@ -11,6 +11,7 @@ import { RULESET_VERSION } from './scan/rules.ts'
 import { buildIndex, OPENCODE_VERSION } from './publish/merge.ts'
 import { loadVerdicts, loadDigestState, applyMatureVerdicts, latestVerdicts, latestHumanVerdicts, slotVerdict, vkey, tombEpochs, candidateSlot, GRANDFATHER_AGE_MS } from './verdicts.ts'
 import { retryable, verifyPartsOf } from './verify/plan.ts'
+import { harnessFailAmnesty } from './verify/verify.ts'
 import { applyVerifyFailRules, VERIFY_FAIL_RULE_SINCE } from './verify/fail-rule.ts'
 import { mapPool } from './pool.ts'
 import { slugOf } from './publish/slug.ts'
@@ -693,8 +694,22 @@ export async function run(opts: RunOptions = {}) {
       // bytes, re-admission would only re-burn the verify budget on a known
       // failure. A newer upstream release (pk.latest moved) re-enters
       // normally; the marker pins only the failed version string.
+      // verify-fail tombstones block readmission only while the failure
+      // still stands under the CURRENT measurement regime. The pin carries
+      // the failing harness gen/level: a later generation that redefines
+      // that level reopens the door — harnessFailAmnesty parity — because
+      // the old measurement is exactly what the harness fix invalidated
+      // (finshield's render failure predated the gen-6 tuple semantics and
+      // blocked re-admission even though the premise was gone, #7657).
+      // Pre-gen-aware tombstones carry no pin data: they predate the
+      // current regime by construction, so they re-enter too — verify
+      // re-measures as ground truth and fail-rule re-tombstones genuine
+      // breakage within a cycle, keeping the noise loop self-limiting.
       const vtomb = removedByName.get(cand.name.toLowerCase())
-      if (vtomb?.verifyFailedVersion && vtomb.verifyFailedVersion === pk.latest) {
+      const vtombTerminal = vtomb?.verifyFailedVersion === pk.latest
+        && vtomb.verifyFailedGen != null
+        && !harnessFailAmnesty({ status: 'failed', level: vtomb.verifyFailedLevel, harnessGen: vtomb.verifyFailedGen })
+      if (vtombTerminal) {
         if (seedNames.has(cand.name)) seedOutcomes.set(cand.name, 'verify-failed')
         return
       }
