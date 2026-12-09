@@ -5510,7 +5510,8 @@
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.939 ≥ 0.662，块 flagctx:src/audit.ts）；LLM 判 pass：未扫描到安全疑点：fetch 仅向 LLM 自身提供者的 API 端点发送密钥（这是审计功能的正常调用），execFile/spawn 均使用 argv 数组而非 shell 字符串（无注入），且 manifest 描述与代码功能一致。"
     },
     {
       "name": "@christiangalsterer/opencode-requesty-plugin",
@@ -23237,7 +23238,7 @@
         "peer": "@opencode-ai/plugin@^1.4.3"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])",
       "failedVerifyVersions": [
         "3.10.7",
         "3.10.6",
@@ -163920,7 +163921,7 @@
         "engines": "node >=22.13.0; opencode >=1.19.4"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.711 ≥ 0.662，块 content:package.json）；LLM 判 pass：可见的扫描命中（子进程均以已校验的 argv 数组调用、网络 fetch 指向配置端点、凭证文件按 'redact' 命名读取）均与插件声明功能一致，且材料未显示任何密钥被发送到无关目的地或任何攻击者可控输入进入 shell；不过 fetch 与红前缀读取文件的具体内容未出现在材料中，故无法断言外泄。"
     },
     {
       "name": "evomap-opencode-plugin",
@@ -166860,10 +166861,11 @@
         "engines": "bun >=1.0.0",
         "peer": "ai@>=6.0.0"
       },
-      "approval": "legacy",
+      "approval": "pending",
       "failedVerifyVersions": [
         "0.4.1"
-      ]
+      ],
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.676 ≥ 0.662，块 flagctx:src/model.ts）；LLM 判 pass：该包是合法的 Command Code opencode 提供商，网络调用仅访问其自身 API 并检查 npm registry 元数据，execSync 使用固定字符串（无攻击者输入），manifest 准确描述功能，未发现提示注入、凭据外泄或恶意行为。"
     },
     {
       "name": "opencode-one-client",
@@ -168082,7 +168084,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.811 ≥ 0.662，块 flagctx:src/session-facts.js）；LLM 判 pass：扫描命中的5项均为子进程导入，且实际调用git/python3时均使用参数数组而非shell字符串，无可注入的攻击者输入，也无任何证据显示密钥被发送至无关目标。"
     },
     {
       "name": "@yuting4281/opencode-usage-plugin",
@@ -186239,7 +186242,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.890 ≥ 0.662，块 content:src/templates/commands/graft/verify.md）；LLM 判 pass：未发现安全疑点：子进程调用均为数组形式传参或运行用户自身配置文件中的验收命令，无网络调用、无凭据读取/外传、无混淆或提示注入，清单描述与代码功能一致。"
     },
     {
       "name": "@grandmaster451/kilo-superpowers",
@@ -231212,7 +231215,7 @@
         "id": "leakshield",
         "repo": "jwcrystal/leakshield",
         "repoId": 1190411621,
-        "version": "0.5.16"
+        "version": "0.5.17"
       },
       "description": {
         "en": "Masks sensitive content before it reaches an AI model: OpenCode plugin, pi extension, Claude Code proxy, CLI, and web scanner"
@@ -231234,9 +231237,9 @@
         "latest": "0.5.17"
       },
       "firstSeenAt": "2026-11-03T10:31:15.580Z",
-      "latestVersion": "0.5.16",
-      "publishedAt": "2026-12-06T14:14:15.988Z",
-      "integrity": "sha512-7GyyBAY1j12rhyR7HhivrInSomkcQWVWM6l71sIwuH/AcMYGcTmBzJZ886OJKxCCSg4H8yaSJdjXEX7GfwX2wg==",
+      "latestVersion": "0.5.17",
+      "publishedAt": "2026-12-09T06:57:31.639Z",
+      "integrity": "sha512-nJL640XU9IUbwbLl/5M+wn/IhnzwJSUwVIQpxmfq/tNoNlxRUkEV4SK2lWWYzbYUfy70EboOeuHun8+kQLOJtg==",
       "metrics": {
         "stars": 0,
         "npmDownloads30d": null,
@@ -231245,7 +231248,7 @@
         "checkedAt": "2026-12-09T09:13:38.905Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-07T07:52:41.057Z",
+        "scannedAt": "2026-12-09T09:13:38.905Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/dist/adapters/opencode/capabilities.js — L8: mechanism: \"core.onHttpRequest over the host's http.request hook (transparent mode, wire protection on)\",",
@@ -231287,79 +231290,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-08T09:57:26.896Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48034465319/job/147368036835",
-        "integrity": "sha512-7GyyBAY1j12rhyR7HhivrInSomkcQWVWM6l71sIwuH/AcMYGcTmBzJZ886OJKxCCSg4H8yaSJdjXEX7GfwX2wg==",
-        "harnessGen": 4
+        "verifiedAt": "2026-12-09T09:44:26.871Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48273594241/job/148197804740",
+        "integrity": "sha512-nJL640XU9IUbwbLl/5M+wn/IhnzwJSUwVIQpxmfq/tNoNlxRUkEV4SK2lWWYzbYUfy70EboOeuHun8+kQLOJtg==",
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.5.17",
-        "capabilities": {
-          "scannedAt": "2026-12-09T09:13:38.905Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/dist/adapters/opencode/capabilities.js — L8: mechanism: \"core.onHttpRequest over the host's http.request hook (transparent mode, wire protection on)\",",
-            "network-call:package/dist/adapters/claude-code/doctor.js — L46: const response = await fetch(new URL(HEALTH_PATH, baseUrl), { signal: AbortSignal.timeout(2000) });",
-            "child-process:package/dist/adapters/claude-code/doctor.js — L1: import { spawnSync } from \"node:child_process\";",
-            "credential-read:package/dist/adapters/opencode/doctor.js — L450: ? `OS keychain first; keyfile fallback allowed (${persistence.keyfilePath ?? defaultKeyfilePat…",
-            "child-process:package/dist/adapters/opencode/doctor.js — L21: import { spawnSync } from \"node:child_process\";",
-            "child-process:package/dist/adapters/pi/doctor.js — L11: import { spawnSync } from \"node:child_process\";",
-            "child-process:package/dist/rules/dynamic.js — L2: // measure wall-clock time after exec() returns. This is a heuristic, not a",
-            "credential-read:package/dist/forget.js — L8: …-memory key: the real key stays wherever the ladder put it (keychain /",
-            "credential-read:package/dist/guard-options.js — L50: * the ladder OS keychain → explicit keyfile → memory-only degrade;",
-            "credential-read:package/dist/decision/mapping-key.js — L4: * §10: keychain is the local-first equivalent of mainstream key custody;",
-            "child-process:package/dist/decision/mapping-key.js — L22: import { spawnSync } from \"node:child_process\";",
-            "credential-read:package/dist/adapters/pi/persistence.js — L7: * custody ladder (OS keychain -> explicit keyfile -> memory-only).",
-            "credential-read:package/dist/core/session-guard.js — L458: // Test/CI seam: an injected provider skips the OS keychain ladder so",
-            "network-call:package/dist/core/tool-restore-policy.js — L258: * `rtk curl ...` does not qualify either: rtk records command lines in its",
-            "network-call:package/dist/adapters/opencode/transparent.js — L77: \"http.request\",",
-            "network-call:package/dist/transports/web-ui.js — L451: const response = await fetch('/scan', {",
-            "child-process:package/dist/utils/win-encoding.js — L8: import { execSync } from \"node:child_process\";",
-            "network-call:package/dist/core/wire.js — L6: * `session:http.request` / `session:http.response` expose native `Request` /",
-            "pack-script:package/package.json — L56: \"prepack\": \"npm run build\",",
-            "credential-read:package/dist/forget.d.ts — L8: …-memory key: the real key stays wherever the ladder put it (keychain /",
-            "credential-read:package/dist/decision/mapping-key.d.ts — L4: * §10: keychain is the local-first equivalent of mainstream key custody;",
-            "credential-read:package/dist/decision/mapping-store.d.ts — L47: …ies the encryption key. Implementations: in-memory (tests), keychain (B2). */",
-            "credential-read:package/dist/core/session-guard.d.ts — L16: * production callers leave it unset and the OS keychain ladder resolves;",
-            "network-call:package/dist/core/tool-restore-policy.d.ts — L97: * `rtk curl ...` does not qualify either: rtk records command lines in its",
-            "network-call:package/dist/core/wire.d.ts — L6: * `session:http.request` / `session:http.response` expose native `Request` /"
-          ],
-          "redFlags": [
-            "credential-read:package/dist/forget.js — L8: …-memory key: the real key stays wherever the ladder put it (keychain /",
-            "credential-read:package/dist/guard-options.js — L50: * the ladder OS keychain → explicit keyfile → memory-only degrade;",
-            "credential-read:package/dist/decision/mapping-key.js — L4: * §10: keychain is the local-first equivalent of mainstream key custody;",
-            "credential-read:package/dist/adapters/pi/persistence.js — L7: * custody ladder (OS keychain -> explicit keyfile -> memory-only)."
-          ],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-09T09:44:26.871Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48273594241/job/148197804740",
-          "integrity": "sha512-nJL640XU9IUbwbLl/5M+wn/IhnzwJSUwVIQpxmfq/tNoNlxRUkEV4SK2lWWYzbYUfy70EboOeuHun8+kQLOJtg==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=20"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-nJL640XU9IUbwbLl/5M+wn/IhnzwJSUwVIQpxmfq/tNoNlxRUkEV4SK2lWWYzbYUfy70EboOeuHun8+kQLOJtg==",
-        "publishedAt": "2026-12-09T06:57:31.639Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-09T09:13:38.905Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-dev-framework",
@@ -300070,7 +300009,8 @@
         "engines": "node >=20",
         "peer": "@earendil-works/pi-coding-agent@*"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.720 ≥ 0.662，块 content:skills/libra-plan-work/templates/task.md）；LLM 判 pass：所有子进程调用均使用 argv 数组形式（无 shell 字符串），git 子命令固定为 rev-parse/branch/show-current，未发现凭证外传、网络调用或混淆，且 manifest 描述准确"
     },
     {
       "name": "@nikhil8bph/codewiki",
@@ -311979,7 +311919,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.675 ≥ 0.662，块 content:agents/ru/redteam.md）；LLM 判 pass：清单描述准确对应代码行为；扫描器报告0发现0红旗，且所展示的代码（index.ts 注册逻辑、cleanup、agent/tool 定义、指令文档）均未显示凭证发往无关目的、未显示字符串拼接注入、未显示网络外泄或混淆，也无法指出任何具体可疑行为。"
     },
     {
       "name": "opencode-websearch-deepseek",
@@ -345816,7 +345757,7 @@
         ],
         "integrity": "sha512-n1vJGNoOJXMheOCbCUvJovg1kO5IWoiahVpd52uHUEDJOrXHRkOfIVvsT0yzVl68xD2SvSvy/8phT6LQBKrfHg==",
         "publishedAt": "2026-12-09T08:33:43.822Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：prepare-script:package/package.json — L120: \"prepare\": \"lefthook install --force\"",
         "heldAt": "2026-12-09T09:13:38.905Z"
       }
     },
@@ -352812,7 +352753,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.665 ≥ 0.662，块 content:skills/bro/SKILL.md）；LLM 判 pass：所有扫描发现均为子进程导入/调用，且均使用 argv 数组而非 shell 字符串，无注入、无凭据外泄、无恶意网络调用或混淆证据；清单描述准确。"
     },
     {
       "name": "@percygfx/opencode-antigravity-auth",
@@ -421933,7 +421875,8 @@
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.736 ≥ 0.662，块 content:assets/commands/thrum-reply.md）；LLM 判 pass：扫描仅命中本地 execFile（使用 argv 数组、无 shell 注入）和标准 prepublishOnly 构建脚本，未发现凭据外泄、异常网络调用、提示注入或混淆，且清单描述准确"
     },
     {
       "name": "oh-my-opencode-slim-f",
@@ -432828,7 +432771,7 @@
         "engines": "node >=22.12"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内含一个未审查的原生 Mach-O 二进制 tools/native-share/native-share，其运行时行为在文本审查中不可见且与声明功能（本地语音转写/唤醒词/TTS）完全无关，同时 postinstall 生命周期钩子运行的 autoinstall 逻辑（commands.mjs）未出现在审查材料中。"
     },
     {
       "name": "opencode-rust",
