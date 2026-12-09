@@ -28909,7 +28909,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.745 ≥ 0.662，块 content:.opencode/command/ken-debt.md）；LLM 判 pass：该包是面向 AI agent 的 ken 技能/指令插件，扫描结果 findings=0、redFlags=0，未显示网络调用、shell 执行或凭证处理，manifest 描述准确对应其功能。"
     },
     {
       "name": "@rashidrazak/opencode-status-line",
@@ -111290,7 +111290,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.666 ≥ 0.662，块 flagctx:bin/bonez-session-sync.mjs）；LLM 判 pass：全部16条扫描命中均为本地CLI调用（按参数数组执行、非shell注入）与向用户已配置Bonez服务器/OAuth发现端点的请求，凭证读取仅针对用户自有~/.bonez/credentials.json并用于调用其自身服务器，未见向无关目的地发送密钥或提示词注入的证据。"
     },
     {
       "name": "boogy777-lgtm/opencode-compact-web",
@@ -123453,7 +123453,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: Environment variable \\\"OPENTUI_FORCE_WCWIDTH\\\" is already registered with different configuration. Existing: {\\\"name\\\":\\\"OPENTUI_FORCE_WCWIDTH\\\",\\\"description\\\":\\\"Use wcwidth for character width calculations when the variable is present\\\",\\\"type\\\":\\\"string\\\"",
       "failedVerifyVersions": [
         "0.1.9",
         "0.1.8",
@@ -136936,7 +136936,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.691 ≥ 0.662，块 flagctx:node-host.ts）；LLM 判 pass：扫描命中的子进程调用均使用 argv 数组而非 shell 字符串（按平台规则不属于命令注入），网络调用 prefetch 指向 Kata 自身 daemon（其声明功能），且 manifest 描述与 README 一致，未见凭证外泄或提示注入的正面证据。"
     },
     {
       "name": "dangooddd/.dotfiles",
@@ -154961,11 +154962,12 @@
         "engines": "bun >=1.0.0",
         "peer": "ai@>=6.0.0"
       },
-      "approval": "legacy",
+      "approval": "pending",
       "failedVerifyVersions": [
         "0.4.2",
         "0.4.1"
-      ]
+      ],
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.676 ≥ 0.662，块 flagctx:src/model.ts）；LLM 判 pass：唯一扫描发现仅是一处网络调用，即将 API Key 以 Bearer 形式发送至 Command Code 自身的 `/alpha/generate` 端点，这正是该 Provider 的声明功能，未见密钥被发往无关目的地的证据，也无命令注入、提示注入或混淆。"
     },
     {
       "name": "@dynamicagency/throughline-opencode",
@@ -157100,7 +157102,7 @@
         "id": "@egbe-ai/opencode",
         "repo": "egbe-ai/egbe-plugins",
         "repoId": 1455157062,
-        "version": "0.1.145"
+        "version": "0.1.147"
       },
       "description": {
         "en": "Egbe's plugin for OpenCode: the Egbe connector, Egbe's skills and session logging."
@@ -157122,9 +157124,9 @@
         "latest": "0.1.147"
       },
       "firstSeenAt": "2026-11-20T15:30:45.918Z",
-      "latestVersion": "0.1.145",
-      "publishedAt": "2026-12-09T02:14:56.915Z",
-      "integrity": "sha512-jgVNAMEtkGMv3nEYh8ehsZ8PSUV1Clr6vv08hsbNeXIzKUGRsjDzaddBjwmYY+aCg4vFInyoSAypMxSl5wvkKw==",
+      "latestVersion": "0.1.147",
+      "publishedAt": "2026-12-09T14:24:41.157Z",
+      "integrity": "sha512-KUk72z/D59GvlCRrxdg1/hGkTDoYdKo4x6EIrRpw1vII5if6pgSBeYOzR2XQfxosXFGF7KkTlkzpv1Lhbhm+VQ==",
       "metrics": {
         "stars": 1,
         "npmDownloads30d": 25739,
@@ -157133,7 +157135,7 @@
         "checkedAt": "2026-12-09T14:13:42.914Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-09T02:48:35.155Z",
+        "scannedAt": "2026-12-09T14:13:42.914Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/skills/egbe-os-apollo-lead-finder/scripts/lib/apollo-client.js — L2: const https = require(\"https\");",
@@ -157161,66 +157163,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-09T03:13:40.334Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48219065394/job/148014533087",
-        "integrity": "sha512-jgVNAMEtkGMv3nEYh8ehsZ8PSUV1Clr6vv08hsbNeXIzKUGRsjDzaddBjwmYY+aCg4vFInyoSAypMxSl5wvkKw==",
+        "verifiedAt": "2026-12-09T14:40:28.808Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48326457986/job/148383200417",
+        "integrity": "sha512-KUk72z/D59GvlCRrxdg1/hGkTDoYdKo4x6EIrRpw1vII5if6pgSBeYOzR2XQfxosXFGF7KkTlkzpv1Lhbhm+VQ==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "opencode >=1.18.29"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.1.147",
-        "capabilities": {
-          "scannedAt": "2026-12-09T14:13:42.914Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/skills/egbe-os-apollo-lead-finder/scripts/lib/apollo-client.js — L2: const https = require(\"https\");",
-            "child-process:package/skills/egbe-os-apollo-lead-finder/scripts/lib/connection-identity.js — L3: const { spawnSync } = require('child_process');",
-            "child-process:package/skills/egbe-os-instantly-campaign-launcher/scripts/lib/connection-identity.js — L3: const { spawnSync } = require('child_process');",
-            "child-process:package/skills/egbe-os-instantly-campaign-launcher/scripts/install-crons.js — L30: const { execFileSync } = require(\"child_process\");",
-            "network-call:package/skills/egbe-os-instantly-campaign-launcher/scripts/lib/instantly-client.js — L3: const http = require('http');",
-            "network-call:package/skills/egbe-os-apollo-lead-finder/scripts/places-leads.js — L25: const https = require(\"https\");",
-            "child-process:package/skills/egbe-os-instantly-campaign-launcher/scripts/replenish-leads.js — L19: const { execFileSync } = require(\"child_process\");",
-            "child-process:package/skills/egbe-os-instantly-campaign-launcher/scripts/run-cron-job.js — L5: const { spawnSync } = require(\"child_process\");",
-            "child-process:package/update.js — L32: import { spawn } from \"node:child_process\";",
-            "network-call:package/skills/egbe-os-payments/assets/scaffolds/billing-nextjs-subscription/scripts/billing-sync.mjs — L69: const response = await fetch(`${baseUrl}/payments${path}`, {",
-            "child-process:package/skills/egbe-os-product-auth/assets/db/create-validation-session.mjs — L3: import { spawnSync } from \"node:child_process\";",
-            "network-call:package/skills/egbe-os-quiz-funnel/assets/reference/quiz-page.mjs — L406: const response = await fetch(destination.action, {",
-            "credential-read:package/skills/egbe-os-reddit-ads/scripts/capture-ad.sh — L133: # --use-mock-keychain: no macOS Keychain prompt (ignored elsewhere)",
-            "network-call:package/skills/egbe-os-payments/assets/scaffolds/billing-nextjs-subscription/src/lib/egbe-billing/os-client.ts — L24: const response = await fetch(`${baseUrl}/payments${path}`, {"
-          ],
-          "redFlags": [
-            "credential-read:package/skills/egbe-os-reddit-ads/scripts/capture-ad.sh — L133: # --use-mock-keychain: no macOS Keychain prompt (ignored elsewhere)"
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-09T14:40:28.808Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48326457986/job/148383200417",
-          "integrity": "sha512-KUk72z/D59GvlCRrxdg1/hGkTDoYdKo4x6EIrRpw1vII5if6pgSBeYOzR2XQfxosXFGF7KkTlkzpv1Lhbhm+VQ==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "opencode >=1.18.29"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-KUk72z/D59GvlCRrxdg1/hGkTDoYdKo4x6EIrRpw1vII5if6pgSBeYOzR2XQfxosXFGF7KkTlkzpv1Lhbhm+VQ==",
-        "publishedAt": "2026-12-09T14:24:41.157Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-09T14:13:42.914Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "Egoushka/chargehand",
@@ -171788,7 +171739,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：新增定时控制器与 DOM 注入，可在设定时间段内伪造 Navedi 确认消息以忽略全部电子票据，属于新的生命周期行为并影响财政/税务打印结果。"
     },
     {
       "name": "florianilch/opencode-llamacpp-provider",
@@ -278184,7 +278136,7 @@
         "peer": "typebox@*, @earendil-works/pi-ai@*, @earendil-works/pi-tui@*, @earendil-works/pi-agent-core@*, @earendil-works/pi-coding-agent@*"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.988 ≥ 0.662，块 content:test/fixtures/home/.pi/agent/agents/omit-invalid.md）；LLM 判 pass：所有 child_process 调用均使用数组参数（无 shell 字符串），因此不构成命令注入；未发现凭证外发、面向用户的提示注入或无关网络调用，且清单描述准确对应子代理编排功能。"
     },
     {
       "name": "mikyan/codearts-agent-plugin-guide",
