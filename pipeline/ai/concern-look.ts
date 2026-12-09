@@ -208,7 +208,7 @@ Rules:
 
 Reply with ONLY a JSON object:
 {"claim_check":"supported"|"unsupported"|"inconclusive","verdict_suggestion":"pass"|"concern","confidence":"high"|"medium"|"low","reason_zh":"<一句话中文理由>","reason_en":"<one-sentence English reason>"}
-- verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".
+- verdict_suggestion "pass" is appropriate ONLY when claim_check is "unsupported" AND you saw the code that disproves the claim. Never pair "supported" or "inconclusive" with "pass": if the feared behavior is real or unresolved, suggest "concern"; if the facts are benign despite superficially matching the claim, the claim itself is "unsupported". confidence "high" means the fetched evidence directly covers the files/behavior in the claim; use "medium" or "low" when coverage is partial. When in doubt, suggest "concern".
 - Evidence of ABSENCE is direct disproof, not partial coverage: when the file a claim names does not exist anywhere in the package tree, when a flagged script references paths outside the shipped package, or when a flagged lifecycle script (prepack/prepublish/prepare) never executes for users installing the published registry tarball, the claim is disproven with certainty — report confidence "high", not "medium". Reserve "medium"/"low" for cases where a residual path for the feared behavior genuinely remains open.
 - COVERAGE claims ("N of M files were not reviewed, so risk cannot be ruled out") are not positive evidence: the deterministic scanner covers EVERY file in the package, and zero red flags means the full-coverage tripwire found nothing anywhere. Files not individually re-reviewed is the universal condition of every release, not a finding. Unless the claim names a specific file or behavior you can independently confirm as dangerous, judge it unsupported with confidence "high".`
 
@@ -958,7 +958,7 @@ export async function oneshotLook(
       const retryRaw = await chat([
         ...msgs,
         { role: 'assistant', content: out },
-        { role: 'user', content: 'That reply was not a valid JSON object. Reply with ONLY the JSON object — no markdown fences, no prose, no trailing commentary.' },
+        { role: 'user', content: 'That reply was not a valid review JSON object. Remember the pair must be coherent: pass is allowed only with claim_check unsupported; supported or inconclusive must use verdict_suggestion concern. Reply with ONLY the corrected JSON object — no markdown fences, no prose, no trailing commentary.' },
       ], true)
       out = `${out}\n---retry---\n${retryRaw}`
       r = parseLookOutput(retryRaw)
@@ -1049,6 +1049,11 @@ export async function oneshotLook(
   return { resp, raw, ...meta }
 }
 
+export function coherentLookPair(claimCheck: unknown, suggestion: unknown): boolean {
+  return ['supported', 'unsupported', 'inconclusive'].includes(String(claimCheck))
+    && (suggestion === 'concern' || (suggestion === 'pass' && claimCheck === 'unsupported'))
+}
+
 /** tolerant JSON extraction — agent prose around the object is the common
  *  degenerate case; the verdict object is flat, so the LAST '{' in the
  *  output almost always opens it. Try every '}'-terminated suffix of that
@@ -1066,7 +1071,8 @@ export function parseLookOutput(out: string): LookResp | null {
         const v = JSON.parse(tail.slice(0, j + 1)) as LookResp
         if (v && typeof v === 'object'
             && ['supported', 'unsupported', 'inconclusive'].includes(String(v.claim_check))
-            && ['pass', 'concern'].includes(String(v.verdict_suggestion))) return v
+            && ['pass', 'concern'].includes(String(v.verdict_suggestion))
+            && coherentLookPair(v.claim_check, v.verdict_suggestion)) return v
       } catch { /* keep looking */ }
     }
   }
@@ -1154,7 +1160,7 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     // (oficina@3.4.3: one judge-error:fetch-failed held a verified update
     // for 18 days). The dead-key budget still caps total attempts, so a
     // genuinely poisonous slot stops burning compute after RETRY_BUDGET.
-    const answered = look?.claimCheck != null
+    const answered = look?.claimCheck != null && coherentLookPair(look.claimCheck, look.suggestion)
     if (look && look.verdictAt && look.at >= v.at && answered && !unprovenBehavioralDismissal) continue
     out.push({ e, v, ver })
   }
@@ -1335,6 +1341,10 @@ export async function main(
       if (note === 'parse-failed' && r.raw) rawTail = r.raw.slice(-600)
     } catch (err) {
       note = `judge-error:${err instanceof Error ? err.message.slice(0, 80) : 'unknown'}`
+    }
+    if (resp && !coherentLookPair(resp.claim_check, resp.verdict_suggestion)) {
+      resp = null
+      note = note ? `${note};incoherent-verdict` : 'incoherent-verdict'
     }
     const rec: ConcernLook = {
       name: w.e.name, version: w.ver, verdictAt: w.v.at,
