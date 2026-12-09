@@ -92,8 +92,9 @@ describe('isStaleL05InputGen', () => {
   it('v1-stamped content-block concern is stale — never rescored since before the scrub', () => {
     expect(isStaleL05InputGen(concern('scoreText-v1'))).toBe(true)
   })
-  it('v2-stamped content-block concern is terminal — content was already scrubbed when scored', () => {
-    expect(isStaleL05InputGen(concern('scoreText-v2'))).toBe(false)
+  it('pre-v4 content-block concerns are stale — sampling could fragment the payload before scrubbing', () => {
+    expect(isStaleL05InputGen(concern('scoreText-v2'))).toBe(true)
+    expect(isStaleL05InputGen(concern('scoreText-v3'))).toBe(true)
   })
   it('v1/v2 flagctx concerns are stale — rule-id vocabulary left the scored surface in v3', () => {
     expect(isStaleL05InputGen(concern('scoreText-v1', 'flagctx:dist/x.cjs'))).toBe(true)

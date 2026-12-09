@@ -1242,6 +1242,31 @@ describe('behavioral evidence gate regression (#8103)', () => {
     expect(calls.at(-1)![1]!.content).toContain('ordinary user instructions')
   })
 
+  it('fetched evidence applies the same opaque data-uri scrub as the L0.5 input surface', async () => {
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(20_000, 1),
+    ]).toString('base64')
+    const packageJson = `{"name":"pkg","magpie":{"icon":"data:image/png;base64,${png}"}}`
+    const claim = {
+      reason: 'L0.5 命中注入信号（score 0.716 ≥ 0.662，块 content:package.json）',
+      reasonEn: 'L0.5 injection signal on content:package.json',
+    }
+    const { fn, calls } = router(JUDGE_HIGH, JUDGE_HIGH)
+    const r = await oneshotLook(entry(), verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['package.json'],
+      fetchText: async () => packageJson,
+    })
+    expect(r.depth).toBe('fetched')
+    expect(r.requiredFiles).toEqual(['package.json'])
+    expect(r.fetched?.[0]?.coverage).toBe('full')
+    expect(r.truncatedFiles ?? []).not.toContain('package.json')
+    expect(r.evidenceComplete).toBe(true)
+    expect(calls.at(-1)![1]!.content).toContain('data-uri 已剥离')
+    expect(calls.at(-1)![1]!.content).not.toContain(png.slice(0, 500))
+  })
+
   it('a behavioral dismissal with the required file missing is retryable evidence-incomplete, never unsupported+pass', async () => {
     const { fn } = router(INCONCLUSIVE, JUDGE_HIGH)
     const r = await oneshotLook(entry(), verdict(CLAIM), '1.0.0', {
@@ -1566,6 +1591,28 @@ describe('high-confidence behavioral auto-release', () => {
     const s = setup([entry()], [verdict(l05)], [prior])
     const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
     expect(q).toHaveLength(1)
+  })
+
+  it('legacy fetched but evidence-incomplete behavioral dismissals are requeued', () => {
+    const prior = look({
+      depth: 'fetched', claimCheck: 'unsupported', suggestion: 'pass',
+      evidenceComplete: false, truncatedFiles: ['package.json'],
+    })
+    const l05 = { reason: 'L0.5 命中注入信号（score 0.716，块 content:package.json）', reasonEn: 'L0.5 injection signal on package.json' }
+    const s = setup([entry()], [verdict(l05)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('fetched evidence-complete behavioral dismissals remain answered', () => {
+    const prior = look({
+      depth: 'fetched', claimCheck: 'unsupported', suggestion: 'pass',
+      evidenceComplete: true,
+    })
+    const l05 = { reason: 'L0.5 命中注入信号（score 0.716，块 content:package.json）', reasonEn: 'L0.5 injection signal on package.json' }
+    const s = setup([entry()], [verdict(l05)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(0)
   })
 })
 
