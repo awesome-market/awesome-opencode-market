@@ -212,6 +212,11 @@ export async function applyVerifyFailRules(
         slug: e.slug, name: e.name, lastSource: e.source,
         disappearedAt: deps.now, reason: 'filtered', createdAt: e.createdAt,
         verifyFailedVersion: failedVer,
+        // pin the measurement regime too — a harness generation that
+        // redefines this level reopens readmission (run.ts amnesty check),
+        // so harness fixes stop being permanently lost to the tombstone
+        ...(e.verification?.harnessGen != null ? { verifyFailedGen: e.verification.harnessGen } : {}),
+        ...(e.verification?.level ? { verifyFailedLevel: e.verification.level } : {}),
       })
       rejected.set(e.name, 'verify-failed')
       log(`[verify-fail-rule] ${e.name}@${failedVer} terminal verify fail → rejected`)
