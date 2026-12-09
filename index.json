@@ -5510,8 +5510,7 @@
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.939 ≥ 0.662，块 flagctx:src/audit.ts）；LLM 判 pass：未扫描到安全疑点：fetch 仅向 LLM 自身提供者的 API 端点发送密钥（这是审计功能的正常调用），execFile/spawn 均使用 argv 数组而非 shell 字符串（无注入），且 manifest 描述与代码功能一致。"
+      "approval": "approved"
     },
     {
       "name": "@christiangalsterer/opencode-requesty-plugin",
@@ -23238,7 +23237,7 @@
         "peer": "@opencode-ai/plugin@^1.4.3"
       },
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "failedVerifyVersions": [
         "3.10.7",
         "3.10.6",
@@ -39946,7 +39945,8 @@
         "level": "install"
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：该包的postinstall生命周期脚本会在安装时执行任意Node脚本（sync-catalogs.mjs等），system_prompt.md资产含curl|bash远程脚本执行，且scan显示sec:repo-moved-since-release与content-error完整提取失败，无法验证实际包行为。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -55828,7 +55828,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "agenticsquad",
@@ -70313,7 +70313,7 @@
         "peer": "@opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "alvaroofernaandez/aval",
@@ -70691,7 +70691,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "清单描述与 package-lock.json 中内容覆盖说明不符——代码是典型的 CLI/ADE 项目脚手架，而描述‘Better Agentic Development Environment’过于笼统，且内容预算/文件体量异常、582个候选文件中381个未覆盖，无法验证实际行为"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@nghyane/oh-my-opencode-slim",
@@ -128415,7 +128415,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：描述行（manifest）是营销化/占位模板文本——'Just type mass ulw keyword with your prompt... master of graph engineering'——未准确说明插件实际功能，且与可见代码（密钥链读写、子进程、网络调用、安装器）不相符，属 concern-worthy 的描述问题。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：清单描述行是营销套话（'mass ulw' 关键词/'graph engineering'），而实际代码是含 keychain/account/device-service 等大量基础设施的完整 omO CLI 分发，两者不匹配，描述未如实说明插件内容。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -166862,7 +166862,7 @@
         "peer": "ai@>=6.0.0"
       },
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.676 ≥ 0.662，块 flagctx:src/model.ts）；LLM 判 pass：该包是合法的 Command Code opencode 提供商，网络调用仅访问其自身 API 并检查 npm registry 元数据，execSync 使用固定字符串（无攻击者输入），manifest 准确描述功能，未发现提示注入、凭据外泄或恶意行为。",
+      "approvalReason": "awaiting-review",
       "failedVerifyVersions": [
         "0.4.1"
       ]
@@ -168084,8 +168084,7 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.811 ≥ 0.662，块 flagctx:src/session-facts.js）；LLM 判 pass：扫描命中的5项均为子进程导入，且实际调用git/python3时均使用参数数组而非shell字符串，无可注入的攻击者输入，也无任何证据显示密钥被发送至无关目标。"
+      "approval": "approved"
     },
     {
       "name": "@yuting4281/opencode-usage-plugin",
@@ -171907,7 +171906,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "政策拒收（非安全裁决）：首次提交入库，仓库 star 数（0）低于 500 门槛，审核资源集中于高影响条目。本判词未对字节安全性作任何判断；项目达到 500 star 后留言或重新提交即可重审。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "florianilch/opencode-llamacpp-provider",
@@ -199949,7 +199948,7 @@
         "peer": "@opencode/plugin@>=2.4.2, @opencode/theme@>=2.4.2, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, effect@>=4.1.0, solid-js@>=1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@nio-cli/cli",
@@ -216668,7 +216667,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：仓库在发布后迁移、安装引脚跟随 HEAD，自上次人工审查后已有 60 个提交 / 242 个文件变更，而对比载荷被截断且省略了 56 个文件，其中涵盖新的仓库生命周期/引导/受管移除行为以及跨项目 token 分析读取本地数据库的代码，无法从截断数据中完整评估风险。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@jeffreyjyz/opencode-command-code",
@@ -242305,7 +242304,7 @@
         "engines": "node >=24.15.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "kuoleroy/mv-image-pipeline",
@@ -254115,7 +254114,7 @@
         "engines": "bun >=1.4.4 <1.5"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-evermemos-plugin",
@@ -296311,7 +296310,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：manifest 行 'puts AI coding on steroids' 是未说明实际功能的营销套话，属于'与代码无关的复制粘贴模板'这一 concern 标准；其余被标记的调用均指向用户本地服务且子进程以 argv 数组调用，未见明确外泄证据。"
+      "approvalReason": "定谳：security 目录 claude-credential.ts 经 find-generic-password 读取 Claude Code 的 keychain 凭据——依凭据政策（禁止插件复用用户机器上第三方应用的已存凭据）维持 concern。凭据必须经用户显式授权给本应用，不得借用其他应用的登录态。"
     },
     {
       "name": "@neuralnomads/opencode-affinity",
@@ -300009,8 +300008,7 @@
         "engines": "node >=20",
         "peer": "@earendil-works/pi-coding-agent@*"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.720 ≥ 0.662，块 content:skills/libra-plan-work/templates/task.md）；LLM 判 pass：所有子进程调用均使用 argv 数组形式（无 shell 字符串），git 子命令固定为 rev-parse/branch/show-current，未发现凭证外传、网络调用或混淆，且 manifest 描述准确"
+      "approval": "approved"
     },
     {
       "name": "@nikhil8bph/codewiki",
@@ -345641,7 +345639,7 @@
         "id": "@osovv/vv-opencode",
         "repo": "osovv/vv-opencode",
         "repoId": 1202699408,
-        "version": "2.12.0"
+        "version": "2.13.0"
       },
       "description": {
         "en": "An opinionated agentic development layer for OpenCode — spec-first when it matters, review-driven execution, portable model roles, safer tools, and long-run safety."
@@ -345664,9 +345662,9 @@
         "latest": "2.13.0"
       },
       "firstSeenAt": "2026-11-01T21:11:48.277Z",
-      "latestVersion": "2.12.0",
-      "publishedAt": "2026-12-08T11:04:26.731Z",
-      "integrity": "sha512-T41sBXOw1YohjpdM7pIpnCFJ7w6GuBI+u0TNC69QNY3HJj0rkFpZFmjSznDoCJTotb7FqSOQ7pmmGfaR1vcuhw==",
+      "latestVersion": "2.13.0",
+      "publishedAt": "2026-12-09T08:33:43.822Z",
+      "integrity": "sha512-n1vJGNoOJXMheOCbCUvJovg1kO5IWoiahVpd52uHUEDJOrXHRkOfIVvsT0yzVl68xD2SvSvy/8phT6LQBKrfHg==",
       "metrics": {
         "stars": 18,
         "npmDownloads30d": null,
@@ -345675,7 +345673,7 @@
         "checkedAt": "2026-12-09T09:13:38.905Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-08T11:15:46.028Z",
+        "scannedAt": "2026-12-09T09:13:38.905Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/dist/plugins/telegram/bot-api.js — L137: const response = await fetch(`${apiRoot}/bot${options.token}/${method}`, {",
@@ -345700,66 +345698,16 @@
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-08T11:45:21.414Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48052569659/job/147430111955",
-        "integrity": "sha512-T41sBXOw1YohjpdM7pIpnCFJ7w6GuBI+u0TNC69QNY3HJj0rkFpZFmjSznDoCJTotb7FqSOQ7pmmGfaR1vcuhw==",
-        "harnessGen": 5
+        "verifiedAt": "2026-12-09T09:44:24.410Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48273594241/job/148197804559",
+        "integrity": "sha512-n1vJGNoOJXMheOCbCUvJovg1kO5IWoiahVpd52uHUEDJOrXHRkOfIVvsT0yzVl68xD2SvSvy/8phT6LQBKrfHg==",
+        "harnessGen": 6
       },
       "compat": {
         "engines": "bun >=1.3.8; opencode >=2.0.18 <3.0.0",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.12, @opentui/solid@>=0.5.12"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "2.13.0",
-        "capabilities": {
-          "scannedAt": "2026-12-09T09:13:38.905Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/dist/plugins/telegram/bot-api.js — L137: const response = await fetch(`${apiRoot}/bot${options.token}/${method}`, {",
-            "child-process:package/dist/plugins/web-tools/config.js — L138: const proc = Bun.spawnSync(cmd, { cwd, stdout: \"ignore\", stderr: \"ignore\" });",
-            "child-process:package/dist/lib/opencode/inspection.js — L101: const subprocess = Bun.spawn({",
-            "child-process:package/dist/commands/launch.js — L87: return options.spawn(plan);",
-            "network-call:package/dist/tui/policy.js — L88: const policy = await fetch(selection);",
-            "network-call:package/dist/lib/systemone.js — L60: const response = await fetch(request.url, {",
-            "network-call:package/dist/commands/telegram-status.js — L128: response = await fetch(`${base}/bot${token}/getMe`, { signal: controller.signal });",
-            "network-call:package/dist/commands/upgrade.js — L239: const response = await fetch(url, {",
-            "child-process:package/dist/commands/upgrade.js — L327: const proc = Bun.spawn({",
-            "pack-script:package/package.json — L102: \"prepublishOnly\": \"bun run build\",",
-            "prepare-script:package/package.json — L120: \"prepare\": \"lefthook install --force\""
-          ],
-          "redFlags": [
-            "prepare-script:package/package.json — L120: \"prepare\": \"lefthook install --force\""
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "interactive",
-          "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-09T09:44:24.410Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48273594241/job/148197804559",
-          "integrity": "sha512-n1vJGNoOJXMheOCbCUvJovg1kO5IWoiahVpd52uHUEDJOrXHRkOfIVvsT0yzVl68xD2SvSvy/8phT6LQBKrfHg==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "engines": "bun >=1.3.8; opencode >=2.0.18 <3.0.0",
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.12, @opentui/solid@>=0.5.12"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-n1vJGNoOJXMheOCbCUvJovg1kO5IWoiahVpd52uHUEDJOrXHRkOfIVvsT0yzVl68xD2SvSvy/8phT6LQBKrfHg==",
-        "publishedAt": "2026-12-09T08:33:43.822Z",
-        "reason": "机械红旗待人工：prepare-script:package/package.json — L120: \"prepare\": \"lefthook install --force\"",
-        "heldAt": "2026-12-09T09:13:38.905Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "ostacky",
@@ -352753,8 +352701,7 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.665 ≥ 0.662，块 content:skills/bro/SKILL.md）；LLM 判 pass：所有扫描发现均为子进程导入/调用，且均使用 argv 数组而非 shell 字符串，无注入、无凭据外泄、无恶意网络调用或混淆证据；清单描述准确。"
+      "approval": "approved"
     },
     {
       "name": "@percygfx/opencode-antigravity-auth",
@@ -423486,7 +423433,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：扫描 findings 62-64 直接点名了 TinadecCore/Api/data 下三个 .db.bak-* 二进制备份文件，且 meta 的 verify=failed(structure) 与 manifest 'Agent Team Harness' 确实对应'内容提取失败/行为未验证/manifest 笼统'，担忧的描述性主张得到证据支持；但文件是否随 registry 发行包、以及其运行时行为（是否含回传/后门）无法静态观察到。"
     },
     {
       "name": "@tinfoilsh/opencode-provider",
@@ -432771,7 +432718,7 @@
         "engines": "node >=22.12"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内含一个未审查的原生 Mach-O 二进制 tools/native-share/native-share，其运行时行为在文本审查中不可见且与声明功能（本地语音转写/唤醒词/TTS）完全无关，同时 postinstall 生命周期钩子运行的 autoinstall 逻辑（commands.mjs）未出现在审查材料中。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-rust",
