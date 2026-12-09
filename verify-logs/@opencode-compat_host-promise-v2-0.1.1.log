@@ -1,0 +1,32 @@
+spec: @opencode-compat/host-promise-v2@0.1.1
+apiNames: @opencode-compat/host-promise-v2, host-promise-v2
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-bYDcgB/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39905
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T19:18:41.596Z level=INFO run=44be9c0a message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"@opencode-compat/host-promise-v2@0.1.1\"]" role=cli
+timestamp=2026-12-09T19:18:41.930Z level=INFO run=516716dc message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"39905\"]" role=cli
+timestamp=2026-12-09T19:18:42.112Z level=INFO run=516716dc message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T19:18:42.120Z level=INFO run=516716dc message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-09T19:18:42.132Z level=INFO run=516716dc message="database schema bootstrap completed" migrations=74 durationMs=20 role=server
+timestamp=2026-12-09T19:18:42.483Z level=INFO run=516716dc message="watcher subscribe" path=/tmp/verify-bYDcgB/u/.config/opencode type=directory ignores=6 http.span=81 role=server
+timestamp=2026-12-09T19:18:42.487Z level=INFO run=516716dc message="watcher subscribe" path=/etc type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-09T19:18:42.488Z level=INFO run=516716dc message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-09T19:18:42.488Z level=INFO run=516716dc message="watcher subscribe" path=/ type=entries ignores=0 http.span=86 role=server
+timestamp=2026-12-09T19:18:42.488Z level=INFO run=516716dc message="watcher started" path=/ type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-09T19:18:42.488Z level=INFO run=516716dc message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=86 role=server
+timestamp=2026-12-09T19:18:42.489Z level=INFO run=516716dc message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-09T19:18:42.489Z level=INFO run=516716dc message="watcher subscribe" path=/tmp/verify-bYDcgB type=entries ignores=0 http.span=87 role=server
+timestamp=2026-12-09T19:18:42.489Z level=INFO run=516716dc message="watcher started" path=/tmp/verify-bYDcgB type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-09T19:18:42.489Z level=INFO run=516716dc message="watcher subscribe" path=/tmp/verify-bYDcgB/u type=entries ignores=0 http.span=87 role=server
+timestamp=2026-12-09T19:18:42.489Z level=INFO run=516716dc message="watcher started" path=/tmp/verify-bYDcgB/u type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-09T19:18:42.523Z level=INFO run=516716dc message="watcher started" path=/tmp/verify-bYDcgB/u/.config/opencode type=directory backend=inotify ignores=6 http.span=121 role=server
+timestamp=2026-12-09T19:18:42.542Z level=INFO run=516716dc msg="loading plugin" id=@opencode-compat/host-promise-v2@0.1.1 entrypoint=file:///tmp/verify-bYDcgB/u/cache/opencode/npm/@opencode-compat/host-promise-v2@0.1.1/1796843921731/node_modules/@opencode-compat/host-promise-v2/dist/index.js http.span=140 role=server
+timestamp=2026-12-09T19:18:42.546Z level=WARN run=516716dc message="failed to load plugin" target=@opencode-compat/host-promise-v2@0.1.1 ref=err_4d4762a0 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=144 role=server
+timestamp=2026-12-09T19:18:42.565Z level=INFO run=516716dc message="location services booted" directory=/tmp/verify-bYDcgB/u workspaceID=undefined durationMs=120 http.span=163 role=server
