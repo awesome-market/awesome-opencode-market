@@ -31,6 +31,12 @@ export interface ScanResult {
                                    // entrypoint resolution (Host.resolve parity)
   pluginModule: boolean            // ≥1 text file looks like an opencode plugin
                                    // definition (features.looksLikePluginModule)
+  /** root manifest's exports/main, surfaced for detectFeatures parity —
+   *  the scan already buffers every package.json it passes; the SHALLOWEST
+   *  one is the package's own manifest (node_modules copies sit deeper).
+   *  undefined when no manifest parsed — absent evidence, never negative. */
+  pkgExports?: unknown
+  pkgMain?: string | null
 }
 
 const TEXT_EXT = /\.(js|mjs|cjs|ts|mts|cts|json|md|txt|yml|yaml|sh|toml)$/i
@@ -63,6 +69,7 @@ export async function scanTarball(tgz: Buffer, maxFiles = MAX_FILES): Promise<Sc
   const findings: ScanFinding[] = []
   const files: string[] = []
   let fileCount = 0, unpacked = 0, capped = false, pluginModule = false
+  let pkgJsonDepth = Infinity, pkgJsonText: string | null = null
   const pushFinding = (f: ScanFinding) => {
     if (findings.length < MAX_FINDINGS) findings.push(f)
     else if (!capped) {
@@ -133,6 +140,12 @@ export async function scanTarball(tgz: Buffer, maxFiles = MAX_FILES): Promise<Sc
           // plugin-shape evidence piggybacks on the already-buffered text —
           // one boolean for the whole tarball, checked until first hit
           if (!pluginModule && text !== null && looksLikePluginModule(text)) pluginModule = true
+          // shallowest package.json wins — the package's own manifest; deeper
+          // copies are bundled dependencies' and never shape the parent
+          if (text !== null && isPkgJson(path)) {
+            const depth = path.split('/').length
+            if (depth < pkgJsonDepth) { pkgJsonDepth = depth; pkgJsonText = text }
+          }
           for (const r of RULES) {
             const hit = r.test(path, text)
             if (hit) pushFinding({
@@ -150,7 +163,16 @@ export async function scanTarball(tgz: Buffer, maxFiles = MAX_FILES): Promise<Sc
     parser.on('error', reject)
     Readable.from(tgz).pipe(parser)
   })
-  return { findings, redFlags: findings.filter(f => f.severity === 'high'), fileCount, files, pluginModule }
+  let pkgExports: unknown, pkgMain: string | null | undefined
+  if (pkgJsonText !== null) {
+    try {
+      const pj = JSON.parse(pkgJsonText) as { exports?: unknown; main?: string | null }
+      pkgExports = pj.exports
+      pkgMain = pj.main ?? null
+    } catch { /* a malformed manifest is absent evidence, not a scan failure */ }
+  }
+  return { findings, redFlags: findings.filter(f => f.severity === 'high'), fileCount, files, pluginModule,
+    ...(pkgExports !== undefined ? { pkgExports } : {}), ...(pkgMain !== undefined ? { pkgMain } : {}) }
 }
 
 const isPkgJson = (p: string) => /(^|\/)package\.json$/.test(p)

@@ -314,7 +314,7 @@ describe('gone-check rescan: pending plugin-shape veto', () => {
     expect(p.contains).toEqual(['plugin'])
     expect(out.removed.some(r => r.name === 'gone-pkg')).toBe(false)
     const report = JSON.parse(readFileSync(reportPath, 'utf8')) as { name: string; action: string }[]
-    expect(report).toContainEqual(expect.objectContaining({ name: 'gone-pkg', kind: 'npm', action: 'would-filter' }))
+    expect(report).toContainEqual(expect.objectContaining({ name: 'gone-pkg', kind: 'npm', action: expect.stringMatching(/^would-filter/) }))
   })
 
   it('npm approved + shapeless → display kept, contains unchanged', async () => {
@@ -442,7 +442,7 @@ describe('gone-check rescan: pending plugin-shape veto — branch coverage', () 
       expect(out.plugins.some(p => p.name === 'gone-pkg')).toBe(true)
       expect(out.removed.some(r => r.name === 'gone-pkg')).toBe(false)
       const report = JSON.parse(readFileSync(reportPath, 'utf8')) as { action: string }[]
-      expect(report.some(r => r.action === 'would-filter')).toBe(true)
+      expect(report.some(r => r.action.startsWith('would-filter'))).toBe(true)
     } finally {
       delete process.env.CATALOG_VETO_DRY_RUN
     }

@@ -341,3 +341,47 @@ describe('scan/scanTarball', () => {
     expect(lc.test('package/package.json', '{"scripts":{"test":"x","build":"y","prepublishOnly":"z"}}')).toBeNull()
   })
 })
+
+const mkTgzFiles = (files: Record<string, string>): Buffer => {
+  const dir = mkdtempSync(join(tmpdir(), 'scanmf-'))
+  for (const [path, content] of Object.entries(files)) {
+    const full = join(dir, path)
+    mkdirSync(join(full, '..'), { recursive: true })
+    writeFileSync(full, content)
+  }
+  const out = join(dir, 'p.tgz')
+  execFileSync('tar', ['-czf', out, '-C', dir, 'package'], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
+  return readFileSync(out)
+}
+
+describe('scanTarball manifest evidence (pkgExports/pkgMain)', () => {
+  it('surfaces the root manifest exports/main for detectFeatures parity', async () => {
+    const tgz = mkTgzFiles({
+      'package/package.json': JSON.stringify({ name: 'x', main: 'index.js', exports: { '.': './src/index.js', './gui-experimental': './dist/g.cjs' } }),
+      'package/index.js': 'export default { id: "x", setup() {} }',
+    })
+    const r = await scanTarball(tgz)
+    expect(r.pkgMain).toBe('index.js')
+    expect((r.pkgExports as Record<string, string>)['./gui-experimental']).toBe('./dist/g.cjs')
+  })
+  it('shallowest manifest wins — node_modules copies never shape the parent', async () => {
+    const tgz = mkTgzFiles({
+      'package/package.json': JSON.stringify({ name: 'x', exports: { '.': './i.js' } }),
+      'package/node_modules/dep/package.json': JSON.stringify({ name: 'dep', main: 'evil.js' }),
+      'package/i.js': 'export default { id: "x", setup() {} }',
+    })
+    const r = await scanTarball(tgz)
+    expect(r.pkgMain ?? null).toBeNull()
+    expect((r.pkgExports as Record<string, string>)['.']).toBe('./i.js')
+  })
+  it('malformed manifest is absent evidence, not a scan failure', async () => {
+    const tgz = mkTgzFiles({
+      'package/package.json': '{not json',
+      'package/index.js': 'export default { id: "x", setup() {} }',
+    })
+    const r = await scanTarball(tgz)
+    expect(r.pkgExports).toBeUndefined()
+    expect(r.pkgMain).toBeUndefined()
+    expect(r.pluginModule).toBe(true)  // scan itself completed fine
+  })
+})

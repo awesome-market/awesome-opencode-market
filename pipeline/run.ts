@@ -1617,7 +1617,10 @@ export async function run(opts: RunOptions = {}) {
         const repo = cur.source.repo ?? cur.name
         const tgz = await fetchTarball(`https://codeload.github.com/${repo}/tar.gz/${cur.source.version}`, { fetchFn: f, maxBytes: 192 * 1024 * 1024 })
         const r = await scanTarball(tgz)
-        pm = r.pluginModule
+        // gui-entrypoint evidence stands alongside pluginModule — admission
+        // parity (detectFeatures on the same bytes), or a gui-only package
+        // heals into a 'filtered' tombstone it never deserved (#7657)
+        pm = r.pluginModule || detectFeatures({ exports: r.pkgExports ?? null, main: r.pkgMain ?? null, files: r.files }).includes('gui')
         sp = hasSkillPath(new Set(r.files.map(p => p.replace(/^[^/]+\//, ''))))
         cur = { ...cur, capabilities: { ...cur.capabilities, pluginModule: pm, skillPayload: sp } }
       } catch { return e }
@@ -1705,12 +1708,13 @@ export async function run(opts: RunOptions = {}) {
     // plugin-shape veto below consumes it (worker parity: a ruleset rescan
     // must re-judge the plugin claim, not just refresh findings). null =
     // scan didn't run/succeed → absent evidence, never a veto
-    let dispShape: { pluginModule: boolean; files: string[] } | null = null
+    let dispShape: { pluginModule: boolean; files: string[]; pkgExports?: unknown; pkgMain?: string | null } | null = null
+    let puShape: { pluginModule: boolean; files: string[]; pkgExports?: unknown; pkgMain?: string | null } | null = null
     if (needScan && rescanBudget > 0) {
       rescanBudget--
       const scanOf = async (ver: string | null, c: PluginEntry['capabilities']): Promise<{
         caps: PluginEntry['capabilities']
-        shape: { pluginModule: boolean; files: string[] } | null
+        shape: { pluginModule: boolean; files: string[]; pkgExports?: unknown; pkgMain?: string | null } | null
       }> => {
         if (!staleCaps(c) || !ver) return { caps: c, shape: null }
         const url = pk.tarballOf[ver]
@@ -1730,7 +1734,7 @@ export async function run(opts: RunOptions = {}) {
               // re-derived by NO layer once repoId/findings converge (keepFlags)
               redFlags: [...new Set([...r.redFlags.map(x => fmtFinding(x)), ...keepFlags(c)])],
             },
-            shape: { pluginModule: r.pluginModule, files: r.files },
+            shape: { pluginModule: r.pluginModule, files: r.files, ...(r.pkgExports !== undefined ? { pkgExports: r.pkgExports } : {}), ...(r.pkgMain !== undefined ? { pkgMain: r.pkgMain } : {}) },
           }
         } catch { return { caps: c, shape: null } }
       }
@@ -1740,6 +1744,7 @@ export async function run(opts: RunOptions = {}) {
       if (pu) {
         const next = await scanOf(pu.version, puCaps!)
         if (next.caps !== puCaps) { puCaps = next.caps; puScanned = true }
+        puShape = next.shape
       }
     }
     // integrity drift check is free — the gone-probe already fetched pk, and
@@ -1770,8 +1775,23 @@ export async function run(opts: RunOptions = {}) {
     // Approved/legacy displays are never touched: rescan re-judges bytes
     // already on display, and those were admitted under older rules —
     // removal decisions for them belong to the human docket, not a sweep.
+    // shape judgment parity with the admission worker: hasPluginShape there
+    // is `pluginModule || detectFeatures(...).includes('gui')` on the SAME
+    // bytes — the sweep veto originally consulted only scan pluginModule plus
+    // the entry's STORED features, so a package whose shape evolved after
+    // admission (finshield added its gui export in a later version) was
+    // vetoed on evidence admission would have accepted (#7657). The pending
+    // slot is evidence too: a shapely candidate means the package IS a
+    // plugin — the shapeless display is a versioning artifact, not proof
+    // the claim is unsupported.
+    const shapeFeatsOf = (sh: typeof dispShape) => sh
+      ? detectFeatures({ exports: sh.pkgExports ?? null, main: sh.pkgMain ?? null, files: sh.files })
+      : []
+    const shapelyEvidence = (sh: typeof dispShape) =>
+      !!sh && (sh.pluginModule || shapeFeatsOf(sh).includes('gui'))
+    const puShapely = shapelyEvidence(puShape) || puCaps?.pluginModule === true
     let vetoContains: PluginEntry['contains'] | undefined
-    if (e.approval === 'pending' && dispShape && !dispShape.pluginModule
+    if (e.approval === 'pending' && dispShape && !shapelyEvidence(dispShape) && !puShapely
         && !e.features?.includes('gui') && verifyPartsOf(e).includes('plugin')) {
       const skillPaths = new Set(dispShape.files.map(f => f.replace(/^package\//, '')))
       const kept = verifyPartsOf(e).filter(p => p !== 'plugin')
@@ -1781,8 +1801,9 @@ export async function run(opts: RunOptions = {}) {
         console.log(`  shape-veto ${e.name}@${e.latestVersion}: plugin claim unsupported → contains [${kept.join(',')}]${vetoDryRun ? ' (dry-run)' : ''}`)
         if (!vetoDryRun) vetoContains = kept
       } else {
-        vetoReport.push({ name: e.name, version: e.latestVersion, kind: 'npm', action: `${vetoDryRun ? 'would-' : ''}filter` })
-        console.log(`  shape-veto ${e.name}@${e.latestVersion}: no plugin-shaped module → ${vetoDryRun ? 'WOULD filter (dry-run)' : 'filtered'}`)
+        const ev = `pluginModule=false gui=false${puShape ? ' pu-shapeless' : ' pu-no-evidence'} feats=[${shapeFeatsOf(dispShape).join(',')}]`
+        vetoReport.push({ name: e.name, version: e.latestVersion, kind: 'npm', action: `${vetoDryRun ? 'would-' : ''}filter (${ev})` })
+        console.log(`  shape-veto ${e.name}@${e.latestVersion}: no plugin-shaped module (${ev}) → ${vetoDryRun ? 'WOULD filter (dry-run)' : 'filtered'}`)
         if (!vetoDryRun) return null
       }
     }
@@ -1854,7 +1875,8 @@ export async function run(opts: RunOptions = {}) {
       // capabilities stamp below persists the same evidence (skillPayload
       // describes the pinned bytes for shape-heal's free re-checks)
       const skillPaths = new Set([...tree.paths, ...r.files.map(strip)])
-      if (e.approval === 'pending' && !r.pluginModule && !e.features?.includes('gui')
+      const ghFeats = detectFeatures({ exports: r.pkgExports ?? null, main: r.pkgMain ?? null, files: r.files })
+      if (e.approval === 'pending' && !r.pluginModule && !ghFeats.includes('gui') && !e.features?.includes('gui')
           && verifyPartsOf(e).includes('plugin')
           && ![...tree.paths].some(p => /(^|\/)\.opencode\/(plugin|plugins)\//.test(p))) {
         const kept = verifyPartsOf(e).filter(p => p !== 'plugin')
