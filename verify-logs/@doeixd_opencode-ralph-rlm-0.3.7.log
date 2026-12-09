@@ -1,0 +1,33 @@
+spec: @doeixd/opencode-ralph-rlm@0.3.7
+apiNames: @doeixd/opencode-ralph-rlm, opencode-ralph-rlm
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-vKRirN/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33821
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T17:00:53.880Z level=INFO run=303cf321 message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"@doeixd/opencode-ralph-rlm@0.3.7\"]" role=cli
+timestamp=2026-12-09T17:00:59.359Z level=INFO run=f75cba75 message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"33821\"]" role=cli
+timestamp=2026-12-09T17:00:59.636Z level=INFO run=f75cba75 message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T17:00:59.655Z level=INFO run=f75cba75 message="database schema bootstrap completed" migrations=74 durationMs=19 role=server
+timestamp=2026-12-09T17:00:59.797Z level=INFO run=f75cba75 message="watcher subscribe" path=/tmp/verify-vKRirN/u/.config/opencode type=directory ignores=6 http.span=61 role=server
+timestamp=2026-12-09T17:00:59.800Z level=INFO run=f75cba75 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-09T17:00:59.800Z level=INFO run=f75cba75 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-09T17:00:59.800Z level=INFO run=f75cba75 message="watcher subscribe" path=/ type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-09T17:00:59.801Z level=INFO run=f75cba75 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-09T17:00:59.801Z level=INFO run=f75cba75 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-09T17:00:59.801Z level=INFO run=f75cba75 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-09T17:00:59.801Z level=INFO run=f75cba75 message="watcher subscribe" path=/tmp/verify-vKRirN type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-09T17:00:59.802Z level=INFO run=f75cba75 message="watcher started" path=/tmp/verify-vKRirN type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-09T17:00:59.802Z level=INFO run=f75cba75 message="watcher subscribe" path=/tmp/verify-vKRirN/u type=entries ignores=0 http.span=66 role=server
+timestamp=2026-12-09T17:00:59.802Z level=INFO run=f75cba75 message="watcher started" path=/tmp/verify-vKRirN/u type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-09T17:00:59.817Z level=INFO run=f75cba75 message="watcher started" path=/tmp/verify-vKRirN/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-09T17:00:59.828Z level=INFO run=f75cba75 message="location services booted" directory=/tmp/verify-vKRirN/u workspaceID=undefined durationMs=57 http.span=92 role=server
+timestamp=2026-12-09T17:00:59.832Z level=INFO run=f75cba75 msg="loading plugin" id=@doeixd/opencode-ralph-rlm@0.3.7 entrypoint=file:///tmp/verify-vKRirN/u/cache/opencode/npm/@doeixd/opencode-ralph-rlm@0.3.7/1796835659029/node_modules/@doeixd/opencode-ralph-rlm/dist/ralph-rlm.js http.span=96 role=server
+timestamp=2026-12-09T17:00:59.927Z level=WARN run=f75cba75 message="failed to load plugin" target=@doeixd/opencode-ralph-rlm@0.3.7 ref=err_5b9a93b8 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=191 role=server
