@@ -1,0 +1,58 @@
+spec: opencode-project-panel@0.1.1
+apiNames: opencode-project-panel
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-grACev/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35001
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T05:14:29.986Z level=INFO run=78f41281 message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-project-panel@0.1.1\"]" role=cli
+timestamp=2026-12-09T05:14:32.672Z level=INFO run=b90a746f message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"35001\"]" role=cli
+timestamp=2026-12-09T05:14:32.772Z level=INFO run=b90a746f message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T05:14:32.781Z level=INFO run=b90a746f message="database schema bootstrap completed" migrations=74 durationMs=9 role=server
+timestamp=2026-12-09T05:14:32.902Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/.config/opencode type=directory ignores=6 http.span=34 role=server
+timestamp=2026-12-09T05:14:32.904Z level=INFO run=b90a746f message="watcher subscribe" path=/etc type=entries ignores=0 http.span=36 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher subscribe" path=/ type=entries ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.905Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev type=entries ignores=0 http.span=37 role=server
+timestamp=2026-12-09T05:14:32.906Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev type=entries backend=node ignores=0 http.span=38 role=server
+timestamp=2026-12-09T05:14:32.906Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u type=entries ignores=0 http.span=38 role=server
+timestamp=2026-12-09T05:14:32.906Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u type=entries backend=node ignores=0 http.span=38 role=server
+timestamp=2026-12-09T05:14:32.916Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/.config/opencode type=directory backend=inotify ignores=6 http.span=48 role=server
+timestamp=2026-12-09T05:14:32.922Z level=INFO run=b90a746f message="location services booted" directory=/tmp/verify-grACev/u workspaceID=undefined durationMs=34 http.span=54 role=server
+timestamp=2026-12-09T05:14:32.928Z level=INFO run=b90a746f msg="loading plugin" id=opencode-project-panel@0.1.1 entrypoint=file:///tmp/verify-grACev/u/cache/opencode/npm/opencode-project-panel@0.1.1/1796793272557/node_modules/opencode-project-panel/dist/index.js http.span=60 role=server
+timestamp=2026-12-09T05:14:32.987Z level=WARN run=b90a746f message="failed to load plugin" target=opencode-project-panel@0.1.1 ref=err_ec73aff5 cause="Cause([Die(Error: Environment variable \"OPENTUI_FORCE_WCWIDTH\" is already registered with different configuration. Existing: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations when the variable is present\",\"type\":\"string\",\"required\":false}, New: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations\",\"type\":\"boolean\",\"default\":false})])" http.span=119 role=server
+timestamp=2026-12-09T05:14:33.242Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T05:14:33.243Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:14:33.243Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T05:14:33.243Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T05:14:33.243Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:14:33.244Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T05:14:33.244Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:14:33.256Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-09T05:14:33.256Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:14:33.256Z level=INFO run=b90a746f message="watcher subscribe" path=/tmp/verify-grACev/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-09T05:14:33.256Z level=INFO run=b90a746f message="watcher started" path=/tmp/verify-grACev/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T05:14:33.272Z level=INFO run=b90a746f message=event event.id=evt_259398bb8001GcpzXK5igJzYy0 event.created=1796793273272 event.type=provider.updated event.location.directory=/tmp/verify-grACev/u event.location.workspaceID=undefined event.data={} http.span=404 role=server
+timestamp=2026-12-09T05:14:33.278Z level=INFO run=b90a746f message=event event.id=evt_259398bbe001wwcXLGKjm4wF1b event.created=1796793273278 event.type=model.updated event.location.directory=/tmp/verify-grACev/u event.location.workspaceID=undefined event.data={} http.span=410 role=server
+timestamp=2026-12-09T05:14:33.282Z level=INFO run=b90a746f message=event event.id=evt_259398bc200114HjHm7Y0XEL2h event.created=1796793273282 event.type=agent.updated event.location.directory=/tmp/verify-grACev/u event.location.workspaceID=undefined event.data={} http.span=414 role=server
+timestamp=2026-12-09T05:14:33.282Z level=INFO run=b90a746f message=event event.id=evt_259398bc2002E2El46gfLeyCwC event.created=1796793273282 event.type=command.updated event.location.directory=/tmp/verify-grACev/u event.location.workspaceID=undefined event.data={} http.span=414 role=server
+timestamp=2026-12-09T05:14:33.555Z level=INFO run=b90a746f message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-09T05:14:33.556Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-09T05:14:33.556Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-09T05:14:33.558Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/CLAUDE.md type=file role=server
+timestamp=2026-12-09T05:14:33.558Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/AGENTS.md type=file role=server
+timestamp=2026-12-09T05:14:33.559Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-09T05:14:33.569Z level=INFO run=b90a746f message="watcher stopped" path=/etc type=entries http.span=701 role=server
+timestamp=2026-12-09T05:14:33.569Z level=INFO run=b90a746f message="watcher stopped" path=/ type=entries http.span=701 role=server
+timestamp=2026-12-09T05:14:33.569Z level=INFO run=b90a746f message="watcher stopped" path=/tmp type=entries http.span=701 role=server
+timestamp=2026-12-09T05:14:33.569Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev type=entries http.span=701 role=server
+timestamp=2026-12-09T05:14:33.569Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u type=entries http.span=701 role=server
+timestamp=2026-12-09T05:14:33.570Z level=INFO run=b90a746f message="watcher stopped" path=/tmp/verify-grACev/u/.config/opencode type=directory http.span=702 role=server
