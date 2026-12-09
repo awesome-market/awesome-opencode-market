@@ -1,0 +1,59 @@
+spec: @evomap/evolver-opencode@1.0.22
+apiNames: @evomap/evolver-opencode, evolver-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-YNfUc1/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:43479
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T09:44:16.746Z level=INFO run=f2dcb7e9 message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"@evomap/evolver-opencode@1.0.22\"]" role=cli
+timestamp=2026-12-09T09:44:17.050Z level=INFO run=c1183e2d message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"43479\"]" role=cli
+timestamp=2026-12-09T09:44:17.177Z level=INFO run=c1183e2d message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T09:44:17.189Z level=INFO run=c1183e2d message="database schema bootstrap completed" migrations=74 durationMs=12 role=server
+timestamp=2026-12-09T09:44:17.297Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/.config/opencode type=directory ignores=6 http.span=63 role=server
+timestamp=2026-12-09T09:44:17.299Z level=INFO run=c1183e2d message="watcher subscribe" path=/etc type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-09T09:44:17.300Z level=INFO run=c1183e2d message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-09T09:44:17.300Z level=INFO run=c1183e2d message="watcher subscribe" path=/ type=entries ignores=0 http.span=66 role=server
+timestamp=2026-12-09T09:44:17.300Z level=INFO run=c1183e2d message="watcher started" path=/ type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1 type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1 type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.301Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-09T09:44:17.315Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-09T09:44:17.322Z level=INFO run=c1183e2d message="location services booted" directory=/tmp/verify-YNfUc1/u workspaceID=undefined durationMs=45 http.span=88 role=server
+timestamp=2026-12-09T09:44:17.329Z level=INFO run=c1183e2d msg="loading plugin" id=@evomap/evolver-opencode@1.0.22 entrypoint=file:///tmp/verify-YNfUc1/u/cache/opencode/npm/@evomap/evolver-opencode@1.0.22/1796809456903/node_modules/@evomap/evolver-opencode/server.mjs http.span=95 role=server
+timestamp=2026-12-09T09:44:17.366Z level=WARN run=c1183e2d message="failed to load plugin" target=@evomap/evolver-opencode@1.0.22 ref=err_1bffe91e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=132 role=server
+timestamp=2026-12-09T09:44:17.653Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T09:44:17.653Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T09:44:17.654Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T09:44:17.654Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T09:44:17.655Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T09:44:17.655Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T09:44:17.655Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T09:44:17.692Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-09T09:44:17.692Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T09:44:17.693Z level=INFO run=c1183e2d message="watcher subscribe" path=/tmp/verify-YNfUc1/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-09T09:44:17.694Z level=INFO run=c1183e2d message="watcher started" path=/tmp/verify-YNfUc1/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T09:44:17.713Z level=INFO run=c1183e2d message=event event.id=evt_25a308031001XHU0lIEmXcVBCI event.created=1796809457713 event.type=provider.updated event.location.directory=/tmp/verify-YNfUc1/u event.location.workspaceID=undefined event.data={} http.span=479 role=server
+timestamp=2026-12-09T09:44:17.722Z level=INFO run=c1183e2d message=event event.id=evt_25a30803a001z8i9ZM6vE9ThIh event.created=1796809457722 event.type=model.updated event.location.directory=/tmp/verify-YNfUc1/u event.location.workspaceID=undefined event.data={} http.span=488 role=server
+timestamp=2026-12-09T09:44:17.726Z level=INFO run=c1183e2d message=event event.id=evt_25a30803e001idM6PcwNx9nBCB event.created=1796809457726 event.type=agent.updated event.location.directory=/tmp/verify-YNfUc1/u event.location.workspaceID=undefined event.data={} http.span=492 role=server
+timestamp=2026-12-09T09:44:17.726Z level=INFO run=c1183e2d message=event event.id=evt_25a30803e002eMacKYibiYUmG8 event.created=1796809457726 event.type=command.updated event.location.directory=/tmp/verify-YNfUc1/u event.location.workspaceID=undefined event.data={} http.span=492 role=server
+timestamp=2026-12-09T09:44:17.979Z level=ERROR run=c1183e2d message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=745 role=server
+timestamp=2026-12-09T09:44:18.154Z level=INFO run=c1183e2d message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-09T09:44:18.154Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-09T09:44:18.155Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-09T09:44:18.159Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/CLAUDE.md type=file role=server
+timestamp=2026-12-09T09:44:18.159Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/AGENTS.md type=file role=server
+timestamp=2026-12-09T09:44:18.159Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-09T09:44:18.177Z level=INFO run=c1183e2d message="watcher stopped" path=/etc type=entries http.span=943 role=server
+timestamp=2026-12-09T09:44:18.177Z level=INFO run=c1183e2d message="watcher stopped" path=/ type=entries http.span=943 role=server
+timestamp=2026-12-09T09:44:18.177Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp type=entries http.span=943 role=server
+timestamp=2026-12-09T09:44:18.177Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1 type=entries http.span=943 role=server
+timestamp=2026-12-09T09:44:18.177Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u type=entries http.span=943 role=server
+timestamp=2026-12-09T09:44:18.180Z level=INFO run=c1183e2d message="watcher stopped" path=/tmp/verify-YNfUc1/u/.config/opencode type=directory http.span=946 role=server
