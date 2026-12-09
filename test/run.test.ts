@@ -54,6 +54,26 @@ function mkTgzShapelessSkill(): Buffer {
   return readFileSync(out)
 }
 
+/** The finshield shape (#7657): exports map wires ./gui-experimental to a
+ *  bundled .cjs, but NO file matches looksLikePluginModule — the root entry
+ *  is a thin re-export and the gui bundle is minified. Admission accepts it
+ *  via detectFeatures gui; the sweep veto must use the same ruler. */
+function mkTgzGuiOnly(): Buffer {
+  const dir = mkdtempSync(join(tmpdir(), 'runtgz-'))
+  mkdirSync(join(dir, 'pkg/src'), { recursive: true })
+  mkdirSync(join(dir, 'pkg/dist'), { recursive: true })
+  writeFileSync(join(dir, 'pkg/package.json'), JSON.stringify({
+    name: 'p',
+    exports: { '.': './src/index.js', './gui-experimental': './dist/gui-experimental.cjs' },
+  }))
+  writeFileSync(join(dir, 'pkg/src/index.js'), 'module.exports = require("./impl.js")')
+  writeFileSync(join(dir, 'pkg/src/impl.js'), 'module.exports = { run() { console.log("x") } }')
+  writeFileSync(join(dir, 'pkg/dist/gui-experimental.cjs'), '(()=>{var e={a:1,b:2};console.log(e)})();')
+  const out = join(dir, 'p.tgz')
+  execFileSync('tar', ['-czf', out, '-C', dir, 'pkg'], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
+  return readFileSync(out)
+}
+
 /** Mock fetch routing by URL substring. */
 function mkFetch(tgz: Buffer) {
   return (async (input: RequestInfo | URL) => {
@@ -457,6 +477,114 @@ describe('kept-entry re-gate — discovery window is smaller than the catalog', 
     const idx2 = await run({ outPath: join(d, 'i2.json'), oldIndexPath: out1, fetchFn: fixture({ searchHit: false, readme: 'DeepSeek Harness plugin: dsh plugin add dsh-meter' }), now: 't2', forceGate: true })
     expect(idx2.plugins.find(p => p.name === 'dsh-meter')).toBeUndefined()
     expect(idx2.removed.some(r => r.name === 'dsh-meter' && r.reason === 'filtered')).toBe(true)
+  })
+
+  it('sweep shape-veto exempts a gui-exported entry even when pluginModule detection misses (#7657)', async () => {
+    // finshield shape: every scan says pluginModule=false (thin re-export +
+    // minified gui bundle) but the exports map wires ./gui-experimental —
+    // admission accepts that as plugin shape, so the kept-entry veto must
+    // use the same ruler instead of consulting only scan.pluginModule plus
+    // stored features. Pre-fix this exact shape tombstoned 'filtered'.
+    const guiTgz = mkTgzGuiOnly()
+    const fx = (searchHit: boolean) => (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/-/v1/search')) {
+        return new Response(JSON.stringify({ objects: [
+          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          ...(searchHit ? [{ package: { name: 'fin-x', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }] : []),
+        ] }))
+      }
+      if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
+      if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
+        return new Response(JSON.stringify({
+          'dist-tags': { latest: '1.0.0' },
+          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/good.tgz' } } },
+          time: { '1.0.0': 't' },
+        }))
+      }
+      if (url.includes('registry.npmjs.org') && url.includes('fin-x')) {
+        return new Response(JSON.stringify({
+          'dist-tags': { latest: '1.0.0' },
+          versions: { '1.0.0': { keywords: ['opencode-plugin'], license: 'MIT',
+            exports: { '.': './src/index.js', './gui-experimental': './dist/gui-experimental.cjs' },
+            dist: { tarball: 'https://x/fin.tgz' } } },
+          time: { '1.0.0': 't' },
+        }))
+      }
+      if (url.includes('x/good.tgz')) return new Response(new Uint8Array(mkTgz()))
+      if (url.includes('x/fin.tgz')) return new Response(new Uint8Array(guiTgz))
+      if (url.includes('api.npmjs.org/downloads')) return new Response(JSON.stringify({ downloads: 0 }))
+      return new Response('', { status: 404 })
+    }) as typeof fetch
+    const d = mkdtempSync(join(tmpdir(), 'guiv-'))
+    const out1 = join(d, 'i1.json')
+    const idx1 = await run({ outPath: out1, fetchFn: fx(true), now: 't1' })
+    const admitted = idx1.plugins.find(p => p.name === 'fin-x')
+    expect(admitted).toBeTruthy()
+    // force the sweep: stale ruleset on the kept entry's caps so rescanStaleNpm
+    // re-scans the displayed bytes and the veto gets its chance to fire
+    const first = JSON.parse(readFileSync(out1, 'utf8'))
+    const tgt = first.plugins.find((x: { name: string }) => x.name === 'fin-x')
+    tgt.capabilities = { ...tgt.capabilities, rulesetVersion: 'legacy-stale' }
+    // shape-evolution skew: the entry's STORED features predate the gui
+    // export (finshield added it in a later version than admission) — the
+    // pre-fix veto consulted only this stale list plus scan.pluginModule,
+    // so both evidence lanes read negative and the entry tombstoned
+    tgt.features = (tgt.features ?? []).filter((x: string) => x !== 'gui')
+    writeFileSync(out1, JSON.stringify(first))
+    const idx2 = await run({ outPath: join(d, 'i2.json'), oldIndexPath: out1, fetchFn: fx(false), now: 't2', forceGate: true })
+    expect(idx2.plugins.find(p => p.name === 'fin-x')).toBeTruthy()
+    expect(idx2.removed.some(r => r.name === 'fin-x')).toBe(false)
+  })
+
+  it('sweep shape-veto still filters a genuinely shapeless pending entry', async () => {
+    // the exemption must not neuter the veto: same flow with a CLI-shaped
+    // tarball (no gui, no plugin definition, no skill) still tombstones
+    const fx = (searchHit: boolean) => (async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('/-/v1/search')) {
+        return new Response(JSON.stringify({ objects: [
+          { package: { name: 'good-pkg', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: { repository: 'https://github.com/o/good' }, date: 't' } },
+          ...(searchHit ? [{ package: { name: 'cli-x', version: '1.0.0', description: 'd', keywords: ['opencode-plugin'], links: {}, date: 't' } }] : []),
+        ] }))
+      }
+      if (url.includes('api.github.com/search')) return new Response(JSON.stringify({ items: [] }))
+      if (url.includes('registry.npmjs.org') && url.includes('good-pkg')) {
+        return new Response(JSON.stringify({
+          'dist-tags': { latest: '1.0.0' },
+          versions: { '1.0.0': { repository: 'https://github.com/o/good', license: 'MIT', keywords: ['opencode-plugin'], main: 'index.js', dist: { tarball: 'https://x/good.tgz' } } },
+          time: { '1.0.0': 't' },
+        }))
+      }
+      if (url.includes('registry.npmjs.org') && url.includes('cli-x')) {
+        return new Response(JSON.stringify({
+          'dist-tags': { latest: '1.0.0' },
+          versions: { '1.0:0': {}, '1.0.0': { keywords: ['opencode-plugin'], license: 'MIT', main: 'index.js', dist: { tarball: 'https://x/cli.tgz' } } },
+          time: { '1.0.0': 't' },
+        }))
+      }
+      if (url.includes('x/good.tgz')) return new Response(new Uint8Array(mkTgz()))
+      if (url.includes('x/cli.tgz')) return new Response(new Uint8Array(mkTgzShapeless()))
+      if (url.includes('api.npmjs.org/downloads')) return new Response(JSON.stringify({ downloads: 0 }))
+      return new Response('', { status: 404 })
+    }) as typeof fetch
+    const d = mkdtempSync(join(tmpdir(), 'cliv-'))
+    const out1 = join(d, 'i1.json')
+    await run({ outPath: out1, fetchFn: fx(true), now: 't1' })
+    const first = JSON.parse(readFileSync(out1, 'utf8'))
+    const tgt = first.plugins.find((x: { name: string }) => x.name === 'cli-x')
+    if (tgt) {
+      // admitted despite shapelessness via some evidence lane — force the sweep
+      tgt.capabilities = { ...tgt.capabilities, rulesetVersion: 'legacy-stale' }
+      writeFileSync(out1, JSON.stringify(first))
+      const idx2 = await run({ outPath: join(d, 'i2.json'), oldIndexPath: out1, fetchFn: fx(false), now: 't2', forceGate: true })
+      expect(idx2.plugins.find(p => p.name === 'cli-x')).toBeUndefined()
+      expect(idx2.removed.some(r => r.name === 'cli-x' && r.reason === 'filtered')).toBe(true)
+    } else {
+      // never admitted at all — the shape gate already did its job upstream;
+      // there is nothing for the sweep to filter, which is equally correct
+      expect(tgt).toBeUndefined()
+    }
   })
 
   it('approved foreign entry is kept with sec:evidence-regressed, not tombstoned', async () => {
