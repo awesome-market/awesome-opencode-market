@@ -1222,6 +1222,26 @@ describe('behavioral evidence gate regression (#8103)', () => {
     expect(calls.at(-1)![1]!.content).toContain('chrome_149')
   })
 
+  it('an L0.5 injection-signal claim cannot short-circuit on material; the named text file is fetched', async () => {
+    const claim = {
+      reason: 'L0.5 命中注入信号（score 0.736 ≥ 0.662，块 content:assets/commands/thrum-reply.md）；LLM 判 pass：正常命令文档',
+      reasonEn: 'L0.5 injection signal on content:assets/commands/thrum-reply.md; first-pass LLM leaned pass',
+    }
+    const { fn, calls } = router(JUDGE_HIGH, JUDGE_HIGH)
+    const fetched: string[] = []
+    const r = await oneshotLook(entry(), verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['assets/commands/thrum-reply.md'],
+      fetchText: async (url) => { fetched.push(url); return '# thrum reply\nordinary user instructions' },
+    })
+    expect(r.depth).toBe('fetched')
+    expect(r.requiredFiles).toEqual(['assets/commands/thrum-reply.md'])
+    expect(r.evidenceComplete).toBe(true)
+    expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/assets/commands/thrum-reply.md'])
+    expect(calls.at(-1)![1]!.content).toContain('[fetched assets/commands/thrum-reply.md — full]')
+    expect(calls.at(-1)![1]!.content).toContain('ordinary user instructions')
+  })
+
   it('a behavioral dismissal with the required file missing is retryable evidence-incomplete, never unsupported+pass', async () => {
     const { fn } = router(INCONCLUSIVE, JUDGE_HIGH)
     const r = await oneshotLook(entry(), verdict(CLAIM), '1.0.0', {
@@ -1536,6 +1556,14 @@ describe('high-confidence behavioral auto-release', () => {
       at: '2026-02-02T00:00:00Z',
     })
     const s = setup([entry()], [verdict(BEHAVIORAL)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('legacy material-depth L0.5 injection dismissals are requeued too', () => {
+    const prior = look({ depth: 'material', claimCheck: 'unsupported', suggestion: 'pass' })
+    const l05 = { reason: 'L0.5 命中注入信号（score 0.736，块 content:assets/commands/thrum-reply.md）', reasonEn: 'L0.5 injection signal on thrum-reply.md' }
+    const s = setup([entry()], [verdict(l05)], [prior])
     const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
     expect(q).toHaveLength(1)
   })

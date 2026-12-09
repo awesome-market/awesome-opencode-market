@@ -350,7 +350,7 @@ const ONESHOT_TOTAL_CAP = 48 * 1024  // across all fetched files
  *  "verify failed because it exfils credentials" is a security claim;
  *  a mechanical claim missed by the regex just costs more evidence work —
  *  fail-safe in both directions. */
-const BEHAVIORAL_CLAIM = /凭据|密钥|令牌|口令|密码|外发|外泄|泄露|上传|回传|exfil|secret|credential|token|api[_-]?key|\.env|npmrc|password|exec|子进程|subprocess|spawn|eval\s*\(|进程|网络|联网|域名|端点|endpoint|telemetry|遥测|curl|wget|https?:\/\//i
+const BEHAVIORAL_CLAIM = /凭据|密钥|令牌|口令|密码|外发|外泄|泄露|上传|回传|exfil|secret|credential|token|api[_-]?key|\.env|npmrc|password|exec|子进程|subprocess|spawn|eval\s*\(|进程|网络|联网|域名|端点|endpoint|telemetry|遥测|curl|wget|https?:\/\/|注入|injection/i
 const MECHANICAL_CLAIM = /装测|安装失败|加载失败|无法加载|verify|install|structure|manifest|契约|entrypoint|默认导出|default export|setup 函数|no server|schema|ENOENT|缺失|缺少|不符合|解析失败/i
 /** classify on the CLAIM, not the embedded first-pass refutation — verdict
  *  reasons carry "…；LLM 判 pass：<explanation>" whose prose mentions
