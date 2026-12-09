@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-08
+# 装测失败日报 — 2026-12-09
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,22 +6,22 @@
 ## 汇总
 - 当前装测失败条目：**2**
 - 按阶段：**install** 1 · **load** 1
-- AI 判过但装不上：**131**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**144**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
 |---|---|---|---|
 | bastian-seifert/armin | — | install | 依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install bastian-seifert/armin#ecb3b61fb3124ea238fd0e6d8558a18a528eecbf: Could not read package.jso |
-| clew-code | 0.11.0 | load | 插件入口疑似是 CLI 程序——宿主加载入口模块时顶层 program.parse() 吞掉宿主 argv（包把命令行工具当插件入口打包，真包缺陷） — error: unknown option '--port' |
+| oh-my-taiyiforge | 0.42.0 | load | 插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id |
 
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
-| @cubocompany/ttk | 1.0.0 |
+| @alvarolorentedev/opencode-taskfeed | 0.9.0 |
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
+| @magpie-community/opencode-minimax-auth | 0.2.18 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @ohos-cpf/3rdloop | 0.2.8 |
-| @qthinker/opencode-deepseek-search | 0.6.0 |
+| @the-magic-tower/fixhive-opencode-plugin | 0.1.34 |
 | 199084/opencode-relay-pool | — |
 | 1cyberlangke1/my-opencode-toolkit | — |
 | 4nkitd/opencode-workspace-sidebar | — |
@@ -41,7 +41,6 @@
 | aistastudio/myc | — |
 | Alaye-Dong/opencode-hud | — |
 | aleks-spv/opencode_retrypush | — |
-| alesker/interlinked | — |
 | alexandru/opencode-session-todo | — |
 | alv67/ocsync | — |
 | alvmarrod/omarchy-opencode-usage | — |
@@ -56,7 +55,6 @@
 | artemy/semaphore | — |
 | asukaneko/opencode-user-message-jumper | — |
 | AtaAiti/ConceptLoom-Desktop | — |
-| Atlara/atlara-code | — |
 | Atulin/Chryssibooru | — |
 | AZEROSTART/ds-pet-in-anywhere | — |
 | baixianger/snowball-cli | — |
@@ -68,6 +66,8 @@
 | bitIO/opencode-provider-balance | — |
 | BlackPearl-AI/BlackPearl-CodingAgent | — |
 | boxpositron/with-context-mcp | — |
+| br4zz4/opencode-smart-session-picker | — |
+| buffsystems/buff-code | — |
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | CanArslanDev/opencode-invalid-request-fix | — |
 | ccsert/opencode-review-gitea | — |
@@ -83,22 +83,25 @@
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
 | ERETLY/opencode-flash-1047 | — |
+| forcedotcom/salesforcedx-vscode | — |
 | garikipatisai-code/sdlc-lean | — |
-| gingerthighs/opencode-pixel-office | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
-| hashgraph-online/hol-guard | — |
-| HolobiomicsLab/Magnolia-AI | — |
+| heyimteee/ensemble | — |
 | hueyexe/opencode-auto-permissions | — |
+| hugobatista/opencode-peak-badge | — |
+| hugobatista/opencode-usage-insights | — |
 | iamironz/opencode-sessions-explorer | — |
 | ilahomesick/opencode-true-mem-v2 | — |
+| itsmeadarsh2008/opencode-senses | — |
 | iurysza/android-use | — |
 | Jerit3787/opencode-go-usage | — |
 | jn-s3s/opencode-tui-quota-usage | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
+| kriss-spy/opencode-latex | — |
 | kunickiaj/codemem | — |
-| Looted/kibi | — |
+| lay-wang/opencode-plugin-market | — |
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
 | major/opencode-mythos-plugin | — |
@@ -108,8 +111,7 @@
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
 | mrgoonie/human-mcp | — |
-| Mrinanka/aegiscontext | — |
-| Mte90/opencode-auto-resume | — |
+| NeoMei/SuperWagie | — |
 | netanelavr/clalit-mcp | — |
 | NulledNah/CapriPanel | — |
 | NulledNah/DeepSeekPanel | — |
@@ -117,13 +119,17 @@
 | open-autopm | 3.6.11 |
 | opencode-cn | 1.2.27 |
 | opencode-gemini-proxy | 1.1.0 |
-| opencode-ntfy-with-questions | 0.2.1 |
+| opencode-goal-x | 0.1.0 |
+| opencode-plugin-utf8 | 1.0.0 |
 | opencode-telegram-bot | 1.1.2 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
+| oxdingzg/miao | — |
+| P-Core-System/pcore-orchestra | — |
 | pan17/wechat-bridge-opencode | — |
 | Parsifa1/magpie-zen | — |
 | pasei-dev/opencode-profile-switcher | — |
+| Pavior0/opencode-deepseek-search | — |
 | pixincreate/opencode-global-sessions | — |
 | polyipseity/obsidian-unhide | — |
 | Pond-Cypress/opencode-desk-todo | — |
@@ -131,21 +137,28 @@
 | rjstone/opencode-plugin-template | — |
 | rogerchappel/skill-manifest-audit-skill | — |
 | rogerchappel/skill-portability-audit | — |
+| rynfar/meridian | — |
 | SaberOnGo/public-domain-books-translation | — |
 | sib-swiss/glittr | — |
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
 | solomemory-ai/opencode-solomemory | — |
+| sortie-ai/sortie | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
+| termio-sh/termio | — |
 | terry2010/opencode-loop-recover | — |
+| texugo7badger/OLYMPUS | — |
+| tickernelz/opencode-mem | — |
 | uncscode/particula | — |
 | Vatsim-Scandinavia/controlcenter | — |
-| VincentChuWaiChow/vanguard-frontier-agentic | — |
 | vityasyyy/dotfiles | — |
 | vTuanpham/dotfiles-with-agency | — |
 | YonCZ/OpenCode-Presence | — |
+| yriveiro/spectre | — |
 | zademy/opencode-context-mode | — |
+| ZaxbyHub/opencode-swarm | — |
+| zhitongblog/unterm | — |
 | Zproger/ConceptLoom | — |
 | zylc369/OpenSecurity | — |
 
