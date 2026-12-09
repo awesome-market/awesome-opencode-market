@@ -1,0 +1,59 @@
+spec: @johorion/magpie-musicbuddy@0.3.9
+apiNames: @johorion/magpie-musicbuddy, magpie-musicbuddy
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-iOBLEB/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33725
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-09T12:28:37.604Z level=INFO run=d4a6571f message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"@johorion/magpie-musicbuddy@0.3.9\"]" role=cli
+timestamp=2026-12-09T12:28:38.047Z level=INFO run=b43b6f9b message="cli starting" version=2.4.6 channel=latest local=false args="[\"serve\",\"--port\",\"33725\"]" role=cli
+timestamp=2026-12-09T12:28:38.192Z level=INFO run=b43b6f9b message="database schema bootstrap started" migrations=74 role=server
+timestamp=2026-12-09T12:28:38.206Z level=INFO run=b43b6f9b message="database schema bootstrap completed" migrations=74 durationMs=14 role=server
+timestamp=2026-12-09T12:28:38.470Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/.config/opencode type=directory ignores=6 http.span=59 role=server
+timestamp=2026-12-09T12:28:38.473Z level=INFO run=b43b6f9b message="watcher subscribe" path=/etc type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-09T12:28:38.474Z level=INFO run=b43b6f9b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-09T12:28:38.474Z level=INFO run=b43b6f9b message="watcher subscribe" path=/ type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-09T12:28:38.474Z level=INFO run=b43b6f9b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-09T12:28:38.474Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-09T12:28:38.474Z level=INFO run=b43b6f9b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-09T12:28:38.475Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-09T12:28:38.475Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-09T12:28:38.475Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-09T12:28:38.475Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-09T12:28:38.492Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-09T12:28:38.501Z level=INFO run=b43b6f9b message="location services booted" directory=/tmp/verify-iOBLEB/u workspaceID=undefined durationMs=54 http.span=90 role=server
+timestamp=2026-12-09T12:28:38.509Z level=INFO run=b43b6f9b msg="loading plugin" id=@johorion/magpie-musicbuddy@0.3.9 entrypoint=file:///tmp/verify-iOBLEB/u/cache/opencode/npm/@johorion/magpie-musicbuddy@0.3.9/1796819317818/node_modules/@johorion/magpie-musicbuddy/index.mjs http.span=98 role=server
+timestamp=2026-12-09T12:28:38.520Z level=WARN run=b43b6f9b message="failed to load plugin" target=@johorion/magpie-musicbuddy@0.3.9 ref=err_42471c41 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=109 role=server
+timestamp=2026-12-09T12:28:38.948Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T12:28:38.949Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T12:28:38.949Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T12:28:38.950Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-09T12:28:38.950Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T12:28:38.950Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-09T12:28:38.950Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T12:28:38.974Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-09T12:28:38.975Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T12:28:38.977Z level=INFO run=b43b6f9b message="watcher subscribe" path=/tmp/verify-iOBLEB/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-09T12:28:38.977Z level=INFO run=b43b6f9b message="watcher started" path=/tmp/verify-iOBLEB/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-09T12:28:39.007Z level=INFO run=b43b6f9b message=event event.id=evt_25ac6f8df001jIMgKbnNpy3XlZ event.created=1796819319007 event.type=provider.updated event.location.directory=/tmp/verify-iOBLEB/u event.location.workspaceID=undefined event.data={} http.span=596 role=server
+timestamp=2026-12-09T12:28:39.025Z level=INFO run=b43b6f9b message=event event.id=evt_25ac6f8f10010eTB2NdQhigARc event.created=1796819319025 event.type=model.updated event.location.directory=/tmp/verify-iOBLEB/u event.location.workspaceID=undefined event.data={} http.span=614 role=server
+timestamp=2026-12-09T12:28:39.037Z level=INFO run=b43b6f9b message=event event.id=evt_25ac6f8fd001nGAyEqbK18daO0 event.created=1796819319037 event.type=agent.updated event.location.directory=/tmp/verify-iOBLEB/u event.location.workspaceID=undefined event.data={} http.span=626 role=server
+timestamp=2026-12-09T12:28:39.038Z level=INFO run=b43b6f9b message=event event.id=evt_25ac6f8fe001dwl6r2N1BKilsr event.created=1796819319038 event.type=command.updated event.location.directory=/tmp/verify-iOBLEB/u event.location.workspaceID=undefined event.data={} http.span=627 role=server
+timestamp=2026-12-09T12:28:39.128Z level=ERROR run=b43b6f9b message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=717 role=server
+timestamp=2026-12-09T12:28:39.145Z level=INFO run=b43b6f9b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-09T12:28:39.146Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-09T12:28:39.146Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-09T12:28:39.151Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/CLAUDE.md type=file role=server
+timestamp=2026-12-09T12:28:39.151Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/AGENTS.md type=file role=server
+timestamp=2026-12-09T12:28:39.151Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-09T12:28:39.174Z level=INFO run=b43b6f9b message="watcher stopped" path=/etc type=entries http.span=763 role=server
+timestamp=2026-12-09T12:28:39.174Z level=INFO run=b43b6f9b message="watcher stopped" path=/ type=entries http.span=763 role=server
+timestamp=2026-12-09T12:28:39.174Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp type=entries http.span=763 role=server
+timestamp=2026-12-09T12:28:39.174Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB type=entries http.span=763 role=server
+timestamp=2026-12-09T12:28:39.174Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u type=entries http.span=763 role=server
+timestamp=2026-12-09T12:28:39.175Z level=INFO run=b43b6f9b message="watcher stopped" path=/tmp/verify-iOBLEB/u/.config/opencode type=directory http.span=764 role=server
