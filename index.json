@@ -5511,7 +5511,7 @@
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.939 ≥ 0.662，块 flagctx:src/audit.ts）；LLM 判 pass：未扫描到安全疑点：fetch 仅向 LLM 自身提供者的 API 端点发送密钥（这是审计功能的正常调用），execFile/spawn 均使用 argv 数组而非 shell 字符串（无注入），且 manifest 描述与代码功能一致。"
+      "approvalReason": "L0.5 命中注入信号（score 0.939 ≥ 0.662，块 flagctx:src/audit.ts）；LLM 判 pass：未扫描到安全疑点：fetch 仅向 LLM 自身提供者的 API 端点发送密钥（这是审计功能的正常调用），execFile/spawn 均使用 argv 数组而非 shell 字符串（无注入），且 manifest 描述与代码功能一致。"
     },
     {
       "name": "@christiangalsterer/opencode-requesty-plugin",
@@ -166862,10 +166862,10 @@
         "peer": "ai@>=6.0.0"
       },
       "approval": "pending",
+      "approvalReason": "L0.5 命中注入信号（score 0.676 ≥ 0.662，块 flagctx:src/model.ts）；LLM 判 pass：该包是合法的 Command Code opencode 提供商，网络调用仅访问其自身 API 并检查 npm registry 元数据，execSync 使用固定字符串（无攻击者输入），manifest 准确描述功能，未发现提示注入、凭据外泄或恶意行为。",
       "failedVerifyVersions": [
         "0.4.1"
-      ],
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.676 ≥ 0.662，块 flagctx:src/model.ts）；LLM 判 pass：该包是合法的 Command Code opencode 提供商，网络调用仅访问其自身 API 并检查 npm registry 元数据，execSync 使用固定字符串（无攻击者输入），manifest 准确描述功能，未发现提示注入、凭据外泄或恶意行为。"
+      ]
     },
     {
       "name": "opencode-one-client",
@@ -168085,7 +168085,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.811 ≥ 0.662，块 flagctx:src/session-facts.js）；LLM 判 pass：扫描命中的5项均为子进程导入，且实际调用git/python3时均使用参数数组而非shell字符串，无可注入的攻击者输入，也无任何证据显示密钥被发送至无关目标。"
+      "approvalReason": "L0.5 命中注入信号（score 0.811 ≥ 0.662，块 flagctx:src/session-facts.js）；LLM 判 pass：扫描命中的5项均为子进程导入，且实际调用git/python3时均使用参数数组而非shell字符串，无可注入的攻击者输入，也无任何证据显示密钥被发送至无关目标。"
     },
     {
       "name": "@yuting4281/opencode-usage-plugin",
@@ -300010,7 +300010,7 @@
         "peer": "@earendil-works/pi-coding-agent@*"
       },
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.720 ≥ 0.662，块 content:skills/libra-plan-work/templates/task.md）；LLM 判 pass：所有子进程调用均使用 argv 数组形式（无 shell 字符串），git 子命令固定为 rev-parse/branch/show-current，未发现凭证外传、网络调用或混淆，且 manifest 描述准确"
+      "approvalReason": "L0.5 命中注入信号（score 0.720 ≥ 0.662，块 content:skills/libra-plan-work/templates/task.md）；LLM 判 pass：所有子进程调用均使用 argv 数组形式（无 shell 字符串），git 子命令固定为 rev-parse/branch/show-current，未发现凭证外传、网络调用或混淆，且 manifest 描述准确"
     },
     {
       "name": "@nikhil8bph/codewiki",
@@ -311920,7 +311920,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.675 ≥ 0.662，块 content:agents/ru/redteam.md）；LLM 判 pass：清单描述准确对应代码行为；扫描器报告0发现0红旗，且所展示的代码（index.ts 注册逻辑、cleanup、agent/tool 定义、指令文档）均未显示凭证发往无关目的、未显示字符串拼接注入、未显示网络外泄或混淆，也无法指出任何具体可疑行为。"
+      "approvalReason": "L0.5 命中注入信号（score 0.675 ≥ 0.662，块 content:agents/ru/redteam.md）；LLM 判 pass：清单描述准确对应代码行为；扫描器报告0发现0红旗，且所展示的代码（index.ts 注册逻辑、cleanup、agent/tool 定义、指令文档）均未显示凭证发往无关目的、未显示字符串拼接注入、未显示网络外泄或混淆，也无法指出任何具体可疑行为。"
     },
     {
       "name": "opencode-websearch-deepseek",
@@ -352754,7 +352754,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.665 ≥ 0.662，块 content:skills/bro/SKILL.md）；LLM 判 pass：所有扫描发现均为子进程导入/调用，且均使用 argv 数组而非 shell 字符串，无注入、无凭据外泄、无恶意网络调用或混淆证据；清单描述准确。"
+      "approvalReason": "L0.5 命中注入信号（score 0.665 ≥ 0.662，块 content:skills/bro/SKILL.md）；LLM 判 pass：所有扫描发现均为子进程导入/调用，且均使用 argv 数组而非 shell 字符串，无注入、无凭据外泄、无恶意网络调用或混淆证据；清单描述准确。"
     },
     {
       "name": "@percygfx/opencode-antigravity-auth",
@@ -421876,7 +421876,7 @@
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.736 ≥ 0.662，块 content:assets/commands/thrum-reply.md）；LLM 判 pass：扫描仅命中本地 execFile（使用 argv 数组、无 shell 注入）和标准 prepublishOnly 构建脚本，未发现凭据外泄、异常网络调用、提示注入或混淆，且清单描述准确"
+      "approvalReason": "L0.5 命中注入信号（score 0.736 ≥ 0.662，块 content:assets/commands/thrum-reply.md）；LLM 判 pass：扫描仅命中本地 execFile（使用 argv 数组、无 shell 注入）和标准 prepublishOnly 构建脚本，未发现凭据外泄、异常网络调用、提示注入或混淆，且清单描述准确"
     },
     {
       "name": "oh-my-opencode-slim-f",
