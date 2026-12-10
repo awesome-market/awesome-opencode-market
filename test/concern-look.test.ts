@@ -984,9 +984,11 @@ describe('real backend selection (oneshot end-to-end)', () => {
 
 describe('coverage mop-up', () => {
   it('deadLookKeys handles null-version records', () => {
-    const list = [look({ version: null as never, aiNote: 'judge-error:x' }),
-                  look({ version: null as never, aiNote: 'judge-error:x' }),
-                  look({ version: null as never, aiNote: 'judge-error:x' })]
+    // spaced 3h apart — three independent failure windows (identical/clustered
+    // timestamps now collapse into ONE budget unit; see clustered-window tests)
+    const list = [look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T00:00:00Z' }),
+                  look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T03:00:00Z' }),
+                  look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T06:00:00Z' })]
     expect(deadLookKeys(list).has('pkg\u0000')).toBe(true)
   })
 
@@ -2586,5 +2588,56 @@ describe('oneshotLook absent-file evidence and spaced paths', () => {
       chat: fn, listFiles: async () => [], fetchText: async () => null,
     })
     expect(r.note).toBe('evidence-incomplete')
+  })
+})
+
+describe('retry spacing — clustered failure windows (chncaesar@0.9.3 reproduction)', () => {
+  // live incident 2026-12-10: three evidence-incomplete attempts at
+  // 08:56 / 09:09 / 09:15 exhausted RETRY_BUDGET within 30 minutes and
+  // permanently dead-keyed the slot — the open issue read "awaiting AI
+  // second look" while every sweep (local and CI) reported an empty queue
+  const clustered = [1, 2, 3].map(i => look({
+    at: `2026-02-02T08:${5 + i * 6}:00Z`, claimCheck: null, suggestion: null,
+    aiNote: 'evidence-incomplete',
+  }))
+
+  it('clustered attempts inside one window collapse to a single budget unit — not dead', () => {
+    expect(deadLookKeys(clustered).has('pkg\u00001.0.0')).toBe(false)
+  })
+
+  it('three SPACED windows still exhaust the budget — poison protection intact', () => {
+    const spaced = [0, 3, 6].map(h => look({
+      at: `2026-02-02T0${h}:00:00Z`, claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete',
+    }))
+    expect(deadLookKeys(spaced).has('pkg\u00001.0.0')).toBe(true)
+  })
+
+  it('a fresh null-answer attempt does not re-queue inside the spacing — transient causes get time to clear', () => {
+    const s = setup([entry()], [verdict()], [clustered[2]!])
+    const idx = CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8')))
+    const duringWindow = Date.parse('2026-02-02T10:00:00Z')   // ~1h after the attempt
+    expect(concernQueue(idx, s.vd, s.ld, duringWindow)).toHaveLength(0)
+  })
+
+  it('once the spacing elapses the slot re-queues — transient failure recovery is automatic', () => {
+    const s = setup([entry()], [verdict()], [clustered[2]!])
+    const idx = CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8')))
+    const afterSpacing = Date.parse('2026-02-02T12:00:00Z')   // >2h after 09:xx attempt
+    expect(concernQueue(idx, s.vd, s.ld, afterSpacing)).toHaveLength(1)
+  })
+
+  it('the full incident shape: clustered evidence-incompletes neither dead-key nor spin every sweep', () => {
+    const s = setup([entry()], [verdict()], clustered)
+    const idx = CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8')))
+    expect(concernQueue(idx, s.vd, s.ld, Date.parse('2026-02-02T09:30:00Z'))).toHaveLength(0)  // same window
+    expect(concernQueue(idx, s.vd, s.ld, Date.parse('2026-02-02T13:00:00Z'))).toHaveLength(1)  // recovered
+  })
+
+  it('a NEWER concern verdict retries immediately — spacing only throttles retries of the SAME claim', () => {
+    const s = setup([entry()], [verdict(), verdict({ at: '2026-02-02T10:30:00Z' })], [clustered[2]!])
+    const idx = CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8')))
+    // attempt 09:0x predates the new concern 10:30 — fresh claim, fresh look
+    expect(concernQueue(idx, s.vd, s.ld, Date.parse('2026-02-02T10:35:00Z'))).toHaveLength(1)
   })
 })
