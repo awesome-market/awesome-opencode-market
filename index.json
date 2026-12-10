@@ -21502,7 +21502,7 @@
         "peer": "@opencode/plugin@^2.2.7"
       },
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.814 ≥ 0.662，块 manifest）；LLM 判 pass：该插件仅按模型ID从配置的URL加载提示文本（网络调用为读取提示内容、非外传），且仅含构建期prepack脚本，无任何凭据处理、注入、混淆或误导性声明，清单描述准确。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：默认sourceBaseUrl指向第三方'jailbreaks'仓库（togg53192-cmd/jailbreaks），插件无需用户配置即从该外部、可变、无关源拉取提示词，并通过setup.js中input.system.splice(...)注入为系统提示，构成真实注入。"
     },
     {
       "name": "@max10240/opencode-plugin-image-gen",
@@ -22549,7 +22549,7 @@
         ],
         "integrity": "sha512-5sls/TVtiZwu4C9Ce4l7T1E72aHPDCqomqEp3Ol7P7AyIBD0k2LcUw0Ilf+yq7W8SElMz6c8Nj2ahRQbNKb10w==",
         "publishedAt": "2026-12-10T13:22:28.010Z",
-        "reason": "L0.5 命中注入信号（score 0.898 ≥ 0.662，块 manifest）；LLM 判 pass：该插件通过 context.session.hook(\"http.request\") 记录模型请求并本地存储（凭据已 REDACTED），未显示将任何秘密发送到无关外部目的地，manifest 描述准确。",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-10T15:05:16.119Z"
       }
     },
@@ -56542,7 +56542,7 @@
         "engines": "node >=24.2.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install agentsyaml/opencode-chat-room#bc0b5223d5e537b02674bad975c27e337fcf1bf3: git dep preparation failed"
     },
     {
       "name": "@alexsun-top/opencode-turbo",
@@ -58904,7 +58904,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -140908,7 +140908,7 @@
         "engines": "node >=22.23.4; pnpm >=11 <13"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: dceoy/opencode-action#c17eb2a5227436cc870748127ab9358cb74debf6"
     },
     {
       "name": "opencode-coding-quota",
@@ -156230,7 +156230,7 @@
         "id": "@easyhaloo/afk-opencode",
         "repo": "easyhaloo/afk",
         "repoId": 1313381693,
-        "version": "1.2.9"
+        "version": "1.2.11"
       },
       "description": {
         "en": "AFK workflow skills for OpenCode 2.x — one-command install of the plugin + 24 skill suite (requirements, implementation, testing, research, QA, hand-off)."
@@ -156252,9 +156252,9 @@
         "latest": "1.2.11"
       },
       "firstSeenAt": "2026-11-14T08:37:47.563Z",
-      "latestVersion": "1.2.9",
-      "publishedAt": "2026-12-01T13:04:54.399Z",
-      "integrity": "sha512-iKhLIjqVaWwgc886+OIHWOxuAQQ+cct+t+pCrQKMA9IYE/NXsWHH43zADntyX5t8BLt0F7RNQ01rXloyiEKtuw==",
+      "latestVersion": "1.2.11",
+      "publishedAt": "2026-12-10T13:20:49.532Z",
+      "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
       "metrics": {
         "stars": 4,
         "npmDownloads30d": 749,
@@ -156263,7 +156263,7 @@
         "checkedAt": "2026-12-10T15:05:16.119Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-01T20:50:56.993Z",
+        "scannedAt": "2026-12-10T15:05:16.119Z",
         "rulesetVersion": "r14",
         "findings": [
           "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\"",
@@ -156283,58 +156283,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:19:46.603Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48478470387/job/148920116223",
-        "integrity": "sha512-iKhLIjqVaWwgc886+OIHWOxuAQQ+cct+t+pCrQKMA9IYE/NXsWHH43zADntyX5t8BLt0F7RNQ01rXloyiEKtuw==",
+        "verifiedAt": "2026-12-10T15:35:05.825Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48581869690/job/149278013441",
+        "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "node >=18"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.2.11",
-        "capabilities": {
-          "scannedAt": "2026-12-10T15:05:16.119Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\"",
-            "child-process:package/skills/jev-agent-guard/scripts/install-sdk.mjs — L2: import { spawn } from 'node:child_process';",
-            "child-process:package/skills/jev-agent-guard/scripts/install.mjs — L4: import { spawnSync } from 'node:child_process';",
-            "credential-read:package/skills/jev-agent-guard/scripts/adapters/runtime-adapter.mjs — L10: const secretAccess = /(?:^|[\\s/])(?:\\.env(?:\\.[^\\s/]*)?|\\.ssh|\\.aws|id_rsa|id_ed25519)(?:[\\s/]|$)/i;",
-            "credential-read:package/skills/jev-agent-guard/tests/runtime-adapter.test.mjs — L59: tool_name: 'Read', tool_input: { file_path: '/home/user/.ssh/id_ed25519' },",
-            "sec:repo-mismatch:afk-workspace"
-          ],
-          "redFlags": [
-            "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\""
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-10T15:35:05.825Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48581869690/job/149278013441",
-          "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=18"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
-        "publishedAt": "2026-12-10T13:20:49.532Z",
-        "reason": "红旗在案，AI 判 concern：扫描结果的唯一红旗是 package.json L19 的 postinstall 生命周期脚本，它在 npm 安装时执行任意 Node.js，且其具体代码未在审阅材料中展示（129 个块被截断），加上 sec:repo-mismatch 显示声明来源与实际来源不一致，二者均为正向供应链线索；其余子进程调用（使用 argv 数组，非 shell 字符串）和凭证路径正则实际是保护性拒绝行为，不构成 exfiltration/injection。",
-        "heldAt": "2026-12-10T15:05:16.119Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "Echo-Smith/magpie-plugin-ai-passport",
@@ -257106,7 +257063,7 @@
         ],
         "integrity": "sha512-n6aqyA7aUF8oTkHQxt7SJZCtUPIvKwP70bB7qsPisnnJgZW0zmYJmhMfa26BA6WI3UOV53YFJOahGsZ1gz0mHQ==",
         "publishedAt": "2026-12-10T13:40:33.937Z",
-        "reason": "L0.5 命中注入信号（score 0.861 ≥ 0.662，块 manifest）；LLM 判 pass：两个扫描发现（向用户自身 provider 的 /chat/completions 端点发送 effort 探测请求、以及仅 import child_process）都对应插件「探测 provider 实际支持的 reasoning effort 档位」的声明功能，未见密钥被发往无关目的地址、或攻击者输入进入 shell 的证据。",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-10T15:05:16.119Z"
       }
     },
@@ -265549,7 +265506,7 @@
         "peer": "@opencode-ai/plugin@>=1.14.41, @opencode/plugin@>=2.3.2, @opentui/core@>=0.4.5, @opentui/solid@>=0.4.5, solid-js@>=1.9.10"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install marcusrbrown/opencode-copilot-delegate#d8f00b5aff0c8c1af639e955ee488474c390495e: git dep preparation failed"
     },
     {
       "name": "marcusrbrown/systematic",
@@ -461767,7 +461724,7 @@
         "peer": "@xenova/transformers@^2.17.2"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ZaxbyHub/opencode-swarm#d1122e810237e0a6664c823bf4950106bb14d01b: git dep preparation failed"
     },
     {
       "name": "opencode-zaxbystatus",
