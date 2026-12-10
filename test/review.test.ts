@@ -33,7 +33,7 @@ describe('review', () => {
     expect(verdict(r)).toBe('flagged')
     const md = renderReview(r)
     expect(md).toContain('keyword')
-    expect(md).toContain('Scan: FAILED')
+    expect(md).toContain('扫描失败 / scan FAILED')
     expect(md).toContain('不等于安全')
     expect(md).not.toContain('does not mean safe.')
   })

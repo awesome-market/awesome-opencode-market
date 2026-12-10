@@ -185,10 +185,10 @@ const fold = (title: string, items: string[], limit = 30): string =>
 
 const scanLine = (scanned: boolean, scanError: string | null, findings: number, redFlags: number): string =>
   scanned
-    ? `Scan: completed — findings ${findings}, redFlags ${redFlags}`
+    ? `扫描完成 / scan completed — findings ${findings}, redFlags ${redFlags}`
     : scanError
-      ? `Scan: FAILED — ${scanError} — findings 未知，这不等于安全`
-      : 'Scan: not run'
+      ? `扫描失败 / scan FAILED — ${scanError} — findings 未知，这不等于安全 / findings unknown, this does not mean safe`
+      : '扫描未运行 / scan not run'
 
 export function renderReview(r: Review): string {
   // `target` marker: which package THIS report reviewed. submit.yml's
@@ -197,8 +197,10 @@ export function renderReview(r: Review): string {
   // donate B's reviewedVersion/sha to A.
   const markers = `\n\n<!-- createdAt: ${r.createdAt ?? 'null'} -->\n<!-- reviewedVersion: ${r.version ?? 'null'} -->\n<!-- target: ${r.name} -->\n<!-- verdict: ${verdict(r)} -->`
   if (r.status === 'error' || r.status === 'rate-limited')
-    return `**${r.name}** — 审查失败：npm registry 暂时不可用（${r.status}）。这不是投稿内容的问题——请稍后在本 issue 回复任意评论即可重新审查。${markers}`
-  if (!r.exists) return `**${r.name}** — package not found on npm.${markers}`
+    return `**${r.name}** — 审查失败：npm registry 暂时不可用（${r.status}）。这不是投稿内容的问题——请稍后在本 issue 回复任意评论即可重新审查。
+
+Review failed: the registry/API is temporarily unavailable — this is not a problem with the submission itself. Reply with any comment on this issue later to re-trigger review.${markers}`
+  if (!r.exists) return `**${r.name}** — npm 上未找到这个包 / package not found on npm.${markers}`
   const pkgShow = typeof r.pkgName === 'string' ? r.pkgName.replace(/[`\r\n]/g, '').slice(0, 120) : null
   const lines = [
     `**${r.name}** — found on npm${r.repo ? `, repo: ${r.repo}${pkgShow ? ` (package.json: \`${pkgShow}\`)` : ''}` : ''}`,
@@ -207,10 +209,10 @@ export function renderReview(r: Review): string {
     `Downloads (30d): ${r.downloads30d ?? 'unknown'}`,
     scanLine(r.scanned, r.scanError, r.findings.length, r.redFlags.length),
     !r.evidenceOk
-      ? `### ⚠️ 证据不足\n仅有 ${r.evidence.join(', ') || 'none'} 个信号——缺少可安装产物证据（\`main\`/\`exports\` 或安装说明）。目录收录端同样会拒收，请确认这是 OpenCode 插件/技能。`
+      ? `### ⚠️ 证据不足 / insufficient evidence\n仅有 ${r.evidence.join(', ') || 'none'} 个信号——缺少可安装产物证据（\`main\`/\`exports\` 或安装说明）。目录收录端同样会拒收，请确认这是 OpenCode 插件/技能。\n\nInsufficient evidence — installable-artifact proof is missing (\`main\`/\`exports\` or install instructions); the catalog admission gate will reject this too. Please confirm this is an OpenCode plugin/skill.`
       : '',
-    r.redFlags.length ? `### ⚠️ Red flags (${r.redFlags.length})\n${r.redFlags.slice(0, 30).map(f => `- ${f}`).join('\n')}${r.redFlags.length > 30 ? `\n- … +${r.redFlags.length - 30} more` : ''}` : '### Red flags: none',
-    r.scanned && r.findings.length ? fold('### Findings', r.findings) : (r.scanned ? '### Findings: none — this does not mean safe.' : ''),
+    r.redFlags.length ? `### ⚠️ Red flags (${r.redFlags.length})\n${r.redFlags.slice(0, 30).map(f => `- ${f}`).join('\n')}${r.redFlags.length > 30 ? `\n- … +${r.redFlags.length - 30} more` : ''}` : '### Red flags 红旗: none 无',
+    r.scanned && r.findings.length ? fold('### Findings', r.findings) : (r.scanned ? '### Findings 检出: none 无 — 这不等于安全 / this does not mean safe.' : ''),
   ]
   return `${lines.filter(Boolean).join('\n\n')}${markers}`
 }
@@ -231,24 +233,26 @@ export function renderRepoReview(r: RepoReview): string {
   const markers = `\n\n<!-- createdAt: ${r.createdAt ?? 'null'} -->\n<!-- repoSha: ${r.resolvedSha ?? 'null'} -->\n<!-- repoPkg: ${pkgTok} -->\n<!-- target: ${r.repo} -->\n<!-- verdict: ${repoVerdict(r)} -->`
   const apiDown = r.status === 'error' || r.status === 'rate-limited' || r.treeStatus === 'error' || r.treeStatus === 'rate-limited'
   if (apiDown)
-    return `**${r.repo}** — 审查失败：GitHub API 暂时不可用（${r.status === 'ok' ? r.treeStatus : r.status}）。这不是投稿内容的问题——请稍后在本 issue 回复任意评论即可重新审查。${markers}`
-  if (!r.exists) return `**${r.repo}** — repository not found on GitHub.${markers}`
+    return `**${r.repo}** — 审查失败：GitHub API 暂时不可用（${r.status === 'ok' ? r.treeStatus : r.status}）。这不是投稿内容的问题——请稍后在本 issue 回复任意评论即可重新审查。
+
+Review failed: the registry/API is temporarily unavailable — this is not a problem with the submission itself. Reply with any comment on this issue later to re-trigger review.${markers}`
+  if (!r.exists) return `**${r.repo}** — GitHub 上未找到该仓库 / repository not found on GitHub.${markers}`
   const lines = [
     `**${r.repo}** — GitHub 仓库${r.stars != null ? ` (${r.stars}★)` : ''}${pkgShow ? `, package.json: \`${pkgShow}\`` : ''}`,
-    `Scanned commit: \`${r.resolvedSha ?? 'unknown'}\`${r.truncated ? ' (tree listing truncated — 深层路径可能漏检)' : ''}`,
+    `Scanned commit: \`${r.resolvedSha ?? 'unknown'}\`${r.truncated ? ' (tree listing truncated — 深层路径可能漏检 / deep paths may be missed)' : ''}`,
     scanLine(r.scanned, r.scanError, r.findings.length, r.redFlags.length),
     `Evidence signals: ${r.evidence.length ? r.evidence.join(', ') : 'none'}`,
     r.archived
-      ? `### ⚠️ 仓库已归档\n目录只收仍在维护的项目——归档仓库即使证据齐全也会在收录端被拒。如需收录请先解除归档，或以仍在维护的继任仓库重新投稿。`
+      ? `### ⚠️ 仓库已归档 / repository archived\n目录只收仍在维护的项目——归档仓库即使证据齐全也会在收录端被拒。如需收录请先解除归档，或以仍在维护的继任仓库重新投稿。\n\nThe repository is archived — the catalog only admits actively maintained projects; even with full evidence, admission will reject it. Unarchive it first, or resubmit a maintained successor repository.`
       : '',
     r.fork
-      ? `### ⚠️ 该仓库是 fork\n目录只收仍在维护的主仓库——fork 继承了上游全部代码与证据，无法证明自身是可独立维护的项目。请改投上游主仓库；若 fork 已是独立项目请先脱离 fork 关系。`
+      ? `### ⚠️ 该仓库是 fork / repository is a fork\n目录只收仍在维护的主仓库——fork 继承了上游全部代码与证据，无法证明自身是可独立维护的项目。请改投上游主仓库；若 fork 已是独立项目请先脱离 fork 关系。\n\nThis repository is a fork — the catalog only admits actively maintained primary repositories; a fork inherits all upstream code and evidence and cannot prove independent maintainership. Submit the upstream primary repo instead; if the fork is now independent, detach the fork relationship first.`
       : '',
     !r.evidenceOk && !r.archived && !r.fork
-      ? `### ⚠️ 证据不足\n缺少 opencode 专属信号（\`.opencode/\` 目录、\`opencode.json\` 或 \`opencode-*\` topic）——目录收录端同样会被证据门拒收，请确认这是 OpenCode 插件/技能仓库。`
+      ? `### ⚠️ 证据不足 / insufficient evidence\n缺少 opencode 专属信号（\`.opencode/\` 目录、\`opencode.json\` 或 \`opencode-*\` topic）——目录收录端同样会被证据门拒收，请确认这是 OpenCode 插件/技能仓库。\n\nInsufficient evidence — the catalog evidence gate will reject this too; please confirm this is an OpenCode plugin/skill repository.`
       : '',
-    r.redFlags.length ? `### ⚠️ Red flags (${r.redFlags.length})\n${r.redFlags.slice(0, 30).map(f => `- ${f}`).join('\n')}${r.redFlags.length > 30 ? `\n- … +${r.redFlags.length - 30} more` : ''}` : '### Red flags: none',
-    r.scanned && r.findings.length ? fold('### Findings', r.findings) : (r.scanned ? '### Findings: none — this does not mean safe.' : ''),
+    r.redFlags.length ? `### ⚠️ Red flags (${r.redFlags.length})\n${r.redFlags.slice(0, 30).map(f => `- ${f}`).join('\n')}${r.redFlags.length > 30 ? `\n- … +${r.redFlags.length - 30} more` : ''}` : '### Red flags 红旗: none 无',
+    r.scanned && r.findings.length ? fold('### Findings', r.findings) : (r.scanned ? '### Findings 检出: none 无 — 这不等于安全 / this does not mean safe.' : ''),
   ]
   return `${lines.filter(Boolean).join('\n\n')}${markers}`
 }

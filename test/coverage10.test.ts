@@ -129,7 +129,7 @@ describe('reviewPackage/reviewRepo residual fetch paths', () => {
     expect(r.stars).toBe(3)
     const md = renderRepoReview(r)
     expect(md).toContain('GitHub 仓库')
-    expect(md).toContain('Scan: not run')
+    expect(md).toContain('扫描未运行 / scan not run')
     expect(md).toContain('缺少 opencode 专属信号')   // repo evidence-insufficient wording
     expect(repoVerdict(r)).toBe('invalid')
   })
@@ -168,14 +168,14 @@ describe('renderReview edge matrix', () => {
   }
   it('scanError / not-scanned / findings>30 / redFlags>30 / evidence-fail / all-null fields', () => {
     const se = renderReview({ ...base, scanned: false, scanError: 'boom' })
-    expect(se).toContain('Scan: FAILED — boom')
+    expect(se).toContain('扫描失败 / scan FAILED — boom')
     const ns = renderReview({ ...base, scanned: false, scanError: null })
-    expect(ns).toContain('Scan: not run')
+    expect(ns).toContain('扫描未运行 / scan not run')
     const many = Array.from({ length: 35 }, (_, i) => `x${i}`)
     const md = renderReview({ ...base, findings: many, redFlags: many })
     expect(md).toContain('+5 more')
     const noFind = renderReview({ ...base, findings: [] })
-    expect(noFind).toContain('### Findings: none — this does not mean safe.')
+    expect(noFind).toContain('### Findings 检出: none 无 — 这不等于安全 / this does not mean safe.')
     const evFail = renderReview({ ...base, evidenceOk: false, evidence: [] })
     expect(evFail).toContain('证据不足')
     expect(evFail).toContain('仅有 none 个信号'.replace('none 个', 'none 个'))
