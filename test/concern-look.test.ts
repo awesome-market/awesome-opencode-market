@@ -402,7 +402,7 @@ describe('docket 复审 rendering', () => {
     const body = issueBody(target, {
       concernLooks: looks(look({ name: 'pkg', claimCheck: null, suggestion: null, aiNote: 'parse-failed' })),
     })
-    expect(body).toContain('AI 复审：**未完成**')
+    expect(body).toContain('AI 复审 second-look：**未完成 incomplete**')
     expect(body).toContain('parse-failed')
     expect(body).not.toContain('指控不成立')
   })

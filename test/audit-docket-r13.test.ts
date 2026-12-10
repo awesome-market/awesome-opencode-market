@@ -42,8 +42,8 @@ describe('issueBody — flag target provenance split (#6270)', () => {
   it('splits identity trigger signals from standing scan flags', () => {
     const body = issueBody(flagT())
     expect(body).toContain('两类来源')
-    expect(body).toContain('身份/触发信号（1 条')
-    expect(body).toContain('存量扫描旗标（2 条')
+    expect(body).toContain('身份/触发信号 identity/trigger signals（1 条')
+    expect(body).toContain('存量扫描旗标 standing scan flags（2 条')
     expect(body).toContain('非本次触发信号')
     // trigger group must render the moved flag; scan group the file hits
     expect(body).toContain('sec:repo-moved-since-release:b26623dca283')
@@ -51,7 +51,7 @@ describe('issueBody — flag target provenance split (#6270)', () => {
   })
   it('single-provenance lists keep the flat rendering', () => {
     const body = issueBody(flagT({ redFlagList: ['sec:repo-moved-since-release:b26623dca283'] }))
-    expect(body).toContain('红旗清单（1 条）')
+    expect(body).toContain('红旗清单 red-flag list（1 条）')
     expect(body).not.toContain('两类来源')
   })
 })
@@ -59,7 +59,7 @@ describe('issueBody — flag target provenance split (#6270)', () => {
 describe('issueBody — flag target verification names the measured bytes', () => {
   it('scopes the status to the current pin and notes auto-refresh', () => {
     const body = issueBody(flagT())
-    expect(body).toContain('验证状态（当前钉版 `b26623dca2…`）：还没验（unverified）')
+    expect(body).toContain('验证状态 verification（当前钉版 current pin `b26623dca2…`）：还没验（unverified）')
     expect(body).toContain('verify 班按新 HEAD 跑')
   })
   it('calls out when verification covered a DIFFERENT (older) pin', () => {
@@ -68,7 +68,7 @@ describe('issueBody — flag target verification names the measured bytes', () =
   })
   it('non-flag targets keep the plain line', () => {
     const body = issueBody({ name: 'p', version: '1.0.0', verdict: 'pass', verification: 'verified' })
-    expect(body).toContain('- 验证状态：已实测可装可用（verified）')
+    expect(body).toContain('- 验证状态 verification：已实测可装可用（verified）')
     expect(body).not.toContain('当前钉版')
   })
 })
@@ -97,7 +97,7 @@ describe('issueBody — delta ∩ flagged files', () => {
         { path: 'README.md', status: 'modified', add: 1, del: 1, risky: false },
       ]),
     })
-    expect(body).toContain('本次 delta 未触及已 flag 文件（2 个')
+    expect(body).toContain('本次 delta 未触及已 flag 文件 / no flagged files touched（2 个')
     expect(body).toContain('被标记的代码未变')
   })
   it('delta touching a flagged file escalates it', () => {
@@ -163,7 +163,7 @@ describe('issueBody — standing flags collapse + coverage', () => {
   ] })
   it('>3 standing flags collapse to rule counts — no path dump', () => {
     const body = issueBody(manyFlags)
-    expect(body).toContain('按规则：binary-blob ×2、credential-read ×2')
+    expect(body).toContain('按规则 by rule：binary-blob ×2、credential-read ×2')
     expect(body).toContain('逐条清单见')
     expect(body).not.toContain('a/f1.json')
   })
@@ -172,11 +172,11 @@ describe('issueBody — standing flags collapse + coverage', () => {
       compare: cmp([{ path: 'README.md', status: 'modified', add: 1, del: 0, risky: false }]),
     })
     expect(body).toContain('判词覆盖仍有效')
-    expect(body).toContain('按规则：')
+    expect(body).toContain('按规则 by rule：')
   })
   it('≤3 standing flags still list inline', () => {
     const body = issueBody(flagT())
     expect(body).toContain('binary-blob:packages/chain')
-    expect(body).not.toContain('按规则：')
+    expect(body).not.toContain('按规则 by rule：')
   })
 })

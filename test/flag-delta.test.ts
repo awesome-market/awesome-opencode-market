@@ -85,9 +85,9 @@ const assess = (over: Partial<FlagAssessment> = {}): FlagAssessment => ({
 describe('issueBody — compare evidence', () => {
   it('renders commits, risky files, stats and compare links', () => {
     const body = issueBody(flagTarget(), { compare: cmpInfo() })
-    expect(body).toContain('### 🔍 这次变了什么')
+    expect(body).toContain('### 🔍 这次变了什么 / what changed')
     expect(body).toContain('**3 commits** · 2 files · +40/-10')
-    expect(body).toContain('⚠️ 风险文件 1 个：`package.json`')
+    expect(body).toContain('⚠️ 风险文件 risky files 1 个：`package.json`')
     expect(body).toContain('bump version to 1.2.0')
     expect(body).toContain('https://github.com/o/r/compare/aaa...bbb/files')
   })
@@ -143,7 +143,7 @@ describe('issueBody — AI 初筛 assessment', () => {
     expect(body).toContain('AI 判词暂缺')
     expect(body).toContain('下轮自动重试')
     expect(body).toContain('这不等于安全')
-    expect(body).toContain('compare 数据截断: 是')
+    expect(body).toContain('compare 数据截断 truncated: 是 yes')
   })
   it('assessment for a DIFFERENT flag does not render', () => {
     const m = new Map([['o/plugin\0sec:repo-moved-since-release:other999', assess()]])

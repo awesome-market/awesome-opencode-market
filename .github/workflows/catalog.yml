@@ -354,7 +354,7 @@ jobs:
             NOTIFY_FAIL=""
             while IFS=$'\t' read -r N SLUG; do
               [ -n "$N" ] || continue
-              LINK=""; [ -n "$SLUG" ] && LINK="——详情：$SITE/p/$SLUG.html"
+              LINK=""; [ -n "$SLUG" ] && LINK="——详情 details：$SITE/p/$SLUG.html"
               ok=1
               gh issue comment "$N" --body "✅ 已收录进插件目录$LINK（run ${GITHUB_RUN_ID}）。感谢投稿！"$'\n\n'"✅ Published to the plugin catalog$LINK (run ${GITHUB_RUN_ID}). Thanks for the submission!" || ok=0
               gh issue close "$N" || ok=0
