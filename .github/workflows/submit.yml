@@ -398,7 +398,7 @@ jobs:
           fi
           if [ "${OPEN:-0}" -ge 5 ]; then
             gh issue edit "$ISSUE" --remove-label submission:approved --add-label submission:needs-work 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ 投稿已通过机器初审，但暂未入队：你已有 $OPEN 个待处理投稿（上限 5 个）。先等这些投稿审完或撤回，再提交新包。\n\n⚠️ Your submission passed machine pre-screening but is not queued yet: you already have $OPEN open submissions (limit 5). Wait for them to complete or withdraw one before submitting new packages." || true
+            gh issue comment "$ISSUE" --body "⚠️ 投稿已通过机器初审，但暂未入队：你已有 $OPEN 个待处理投稿（上限 5 个）。先等这些投稿审完或撤回，再提交新包。"$'\n\n'"⚠️ Your submission passed machine pre-screening but is not queued yet: you already have $OPEN open submissions (limit 5). Wait for them to complete or withdraw one before submitting new packages." || true
             echo "author $AUTHOR at open-submission cap ($OPEN) — seed not ingested"
             exit 0
           fi
@@ -481,7 +481,7 @@ jobs:
           if [[ "$LOW" =~ ^[[:space:]]*/(approve|concern)([[:space:]]|$) ]]; then
             case " $ASSOC " in
               *" OWNER "*|*" MEMBER "*|*" COLLABORATOR "*) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
-              *) gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅仓库协作者（OWNER/MEMBER/COLLABORATOR）可使用裁决命令 /approve、/concern——投稿进度由机器审查与目录流水线推进。\n\n⛔ Only repository collaborators (OWNER/MEMBER/COLLABORATOR) may use the verdict commands /approve and /concern — submission progress is driven by machine review and the catalog pipeline." || true
+              *) gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅仓库协作者（OWNER/MEMBER/COLLABORATOR）可使用裁决命令 /approve、/concern——投稿进度由机器审查与目录流水线推进。"$'\n\n'"⛔ Only repository collaborators (OWNER/MEMBER/COLLABORATOR) may use the verdict commands /approve and /concern — submission progress is driven by machine review and the catalog pipeline." || true
                  echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             esac
           elif [[ "$LOW" =~ ^[[:space:]]*/[ac]([a-z]|[[:space:]]|$) ]]; then
@@ -489,7 +489,7 @@ jobs:
             # '/a ok', '/c 原因', bare '/a' — typos deserve the usage hint instead
             # of a silent skip ([a-z]+ alone missed the single-letter forms)
             # (same feedback contract concern.yml's noresolve path keeps)
-            gh issue comment "$ISSUE" -R "$GH_REPO" --body "用法：`/approve` 或 `/concern [原因]`——在本投稿单上裁决投稿目标；如需指定其他包或版本请走 [concern] 表单。\n\nUsage: `/approve` or `/concern [reason]` — adjudicates this submission issue's target; to name a different package or version use the [concern] form." || true
+            gh issue comment "$ISSUE" -R "$GH_REPO" --body "用法：`/approve` 或 `/concern [原因]`——在本投稿单上裁决投稿目标；如需指定其他包或版本请走 [concern] 表单。"$'\n\n'"Usage: `/approve` or `/concern [reason]` — adjudicates this submission issue's target; to name a different package or version use the [concern] form." || true
             echo "allowed=0" >> "$GITHUB_OUTPUT"
           else
             # not actually a verdict command (the job-if prefix is broad) —
@@ -532,10 +532,10 @@ jobs:
             admin|maintain|write) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
             none|read|triage)
                gh issue edit "$ISSUE" -R "$REPO" --remove-label "$LABEL" || true
-               gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。\n\n⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
+               gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。"$'\n\n'"⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
                echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             *)
-               gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。\n\n⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
+               gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。"$'\n\n'"⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
                echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
           esac
       - uses: actions/checkout@v4
@@ -628,11 +628,11 @@ jobs:
           LSRC=0
           git ls-remote --exit-code origin catalog >/dev/null 2>&1 || LSRC=$?
           if [ "$LSRC" = 2 ]; then
-            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。\n\n⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
+            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。"$'\n\n'"⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
             echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$LSRC" != 0 ]; then
-            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ 暂时无法访问仓库（git ls-remote 失败，网络/GitHub 瞬断）——裁决未写入。稍后重新触发同一命令即可重试。\n\n⚠️ Repository temporarily unreachable (git ls-remote failed; network/GitHub blip) — verdict not written. Re-trigger the same command later to retry." || true
+            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ 暂时无法访问仓库（git ls-remote 失败，网络/GitHub 瞬断）——裁决未写入。稍后重新触发同一命令即可重试。"$'\n\n'"⚠️ Repository temporarily unreachable (git ls-remote failed; network/GitHub blip) — verdict not written. Re-trigger the same command later to retry." || true
             echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # --depth=1 + forced tracking-ref refspec: FETCH_HEAD feeds the seed
@@ -644,7 +644,7 @@ jobs:
           # and dedupe reads an EMPTY verdicts file → duplicate/conflicting
           # lines land. Refuse on staleness, never guess (fail-closed).
           git fetch --depth=1 origin '+refs/heads/catalog:refs/remotes/origin/catalog' --quiet 2>/dev/null \
-            || { gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 分支拉取失败——为避免在过期数据上写裁决，本次未写入。稍后重新触发同一命令即可重试（幂等）。\n\n⚠️ Failed to pull the catalog branch — to avoid writing verdicts onto stale data, nothing was written this time. Re-trigger the same command later to retry (idempotent)." || true; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            || { gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 分支拉取失败——为避免在过期数据上写裁决，本次未写入。稍后重新触发同一命令即可重试（幂等）。"$'\n\n'"⚠️ Failed to pull the catalog branch — to avoid writing verdicts onto stale data, nothing was written this time. Re-trigger the same command later to retry (idempotent)." || true; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
           export SUB_NAME="$NAME" SUB_REPO="$SUBREPO"
           SEED=$(git show FETCH_HEAD:submissions.txt 2>/dev/null | node -e '
             const i=require("fs").readFileSync(0,"utf8")
@@ -929,7 +929,7 @@ jobs:
             echo "::warning::site dispatch failed twice — escalating to pipeline-alert"
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$REPO" --label pipeline-alert --state open --search "site dispatch failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\n\nsite.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"$'\n\n'"site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$REPO" --body "$BODY" || true
             else gh issue create -R "$REPO" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
@@ -1089,7 +1089,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。\n\n⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
+          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。"$'\n\n'"⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
 
   sweep:
     if: github.event_name == 'schedule'
@@ -1151,7 +1151,7 @@ jobs:
             gh issue list --label "$LBL" --state open --limit 1000 --json number,updatedAt |
               node -e "const i=require('fs').readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut).forEach(x=>console.log(x.number))" |
               while read -r N; do
-                gh issue comment "$N" --body "30 天没有新动态，视为放弃投稿，自动关闭。修复完成后欢迎重新开 issue 投稿。\n\nNo activity for 30 days — treating the submission as abandoned and closing automatically. You are welcome to open a new issue after fixes." || true
+                gh issue comment "$N" --body "30 天没有新动态，视为放弃投稿，自动关闭。修复完成后欢迎重新开 issue 投稿。"$'\n\n'"No activity for 30 days — treating the submission as abandoned and closing automatically. You are welcome to open a new issue after fixes." || true
                 gh issue close "$N" || true
                 echo "closed abandoned issue #$N"
               done
@@ -1167,7 +1167,7 @@ jobs:
             gh issue list --label submission:approved --state open --limit 1000 --json number,updatedAt |
               node -e "const fs=require('fs');const live=new Set(fs.readFileSync('/tmp/live-seeds.txt','utf8').split('\n').filter(Boolean));const i=fs.readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut&&!live.has(String(x.number))).forEach(x=>console.log(x.number))" |
               while read -r N; do
-                gh issue comment "$N" --body "投稿已入队超过 30 天仍未完成收录，本单自动关闭——如需继续请重新投稿或联系 maintainer。\n\nThe submission has been queued for over 30 days without completing admission — closing automatically. Resubmit or contact a maintainer if you want to continue." || true
+                gh issue comment "$N" --body "投稿已入队超过 30 天仍未完成收录，本单自动关闭——如需继续请重新投稿或联系 maintainer。"$'\n\n'"The submission has been queued for over 30 days without completing admission — closing automatically. Resubmit or contact a maintainer if you want to continue." || true
                 gh issue close "$N" || true
                 echo "closed stalled approved issue #$N"
               done
@@ -1178,7 +1178,7 @@ jobs:
           gh issue list --label submission --state open --limit 1000 --json number,updatedAt,labels |
             node -e "const i=require('fs').readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut&&!x.labels.some(l=>l.name.startsWith('submission:'))).forEach(x=>console.log(x.number))" |
             while read -r N; do
-              gh issue comment "$N" --body "机器审查未完成或中断已超过 30 天，本单自动关闭——重新投稿或在 issue 中补充包名/仓库后回复即可重试。\n\nMachine review has been incomplete or interrupted for over 30 days — closing automatically. Resubmit, or reply with the package name/repository added, to retry." || true
+              gh issue comment "$N" --body "机器审查未完成或中断已超过 30 天，本单自动关闭——重新投稿或在 issue 中补充包名/仓库后回复即可重试。"$'\n\n'"Machine review has been incomplete or interrupted for over 30 days — closing automatically. Resubmit, or reply with the package name/repository added, to retry." || true
               gh issue close "$N" || true
               echo "closed base-label orphan issue #$N"
             done
@@ -1248,7 +1248,7 @@ jobs:
             CMD=$(printf '%s' "$LOW" | awk '{print $1}' | sed 's|^/*||')
             case "$CMD" in
               w|wi|wit|with|withd|withdr|withdra|withdraw|withdraw?*)
-                gh issue comment "$ISSUE" --body "用法：`/withdraw`——撤回本投稿单的收录种子并关闭 issue。\n\nUsage: `/withdraw` — withdraws this submission''s admission seed and closes the issue." || true ;;
+                gh issue comment "$ISSUE" --body "用法：`/withdraw`——撤回本投稿单的收录种子并关闭 issue。"$'\n\n'"Usage: `/withdraw` — withdraws this submission''s admission seed and closes the issue." || true ;;
             esac
             echo "not a withdraw command — skip"; exit 0
           fi
@@ -1263,13 +1263,13 @@ jobs:
           # the env fallback for re-runs where no seed rows remain)
           ENTRY=$(node -e "const s=require('/tmp/sub.json');console.log([s.name,s.repo].filter(Boolean).join(' '))")
           if ISSUE="$ISSUE" MSG="submission withdrawn (issue #$ISSUE)" ENTRY="$ENTRY" ./bin/catalog-withdraw.sh | tee /tmp/wd.log; then
-            MSG="↩️ 已撤回投稿——收录队列中本单的种子已移除，不会再进入目录。\n\n↩️ Submission withdrawn — this issue's seed has been removed from the admission queue and will not enter the catalog."
+            MSG="↩️ 已撤回投稿——收录队列中本单的种子已移除，不会再进入目录。"$'\n\n'"↩️ Submission withdrawn — this issue's seed has been removed from the admission queue and will not enter the catalog."
             grep -q "retracted pending" /tmp/wd.log && MSG="${MSG}目录中的待审条目也已一并撤下。 / The pending entry in the catalog has been retracted too."
-            MSG="${MSG}\n\n如条目此前已上架，撤回不影响已发布内容（下架需 maintainer 操作）。感谢使用！\n\nIf the entry was already published, withdrawal does not affect published content (delisting requires a maintainer). Thank you!"
+            MSG="${MSG}"$'\n\n'"如条目此前已上架，撤回不影响已发布内容（下架需 maintainer 操作）。感谢使用！"$'\n\n'"If the entry was already published, withdrawal does not affect published content (delisting requires a maintainer). Thank you!"
             gh issue comment "$ISSUE" --body "$MSG"
             gh issue close "$ISSUE"
           else
-            gh issue comment "$ISSUE" --body "⚠️ 撤回失败——收录队列写入重试耗尽，种子可能仍在队列中。失败详情：$RUN_URL ——稍后可再次评论 /withdraw 重试。\n\n⚠️ Withdrawal failed — the admission-queue write retries are exhausted and the seed may still be queued. Details: $RUN_URL — comment /withdraw again later to retry."
+            gh issue comment "$ISSUE" --body "⚠️ 撤回失败——收录队列写入重试耗尽，种子可能仍在队列中。失败详情：$RUN_URL ——稍后可再次评论 /withdraw 重试。"$'\n\n'"⚠️ Withdrawal failed — the admission-queue write retries are exhausted and the seed may still be queued. Details: $RUN_URL — comment /withdraw again later to retry."
           fi
 
   # the withdraw job's association gate used to live in its `if` — a
@@ -1312,7 +1312,7 @@ jobs:
           # only answer real withdraw-shaped commands — '/watch' et al. stay silent
           [[ "$LOW" =~ ^[[:space:]]*/w([[:space:]]|$) || "$LOW" =~ ^[[:space:]]*/withdraw[^[:space:]] || "$LOW" =~ ^[[:space:]]*/withdraw([[:space:]]|$) ]] \
             || { echo "not a withdraw command — skip"; exit 0; }
-          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅投稿人本人或仓库协作者（OWNER/MEMBER/COLLABORATOR）可撤回投稿。如你是投稿人请用投稿账号评论 \`/withdraw\`；如需下架他人投稿或已上架条目请联系 maintainer。\n\n⛔ Only the submitter or a repository collaborator (OWNER/MEMBER/COLLABORATOR) may withdraw a submission. If you are the submitter, comment \`/withdraw\` with the submitting account; to delist someone else's submission or a published entry, contact a maintainer." || true
+          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅投稿人本人或仓库协作者（OWNER/MEMBER/COLLABORATOR）可撤回投稿。如你是投稿人请用投稿账号评论 \`/withdraw\`；如需下架他人投稿或已上架条目请联系 maintainer。"$'\n\n'"⛔ Only the submitter or a repository collaborator (OWNER/MEMBER/COLLABORATOR) may withdraw a submission. If you are the submitter, comment \`/withdraw\` with the submitting account; to delist someone else's submission or a published entry, contact a maintainer." || true
 
   # F-6: review/report/ingest failures were silent — the issue hung forever
   # (sweep only watches verdict labels). Surface the failure on the issue
@@ -1340,11 +1340,11 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -n "$ISSUE" ]; then
-            gh issue comment "$ISSUE" --body "⚠️ 投稿处理流程失败——本次审查/入库**可能未完成**（机器审查结果未知，不代表投稿内容有问题）。失败详情：$RUN_URL ——修复后在本 issue 回复任意评论即可重新触发审查。\n\n⚠️ The submission processing flow failed — this review/admission **may not have completed** (machine review outcome unknown; not a reflection on the submission itself). Details: $RUN_URL — after the fix, reply with any comment on this issue to re-trigger review." || true
+            gh issue comment "$ISSUE" --body "⚠️ 投稿处理流程失败——本次审查/入库**可能未完成**（机器审查结果未知，不代表投稿内容有问题）。失败详情：$RUN_URL ——修复后在本 issue 回复任意评论即可重新触发审查。"$'\n\n'"⚠️ The submission processing flow failed — this review/admission **may not have completed** (machine review outcome unknown; not a reflection on the submission itself). Details: $RUN_URL — after the fix, reply with any comment on this issue to re-trigger review." || true
           else
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "submission sweep failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="submission sweep 作业失败——弃置 issue 清理停止运行，过期投稿不再老化关闭。Run: $RUN_URL\n\nsubmission sweep job failed — abandoned-issue cleanup is not running; stale submissions stop aging out. Run: $RUN_URL"
+            BODY="submission sweep 作业失败——弃置 issue 清理停止运行，过期投稿不再老化关闭。Run: $RUN_URL"$'\n\n'"submission sweep job failed — abandoned-issue cleanup is not running; stale submissions stop aging out. Run: $RUN_URL"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$GH_REPO" --body "$BODY" || true
             else gh issue create -R "$GH_REPO" --title "submission sweep failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           fi

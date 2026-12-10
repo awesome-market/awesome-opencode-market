@@ -195,11 +195,11 @@ jobs:
           gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
           EXISTING=$(gh issue list --repo "$GH_REPO" --label pipeline-alert --state open --search "docket workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "Failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "再次失败 / failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           else
             gh issue create \
               --title "docket workflow failed (run ${GITHUB_RUN_ID})" \
-              --body "Automated alert: the review-docket workflow failed. [review] issues may be stale."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+              --body "自动告警：review-docket 工作流失败——[review] 单内容可能过期。"$'\n\n'"Automated alert: the review-docket workflow failed. [review] issues may be stale."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
           fi
 
@@ -224,6 +224,6 @@ jobs:
         run: |
           N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "docket workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$N" ]; then
-            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"$'\n\n'"Self-heal: run ${GITHUB_RUN_ID} succeeded — the alert condition is gone; closing automatically."
             gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi

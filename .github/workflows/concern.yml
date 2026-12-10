@@ -116,10 +116,10 @@ jobs:
             admin|maintain|write) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
             none|read|triage)
               gh issue edit "$ISSUE" -R "$REPO" --remove-label "$LABEL" || true
-              gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。\n\n⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
+              gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。"$'\n\n'"⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
               echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             *)
-              gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。\n\n⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
+              gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。"$'\n\n'"⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
               echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: resolve verdict record
@@ -166,7 +166,7 @@ jobs:
           fi
           gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
           gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-          gh issue comment "$ISSUE" --body "无法解析裁决目标——用法：① [review] 单上勾 \`verdict:pass\`/\`verdict:concern\` 标签，或裸评论 \`/approve\`、\`/concern 理由\`；② 任意 issue 评论 \`/concern <pkg>[@ver] [理由]\`；③ 开 [concern] 表单。\n\nCould not parse a verdict target — usage: ① on a [review] issue apply the \`verdict:pass\`/\`verdict:concern\` label, or comment \`/approve\` / \`/concern reason\` bare; ② on any issue comment \`/concern <pkg>[@ver] [reason]\`; ③ open a [concern] form." || true
+          gh issue comment "$ISSUE" --body "无法解析裁决目标——用法：① [review] 单上勾 \`verdict:pass\`/\`verdict:concern\` 标签，或裸评论 \`/approve\`、\`/concern 理由\`；② 任意 issue 评论 \`/concern <pkg>[@ver] [理由]\`；③ 开 [concern] 表单。"$'\n\n'"Could not parse a verdict target — usage: ① on a [review] issue apply the \`verdict:pass\`/\`verdict:concern\` label, or comment \`/approve\` / \`/concern reason\` bare; ② on any issue comment \`/concern <pkg>[@ver] [reason]\`; ③ open a [concern] form." || true
       - name: target must exist in catalog index
         # name non-empty gates the cascade: when the resolve step was skipped
         # (gated-out labeled event) `skip` is empty too and every downstream
@@ -190,7 +190,7 @@ jobs:
             echo "exists=nobranch" >> "$GITHUB_OUTPUT"
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。\n\n⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
+            gh issue comment "$ISSUE" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。"$'\n\n'"⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
             exit 0
           fi
           # tip only — the full history (~14MB/index-commit) buys nothing for
@@ -212,7 +212,7 @@ jobs:
             echo "exists=0" >> "$GITHUB_OUTPUT"
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ \`$NAME\` 不在 catalog 索引中——未写入 verdict。检查包名或先提交收录。\n\n⚠️ \`$NAME\` is not in the catalog index — verdict not written. Check the package name or submit it for admission first." || true
+            gh issue comment "$ISSUE" --body "⚠️ \`$NAME\` 不在 catalog 索引中——未写入 verdict。检查包名或先提交收录。"$'\n\n'"⚠️ \`$NAME\` is not in the catalog index — verdict not written. Check the package name or submit it for admission first." || true
             exit 0
           fi
           echo "exists=1" >> "$GITHUB_OUTPUT"
@@ -320,7 +320,7 @@ jobs:
           if [ "$ISREPO" != "1" ] && [ -z "$V" ] && [ "$PKGALL" != "1" ]; then
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ 无法确定 \`$NAME\` 的目标版本（索引里无 latestVersion/pendingUpdate）——未写入 verdict，请显式指定 \`name@version\`（整包裁决用 \`name@*\`）。\n\n⚠️ Cannot determine the target version of \`$NAME\` (no latestVersion/pendingUpdate in the index) — verdict not written; specify \`name@version\` explicitly (use \`name@*\` for a package-level verdict)." || true
+            gh issue comment "$ISSUE" --body "⚠️ 无法确定 \`$NAME\` 的目标版本（索引里无 latestVersion/pendingUpdate）——未写入 verdict，请显式指定 \`name@version\`（整包裁决用 \`name@*\`）。"$'\n\n'"⚠️ Cannot determine the target version of \`$NAME\` (no latestVersion/pendingUpdate in the index) — verdict not written; specify \`name@version\` explicitly (use \`name@*\` for a package-level verdict)." || true
             echo "unresolved=1" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -446,7 +446,7 @@ jobs:
             echo "::warning::site dispatch failed twice — escalating to pipeline-alert"
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$REPO" --label pipeline-alert --state open --search "site dispatch failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\n\nsite.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"$'\n\n'"site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$REPO" --body "$BODY" || true
             else gh issue create -R "$REPO" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
@@ -603,7 +603,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。\n\n⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
+          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。"$'\n\n'"⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
 
   # Maintainer retest channel — the escape hatch for terminal 'failed' slots
   # (genuine breakage AND harness false-positives like the 2025-11-04 sandbox
@@ -657,7 +657,7 @@ jobs:
             SPEC=$(printf '%s' "$TITLE" | sed -nE 's/^\[review\][[:space:]]+(.+)$/\1/p' | sed -e 's/[[:space:]]*$//')
           fi
           if [ -z "$SPEC" ]; then
-            comment "用法：在任意 issue 评论 \`/retest <pkg>[@ver]\`（逗号或空格分隔多个），或在 [review] 单里裸评 \`/retest\` 复验单上目标。仅仓库协作者。\n\nUsage: comment \`/retest <pkg>[@ver]\` on any issue (comma/space-separated for several), or bare \`/retest\` on a [review] issue to re-verify its target. Repository collaborators only."
+            comment "用法：在任意 issue 评论 \`/retest <pkg>[@ver]\`（逗号或空格分隔多个），或在 [review] 单里裸评 \`/retest\` 复验单上目标。仅仓库协作者。"$'\n\n'"Usage: comment \`/retest <pkg>[@ver]\` on any issue (comma/space-separated for several), or bare \`/retest\` on a [review] issue to re-verify its target. Repository collaborators only."
             exit 0
           fi
           # names only — verify re-measures whatever version the slot holds;
@@ -711,7 +711,7 @@ jobs:
           ' "$NAMES"
           TARGETS=$(cat /tmp/rt-ok.txt); WARN=$(cat /tmp/rt-warn.txt)
           if [ -z "$TARGETS" ]; then
-            comment "没有可重验的目标：${WARN:-未解析到包名}。用法：\`/retest <pkg>[@ver]\`。\n\nNo re-verifiable targets: ${WARN:-no package name parsed}. Usage: \`/retest <pkg>[@ver]\`."
+            comment "没有可重验的目标：${WARN:-未解析到包名}。用法：\`/retest <pkg>[@ver]\`。"$'\n\n'"No re-verifiable targets: ${WARN:-no package name parsed}. Usage: \`/retest <pkg>[@ver]\`."
             exit 0
           fi
           # stamp BEFORE dispatching — the run lookup below must not grab a
@@ -723,7 +723,7 @@ jobs:
             || { comment "⚠️ 派发 verify.yml 失败——重验未启动，稍后重试 \`/retest\` 或手动 \`gh workflow run verify.yml -f targets='$TARGETS'\`。"; exit 1; }
           RUN_URL=$(sleep 8; gh run list --workflow=verify.yml -R "$GH_REPO" --limit 10 --json url,event,createdAt \
             --jq "[.[] | select(.event == \"workflow_dispatch\" and .createdAt >= \"$SINCE\")][0].url // empty" 2>/dev/null || true)
-          MSG="🔁 已派发重验：\`$TARGETS\`（retest 模式，绕过自动重试上限）——结果稍后合入 index，failed 终态也会重新实测。\n\n🔁 Re-verification dispatched: \`$TARGETS\` (retest mode, bypassing the automatic retry cap) — results merge into the index shortly; terminal-failed entries get re-measured too."
+          MSG="🔁 已派发重验：\`$TARGETS\`（retest 模式，绕过自动重试上限）——结果稍后合入 index，failed 终态也会重新实测。"$'\n\n'"🔁 Re-verification dispatched: \`$TARGETS\` (retest mode, bypassing the automatic retry cap) — results merge into the index shortly; terminal-failed entries get re-measured too."
           if [ -n "$WARN" ]; then MSG="$MSG"$'\n\n'"注意 / note：$WARN"; fi
           if [ -n "$RUN_URL" ]; then MSG="$MSG"$'\n\n'"Run: $RUN_URL"; fi
           comment "$MSG"
@@ -752,5 +752,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⚠️ 本通道（[concern] 表单）仅限 maintainer 提交人工裁决。发现包的问题请：① 在该包的 [review] issue 里描述情况，或 ② 用普通 issue 报告——maintainer 会转为正式 concern。本 issue 已自动关闭。\n\n⚠️ This channel (the [concern] form) is for maintainer-submitted human verdicts only. To report a package problem: ① describe it in the package's [review] issue, or ② file a regular issue — a maintainer will convert it into a formal concern. This issue has been closed automatically."
+          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⚠️ 本通道（[concern] 表单）仅限 maintainer 提交人工裁决。发现包的问题请：① 在该包的 [review] issue 里描述情况，或 ② 用普通 issue 报告——maintainer 会转为正式 concern。本 issue 已自动关闭。"$'\n\n'"⚠️ This channel (the [concern] form) is for maintainer-submitted human verdicts only. To report a package problem: ① describe it in the package's [review] issue, or ② file a regular issue — a maintainer will convert it into a formal concern. This issue has been closed automatically."
           gh issue close "$ISSUE" -R "$GH_REPO"
