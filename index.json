@@ -11315,7 +11315,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：npm notice npm notice 📦 @hmos-library-adapter/fast@0.0.2 npm notice Tarball Contents npm notice 6.0kB README.md npm notice 3.4kB agent/orchestrator.md npm notice 1.2kB package.json npm notice 1.8kB shared/flutter/opencode.json npm notice 3.4kB shared/flutter/prompts/primary-00-orchestrator.md npm n",
       "failedVerifyVersions": [
         "0.0.16",
         "0.0.15",
@@ -26792,7 +26792,7 @@
         "engines": "bun >=1.2.0"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])",
       "failedVerifyVersions": [
         "0.4.4",
         "0.4.3",
@@ -32204,7 +32204,8 @@
         "engines": "bun >=1.3.14",
         "peer": "@opencode/plugin@>=2.3.0 <2.4 || 2.4.1 || 2.4.2 || 2.4.3 || 2.4.4 || 2.4.5 || 2.4.6 || 2.5.0 || 2.5.1"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.753 ≥ 0.662，块 flagctx:src/prime.ts）；LLM 判 pass：唯一扫描命中是 prime.ts 中用数组参数调用的 Bun.spawn(\"bd\", ...args)，非 shell 字符串故非命令注入；未发现凭证外泄、网络调用或误导性声明，描述与代码一致。"
     },
     {
       "name": "@softmill/opencode-mem0-oss",
@@ -54625,12 +54626,12 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
+        "status": "verified",
         "level": "structure",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-09T23:17:06.148Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48428697144/job/148749471154",
-        "integrity": "b3488507227db8a3a1eb05261cf29559dca41f06",
+        "verifiedAt": "2026-12-10T01:35:10.259Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
+        "integrity": "1383e58fb195a05139d3c912413faf9ca9926a72",
         "harnessGen": 6
       },
       "compat": {},
@@ -58910,11 +58911,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:31:45.587Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448969951/job/148820319001",
+        "verifiedAt": "2026-12-10T01:35:02.508Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/aiconsultancy_subspace-fbb46e7af843.log",
         "integrity": "fbb46e7af84307b09fe72d9b5ffc3999da0f857c",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -67317,12 +67318,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:28:48.701Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448527529/job/148818707500",
+        "verifiedAt": "2026-12-10T01:35:19.140Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770283",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/alibaba_loongsuite-pilot-27e1730ad7db.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install alibaba/loongsuite-pilot#27e1730ad7dbd920b8e43918c702b69e1136bbba: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-xecw4m0j.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/postinstall makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "27e1730ad7dbd920b8e43918c702b69e1136bbba",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -75006,12 +75007,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:28:56.669Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448527529/job/148818707570",
+        "verifiedAt": "2026-12-10T01:35:01.983Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770283",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/drizzy-agent-0.5.7.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T01:29:05.239Z level=WARN run=399859db message=\"failed to load plugin\" target=drizzy-agent@0.5.7 ref=err_ada6c841 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=210 role=server\n--- stream tail ---\n01:29:06.114Z level=INFO run=399859db message=\"watcher stopped\" path=/tmp/verify-RxPszR/u type=entries http.span=1085 role=server\ntimestamp=2026-12-10T01:29:06.117Z level=INFO run=399859db message=\"watcher stopped\" path=/tmp/verify-RxPszR/u/.config/opencode type=directory http.span=1088 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T01:35:13.389Z level=WARN run=a0fbad68 message=\"failed to load plugin\" target=drizzy-agent@0.5.7 ref=err_15b25584 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=265 role=server\n--- stream tail ---\n01:35:14.158Z level=INFO run=a0fbad68 message=\"watcher stopped\" path=/tmp/verify-gKa4Xc/u type=entries http.span=1034 role=server\ntimestamp=2026-12-10T01:35:14.162Z level=INFO run=a0fbad68 message=\"watcher stopped\" path=/tmp/verify-gKa4Xc/u/.config/opencode type=directory http.span=1038 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-XsDrtHKWVSafNc2RfXzuuTYXGQ08oRoGEzFHCTDClo6vEwniC9PxVw+ouM/52+BAynZuc6bB8Qrh9uW16eNU2g==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -100906,14 +100907,23 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.4.6",
+        "verifiedAt": "2026-12-10T01:35:11.160Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/harness-mdocs-2.2.0.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T01:35:14.469Z level=WARN run=1b55c8f0 message=\"failed to load plugin\" target=harness-mdocs@2.2.0 ref=err_7c0d0c1c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=154 role=server\n--- stream tail ---\n0T01:35:15.060Z level=INFO run=1b55c8f0 message=\"watcher stopped\" path=/tmp/verify-Mkliuy/u type=entries http.span=745 role=server\ntimestamp=2026-12-10T01:35:15.060Z level=INFO run=1b55c8f0 message=\"watcher stopped\" path=/tmp/verify-Mkliuy/u/.config/opencode type=directory http.span=745 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-aZ5XsmCzt024LpCAZgG8ZX60xHgwJrLPscRUEejl/iNygbjwyKYE7dew5FQxRygTRhC9JENU6WAj1amctlP+iQ==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=18.0.0",
         "peer": "typebox@*, @opencode-ai/plugin@^1.0.0, @earendil-works/pi-coding-agent@*"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "manifestation行「Surface-neutral initiative and wiki memory for AI coding harnesses」与包实际行为不符：代码通过MCP server暴露并执行`wiki.stub`等命令，且清单SKILL.md声称「Bash是审计但不受内容门控」，却未披露write/edit门控、子代理调度及git状态读取等实际能力，属于误导性能力声明。"
     },
     {
       "name": "bbingz/polycli",
@@ -150434,12 +150444,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:32:07.978Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448969951/job/148820319001",
+        "verifiedAt": "2026-12-10T01:35:20.727Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770283",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-auto-translate-0.2.0.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install opencode-auto-translate@0.2.0: unable to resolve dependency tree\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: unable to resolve dependency tree\n      at #E (/$bunfs/root/chunk-9r8kng0t.js:107:6794)\n      at #j (/$bunfs/root/chunk-9r8kng0t.js:107:6727)\n}\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "sha512-tIk+aigUHfDvSGH8ml51P9KJdbzi7vFRD38haXkZuLh+HgI6/SFujLqZhV6LT+DuMed3/3LTeJGVUAxJu7Otcg==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -203612,12 +203622,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-09T23:17:01.360Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48428697144/job/148749471304",
+        "verifiedAt": "2026-12-10T01:35:07.217Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/IgorGanapolsky_ThumbGate-1971fb808fdd.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#1971fb808fddc058b5442ffac5803eca0c36b5d7: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-xecw4m0j.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring postinstall/prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "1971fb808fddc058b5442ffac5803eca0c36b5d7",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -225161,13 +225171,22 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.4.6",
+        "verifiedAt": "2026-12-10T01:35:15.571Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@johorion_magpie-musicbuddy-0.3.11.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T01:35:16.185Z level=WARN run=2f239d7b message=\"failed to load plugin\" target=@johorion/magpie-musicbuddy@0.3.11 ref=err_07e8cbc8 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=88 role=server\n--- stream tail ---\n0T01:35:16.772Z level=INFO run=2f239d7b message=\"watcher stopped\" path=/tmp/verify-ABEXwy/u type=entries http.span=675 role=server\ntimestamp=2026-12-10T01:35:16.776Z level=INFO run=2f239d7b message=\"watcher stopped\" path=/tmp/verify-ABEXwy/u/.config/opencode type=directory http.span=679 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-3uEW1N5nvZ0BRYiLTGoBMMm6zWWicKCWE8kir6SXfxUYfX+mGxBEWxfzLvbZJBx7ViKxmxU1gBdxf69m8+7UwA==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=22.19.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.711 ≥ 0.662，块 flagctx:src/login.mjs）；LLM 判 pass：该插件仅把从用户自身浏览器（通过本地启动的 Chromium 调试端口）读取的会话令牌，发送到 MusicBuddy 官方 API（PROVIDER_API 前缀），未调用任何未知或外泄目标；execFileSync/spawn 均以参数数组调用（无 shell 注入），且 manifest 描述与 index.mjs 的浏览器登录、AG-UI SSE 聊天、模型目录、额度读取代码一致。"
     },
     {
       "name": "jokerXYH/opencode-companion",
@@ -278251,12 +278270,12 @@
           "status": "failed",
           "level": "install",
           "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-10T01:28:43.948Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448527529/job/148818707481",
+          "verifiedAt": "2026-12-10T01:35:15.086Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770283",
           "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-deepseek-balance-0.6.0.log",
           "logExcerpt": "NpmInstallFailedError: Failed to install opencode-deepseek-balance@0.6.0: unable to resolve dependency tree\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: unable to resolve dependency tree\n      at #E (/$bunfs/root/chunk-9r8kng0t.js:107:6794)\n      at #j (/$bunfs/root/chunk-9r8kng0t.js:107:6727)\n}\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
           "integrity": "sha512-B2RVlzk8sonrKObAl5kinGOkEqjrPiIBSDb+195TDTIp/5ETbb3hHgdOIM9dfionlR2duTJPj8S9Yb7h5gZ4Lw==",
-          "retries": 2,
+          "retries": 3,
           "harnessGen": 6
         },
         "features": [
@@ -308496,7 +308515,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.673 ≥ 0.662，块 flagctx:persistent-mode.ts）；LLM 判 pass：扫描命中的 spawnSync 全部使用字面/包内路径的 arg 数组、无 shell 拼接、无网络调用、无凭据外泄、无混淆，manifest 与 README 一致，仅余 repo 元数据不匹配的 low 级告警且 redFlags=0，无可指向的正面恶意证据。"
     },
     {
       "name": "oh-my-groundcontrol",
@@ -369813,7 +369833,7 @@
         "id": "@rebuildup/skill-graph-opencode",
         "repo": "rebuildup/skill-graph",
         "repoId": 1471173584,
-        "version": "0.6.0"
+        "version": "1.0.1"
       },
       "description": {
         "en": "OpenCode plugin for skill-graph: recommends relevant Agent Skills into the session context"
@@ -369835,9 +369855,9 @@
         "latest": "1.0.1"
       },
       "firstSeenAt": "2026-12-06T17:47:34.645Z",
-      "latestVersion": "0.6.0",
-      "publishedAt": "2026-11-29T15:00:19.146Z",
-      "integrity": "sha512-DwLsZEb97Be8VQwdWI0CUErLUUrc5+9W6G1ptNurnsmKhBgKVFkMussqTl9laqCM1HUKYaWbQMEmst1UwFDzzQ==",
+      "latestVersion": "1.0.1",
+      "publishedAt": "2026-12-10T00:42:56.104Z",
+      "integrity": "sha512-GPtnrl2sl8YQmqFW8DRoMC94Z+sx3HPuKXb8in5QXWxol0mG5bo/ryNzEj3h9WuokOCA8WJRbbmte4lH7kyV/w==",
       "metrics": {
         "stars": 2,
         "npmDownloads30d": null,
@@ -369846,10 +369866,10 @@
         "checkedAt": "2026-12-10T01:01:07.680Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-06T17:47:34.645Z",
+        "scannedAt": "2026-12-10T01:01:07.680Z",
         "rulesetVersion": "r14",
         "findings": [
-          "child-process:package/index.ts — L504: const proc = Bun.spawn(args, {"
+          "child-process:package/index.ts — L3: import { spawnSync } from \"node:child_process\""
         ],
         "redFlags": [],
         "pluginModule": true,
@@ -369859,40 +369879,13 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-08T09:54:14.640Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48033686026/job/147365302800",
-        "integrity": "sha512-DwLsZEb97Be8VQwdWI0CUErLUUrc5+9W6G1ptNurnsmKhBgKVFkMussqTl9laqCM1HUKYaWbQMEmst1UwFDzzQ==",
-        "harnessGen": 4
+        "verifiedAt": "2026-12-10T01:35:17.268Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770279",
+        "integrity": "sha512-GPtnrl2sl8YQmqFW8DRoMC94Z+sx3HPuKXb8in5QXWxol0mG5bo/ryNzEj3h9WuokOCA8WJRbbmte4lH7kyV/w==",
+        "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.0.1",
-        "capabilities": {
-          "scannedAt": "2026-12-10T01:01:07.680Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/index.ts — L3: import { spawnSync } from \"node:child_process\""
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {},
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-GPtnrl2sl8YQmqFW8DRoMC94Z+sx3HPuKXb8in5QXWxol0mG5bo/ryNzEj3h9WuokOCA8WJRbbmte4lH7kyV/w==",
-        "publishedAt": "2026-12-10T00:42:56.104Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T01:01:07.680Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-ratelimits",
@@ -399264,12 +399257,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:28:31.908Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448527529/job/148818707633",
+        "verifiedAt": "2026-12-10T01:35:18.906Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770322",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Snakeblack_ospec-workflow-ff7179660dd4.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install Snakeblack/ospec-workflow#ff7179660dd4405ce821f041668c144c3c5148aa: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-xecw4m0j.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "ff7179660dd4405ce821f041668c144c3c5148aa",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -416920,12 +416913,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-10T01:32:09.227Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48448969951/job/148820319001",
+        "verifiedAt": "2026-12-10T01:35:21.068Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48449405673/job/148821770283",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/terry2010_opencode-loop-recover-33c47a22edb8.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install terry2010/opencode-loop-recover#33c47a22edb84374ded8a0d24e7204eb72c40fdf: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-dzveqyj3.js:3:3168)\n    at Npm.reify (/$bunfs/root/chunk-dzveqyj3.js:3:3207)\n    at Npm.add (/$bunfs/root/chunk-x6epf4px.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-dzveqyj3.js:3:4933)\n    at cli.plugin.add (/$bunfs/root/chunk-y4sczqgz.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-x6epf4px.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-xecw4m0j.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "33c47a22edb84374ded8a0d24e7204eb72c40fdf",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -432574,7 +432567,7 @@
         "engines": "node >=22.12"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内含 0.2MB 原生 Mach-O 二进制 tools/native-share/native-share，其运行时行为无法从文本审查，且与声明的'Discord 语音桥/本地 GPU 转写/voice_speak TTS'用途不符，扫描器已将其明确标记为放行前必须人工确认。"
     },
     {
       "name": "opencode-rust",
