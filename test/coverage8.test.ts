@@ -129,7 +129,7 @@ describe('review.ts render edge branches', () => {
     expect(md).toContain('Red flags (35)')
     // scan error + not scanned + no integrity
     const md2 = renderReview({ ...base, evidenceOk: true, scanned: false, scanError: 'boom', findings: [], redFlags: [] })
-    expect(md2).toContain('Scan: FAILED — boom')
+    expect(md2).toContain('扫描失败 / scan FAILED — boom')
     expect(md2).toContain('这不等于安全')
     // error / not-found / rate-limited statuses
     expect(renderReview({ ...base, status: 'error' })).toContain('审查失败')

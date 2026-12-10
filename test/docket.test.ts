@@ -143,8 +143,8 @@ describe('docketTargets', () => {
     expect(rows.find(r => r.name === 'o/flagged')).toMatchObject({ redFlags: 1, findings: 2 })
     expect(rows.find(r => r.name === 'o/blind')).toMatchObject({ unscanned: true })
     const body = issueBody(t[0]!)
-    expect(body).toContain('o/flagged`（⚠️ 红旗 1 / findings 2')
-    expect(body).toContain('o/blind`（⚠️ 未跑过静态扫描（不等于安全）')
+    expect(body).toContain('o/flagged`（⚠️ 红旗 redFlags 1 / findings 2')
+    expect(body).toContain('o/blind`（⚠️ 未跑过静态扫描 / never static-scanned（不等于安全')
   })
   it('aged versioned holds past NONE_ISSUE_CAP fold into ONE (unreviewed backlog) aggregate', () => {
     const aged = (n: string) => e({ name: n, slug: `o/${n}`, firstSeenAt: '2020-01-01T00:00:00Z' })
@@ -170,7 +170,7 @@ describe('docketTargets', () => {
     const t = docketTargets(idx(eleven), [], null, { now: '2026-01-05T00:00:00Z' })
     const body = issueBody(t[0]!)
     expect(body).toContain('未评审积压总单')
-    expect(body).toContain('`flagged@1.0.0`（⚠️ 红旗 1 / 有高危信号没跑）')
+    expect(body).toContain('`flagged@1.0.0`（⚠️ 红旗 redFlags 1 / 有高危信号没跑）')
     expect(body).toContain('`p0@1.0.0`（已实测可装可用）')
     expect(body).toContain('/approve 包名@版本')
   })
@@ -283,7 +283,7 @@ describe('issueBody', () => {
       humanVerdict: v({ verdict: 'concern', source: 'human', reason: 'brake' }),
     })
     expect(body).toContain('在押刹车')
-    expect(body).toContain('人工判词：**concern**')
+    expect(body).toContain('人工判词 latest human verdict：**concern**')
   })
   it('no human verdict → no human line; body is deterministic', () => {
     const t = { name: 'pkg', version: '1.0.0', verdict: 'pass' as const, verification: 'verified' }
@@ -317,7 +317,7 @@ describe('issueBody', () => {
       description: 'lints things', prevRef: { kind: 'version', value: '1.0.0' },
       src: { kind: 'npm', id: 'pkg' },
     })
-    expect(npm).toContain('清单自述：「lints things」')
+    expect(npm).toContain('清单自述 self-description：「lints things」')
     expect(npm).toContain('https://app.unpkg.com/pkg@1.0.0/files')
     expect(npm).toContain('https://app.unpkg.com/pkg@2.0.0/files')
     expect(npm).toContain('npm diff --diff=pkg@1.0.0 --diff=pkg@2.0.0')
@@ -413,7 +413,7 @@ describe('issueBody', () => {
   it('findings-only still renders the scan line; heldAt shows without publishedAt', () => {
     const body = issueBody({ name: 'p', version: '1.0.0', verdict: 'pass', findings: 3, heldAt: '2026-01-05T00:00:00Z' })
     expect(body).toContain('静态扫描')
-    expect(body).toContain('在押自：2026-01-05')
+    expect(body).toContain('在押自 held since：2026-01-05')
     expect(body).not.toContain('npm 发布于')
   })
   it('no repo opt → plain catalog-branch pointer; repo without pagesBase → no detail link', () => {
@@ -475,13 +475,13 @@ describe('issueBody', () => {
     // pending entry → no site page exists → link suppressed, excerpt points at index.json
     const pending = docketTargets(idx([e({ capabilities: { scannedAt: 't', findings: ['f:a.js'], redFlags: [] } })]), [v()])
     const body = issueBody(pending[0]!, { repo: 'o/r', pagesBase: 'https://pages' })
-    expect(body).not.toContain('详情页：https://pages/')
-    expect(body).toContain('完整清单见index.json')
+    expect(body).not.toContain('详情页 detail page：https://pages/')
+    expect(body).toContain('完整清单见 full list in index.json')
     // a site-visible target renders the detail link (upgrade targets are no
     // longer generated, so construct the rendering input directly)
     const body2 = issueBody({ name: 'pkg', version: '2.0.0', verdict: 'concern', sitePage: true, slug: 'o/pkg' },
       { repo: 'o/r', pagesBase: 'https://pages' })
-    expect(body2).toContain('详情页：https://pages/p/o/pkg.html')
+    expect(body2).toContain('详情页 detail page：https://pages/p/o/pkg.html')
   })
   it('mechanical-flag reason tail stripped once — annotation kept, list rendered in 红旗清单', () => {
     const flagged = docketTargets(idx([e({
@@ -494,7 +494,7 @@ describe('issueBody', () => {
     expect(body).toContain('机械红旗待人工')
     expect(body).toContain('(LLM draft failed)')
     // flag list appears exactly once — in 红旗清单, not inside the reasons
-    expect(body).toContain('红旗清单（2 条）')
+    expect(body).toContain('红旗清单 red-flag list（2 条）')
     expect((body.match(/credential-read:a\.js/g) ?? []).length).toBe(1)
     expect((body.match(/credential-read:b\.js/g) ?? []).length).toBe(1)
   })
@@ -526,7 +526,7 @@ describe('issueBody', () => {
       ai: { verdict: 'pass' as const, reasonZh: 'SSH 工具读本机 key', reasonEn: 'local use' },
     }]])
     const body = issueBody(t[0]!, { flagContexts })
-    expect(body).toContain('↳ AI 初筛：倾向良性——SSH 工具读本机 key')
+    expect(body).toContain('↳ AI 初筛 pre-read：倾向良性 leans benign——SSH 工具读本机 key')
     // miss → explainer still renders, pre-read line absent
     const bare = issueBody(t[0]!, { flagContexts: new Map() })
     expect(bare).not.toContain('AI 初筛：倾向良性')
@@ -561,7 +561,7 @@ describe('issueBody', () => {
       path: 'src/x.js', line: 9, at: '2026-01-01T00:00:00Z', ai, ...(aiNote ? { aiNote } : {}),
     })
     const judged = issueBody(t[0]!, { flagContexts: new Map([[key, mk({ verdict: 'pass' as const, reasonZh: '本地回环探测', reasonEn: 'x' })]]) })
-    expect(judged).toContain('↳ AI 初筛：倾向良性——本地回环探测')
+    expect(judged).toContain('↳ AI 初筛 pre-read：倾向良性 leans benign——本地回环探测')
     const dead = issueBody(t[0]!, { flagContexts: new Map([[key, mk(null, 'context-fetch-failed')]]), deadCtx: new Set([key]) })
     expect(dead).toContain('↳ AI 初筛不可用——多次判定失败')
     // a finding inside the preread set but still pending stays bare (the
@@ -596,9 +596,9 @@ describe('issueBody', () => {
     ])
     const body = issueBody(t, { flagContexts })
     // src/index.js: one concern + one pass → concern renders (never silently green)
-    expect(body).toContain('↳ AI 初筛：⚠️ 疑似异常——外发可疑')
+    expect(body).toContain('↳ AI 初筛 pre-read：⚠️ 疑似异常 suspected anomalous——外发可疑')
     // README row: 1/1 judged pass → 全部倾向良性
-    expect(body).toContain('↳ AI 初筛：全部倾向良性——文档示例')
+    expect(body).toContain('↳ AI 初筛 pre-read：全部 all 倾向良性 lean benign——文档示例')
     // no fabricated line for rows with zero pre-reads
     const netRow = body.split('\n').find(l => l.includes('src/net.js'))!
     expect(body.split('\n')[body.split('\n').indexOf(netRow) + 1]).not.toContain('AI 初筛')
@@ -606,7 +606,7 @@ describe('issueBody', () => {
   it('flag verdict headline carries the flag explainer', () => {
     const t = docketTargets(idx([e()]), [])
     const body = issueBody({ ...t[0]!, verdict: 'flag', reason: 'sec:repo-recreated' })
-    expect(body).toContain('发生了什么：仓库被删除重建')
+    expect(body).toContain('发生了什么 / what happened：仓库被删除重建')
   })
   it('stripFlagTail never touches real prose or LLM-draft payloads', () => {
     // an LLM-draft reason ends in prose, not type:path pairs — must survive intact
@@ -835,7 +835,7 @@ describe('docket main', () => {
     expect(edits).toContain('--remove-label ai:pass')
     expect(edits).toContain('--add-label ai:concern')
     expect(edits).toContain('--body')
-    expect(edits).toContain('当前 AI 判定：**concern**')
+    expect(edits).toContain('当前 AI 判定 current AI verdict：**concern**')
     expect(calls.some(c => c.includes('create'))).toBe(false)
   })
 
@@ -2047,17 +2047,17 @@ describe('issue evidence enrichment', () => {
   it('issueBody renders package links, hot-file source links, verify log', () => {
     const t = docketTargets(idx([findingsEntry()]), [v({ verdict: 'concern' })])[0]!
     const body = issueBody(t)
-    expect(body).toContain('[npm 包页](https://www.npmjs.com/package/pkg)')
-    expect(body).toContain('发布于 2025-12-01')
+    expect(body).toContain('[npm 包页 npm page](https://www.npmjs.com/package/pkg)')
+    expect(body).toContain('发布于 published 2025-12-01')
     expect(body).toContain('★42')
-    expect(body).toContain('风险文件 TOP')
-    expect(body).toContain('代码 2 / 文档类 2')
+    expect(body).toContain('风险文件 risky files TOP')
+    expect(body).toContain('代码 2 / 文档类 docs 2')
     // npm source → app.unpkg.com rendered file view at the judged version
     expect(body).toContain('https://app.unpkg.com/pkg@1.0.0/files/src/index.js')
     expect(body).toContain('📄')
     expect(body).toContain('装测日志摘要')
     expect(body).toContain('404 Not Found')
-    expect(body).toContain('[本次装测完整日志](https://example.com/run/1)')
+    expect(body).toContain('[本次装测完整日志 full verify log](https://example.com/run/1)')
   })
   it('github source links blob at verdictSha; no src → plain paths', () => {
     const gh = e({
@@ -2068,7 +2068,7 @@ describe('issue evidence enrichment', () => {
     })
     const t = docketTargets(idx([gh]), [v({ name: 'o/r', version: null, verdict: 'concern', sha: 'cafebabe5678' })])[0]!
     const body = issueBody(t)
-    expect(body).toContain('[GitHub 仓库](https://github.com/o/r)')
+    expect(body).toContain('[GitHub 仓库 repo](https://github.com/o/r)')
     // first finding line anchors the blob link and labels the path :L<n>
     expect(body).toContain('https://github.com/o/r/blob/cafebabe5678/a/b.js#L1')
     expect(body).toContain('`a/b.js:L1`')
@@ -2099,7 +2099,7 @@ describe('issue evidence enrichment', () => {
     const body = issueBody(docketTargets(idx([ent]), [v({ verdict: 'concern' })])[0]!)
     // watcher EACCES noise must not be picked as the failure line — the
     // plugin's own LoadError is the evidence
-    expect(body).toContain('失败速读：插件模块无法被宿主加载')
+    expect(body).toContain('失败速读 failure digest：插件模块无法被宿主加载')
     expect(body).toContain('failed to load plugin')
     expect(body).toContain('PluginModule.LoadError')
     // structured fields unwrap — raw timestamp/run boilerplate is gone
@@ -2351,8 +2351,8 @@ describe('实际调用 — call-site rendering under pre-read verdicts', () => {
       call: CALL,
     }
     const body = issueBody(t[0]!, { flagContexts: new Map([[key, ctx]]) })
-    expect(body).toContain('↳ AI 初筛：倾向良性——固定 git 只读调用')
-    expect(body).toContain('↳ 实际调用 L5: execFile("git", \\["remote","get-url","origin"\\], {timeout:5000}, cb)')
+    expect(body).toContain('↳ AI 初筛 pre-read：倾向良性 leans benign——固定 git 只读调用')
+    expect(body).toContain('↳ 实际调用 actual call L5: execFile("git", \\["remote","get-url","origin"\\], {timeout:5000}, cb)')
     const { call: _drop, ...noCall } = ctx
     const bare = issueBody(t[0]!, { flagContexts: new Map([[key, noCall]]) })
     expect(bare).not.toContain('实际调用')
@@ -2370,6 +2370,6 @@ describe('实际调用 — call-site rendering under pre-read verdicts', () => {
       call: CALL,
     }
     const body = issueBody(t[0]!, { flagContexts: new Map([[key, ctx]]) })
-    expect(body).toContain('↳ 实际调用 L5:')
+    expect(body).toContain('↳ 实际调用 actual call L5:')
   })
 })

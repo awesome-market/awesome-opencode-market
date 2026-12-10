@@ -300,25 +300,33 @@ jobs:
           # separator on every append — multiple legs firing the same run used
           # to concatenate into one unreadable blob (maintainer sees a wall)
           if [ "$PAUSED" != 1 ] && [ "${PENDING:-0}" -gt 0 ] && [ "${LAST:-0}" = 0 ] && [ "${LAST_IDX:-0}" -gt 0 ]; then
-            REASONS="${REASONS}${REASONS:+$'\n\n'}ai-verdicts.jsonl 中从未出现 ai-diagnose: 提交，但已有 ${PENDING} 个目标待审——本地诊断 worker 疑似从未接线（或提交前缀漂移），投稿将一直 pending。检查本机 launchd 配置。"
+            REASONS="${REASONS}${REASONS:+$'\n\n'}ai-verdicts.jsonl 中从未出现 ai-diagnose: 提交，但已有 ${PENDING} 个目标待审——本地诊断 worker 疑似从未接线（或提交前缀漂移），投稿将一直 pending。检查本机 launchd 配置。
+
+          No ai-diagnose: commit has ever appeared in ai-verdicts.jsonl, yet ${PENDING} targets are awaiting review — the local diagnose worker was probably never wired up (or the commit prefix drifted); submissions will stay pending forever. Check the local launchd configuration."
             LEGS="${LEGS}5"
           fi
           # 4h = 8 consecutive missed half-hour slots — catalog publishes on
           # EVERY run (generatedAt=now keeps the staged diff dirty), so a gap
           # this long is scheduler-drop or repeated failure, never quiet time
           if [ "${LAST_IDX:-0}" -gt 0 ] && [ "${IDX_AGE_H:-0}" -gt 4 ]; then
-            REASONS="${REASONS}${REASONS:+$'\n\n'}catalog 分支 ${IDX_AGE_H}h 无 catalog: 发布提交——catalog.yml 疑似停摆（generate/publish 连续失败或 cron 被调度器丢弃），digest 正在陈旧数据上渲染。检查 Actions 里 catalog workflow 最近 run。"
+            REASONS="${REASONS}${REASONS:+$'\n\n'}catalog 分支 ${IDX_AGE_H}h 无 catalog: 发布提交——catalog.yml 疑似停摆（generate/publish 连续失败或 cron 被调度器丢弃），digest 正在陈旧数据上渲染。检查 Actions 里 catalog workflow 最近 run。
+
+          No catalog: publish commit on the catalog branch for ${IDX_AGE_H}h — catalog.yml appears stalled (generate/publish failing repeatedly or the cron dropped by the scheduler); the digest is rendering stale data. Check the latest catalog workflow runs in Actions."
             LEGS="${LEGS}2"
           fi
           if [ "${LAST_DS:-0}" -gt 0 ] && [ "${DS_AGE_H:-0}" -gt 36 ]; then
-            REASONS="${REASONS}${REASONS:+$'\n\n'}digest-state.json ${DS_AGE_H}h 未更新——digest 成熟锚静默冻结，pass verdict 不放行。检查 Actions 里 digest workflow 最近 run。"
+            REASONS="${REASONS}${REASONS:+$'\n\n'}digest-state.json ${DS_AGE_H}h 未更新——digest 成熟锚静默冻结，pass verdict 不放行。检查 Actions 里 digest workflow 最近 run。
+
+          digest-state.json unchanged for ${DS_AGE_H}h — the digest maturity anchor is silently frozen and pass verdicts stop releasing. Check the latest digest workflow runs in Actions."
             LEGS="${LEGS}3"
           fi
           # 36h ≈ catalog 每天两次 dispatch 的 1.5 个周期——站点健康文件超龄
           # 说明 dispatch 连败或 site job 挂了;health.json 拉不到(404/网络)
           # 时 SITE_AGE_H=0 不误报(新站点/未启用 Pages 的仓库同样静默)。
           if [ "${SITE_AGE_H:-0}" -gt 36 ]; then
-            REASONS="${REASONS}${REASONS:+$'\n\n'}线上 health.json ${SITE_AGE_H}h 未更新——site.yml 部署疑似停摆，catalog/verify 的新数据到不了公开站。检查 Actions 里 site workflow 最近 run；紧急可手动 dispatch（force/skip_skills 参数见 workflow）。"
+            REASONS="${REASONS}${REASONS:+$'\n\n'}线上 health.json ${SITE_AGE_H}h 未更新——site.yml 部署疑似停摆，catalog/verify 的新数据到不了公开站。检查 Actions 里 site workflow 最近 run；紧急可手动 dispatch（force/skip_skills 参数见 workflow）。
+
+          The live health.json has not updated for ${SITE_AGE_H}h — site.yml deployment appears stalled and fresh catalog/verify data cannot reach the public site. Check the latest site workflow runs in Actions; in an emergency dispatch manually (force/skip_skills params in the workflow)."
             LEGS="${LEGS}4"
           fi
           # 第六腿:本机 worker 活着但通道降级——verdict commit 年龄看不见
@@ -340,7 +348,9 @@ jobs:
                 [ "$H_L05" = "failed" -o "$H_L05" = "untrusted" ] && H_BAD="${H_BAD}L0.5=${H_L05} "
                 [ "$H_OMLX" = "down" -o "$H_OMLX" = "died-mid-run" ] && H_BAD="${H_BAD}omlx=${H_OMLX} "
                 if [ -n "$H_BAD" ]; then
-                  REASONS="${REASONS}${REASONS:+$'\n\n'}本机 ai-diagnose 降级运行（${H_BAD% }）——裁决仍在产出但注入筛查/LLM 评审通道受损。检查本机 L0.5 模型缓存（HF_HOME 外置卷）与 omlx 服务；详见 catalog 分支 diagnose-health.json。"
+                  REASONS="${REASONS}${REASONS:+$'\n\n'}本机 ai-diagnose 降级运行（${H_BAD% }）——裁决仍在产出但注入筛查/LLM 评审通道受损。检查本机 L0.5 模型缓存（HF_HOME 外置卷）与 omlx 服务；详见 catalog 分支 diagnose-health.json。
+
+          The local ai-diagnose worker is running degraded (${H_BAD% }) — verdicts are still produced but the injection-screening/LLM-review channel is impaired. Check the local L0.5 model cache (HF_HOME external volume) and the omlx service; see diagnose-health.json on the catalog branch."
                   LEGS="${LEGS}6"
                 fi
                 # pushed=spooled 与通道降级不同义——判词写出来了但 catalog 推送
@@ -349,7 +359,9 @@ jobs:
                 # 单列第七腿而非复用 6：LEGS 指纹按腿号去重，降级消退+spooled
                 # 新发同为"6"会被判同腿静默吞掉新告警。
                 if [ "$H_PUSHED" = "spooled" ]; then
-                  REASONS="${REASONS}${REASONS:+$'\n\n'}本机 ai-diagnose 判词推送失败（pushed=spooled）——新判词滞留本机 pending-verdicts.jsonl 待下轮重放，catalog 暂时收不到。若持续出现检查本机 git remote/凭据与 catalog 分支状态；详见 diagnose-health.json。"
+                  REASONS="${REASONS}${REASONS:+$'\n\n'}本机 ai-diagnose 判词推送失败（pushed=spooled）——新判词滞留本机 pending-verdicts.jsonl 待下轮重放，catalog 暂时收不到。若持续出现检查本机 git remote/凭据与 catalog 分支状态；详见 diagnose-health.json。
+
+          The local ai-diagnose verdict push failed (pushed=spooled) — new verdicts are stuck locally in pending-verdicts.jsonl awaiting replay next round, so the catalog cannot receive them. If this persists, check the local git remote/credentials and catalog branch state; see diagnose-health.json."
                   LEGS="${LEGS}7"
                 fi
               fi
@@ -389,7 +401,7 @@ jobs:
             # alert instead of leaving it open forever (alerts were write-only)
             STALE=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "pipeline stale in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
             if [ -n "$STALE" ]; then
-              gh issue comment "$STALE" -R "$GH_REPO" --body "watchdog：全部 legs 恢复——告警自动关闭。"
+              gh issue comment "$STALE" -R "$GH_REPO" --body "watchdog：全部 legs 恢复——告警自动关闭。"$'\n\n'"Watchdog: all legs recovered — closing the alert automatically."
               gh issue close "$STALE" -R "$GH_REPO" && echo "watchdog: resolved #$STALE"
             fi
           fi
@@ -419,11 +431,11 @@ jobs:
           # must not open a fresh issue every day — append to the open one
           EXISTING=$(gh issue list --repo "$GH_REPO" --label pipeline-alert --state open --search "digest workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "Failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "再次失败 / failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           else
             gh issue create \
               --title "digest workflow failed (run ${GITHUB_RUN_ID})" \
-              --body "Automated alert: the digest workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+              --body "自动告警：digest 工作流失败。"$'\n\n'"Automated alert: the digest workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
           fi
 
@@ -447,6 +459,6 @@ jobs:
         run: |
           N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "digest workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$N" ]; then
-            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"$'\n\n'"Self-heal: run ${GITHUB_RUN_ID} succeeded — the alert condition is gone; closing automatically."
             gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi

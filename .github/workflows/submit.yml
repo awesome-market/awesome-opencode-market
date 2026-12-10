@@ -302,10 +302,10 @@ jobs:
             const md = fs.readFileSync('/tmp/review.md','utf8')
             const v = process.env.VERDICT || 'invalid'
             const footer = {
-              clean:   '\n\n---\n✅ **初审通过，已加入收录队列**。收录进目录后 bot 会再来评论并关闭本 issue。',
-              flagged: '\n\n---\n⚠️ 未通过初审（高危信号或扫描未完成，见上方报告）。修复后**在本 issue 里回复一条评论**即可重新审查；maintainer 核实报告后也可用 /approve 人工放行。30 天无更新将视为放弃并自动关闭。',
-              invalid: '\n\n---\n❌ 未能收录（常见原因：包不存在 / 缺少插件证据）。按上面报告修正后**回复评论**重新审查；30 天无更新将自动关闭。',
-              error:   '\n\n---\n🔧 **审查服务暂时不可用**（registry/API 故障，非投稿内容问题）。稍后**回复本 issue 任意评论**即可重新审查；30 天无更新将自动关闭。',
+              clean:   '\n\n---\n✅ **初审通过，已加入收录队列**。收录进目录后 bot 会再来评论并关闭本 issue。\n\n✅ **Initial review passed — added to the intake queue**. Once catalogued, the bot will comment again and close this issue.',
+              flagged: '\n\n---\n⚠️ 未通过初审（高危信号或扫描未完成，见上方报告）。修复后**在本 issue 里回复一条评论**即可重新审查；maintainer 核实报告后也可用 /approve 人工放行。30 天无更新将视为放弃并自动关闭。\n\n⚠️ Initial review not passed (high-risk signals or incomplete scan — see the report above). After fixing, **reply with a comment on this issue** to re-review; a maintainer may also release manually with /approve after checking the report. No updates for 30 days = treated as abandoned and auto-closed.',
+              invalid: '\n\n---\n❌ 未能收录（常见原因：包不存在 / 缺少插件证据）。按上面报告修正后**回复评论**重新审查；30 天无更新将自动关闭。\n\n❌ Not admitted (common causes: package does not exist / lacks plugin evidence). Fix per the report above and **reply with a comment** to re-review; no updates for 30 days = auto-closed.',
+              error:   '\n\n---\n🔧 **审查服务暂时不可用**（registry/API 故障，非投稿内容问题）。稍后**回复本 issue 任意评论**即可重新审查；30 天无更新将自动关闭。\n\n🔧 **Review service temporarily unavailable** (registry/API fault, not a problem with your submission). Later, **reply with any comment on this issue** to re-review; no updates for 30 days = auto-closed.',
             }[v]
             await github.rest.issues.createComment({
               owner: context.repo.owner, repo: context.repo.repo,
@@ -398,7 +398,7 @@ jobs:
           fi
           if [ "${OPEN:-0}" -ge 5 ]; then
             gh issue edit "$ISSUE" --remove-label submission:approved --add-label submission:needs-work 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ 投稿已通过机器初审，但暂未入队：你已有 $OPEN 个待处理投稿（上限 5 个）。先等这些投稿审完或撤回，再提交新包。" || true
+            gh issue comment "$ISSUE" --body "⚠️ 投稿已通过机器初审，但暂未入队：你已有 $OPEN 个待处理投稿（上限 5 个）。先等这些投稿审完或撤回，再提交新包。"$'\n\n'"⚠️ Your submission passed machine pre-screening but is not queued yet: you already have $OPEN open submissions (limit 5). Wait for them to complete or withdraw one before submitting new packages." || true
             echo "author $AUTHOR at open-submission cap ($OPEN) — seed not ingested"
             exit 0
           fi
@@ -481,7 +481,7 @@ jobs:
           if [[ "$LOW" =~ ^[[:space:]]*/(approve|concern)([[:space:]]|$) ]]; then
             case " $ASSOC " in
               *" OWNER "*|*" MEMBER "*|*" COLLABORATOR "*) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
-              *) gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅仓库协作者（OWNER/MEMBER/COLLABORATOR）可使用裁决命令 /approve、/concern——投稿进度由机器审查与目录流水线推进。" || true
+              *) gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅仓库协作者（OWNER/MEMBER/COLLABORATOR）可使用裁决命令 /approve、/concern——投稿进度由机器审查与目录流水线推进。"$'\n\n'"⛔ Only repository collaborators (OWNER/MEMBER/COLLABORATOR) may use the verdict commands /approve and /concern — submission progress is driven by machine review and the catalog pipeline." || true
                  echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             esac
           elif [[ "$LOW" =~ ^[[:space:]]*/[ac]([a-z]|[[:space:]]|$) ]]; then
@@ -489,7 +489,7 @@ jobs:
             # '/a ok', '/c 原因', bare '/a' — typos deserve the usage hint instead
             # of a silent skip ([a-z]+ alone missed the single-letter forms)
             # (same feedback contract concern.yml's noresolve path keeps)
-            gh issue comment "$ISSUE" -R "$GH_REPO" --body "用法：`/approve` 或 `/concern [原因]`——在本投稿单上裁决投稿目标；如需指定其他包或版本请走 [concern] 表单。" || true
+            gh issue comment "$ISSUE" -R "$GH_REPO" --body "用法：`/approve` 或 `/concern [原因]`——在本投稿单上裁决投稿目标；如需指定其他包或版本请走 [concern] 表单。"$'\n\n'"Usage: `/approve` or `/concern [reason]` — adjudicates this submission issue's target; to name a different package or version use the [concern] form." || true
             echo "allowed=0" >> "$GITHUB_OUTPUT"
           else
             # not actually a verdict command (the job-if prefix is broad) —
@@ -532,10 +532,10 @@ jobs:
             admin|maintain|write) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
             none|read|triage)
                gh issue edit "$ISSUE" -R "$REPO" --remove-label "$LABEL" || true
-               gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。" || true
+               gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。"$'\n\n'"⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
                echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             *)
-               gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。" || true
+               gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。"$'\n\n'"⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
                echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
           esac
       - uses: actions/checkout@v4
@@ -628,11 +628,11 @@ jobs:
           LSRC=0
           git ls-remote --exit-code origin catalog >/dev/null 2>&1 || LSRC=$?
           if [ "$LSRC" = 2 ]; then
-            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。" || true
+            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。"$'\n\n'"⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
             echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$LSRC" != 0 ]; then
-            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ 暂时无法访问仓库（git ls-remote 失败，网络/GitHub 瞬断）——裁决未写入。稍后重新触发同一命令即可重试。" || true
+            gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ 暂时无法访问仓库（git ls-remote 失败，网络/GitHub 瞬断）——裁决未写入。稍后重新触发同一命令即可重试。"$'\n\n'"⚠️ Repository temporarily unreachable (git ls-remote failed; network/GitHub blip) — verdict not written. Re-trigger the same command later to retry." || true
             echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # --depth=1 + forced tracking-ref refspec: FETCH_HEAD feeds the seed
@@ -644,7 +644,7 @@ jobs:
           # and dedupe reads an EMPTY verdicts file → duplicate/conflicting
           # lines land. Refuse on staleness, never guess (fail-closed).
           git fetch --depth=1 origin '+refs/heads/catalog:refs/remotes/origin/catalog' --quiet 2>/dev/null \
-            || { gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 分支拉取失败——为避免在过期数据上写裁决，本次未写入。稍后重新触发同一命令即可重试（幂等）。" || true; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            || { gh issue comment "$ISSUE_NUM" -R "$REPO" --body "⚠️ catalog 分支拉取失败——为避免在过期数据上写裁决，本次未写入。稍后重新触发同一命令即可重试（幂等）。"$'\n\n'"⚠️ Failed to pull the catalog branch — to avoid writing verdicts onto stale data, nothing was written this time. Re-trigger the same command later to retry (idempotent)." || true; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
           export SUB_NAME="$NAME" SUB_REPO="$SUBREPO"
           SEED=$(git show FETCH_HEAD:submissions.txt 2>/dev/null | node -e '
             const i=require("fs").readFileSync(0,"utf8")
@@ -929,7 +929,7 @@ jobs:
             echo "::warning::site dispatch failed twice — escalating to pipeline-alert"
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$REPO" --label pipeline-alert --state open --search "site dispatch failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"$'\n\n'"site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$REPO" --body "$BODY" || true
             else gh issue create -R "$REPO" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
@@ -979,90 +979,90 @@ jobs:
           script: |
             let msg = process.env.V === 'concern'
               ? (process.env.VER
-                ? `⚠️ 已记录人工 concern（${process.env.TARGET}）——该版本的发布已被阻断，记录可在 catalog 分支 ai-verdicts.jsonl 审计。`
-                : `⚠️ 已记录人工 concern（${process.env.TARGET}）——发布已被阻断（按包级键记录，作用于该包/仓库的全部版本；可用 /approve 解除），记录可在 catalog 分支 ai-verdicts.jsonl 审计。`)
-              : `✅ 已记录人工 pass（${process.env.TARGET}）——将在下次日报公示后进入上架流程，记录可在 catalog 分支 ai-verdicts.jsonl 审计。`
+                ? `⚠️ 已记录人工 concern（${process.env.TARGET}）——该版本的发布已被阻断，记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n⚠️ Human concern recorded (${process.env.TARGET}) — release of this version is blocked; the record is auditable in ai-verdicts.jsonl on the catalog branch.`
+                : `⚠️ 已记录人工 concern（${process.env.TARGET}）——发布已被阻断（按包级键记录，作用于该包/仓库的全部版本；可用 /approve 解除），记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n⚠️ Human concern recorded (${process.env.TARGET}) — release blocked (recorded under a package-level key, acting on ALL versions of this package/repo; can be lifted with /approve); auditable in ai-verdicts.jsonl on the catalog branch.`)
+              : `✅ 已记录人工 pass（${process.env.TARGET}）——将在下次日报公示后进入上架流程，记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n✅ Human pass recorded (${process.env.TARGET}) — enters the release flow after the next digest announcement; auditable in ai-verdicts.jsonl on the catalog branch.`
             // the comment carried a spec for a DIFFERENT package — on a submit
             // issue the verdict always lands on the submission itself; say so
             // instead of silently writing to the wrong-looking target (H-18)
             if (process.env.ARGIGNORED)
-              msg += `\n\n注意：评论里的 \`${process.env.ARGIGNORED}\` 被忽略——本单裁决只作用于投稿包。要裁决其他包，请在对应 [review] 单操作或开 [concern] 表单。`
+              msg += `\n\n注意：评论里的 \`${process.env.ARGIGNORED}\` 被忽略——本单裁决只作用于投稿包。要裁决其他包，请在对应 [review] 单操作或开 [concern] 表单。\n\nNote: \`${process.env.ARGIGNORED}\` in the comment was ignored — adjudication on this issue acts on the submitted package only. To adjudicate other packages, use the corresponding [review] issue or open a [concern] form.`
             // npm published since the bot scanned — the verdict deliberately
             // keys to the REVIEWED version; the newer one needs its own review
             if (process.env.VERMISMATCH)
-              msg += `\n\n注意：裁决钉在初审扫描的版本 ${process.env.VERMISMATCH.split('->')[0]}；npm 现已发布 ${process.env.VERMISMATCH.split('->')[1]}——新版本上架前需要自己的审查（初审评论里可查看当时扫描详情）。`
+              msg += `\n\n注意：裁决钉在初审扫描的版本 ${process.env.VERMISMATCH.split('->')[0]}；npm 现已发布 ${process.env.VERMISMATCH.split('->')[1]}——新版本上架前需要自己的审查（初审评论里可查看当时扫描详情）。\n\nNote: the verdict is pinned to the version scanned at initial review ${process.env.VERMISMATCH.split('->')[0]}; npm has since published ${process.env.VERMISMATCH.split('->')[1]} — the new version needs its own review before release (scan details in the initial-review comment).`
             // flagged-override: the review never queued a seed, so the pass
             // both wrote the verdict AND ingested the reviewed artifact —
             // say both halves plainly (the package still gets catalog
             // rescanned at admission; this is an override, not a bypass)
             if (process.env.LATEINGEST === '1')
-              msg += `\n\n注意：本投稿初审为 ${process.env.LATEREVIEW === 'clean' ? 'clean（但入库被中断）' : 'flagged'}，未在收录队列——已按人工裁决补入队列并钉在初审版本；目录收录时仍会重新扫描，上架前仍需过公示期。`
+              msg += `\n\n注意：本投稿初审为 ${process.env.LATEREVIEW === 'clean' ? 'clean（但入库被中断）' : 'flagged'}，未在收录队列——已按人工裁决补入队列并钉在初审版本；目录收录时仍会重新扫描，上架前仍需过公示期。\n\nNote: this submission's initial review was ${process.env.LATEREVIEW === 'clean' ? 'clean (but intake was interrupted)' : 'flagged'} and it was not in the intake queue — it has been re-queued per the human verdict, pinned to the initial-review version; cataloguing re-scans it, and release still requires the announcement window.`
             // verification-state honesty (concern.yml parity): a pass on an
             // unverified/failed/skipped slot does NOT mean verified release
             const vsNotes = {
-              unverified: '该版本还未装测——公示期通过后还需通过装测验证才会真正可用。',
-              failed: '该版本上次装测失败——pass 已记录，但装测不通过不会显示为可安装。',
-              skipped: '该版本因高危信号未跑装测——人工 pass 放行即代表人工背书这些风险。',
+              unverified: '该版本还未装测——公示期通过后还需通过装测验证才会真正可用。 / not yet install-tested — even after the announcement window it must pass verification to become installable.',,
+              failed: '该版本上次装测失败——pass 已记录，但装测不通过不会显示为可安装。 / last install-test failed — the pass is recorded, but it will not show as installable until the test passes.',,
+              skipped: '该版本因高危信号未跑装测——人工 pass 放行即代表人工背书这些风险。 / install-test was skipped over high-risk signals — a human pass means a human endorses those risks.',,
             }
             if (process.env.V === 'pass' && process.env.NOSEED !== '1'
                 && process.env.EXISTS === '1' && vsNotes[process.env.VSTATUS])
-              msg += `\n\n注意：当前验证状态 ${process.env.VSTATUS}——${vsNotes[process.env.VSTATUS]}`
+              msg += `\n\n注意 note：当前验证状态 current verification ${process.env.VSTATUS}——${vsNotes[process.env.VSTATUS]}`
             // dead-slot honesty: the pinned version is no longer a slot the
             // catalog tracks — the verdict archives but does nothing visible
             if (process.env.V === 'pass' && process.env.NOSEED !== '1'
                 && process.env.EXISTS === '1' && process.env.VER
                 && process.env.VER !== process.env.HELDVER
                 && process.env.VER !== process.env.DISPLAYED)
-              msg += `\n\n注意：目标版本 v${process.env.VER} 已不在目录活动槽位（当前 held=${process.env.HELDVER || '无'}，展示=${process.env.DISPLAYED || '无'}）——裁决已存档但不会影响当前条目。`
+              msg += `\n\n注意：目标版本 v${process.env.VER} 已不在目录活动槽位（当前 held=${process.env.HELDVER || '无'}，展示=${process.env.DISPLAYED || '无'}）——裁决已存档但不会影响当前条目。\n\nNote: target version v${process.env.VER} no longer occupies a live catalog slot (currently held=${process.env.HELDVER || '无/none'}, displayed=${process.env.DISPLAYED || '无/none'}) — the verdict is archived but will not affect the current entry.`
             // ghost entry honesty: a pass on something not yet catalogued is
             // archived — repo-kind verdicts apply once the entry lands;
             // explain instead of implying it already took effect (F-17)
             if (process.env.V === 'pass' && process.env.NOSEED !== '1'
                 && process.env.EXISTS !== '1' && process.env.LATEINGEST !== '1')
-              msg += `\n\n注意：目标尚未进入目录——裁决已存档；条目收录并按版本槽位匹配后生效（repo 投稿按仓库名匹配）。`
+              msg += `\n\n注意：目标尚未进入目录——裁决已存档；条目收录并按版本槽位匹配后生效（repo 投稿按仓库名匹配）。\n\nNote: the target is not in the catalog yet — the verdict is archived and takes effect once the entry is catalogued and matched by version slot (repo submissions match by repository name).`
             // F-3: a pass with no reviewed seed is refused — approving bytes
             // nobody scanned would break the "human pass only releases what
             // the bot reviewed" invariant. Say WHAT the last review found so
             // the maintainer knows the permitted path, not just 'wait'.
             if (process.env.NOSEED === '1' && process.env.V === 'pass') {
               const why = {
-                invalid: '上次初审结论为 invalid（包不存在或证据不足）——请先修正投稿内容（包名/仓库），回复本 issue 重新审查后再裁决。',
-                error: '上次初审因机器故障未完成——回复本 issue 任意评论触发重审，待初审产出可钉版本后再裁决。',
-                flagged: '上次初审有红旗但未产出可钉定的版本——请按初审报告修复并回复本 issue 重新审查。',
+                invalid: '上次初审结论为 invalid（包不存在或证据不足）——请先修正投稿内容（包名/仓库），回复本 issue 重新审查后再裁决。 / last initial review was invalid (package missing or insufficient evidence) — fix the submission (name/repo) and reply to this issue for re-review before adjudicating.',,
+                error: '上次初审因机器故障未完成——回复本 issue 任意评论触发重审，待初审产出可钉版本后再裁决。 / last initial review did not complete due to machine fault — reply with any comment to trigger re-review; adjudicate after it produces a pinnable version.',,
+                flagged: '上次初审有红旗但未产出可钉定的版本——请按初审报告修复并回复本 issue 重新审查。 / last initial review had red flags and produced no pinnable version — fix per the report and reply to re-review.',,
               }
-              msg = `⛔ 未记录裁决：找不到已审版本可钉定——**人工 pass 不能放行从未扫描过的包**。${why[process.env.LASTREVIEW] ?? '请等初审完成（或先按初审报告修复）后再 `/approve`；如需直接裁决请走 [concern] 表单显式指定版本。'}`
+              msg = `⛔ 未记录裁决：找不到已审版本可钉定——**人工 pass 不能放行从未扫描过的包**。${why[process.env.LASTREVIEW] ?? '请等初审完成（或先按初审报告修复）后再 `/approve`；如需直接裁决请走 [concern] 表单显式指定版本。'}\n\n⛔ Verdict not recorded: no reviewed version to pin — **a human pass cannot release a package that was never scanned**. Wait for the initial review to complete (or fix per its report) before \`/approve\`; to adjudicate directly use the [concern] form with an explicit version.`
             }
             // F-3 twin: a pass with NO byte anchor (npm integrity / repo
             // commit all failed to resolve) would release whatever bytes land
             // next — refused like noseed, with a retry path spelled out
             if (process.env.NOSHA === '1' && process.env.V === 'pass') {
-              msg = `⛔ 未记录裁决：无法钉定字节锚（${process.env.TARGET} 的 npm dist.integrity / repo commit sha 均解析失败）——**人工 pass 必须锚定已审字节，不锚定的 pass 会放行之后落槽的任意字节**。registry/API 暂时故障是常见原因，请稍后重新触发同一命令；持续失败请走 [concern] 表单显式指定版本。`
+              msg = `⛔ 未记录裁决：无法钉定字节锚（${process.env.TARGET} 的 npm dist.integrity / repo commit sha 均解析失败）——**人工 pass 必须锚定已审字节，不锚定的 pass 会放行之后落槽的任意字节**。registry/API 暂时故障是常见原因，请稍后重新触发同一命令；持续失败请走 [concern] 表单显式指定版本。\n\n⛔ Verdict not recorded: could not pin a byte anchor (npm dist.integrity / repo commit sha both failed to resolve for ${process.env.TARGET}) — **a human pass must anchor reviewed bytes; an unanchored pass would release whatever bytes land next**. Transient registry/API failure is the common cause — re-run the same command later; if it persists use the [concern] form with an explicit version.`
             }
             // identical verdict already on file — append skipped so the
             // original `at` (and its maturity window) stands (HV-2)
             if (process.env.DUP === '1')
-              msg += `\n\n相同裁决已在记录中——本次未重复追加（保留原裁决时间与成熟度窗口）。`
+              msg += `\n\n相同裁决已在记录中——本次未重复追加（保留原裁决时间与成熟度窗口）。\n\nAn identical verdict is already on record — not appended again (the original verdict time and maturity window are preserved).`
             // this decision REVERSED a newer human verdict on the same key —
             // legal but never silent (HV-7)
             if (process.env.PREV && process.env.DUP !== '1')
-              msg += `\n\n⚠️ 本次裁决覆盖了更新的同键人工裁决（${process.env.PREV}）——确认这是有意反转而非过期操作的误 replay。`
+              msg += `\n\n⚠️ 本次裁决覆盖了更新的同键人工裁决（${process.env.PREV}）——确认这是有意反转而非过期操作的误 replay。\n\n⚠️ This verdict overrode a newer human verdict on the same key (${process.env.PREV}) — confirm this reversal is intentional, not a mistaken replay of a stale action.`
             // a prior verdict from THIS issue landed on a different target
             // (re-review renamed the package) — the old line still stands
             if (process.env.PREVISSUE)
-              msg += `\n\n⚠️ 本单此前裁决过另一目标（${process.env.PREVISSUE}）——该裁决仍在记录中生效。若属改名且旧裁决应作废，请对 \`${process.env.PREVISSUE}\` 重新裁决覆盖。`
+              msg += `\n\n⚠️ 本单此前裁决过另一目标（${process.env.PREVISSUE}）——该裁决仍在记录中生效。若属改名且旧裁决应作废，请对 \`${process.env.PREVISSUE}\` 重新裁决覆盖。\n\n⚠️ This issue previously adjudicated a different target (${process.env.PREVISSUE}) — that verdict is still in effect. If this was a rename and the old verdict should be void, adjudicate \`${process.env.PREVISSUE}\` again to override it.`
             // verdict line landed but index.json was NOT folded — and the
             // auto-heal retry also failed; recorded yet publicly stale until
             // the next catalog run; don't pretend
             if (process.env.APPLY === 'degraded')
-              msg += `\n\n⚠️ index 应用降级——裁决已存档且自动重试仍未同步 index.json：公开站点/客户端在下次 catalog 班（约 16h）前仍显示旧状态。重新触发同一命令可再次重试应用（幂等，不会重复追加裁决行）。`
+              msg += `\n\n⚠️ index 应用降级——裁决已存档且自动重试仍未同步 index.json：公开站点/客户端在下次 catalog 班（约 16h）前仍显示旧状态。重新触发同一命令可再次重试应用（幂等，不会重复追加裁决行）。\n\n⚠️ Degraded index apply — the verdict is archived but the auto-retry still has not synced index.json: the public site/client shows the old state until the next catalog run (~16h). Re-running the same command retries the apply (idempotent — no duplicate verdict lines).`
             // labeled submission:approved on an issue whose body can't be
             // parsed — previously skip=1 died silently; say what happened
             if (process.env.SKIPMSG === 'unparseable')
-              msg = `⚠️ 无法从本 issue 解析出投稿目标（npm 包名或 GitHub 仓库）——裁决未记录。请修正 issue 内容后重新标记或评论命令。`
+              msg = `⚠️ 无法从本 issue 解析出投稿目标（npm 包名或 GitHub 仓库）——裁决未记录。请修正 issue 内容后重新标记或评论命令。\n\n⚠️ Could not parse a submission target (npm package name or GitHub repo) from this issue — verdict not recorded. Fix the issue content, then re-label or re-comment the command.`
             // seed retired with the brake — say so plainly (the status comment
             // will stop updating; that's expected, not a stuck pipeline)
             if (process.env.V === 'concern' && process.env.SEEDRET === '1')
-              msg += `\n\n投稿队列中的种子行已一并清理——本轮投稿到此结束。`
+              msg += `\n\n投稿队列中的种子行已一并清理——本轮投稿到此结束。\n\nThe seed row in the submission queue has been cleaned up — this submission round ends here.`
             // comment-post failure must not read as a lost verdict — the
             // line is already committed by now; swallow so failure() doesn't
             // misfire "may not have landed" (HV-12)
@@ -1089,7 +1089,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。" || true
+          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。"$'\n\n'"⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
 
   sweep:
     if: github.event_name == 'schedule'
@@ -1151,7 +1151,7 @@ jobs:
             gh issue list --label "$LBL" --state open --limit 1000 --json number,updatedAt |
               node -e "const i=require('fs').readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut).forEach(x=>console.log(x.number))" |
               while read -r N; do
-                gh issue comment "$N" --body "30 天没有新动态，视为放弃投稿，自动关闭。修复完成后欢迎重新开 issue 投稿。" || true
+                gh issue comment "$N" --body "30 天没有新动态，视为放弃投稿，自动关闭。修复完成后欢迎重新开 issue 投稿。"$'\n\n'"No activity for 30 days — treating the submission as abandoned and closing automatically. You are welcome to open a new issue after fixes." || true
                 gh issue close "$N" || true
                 echo "closed abandoned issue #$N"
               done
@@ -1167,7 +1167,7 @@ jobs:
             gh issue list --label submission:approved --state open --limit 1000 --json number,updatedAt |
               node -e "const fs=require('fs');const live=new Set(fs.readFileSync('/tmp/live-seeds.txt','utf8').split('\n').filter(Boolean));const i=fs.readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut&&!live.has(String(x.number))).forEach(x=>console.log(x.number))" |
               while read -r N; do
-                gh issue comment "$N" --body "投稿已入队超过 30 天仍未完成收录，本单自动关闭——如需继续请重新投稿或联系 maintainer。" || true
+                gh issue comment "$N" --body "投稿已入队超过 30 天仍未完成收录，本单自动关闭——如需继续请重新投稿或联系 maintainer。"$'\n\n'"The submission has been queued for over 30 days without completing admission — closing automatically. Resubmit or contact a maintainer if you want to continue." || true
                 gh issue close "$N" || true
                 echo "closed stalled approved issue #$N"
               done
@@ -1178,7 +1178,7 @@ jobs:
           gh issue list --label submission --state open --limit 1000 --json number,updatedAt,labels |
             node -e "const i=require('fs').readFileSync(0,'utf8');const cut=Date.now()-30*86400e3;JSON.parse(i).filter(x=>Date.parse(x.updatedAt)<cut&&!x.labels.some(l=>l.name.startsWith('submission:'))).forEach(x=>console.log(x.number))" |
             while read -r N; do
-              gh issue comment "$N" --body "机器审查未完成或中断已超过 30 天，本单自动关闭——重新投稿或在 issue 中补充包名/仓库后回复即可重试。" || true
+              gh issue comment "$N" --body "机器审查未完成或中断已超过 30 天，本单自动关闭——重新投稿或在 issue 中补充包名/仓库后回复即可重试。"$'\n\n'"Machine review has been incomplete or interrupted for over 30 days — closing automatically. Resubmit, or reply with the package name/repository added, to retry." || true
               gh issue close "$N" || true
               echo "closed base-label orphan issue #$N"
             done
@@ -1248,7 +1248,7 @@ jobs:
             CMD=$(printf '%s' "$LOW" | awk '{print $1}' | sed 's|^/*||')
             case "$CMD" in
               w|wi|wit|with|withd|withdr|withdra|withdraw|withdraw?*)
-                gh issue comment "$ISSUE" --body "用法：`/withdraw`——撤回本投稿单的收录种子并关闭 issue。" || true ;;
+                gh issue comment "$ISSUE" --body "用法：`/withdraw`——撤回本投稿单的收录种子并关闭 issue。"$'\n\n'"Usage: `/withdraw` — withdraws this submission''s admission seed and closes the issue." || true ;;
             esac
             echo "not a withdraw command — skip"; exit 0
           fi
@@ -1263,13 +1263,13 @@ jobs:
           # the env fallback for re-runs where no seed rows remain)
           ENTRY=$(node -e "const s=require('/tmp/sub.json');console.log([s.name,s.repo].filter(Boolean).join(' '))")
           if ISSUE="$ISSUE" MSG="submission withdrawn (issue #$ISSUE)" ENTRY="$ENTRY" ./bin/catalog-withdraw.sh | tee /tmp/wd.log; then
-            MSG="↩️ 已撤回投稿——收录队列中本单的种子已移除，不会再进入目录。"
-            grep -q "retracted pending" /tmp/wd.log && MSG="${MSG}目录中的待审条目也已一并撤下。"
-            MSG="${MSG}如条目此前已上架，撤回不影响已发布内容（下架需 maintainer 操作）。感谢使用！"
+            MSG="↩️ 已撤回投稿——收录队列中本单的种子已移除，不会再进入目录。"$'\n\n'"↩️ Submission withdrawn — this issue's seed has been removed from the admission queue and will not enter the catalog."
+            grep -q "retracted pending" /tmp/wd.log && MSG="${MSG}目录中的待审条目也已一并撤下。 / The pending entry in the catalog has been retracted too."
+            MSG="${MSG}"$'\n\n'"如条目此前已上架，撤回不影响已发布内容（下架需 maintainer 操作）。感谢使用！"$'\n\n'"If the entry was already published, withdrawal does not affect published content (delisting requires a maintainer). Thank you!"
             gh issue comment "$ISSUE" --body "$MSG"
             gh issue close "$ISSUE"
           else
-            gh issue comment "$ISSUE" --body "⚠️ 撤回失败——收录队列写入重试耗尽，种子可能仍在队列中。失败详情：$RUN_URL ——稍后可再次评论 /withdraw 重试。"
+            gh issue comment "$ISSUE" --body "⚠️ 撤回失败——收录队列写入重试耗尽，种子可能仍在队列中。失败详情：$RUN_URL ——稍后可再次评论 /withdraw 重试。"$'\n\n'"⚠️ Withdrawal failed — the admission-queue write retries are exhausted and the seed may still be queued. Details: $RUN_URL — comment /withdraw again later to retry."
           fi
 
   # the withdraw job's association gate used to live in its `if` — a
@@ -1312,7 +1312,7 @@ jobs:
           # only answer real withdraw-shaped commands — '/watch' et al. stay silent
           [[ "$LOW" =~ ^[[:space:]]*/w([[:space:]]|$) || "$LOW" =~ ^[[:space:]]*/withdraw[^[:space:]] || "$LOW" =~ ^[[:space:]]*/withdraw([[:space:]]|$) ]] \
             || { echo "not a withdraw command — skip"; exit 0; }
-          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅投稿人本人或仓库协作者（OWNER/MEMBER/COLLABORATOR）可撤回投稿。如你是投稿人请用投稿账号评论 \`/withdraw\`；如需下架他人投稿或已上架条目请联系 maintainer。" || true
+          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⛔ 仅投稿人本人或仓库协作者（OWNER/MEMBER/COLLABORATOR）可撤回投稿。如你是投稿人请用投稿账号评论 \`/withdraw\`；如需下架他人投稿或已上架条目请联系 maintainer。"$'\n\n'"⛔ Only the submitter or a repository collaborator (OWNER/MEMBER/COLLABORATOR) may withdraw a submission. If you are the submitter, comment \`/withdraw\` with the submitting account; to delist someone else's submission or a published entry, contact a maintainer." || true
 
   # F-6: review/report/ingest failures were silent — the issue hung forever
   # (sweep only watches verdict labels). Surface the failure on the issue
@@ -1340,11 +1340,11 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -n "$ISSUE" ]; then
-            gh issue comment "$ISSUE" --body "⚠️ 投稿处理流程失败——本次审查/入库**可能未完成**（机器审查结果未知，不代表投稿内容有问题）。失败详情：$RUN_URL ——修复后在本 issue 回复任意评论即可重新触发审查。" || true
+            gh issue comment "$ISSUE" --body "⚠️ 投稿处理流程失败——本次审查/入库**可能未完成**（机器审查结果未知，不代表投稿内容有问题）。失败详情：$RUN_URL ——修复后在本 issue 回复任意评论即可重新触发审查。"$'\n\n'"⚠️ The submission processing flow failed — this review/admission **may not have completed** (machine review outcome unknown; not a reflection on the submission itself). Details: $RUN_URL — after the fix, reply with any comment on this issue to re-trigger review." || true
           else
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "submission sweep failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="submission sweep job failed — abandoned-issue cleanup is not running; stale submissions stop aging out. Run: $RUN_URL"
+            BODY="submission sweep 作业失败——弃置 issue 清理停止运行，过期投稿不再老化关闭。Run: $RUN_URL"$'\n\n'"submission sweep job failed — abandoned-issue cleanup is not running; stale submissions stop aging out. Run: $RUN_URL"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$GH_REPO" --body "$BODY" || true
             else gh issue create -R "$GH_REPO" --title "submission sweep failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           fi

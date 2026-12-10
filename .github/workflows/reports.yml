@@ -94,7 +94,7 @@ jobs:
           # edited in place every day — replaces the retired per-entry
           # concern:verify issues (mechanical measurements, not human work)
           gh label create report:verify-fail --color 0e8a16 \
-            --description "机械装测失败日报（docs/reports/verify-fail.md 的汇总单）" --force
+            --description "机械装测失败日报 verify-fail daily（docs/reports/verify-fail.md 的汇总单 aggregate issue）" --force
           ISS=$(gh issue list --repo "$GITHUB_REPOSITORY" --label report:verify-fail \
             --state open --json number --jq '.[0].number // empty')
           if [ -n "$ISS" ]; then
@@ -102,6 +102,6 @@ jobs:
               --body-file docs/reports/verify-fail-issue.md
           else
             gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "装测失败日报" --label report:verify-fail \
+              --title "装测失败日报 verify-fail daily" --label report:verify-fail \
               --body-file docs/reports/verify-fail-issue.md
           fi

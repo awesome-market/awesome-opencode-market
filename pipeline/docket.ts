@@ -713,63 +713,68 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       L.push('- 本单是 **未评审积压总单**：下列版本在押超 48h 且无任何裁决——AI 评审排队过久' +
         (opts.paused ? '，且本地诊断已**声明暂停**（catalog 分支 `diagnose.paused`）' : '或诊断已停摆') +
         '。判词落地后该版本自动移出本单并立单版审核单。', '')
-      L.push(`待裁决 ${t.backlog.length} 条（在押久者优先）：`)
+      L.push('- This is the **unreviewed-backlog aggregate issue**: the versions below have been held over 48h with no verdict — the AI review queue is behind' +
+        (opts.paused ? ' and local diagnosis is **declared-paused** (`diagnose.paused` on the catalog branch)' : ' or diagnosis has stalled') +
+        '. Once a verdict lands the version leaves this issue automatically and gets its own per-version review issue.', '')
+      L.push(`待裁决 ${t.backlog.length} 条（在押久者优先）/ awaiting verdict, longest-held first:`)
       const SHOW = 60
       for (const r of t.backlog.slice(0, SHOW)) {
         const marks = [
-          r.unscanned ? '⚠️ 未跑过静态扫描（不等于安全）' : null,
-          (r.redFlags ?? 0) > 0 ? `⚠️ 红旗 ${r.redFlags}` : null,
+          r.unscanned ? '⚠️ 未跑过静态扫描 / never static-scanned（不等于安全 / not-safe-is-not-proven）' : null,
+          (r.redFlags ?? 0) > 0 ? `⚠️ 红旗 redFlags ${r.redFlags}` : null,
           (r.findings ?? 0) > 0 ? `findings ${r.findings}` : null,
           r.verification ? (VERI_ZH[r.verification] ?? r.verification) : null,
         ].filter(Boolean).join(' / ')
-        L.push(`- \`${r.name}@${r.version}\`${marks ? `（${marks}）` : ''}${r.heldAt ? ` — 在押自 ${r.heldAt.slice(0, 10)}` : ''}`)
+        L.push(`- \`${r.name}@${r.version}\`${marks ? `（${marks}）` : ''}${r.heldAt ? ` — 在押自 held since ${r.heldAt.slice(0, 10)}` : ''}`)
       }
-      if (t.backlog.length > SHOW) L.push(`- …另 ${t.backlog.length - SHOW} 条见 index.json`)
+      if (t.backlog.length > SHOW) L.push(`- …另 ${t.backlog.length - SHOW} 条见 index.json / more in index.json`)
       L.push('',
-        '### 裁决方式',
+        '### 裁决方式 / how to adjudicate',
         '逐条评论：`/approve 包名@版本` 放行，`/concern 包名@版本 理由` 拦截（写回 `ai-verdicts.jsonl`，该版本即移出本单）。',
+        'Comment per row: `/approve pkg@version` to release, `/concern pkg@version reason` to block (written back to `ai-verdicts.jsonl`; the version leaves this issue).',
         opts.paused
-          ? '本地诊断已声明暂停——恢复：删除 catalog 分支 `diagnose.paused`（`bin/ai-diagnose.sh resume`）。本单自身不适用 verdict 标签；积压清空时自动关闭。'
-          : '若队列长期不动，检查本地 launchd `ai-diagnose` 是否停摆；声明暂停可推 `diagnose.paused` 到 catalog 分支（`bin/ai-diagnose.sh pause`）。本单自身不适用 verdict 标签；积压清空时自动关闭。')
+          ? '本地诊断已声明暂停——恢复：删除 catalog 分支 `diagnose.paused`（`bin/ai-diagnose.sh resume`）。本单自身不适用 verdict 标签；积压清空时自动关闭。\n\nLocal diagnosis is declared-paused — resume by deleting `diagnose.paused` on the catalog branch (`bin/ai-diagnose.sh resume`). Verdict labels do not apply to this aggregate issue itself; it auto-closes when the backlog drains.'
+          : '若队列长期不动，检查本地 launchd `ai-diagnose` 是否停摆；声明暂停可推 `diagnose.paused` 到 catalog 分支（`bin/ai-diagnose.sh pause`）。本单自身不适用 verdict 标签；积压清空时自动关闭。\n\nIf the queue does not move for a long time, check whether the local launchd `ai-diagnose` job has stalled; to declare a pause push `diagnose.paused` to the catalog branch (`bin/ai-diagnose.sh pause`). Verdict labels do not apply to this aggregate issue itself; it auto-closes when the backlog drains.')
       if (opts.repo) {
-        L.push('', `- 数据：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [最新日报](https://github.com/${opts.repo}/tree/catalog/digest)`)
+        L.push('', `- 数据 data：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [最新日报 latest digest](https://github.com/${opts.repo}/tree/catalog/digest)`)
       } else {
-        L.push('', '- 数据：catalog 分支 `index.json` / `digest/`')
+        L.push('', '- 数据 data：catalog 分支 `index.json` / `digest/`')
       }
       // a verdict:* label on a sentinel issue can NEVER land — [review] (
       // titles resolve no target by design — so the usual "re-apply" advice
       // is wrong here; say the label is inert and name the real channel
       if (opts.stuckLabel) {
         L.push('',
-          `> ⚠️ 本单已贴 \`${opts.stuckLabel}\`——聚合总单不适用 verdict 标签（哨兵目标无法解析，标签永不会写盘）——请摘除该标签；逐条裁决请按上方指引评论。`)
+          `> ⚠️ 本单已贴 \`${opts.stuckLabel}\`——聚合总单不适用 verdict 标签（哨兵目标无法解析，标签永不会写盘）——请摘除该标签；逐条裁决请按上方指引评论。 / This issue carries \`${opts.stuckLabel}\` but verdict labels do not apply to aggregate issues (the sentinel target cannot resolve, so the label never persists) — please remove it; adjudicate per-row as instructed above.`)
       }
       return L.join('\n')
     }
     // aggregate repo-only standing issue — per-entry issues at this scale are
     // tracker spam; the body regenerates every sync so the list stays live
     L.push('- 本单是 **repo-only 在押积压总单**：下列条目没有可装 npm 包（latestVersion 为空），AI 不审——只能逐条人工裁决。', '')
-    L.push(`待裁决 ${t.backlog.length} 条（在押久者优先）：`)
+    L.push('- This is the **repo-only held-backlog aggregate issue**: the entries below have no installable npm package (latestVersion empty), the AI does not review them — human adjudication row by row only.', '')
+    L.push(`待裁决 ${t.backlog.length} 条（在押久者优先）/ awaiting verdict, longest-held first:`)
     const SHOW = 40
     for (const r of t.backlog.slice(0, SHOW)) {
       const marks = [
-        r.unscanned ? '⚠️ 未跑过静态扫描（不等于安全）' : null,
-        (r.redFlags ?? 0) > 0 ? `⚠️ 红旗 ${r.redFlags}` : null,
+        r.unscanned ? '⚠️ 未跑过静态扫描 / never static-scanned（不等于安全 / not-safe-is-not-proven）' : null,
+        (r.redFlags ?? 0) > 0 ? `⚠️ 红旗 redFlags ${r.redFlags}` : null,
         (r.findings ?? 0) > 0 ? `findings ${r.findings}` : null,
         r.verification ? (VERI_ZH[r.verification] ?? r.verification) : null,
       ].filter(Boolean).join(' / ')
-      L.push(`- \`${versioned ? `${r.name}@${r.version ?? '?'}` : r.name}\`${marks ? `（${marks}）` : ''}${r.heldAt ? ` — 在押自 ${r.heldAt.slice(0, 10)}` : ''}`)
+      L.push(`- \`${versioned ? `${r.name}@${r.version ?? '?'}` : r.name}\`${marks ? `（${marks}）` : ''}${r.heldAt ? ` — 在押自 held since ${r.heldAt.slice(0, 10)}` : ''}`)
     }
-    if (t.backlog.length > SHOW) L.push(`- …另 ${t.backlog.length - SHOW} 条见 index.json`)
+    if (t.backlog.length > SHOW) L.push(`- …另 ${t.backlog.length - SHOW} 条见 index.json / more in index.json`)
     L.push('',
-      '### 裁决方式',
+      '### 裁决方式 / how to adjudicate',
       versioned
-        ? '逐条评论：`/approve 条目名@版本` 放行，`/concern 条目名@版本 理由` 拦截（写回 `ai-verdicts.jsonl`，该条目即移出本单）。'
-        : '逐条评论：`/approve 条目名` 放行，`/concern 条目名 理由` 拦截（写回 `ai-verdicts.jsonl`，该条目即移出本单）。',
-      '本单自身**不适用** verdict 标签——标签只作用于单版本审核单；本单在积压清空时自动关闭。')
+        ? '逐条评论：`/approve 条目名@版本` 放行，`/concern 条目名@版本 理由` 拦截（写回 `ai-verdicts.jsonl`，该条目即移出本单）。\n\nComment per row: `/approve name@version` to release, `/concern name@version reason` to block (written back to `ai-verdicts.jsonl`; the entry leaves this issue).'
+        : '逐条评论：`/approve 条目名` 放行，`/concern 条目名 理由` 拦截（写回 `ai-verdicts.jsonl`，该条目即移出本单）。\n\nComment per row: `/approve name` to release, `/concern name reason` to block (written back to `ai-verdicts.jsonl`; the entry leaves this issue).',
+      '本单自身**不适用** verdict 标签——标签只作用于单版本审核单；本单在积压清空时自动关闭。\n\nVerdict labels **do not apply** to this aggregate issue itself — labels act on per-version review issues only; this issue auto-closes when the backlog drains.')
     if (opts.repo) {
-      L.push('', `- 数据：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [最新日报](https://github.com/${opts.repo}/tree/catalog/digest)`)
+      L.push('', `- 数据 data：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [最新日报 latest digest](https://github.com/${opts.repo}/tree/catalog/digest)`)
     } else {
-      L.push('', '- 数据：catalog 分支 `index.json` / `digest/`')
+      L.push('', '- 数据 data：catalog 分支 `index.json` / `digest/`')
     }
     // same inert-label surface as the versioned aggregate — a sentinel
     // title resolves no target, so the label can never land
@@ -781,8 +786,8 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   }
   if (t.verdict === 'none') {
     L.push(t.version === null
-      ? '- 当前 AI 判定：**无**（repo-only 条目无可装 npm 包，AI 不审——只能人工裁决）'
-      : '- 当前 AI 判定：**无**（评审积压或诊断已停摆——可人工先行裁决，或等 AI 判词；判词落地后本单自动更新）')
+      ? '- 当前 AI 判定：**无**（repo-only 条目无可装 npm 包，AI 不审——只能人工裁决） / current AI verdict: **none** (repo-only entry has no installable npm package; the AI does not review it — human adjudication only)'
+      : '- 当前 AI 判定：**无**（评审积压或诊断已停摆——可人工先行裁决，或等 AI 判词；判词落地后本单自动更新） / current AI verdict: **none** (review backlog or stalled diagnosis — adjudicate manually now, or wait for the AI verdict; this issue updates automatically when it lands)')
   } else if (t.verdict === 'flag') {
     // flag names are scanner-generated [a-z0-9:-] — clean() escapes would
     // render LITERALLY inside this code span; the constant fallback bypasses
@@ -793,10 +798,10 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     // opener alone instead of parsing flag-name jargon.
     const flagExpl = t.reason ? explainFlag(t.reason) : null
     L.push(flagExpl
-      ? `- 发生了什么：${clean(flagExpl.zh, 240)}`
-      : `- 发生了什么：**已上架**条目命中身份级信号 \`${flagReason}\`——需要人工核实`,
-      '- 要你做什么：对照下方证据判断——`verdict:pass` 确认良性保持上架，`verdict:concern` 立即回 pending 下架',
-      `  ↳ 信号：\`${flagReason}\`（身份级信号——AI 不复审已上架版本，只有人工判词能解除）`)
+      ? `- 发生了什么 / what happened：${clean(flagExpl.zh, 240)}`
+      : `- 发生了什么 / what happened：**已上架**条目命中身份级信号 \`${flagReason}\`——需要人工核实 / a **published** entry hit an identity-level signal — human verification needed`,
+      '- 要你做什么 / what to do：对照下方证据判断——`verdict:pass` 确认良性保持上架，`verdict:concern` 立即回 pending 下架 / judge against the evidence below — `verdict:pass` confirms benign and keeps it published, `verdict:concern` pulls it back to pending immediately',
+      `  ↳ 信号 signal：\`${flagReason}\`（身份级信号——AI 不复审已上架版本，只有人工判词能解除 / identity-level: the AI does not re-review published versions; only a human verdict clears it）`)
     // with flaggedAt set, a shown verdict provably predates the flag (a
     // postdating one would have decided it) — evidence about the bytes,
     // not this signal; render the ordering explicitly, or admit it's
@@ -804,8 +809,8 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     if (t.humanVerdict) {
       L.push(`- 此前人工裁决：**${t.humanVerdict.verdict}**（${(t.humanVerdict.at ?? '').slice(0, 10)}${t.humanVerdict.reason ? ` — ${clean(t.humanVerdict.reason)}` : ''}）——` +
         (t.flaggedAt
-          ? `信号首次观察 ${t.flaggedAt.slice(0, 10)}，裁决早于信号——判的是字节，不是该信号`
-          : '信号首次观察时点无记录（flaggedAt 缺失）——无法确认该判词是否覆盖此信号，需就该信号再判一次'))
+          ? `信号首次观察 ${t.flaggedAt.slice(0, 10)}，裁决早于信号——判的是字节，不是该信号 / signal first observed ${t.flaggedAt.slice(0, 10)}, verdict predates it — the judgment covered the bytes, not this signal`
+          : '信号首次观察时点无记录（flaggedAt 缺失）——无法确认该判词是否覆盖此信号，需就该信号再判一次 / no record of when the signal was first observed (flaggedAt missing) — cannot confirm the verdict covers this signal; re-judge it'))
     }
     // the decision core a flag name can't carry: WHICH commits/files the pin
     // drifted through. Commit subjects + risky-file marks answer "routine
@@ -814,19 +819,19 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     // 64KB — never inline patches here).
     const cmp = opts.compare
     if (cmp) {
-      L.push('', '### 🔍 这次变了什么',
-        `- 规模：**${cmp.aheadBy} commits** · ${cmp.filesTotal} files · +${cmp.additions}/-${cmp.deletions}` +
-          (cmp.truncated ? '（列表已截断——全量看下方对比页）' : ''))
+      L.push('', '### 🔍 这次变了什么 / what changed',
+        `- 规模 size：**${cmp.aheadBy} commits** · ${cmp.filesTotal} files · +${cmp.additions}/-${cmp.deletions}` +
+          (cmp.truncated ? '（列表已截断——全量看下方对比页 / list truncated — see the compare page for all）' : ''))
       if (cmp.riskyCount > 0) {
         const risky = cmp.files.filter(f => f.risky).slice(0, 8).map(f => `\`${clean(f.path, 120)}\``)
-        L.push(`- ⚠️ 风险文件 ${cmp.riskyCount} 个：${risky.join('、')}${cmp.riskyCount > 8 ? ' …' : ''}（依赖/生命周期脚本/workflow/凭据路径类——优先看这些）`)
+        L.push(`- ⚠️ 风险文件 risky files ${cmp.riskyCount} 个：${risky.join('、')}${cmp.riskyCount > 8 ? ' …' : ''}（依赖/生命周期脚本/workflow/凭据路径类——优先看这些 / dependency/lifecycle-script/workflow/credential paths — check these first）`)
       }
       if (cmp.commits.length) {
-        L.push('- 提交备注：')
+        L.push('- 提交备注 commit subjects：')
         for (const c of cmp.commits.slice(0, 10)) L.push(`  · \`${c.sha}\` ${clean(c.msg, 120) || '(no subject)'}`)
-        if (cmp.commitsTotal > cmp.commits.length) L.push(`  · …共 ${cmp.commitsTotal} commits`)
+        if (cmp.commitsTotal > cmp.commits.length) L.push(`  · …共 ${cmp.commitsTotal} commits total`)
       }
-      L.push(`- 对比：${cmp.url} · [文件视图](${cmp.filesUrl})`)
+      L.push(`- 对比 compare：${cmp.url} · [文件视图 files](${cmp.filesUrl})`)
       // crossed evidence: the standing flags pin FILES (`rule:path — L<n>`);
       // intersecting them with the delta's file list answers "did the
       // flagged code change" — the question the flag list alone can't. A
@@ -841,8 +846,8 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
         const touched = cmp.files.filter(f => flagFiles.has(f.path))
         deltaFlagTouched = { flagged: flagFiles.size, touched: touched.length }
         L.push(touched.length === 0
-          ? `- ✅ 本次 delta 未触及已 flag 文件（${flagFiles.size} 个——被标记的代码未变${cmp.truncated ? `；compare 截断，仅核对前 ${cmp.files.length} 个文件` : ''}）`
-          : `- ⚠️ 本次 delta 触及 ${touched.length} 个已 flag 文件：${touched.slice(0, 5).map(f => `\`${clean(f.path, 120)}\``).join('、')}${touched.length > 5 ? ' …' : ''}——被标记的代码有改动，重点对照`)
+          ? `- ✅ 本次 delta 未触及已 flag 文件 / no flagged files touched（${flagFiles.size} 个——被标记的代码未变 / flagged code unchanged${cmp.truncated ? `；compare 截断，仅核对前 ${cmp.files.length} 个文件 / truncated compare, only the first ${cmp.files.length} files checked` : ''}）`
+          : `- ⚠️ 本次 delta 触及 ${touched.length} 个已 flag 文件 / flagged files touched：${touched.slice(0, 5).map(f => `\`${clean(f.path, 120)}\``).join('、')}${touched.length > 5 ? ' …' : ''}——被标记的代码有改动，重点对照 / flagged code changed — compare closely`)
       }
     } else if (t.flagDelta?.oldSha && t.flagDelta.newSha) {
       // sha pair known but compare fetch failed — the delta block and AI
@@ -850,8 +855,8 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       // the fetch retries itself, and that deferring the verdict beats a
       // blind call. Still hand over the manual link.
       L.push('',
-        '- ⚠️ 对比取数失败（API 临时故障——下轮渲染自动重试）：判断材料（delta 明细与 AI 判读）随取数补齐',
-        `- 可以暂缓裁决等补齐，或手动打开：https://github.com/${clean(t.flagDelta.repo, 140)}/compare/${t.flagDelta.oldSha}...${t.flagDelta.newSha}`)
+        '- ⚠️ 对比取数失败（API 临时故障——下轮渲染自动重试）：判断材料（delta 明细与 AI 判读）随取数补齐 / compare fetch failed (transient API fault — auto-retried next render): the decision material (delta detail and AI read) arrives with the data',
+        `- 可以暂缓裁决等补齐，或手动打开 / defer the verdict until it completes, or open manually：https://github.com/${clean(t.flagDelta.repo, 140)}/compare/${t.flagDelta.oldSha}...${t.flagDelta.newSha}`)
     }
     // AI 初筛: flag-delta's assessment of THIS flag's commit range. Advisory
     // only — rendered as evidence for the human verdict, explicitly labelled
@@ -864,28 +869,28 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       : undefined
     if (assess) {
       const a = assess
-      L.push('', '### 🤖 AI 初筛（advisory——身份信号仍需人工裁决）')
+      L.push('', '### 🤖 AI 初筛 AI pre-read（advisory——身份信号仍需人工裁决 / identity signals still need a human verdict）')
       if (a.ai) {
-        L.push(`- 判定：**${a.ai.verdict}**（${a.at.slice(0, 10)} · 本地模型）` +
+        L.push(`- 判定 verdict：**${a.ai.verdict}**（${a.at.slice(0, 10)} · 本地模型 local model）` +
           (a.ai.reasonZh ? ` — ${clean(a.ai.reasonZh, 300)}` : ''))
         if (a.ai.reasonEn) L.push(`  · EN: ${clean(a.ai.reasonEn, 300)}`)
       } else {
-        L.push(`- AI 判词暂缺（${clean(a.aiNote ?? 'judge unavailable', 120)}——下轮自动重试）；以下为机械规则+统计`)
+        L.push(`- AI 判词暂缺（${clean(a.aiNote ?? 'judge unavailable', 120)}——下轮自动重试）；以下为机械规则+统计 / AI verdict unavailable — auto-retried next round; below are mechanical rules + statistics`)
       }
-      L.push(`- delta 规模：${a.aheadBy} commits · ${a.filesChanged} files · +${a.additions}/-${a.deletions}` +
-        ` · 纯文档类改动: ${a.trivial ? '是' : '否'} · compare 数据截断: ${a.truncated ? '是' : '否'}`)
+      L.push(`- delta 规模 scale：${a.aheadBy} commits · ${a.filesChanged} files · +${a.additions}/-${a.deletions}` +
+        ` · 纯文档类改动 docs-only: ${a.trivial ? '是 yes' : '否 no'} · compare 数据截断 truncated: ${a.truncated ? '是 yes' : '否 no'}`)
       if (a.riskyFiles.length) {
         const rf = a.riskyFiles.slice(0, 8).map(p => `\`${clean(p, 120)}\``)
-        L.push(`- ⚠️ 规则命中风险路径 ${a.riskyFiles.length} 个：${rf.join('、')}${a.riskyFiles.length > 8 ? ' …' : ''}`)
+        L.push(`- ⚠️ 规则命中风险路径 rule-hit risky paths ${a.riskyFiles.length} 个：${rf.join('、')}${a.riskyFiles.length > 8 ? ' …' : ''}`)
       }
       const noPatch = a.files.filter(f => f.patchOmitted).length
       if (noPatch || a.truncated) {
-        L.push(`- ⚠️ 覆盖不全：${noPatch ? `${noPatch} 个文件无 patch（大文件省略）` : ''}${noPatch && a.truncated ? '；' : ''}${a.truncated ? 'compare 负载被截断' : ''}——AI 只看到了拿到的部分，**这不等于安全**`)
+        L.push(`- ⚠️ 覆盖不全 incomplete coverage：${noPatch ? `${noPatch} 个文件无 patch（大文件省略 / large files omitted）` : ''}${noPatch && a.truncated ? '；' : ''}${a.truncated ? 'compare 负载被截断 / compare payload truncated' : ''}——AI 只看到了拿到的部分，**这不等于安全** / the AI only saw what was fetched — **this does not mean safe**`)
       }
       if (a.ai?.verdict === 'concern') {
-        L.push('- 下一步：对照上方风险文件/对比页核实 → 确认则 `verdict:concern` 下架回炉；误报则 `verdict:pass` 放行')
+        L.push('- 下一步 next step：对照上方风险文件/对比页核实 check the risky files/compare above → 确认则 `verdict:concern` 下架回炉 delist；误报则 `verdict:pass` 放行 release')
       } else if (a.ai?.verdict === 'pass') {
-        L.push('- 下一步：AI 初筛未见明显风险——仍请扫一眼提交备注与风险文件（advisory 不构成放行依据）→ `verdict:pass` / `verdict:concern`')
+        L.push('- 下一步 next step：AI 初筛未见明显风险 no obvious risk——仍请扫一眼提交备注与风险文件 still skim the commit subjects and risky files（advisory 不构成放行依据 / is not release authority）→ `verdict:pass` / `verdict:concern`')
       }
     }
   } else {
@@ -893,14 +898,14 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     // the body renders that list once (红旗清单 below), so drop the stored
     // tail and keep the annotation in front of it (LLM draft context etc.)
     const reasonZh = t.reason ? clean(stripFlagTail(t.reason)) : ''
-    L.push(`- 当前 AI 判定：**${t.verdict}**${reasonZh ? ` — ${reasonZh}` : ''}`)
+    L.push(`- 当前 AI 判定 current AI verdict：**${t.verdict}**${reasonZh ? ` — ${reasonZh}` : ''}`)
     const reasonEn = t.reasonEn ? clean(stripFlagTail(t.reasonEn)) : ''
     if (reasonEn) L.push(`  - ${reasonEn}`)
     // LLM 判 pass 被机械规则拦下 ≠ AI 主动判 concern——判词理由里嵌着
     // "LLM 判 pass" 标记。点名这层区别：审查者只需抽查拦截信号本身，
     // 不用重审整包——这是队列里最快的可放行集合
     if (t.verdict === 'concern' && /LLM 判 pass/.test(t.reason ?? ''))
-      L.push('- 🟢 **AI 判词本体为 pass**——本单仅被机械信号（红旗清单/L0.5 注入检测等）拦下：抽查下方对应证据行，确认误报即 `verdict:pass` 放行')
+      L.push('- 🟢 **AI 判词本体为 pass**——本单仅被机械信号（红旗清单/L0.5 注入检测等）拦下：抽查下方对应证据行，确认误报即 `verdict:pass` 放行 / the AI verdict itself is pass — this issue is only blocked by mechanical signals (flag list / L0.5 injection detection): spot-check the matching evidence rows below; if it is a false positive, `verdict:pass` releases it')
     if (t.verdict === 'pass' && (t.redFlags ?? 0) > 0) {
       // two exemptions keep a flagged slot off the human path — a standing
       // human pass COVERS the flag lock (§7 humanPassCovers), and a
@@ -908,18 +913,18 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       // authority itself. "只能人工放行" on either would tell the maintainer
       // to act on a slot that already resolves itself
       L.push(t.flagsReviewed
-        ? `- ⚠️ 静态扫描红旗 ${t.redFlags} 项——AI 判词已复核红旗证据（flagsReviewed），对旗标槽有放行权，按成熟相位放行`
+        ? `- ⚠️ 静态扫描红旗 ${t.redFlags} 项——AI 判词已复核红旗证据（flagsReviewed），对旗标槽有放行权，按成熟相位放行 / the AI verdict already engaged the flag evidence (flagsReviewed) and holds release authority for flagged slots — releases on maturity phase`
         : t.humanVerdict?.verdict === 'pass'
-        ? `- ⚠️ 静态扫描红旗 ${t.redFlags} 项——人工 pass 已就此槽位判过：AI 对旗标槽无放行权，但人工判词覆盖豁免，按成熟相位放行`
-        : `- ⚠️ 静态扫描红旗 ${t.redFlags} 项：AI pass 已被忽略规则拦截——本版本**只能人工放行**（勾 \`verdict:pass\`）或维持拦截（勾 \`verdict:concern\`）`)
+        ? `- ⚠️ 静态扫描红旗 ${t.redFlags} 项——人工 pass 已就此槽位判过：AI 对旗标槽无放行权，但人工判词覆盖豁免，按成熟相位放行 / a human pass already judged this slot: the AI has no release authority on flagged slots, but the human verdict covers it — releases on maturity phase`
+        : `- ⚠️ 静态扫描红旗 ${t.redFlags} 项：AI pass 已被忽略规则拦截——本版本**只能人工放行**（勾 \`verdict:pass\`）或维持拦截（勾 \`verdict:concern\`） / static-scan red flags: the AI pass is intercepted by the ignore rule — this version **can only be released by a human** (tick \`verdict:pass\`) or stay blocked (tick \`verdict:concern\`)`)
     } else if (t.verdict === 'pass' && t.unscanned) {
       L.push(t.humanVerdict?.verdict === 'pass'
-        ? '- ⚠️ 本版本**从未跑过静态扫描**——没扫到不等于安全：AI 对未扫描槽无放行权，但人工 pass 已判，覆盖豁免按成熟相位放行'
-        : '- ⚠️ 本版本**从未跑过静态扫描**（扫描失败或超限）——没扫到不等于安全：AI pass 已被忽略规则拦截，**只能人工放行**（勾 `verdict:pass`）或维持拦截（勾 `verdict:concern`）')
+        ? '- ⚠️ 本版本**从未跑过静态扫描**——没扫到不等于安全：AI 对未扫描槽无放行权，但人工 pass 已判，覆盖豁免按成熟相位放行 / this version was **never static-scanned** — not scanned ≠ safe: the AI has no release authority on unscanned slots, but a human pass covers it — releases on maturity phase'
+        : '- ⚠️ 本版本**从未跑过静态扫描**（扫描失败或超限）——没扫到不等于安全：AI pass 已被忽略规则拦截，**只能人工放行**（勾 `verdict:pass`）或维持拦截（勾 `verdict:concern`） / this version was **never static-scanned** (scan failed or over budget) — not scanned ≠ safe: the AI pass is intercepted, **human-only release** (tick `verdict:pass`) or stay blocked (tick `verdict:concern`)')
     } else if (t.verdict === 'concern' && !/LLM 判 pass/.test(t.reason ?? '')) {
       // 🟢 line already fired above for LLM-pass-mechanical-block concerns —
       // "AI concern 已拦截" would contradict it (the LLM didn't concern)
-      L.push('- AI concern 已拦截放行——无人翻案则该版本保持 held；人工 pass 可放行，人工 concern 锁死。')
+      L.push('- AI concern 已拦截放行——无人翻案则该版本保持 held；人工 pass 可放行，人工 concern 锁死。 / the AI concern has intercepted release — the version stays held unless overturned; a human pass releases it, a human concern locks it.')
     }
     // agentic second-look — only meaningful on a live AI concern (a human
     // verdict or a pass verdict retires the question). Rendered as advisory
@@ -927,34 +932,34 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     if (t.verdict === 'concern') {
       const look = opts.concernLooks?.get(`${t.name.toLowerCase()}\0${t.version ?? ''}`)
       if (look?.aiNote) {
-        L.push(`- 🔍 AI 复审：**未完成**（${look.aiNote}，${(look.at ?? '').slice(0, 10)}）——沙箱审查未产出结论，concern 维持原判`)
+        L.push(`- 🔍 AI 复审 second-look：**未完成 incomplete**（${look.aiNote}，${(look.at ?? '').slice(0, 10)}）——沙箱审查未产出结论，concern 维持原判 / the sandboxed review produced no conclusion; the concern stands`)
       } else if (look?.claimCheck) {
-        const sug = look.suggestion === 'pass' ? '倾向误报' : look.suggestion === 'concern' ? '维持疑虑' : '无明确建议'
-        const claim = look.claimCheck === 'unsupported' ? '指控不成立'
-          : look.claimCheck === 'supported' ? '指控成立'
-          : '证据不足无法判定'
+        const sug = look.suggestion === 'pass' ? '倾向误报 leans false-positive' : look.suggestion === 'concern' ? '维持疑虑 upholds concern' : '无明确建议 no clear suggestion'
+        const claim = look.claimCheck === 'unsupported' ? '指控不成立 claim unsupported'
+          : look.claimCheck === 'supported' ? '指控成立 claim supported'
+          : '证据不足无法判定 insufficient evidence'
         const why = look.reasonZh ? `——${clean(look.reasonZh, 200)}` : ''
         const weakUnsupported = look.claimCheck === 'unsupported' && look.depth === 'material'
-        const shownClaim = weakUnsupported ? '模型倾向认为指控不成立' : claim
-        const conf = look.confidence === 'high' ? '高' : look.confidence === 'medium' ? '中' : look.confidence === 'low' ? '低' : null
+        const shownClaim = weakUnsupported ? '模型倾向认为指控不成立 model leans unsupported' : claim
+        const conf = look.confidence === 'high' ? '高 high' : look.confidence === 'medium' ? '中 medium' : look.confidence === 'low' ? '低 low' : null
         const autoGate = look.claimCheck === 'unsupported' && look.suggestion === 'pass'
           && look.depth === 'fetched' && look.confidence === 'high' && look.evidenceComplete === true
         const authority = autoGate
-          ? '达到高置信自动放行门槛，是否上架仍由装测/扫描等放行闸决定'
-          : 'advisory 证据，放行仍需人工 verdict'
+          ? '达到高置信自动放行门槛，是否上架仍由装测/扫描等放行闸决定 / meets the high-confidence auto-release bar; publishing still depends on the verify/scan release gates'
+          : 'advisory 证据，放行仍需人工 verdict / advisory evidence; release still needs a human verdict'
         L.push(`- 🔍 AI 复审（agentic 二审，${(look.at ?? '').slice(0, 10)}）：**${shownClaim}** · 建议${sug}${conf ? ` · 置信度${conf}` : ''}${why}——${authority}`)
         // reviewer spot-check surface: which evidence tier answered and
         // exactly which package files it pulled — one click opens the same
         // bytes the judge saw. 'material' = tier-0 judged without new
         // files — say so, that's a shallower signal to lean on
         if (look.depth === 'material') {
-          L.push(`  ↳ 仅凭既有材料复核，未抓新文件——证据较浅`)
+          L.push(`  ↳ 仅凭既有材料复核，未抓新文件——证据较浅 / re-judged on existing material only, no new files fetched — shallow evidence`)
         } else if (look.depth === 'deterministic') {
-          L.push(`  ↳ 确定性复核：对照目录装测实测状态判定，未经模型——指控针对装测本身，实测状态即证据`)
+          L.push(`  ↳ 确定性复核：对照目录装测实测状态判定，未经模型——指控针对装测本身，实测状态即证据 / deterministic re-check: judged against the catalog verify status without a model — the claim targets verification itself, so the measured status IS the evidence`)
         } else if (look.depth === 'fetched') {
           const links = (look.fetched ?? []).map(x =>
             `[${clean(x.path, 60)}](${x.url.replace(/\s|\(|\)/g, c => encodeURIComponent(c))})`)
-          L.push(`  ↳ 二审证据文件：${links.length ? links.join(' · ') : '（抓取轮未获得新文件）'}——点开可对照判词抽查`)
+          L.push(`  ↳ 二审证据文件 second-look evidence files：${links.length ? links.join(' · ') : '（抓取轮未获得新文件 / no new files fetched）'}——点开可对照判词抽查 / open to spot-check the judgment`)
         }
       }
     }
@@ -972,31 +977,31 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     // flag-reviewed slot releases on the normal phase
     const blocker =
       (((t.redFlags ?? 0) > 0 && !t.flagsReviewed) || t.unscanned) && t.humanVerdict?.verdict !== 'pass'
-        ? '但放行闸被旗标/未扫描锁定：AI 对该槽位无放行权，只能人工 verdict:pass 放行'
-      : vs === 'failed' ? '但装测未过——放行闸不会按此裁决生效：修复后评论 `/retest` 重验，或人工改判'
-      : vs === 'unverified' ? '但还没验——装测通过前放行闸不会放行（等 verify 班或人工 verdict:pass）'
-      : shaMismatch ? '但裁决字节与现槽位不符（疑似 re-tag）——等 drift 复审或人工重判'
+        ? '但放行闸被旗标/未扫描锁定：AI 对该槽位无放行权，只能人工 verdict:pass 放行 / but the release gate is locked by flags/unscanned status: the AI has no release authority on this slot — only a human verdict:pass releases it'
+      : vs === 'failed' ? '但装测未过——放行闸不会按此裁决生效：修复后评论 `/retest` 重验，或人工改判 / but install-test failed — the gate will not act on this verdict: fix and comment `/retest`, or re-judge manually'
+      : vs === 'unverified' ? '但还没验——装测通过前放行闸不会放行（等 verify 班或人工 verdict:pass） / but not verified yet — the gate will not release before the install-test passes (wait for the verify run or human verdict:pass)'
+      : shaMismatch ? '但裁决字节与现槽位不符（疑似 re-tag）——等 drift 复审或人工重判 / but the judged bytes differ from the current slot (suspected re-tag) — wait for drift re-review or re-judge manually'
       : null
     // three-way like the clear path: 'maturing' was announced in the LATEST
     // digest (objection window open) — collapsing it into 待日报公告 would
     // claim the verdict isn't public yet when it already is
-    const phase = t.maturity === 'announced' ? '已公告·待放行闸'
-      : t.maturity === 'maturing' ? '已进最新日报公示·异议窗开放'
-      : '已裁决·待日报公告'
+    const phase = t.maturity === 'announced' ? '已公告·待放行闸 announced·awaiting release gate'
+      : t.maturity === 'maturing' ? '已进最新日报公示·异议窗开放 in latest digest·objection window open'
+      : '已裁决·待日报公告 adjudicated·awaiting digest announcement'
     L.push(`- 成熟相位：${blocker
       ? `${phase}——${blocker}`
       : t.maturity === 'announced'
-        ? '已公告·待放行闸——无人操作时按班放行（本单为异议窗口）'
+        ? '已公告·待放行闸——无人操作时按班放行（本单为异议窗口） / announced·awaiting gate — releases on schedule if nobody acts (this issue is the objection window)'
         : t.maturity === 'maturing'
-          ? '已进最新日报公示——异议窗开放中，下期日报后按班放行'
-          : '已裁决·待日报公告——公示后才进入放行闸（本单为异议窗口）'}`)
+          ? '已进最新日报公示——异议窗开放中，下期日报后按班放行 / in the latest digest — objection window open, releases on schedule after the next digest'
+          : '已裁决·待日报公告——公示后才进入放行闸（本单为异议窗口） / adjudicated·awaiting digest — enters the release gate only after announcement (this issue is the objection window)'}`)
   }
   // flag targets render their own pre-signal context line above — the
   // generic "最新人工判词" phrasing would read as decided there
   if (t.humanVerdict && t.verdict !== 'flag') {
-    L.push(`- 最新人工判词：**${t.humanVerdict.verdict}**${t.humanVerdict.reason ? ` — ${clean(t.humanVerdict.reason)}` : ''}` +
+    L.push(`- 最新人工判词 latest human verdict：**${t.humanVerdict.verdict}**${t.humanVerdict.reason ? ` — ${clean(t.humanVerdict.reason)}` : ''}` +
       (t.humanVerdict.verdict === 'concern' && t.verdict === 'pass'
-        ? '（在押刹车——AI 新判 pass 不会自动放行，本单为复审）' : ''))
+        ? '（在押刹车——AI 新判 pass 不会自动放行，本单为复审 / held brake — a fresh AI pass does not auto-release; this issue is the re-review）' : ''))
   }
   if (t.verdict === 'flag') {
     // install follows HEAD — the status describes the CURRENT pin's bytes,
@@ -1007,17 +1012,17 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     const pin = t.flagDelta?.newSha?.slice(0, 10)
     const verSha = t.integrity?.slice(0, 10)
     const mismatch = verSha && pin && verSha !== pin
-      ? `——装测覆盖的是 ${verSha}…，非当前钉版` : ''
-    const pend = vs === 'unverified' ? '——verify 班按新 HEAD 跑，结果落地后本单自动更新' : ''
-    L.push(`- 验证状态（当前钉版${pin ? ` \`${pin}…\`` : ''}）：${VERI_ZH[vs] ?? vs}${VERI_ZH[vs] ? `（${vs}）` : ''}${mismatch}${pend}`)
+      ? `——装测覆盖的是 ${verSha}…，非当前钉版 / the install-test covered ${verSha}…, not the current pin` : ''
+    const pend = vs === 'unverified' ? '——verify 班按新 HEAD 跑，结果落地后本单自动更新 / the verify run tests the new HEAD; this issue updates when results land' : ''
+    L.push(`- 验证状态 verification（当前钉版 current pin${pin ? ` \`${pin}…\`` : ''}）：${VERI_ZH[vs] ?? vs}${VERI_ZH[vs] ? `（${vs}）` : ''}${mismatch}${pend}`)
   } else {
-    L.push(`- 验证状态：${VERI_ZH[vs] ?? vs}${VERI_ZH[vs] ? `（${vs}）` : ''}`)
+    L.push(`- 验证状态 verification：${VERI_ZH[vs] ?? vs}${VERI_ZH[vs] ? `（${vs}）` : ''}`)
   }
   // verify evidence — '装不上/跳过' without the log asks the maintainer to
   // trust a black box. logExcerpt is env-sanitized upstream (xdgEnv strips
   // tokens before plugin code runs) + stripControls'd at merge — publishable.
   if ((vs === 'failed' || vs === 'skipped') && t.verifyLog) {
-    L.push('- 装测日志摘要：')
+    L.push('- 装测日志摘要 install-test log excerpt：')
     // 失败速读 — the reviewer shouldn't have to parse runner log syntax to
     // learn "PluginModule.LoadError = 插件没适配新版宿主". pickFailLine skips
     // section markers and harness noise; explainVerifyFail turns the
@@ -1030,7 +1035,7 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       ? UPSTREAM_GIT_DEP_WHY
       : (failLine ? explainVerifyFail(undefined, failLine) : '')
     if (failLine) {
-      L.push(`  - 失败速读：${why ? `${why} — ` : ''}${clean(unwrapLogLine(failLine).slice(0, 240), 240)}`)
+      L.push(`  - 失败速读 failure digest：${why ? `${why} — ` : ''}${clean(unwrapLogLine(failLine).slice(0, 240), 240)}`)
     }
     // strip `timestamp= level= run=` boilerplate — the message/cause fields
     // carry the meaning and the prefix was eating most of the line budget,
@@ -1040,30 +1045,30 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       .filter(l => !isHarnessNoise(l))
       .map(l => clean(unwrapLogLine(l.trim()).slice(0, 260), 260)).filter(Boolean)
     for (const l of vlogLines.slice(0, 8)) L.push(`  - ${l}`)
-    if (vlogLines.length > 8) L.push(`  - …共 ${vlogLines.length} 行`)
+    if (vlogLines.length > 8) L.push(`  - …共 ${vlogLines.length} 行 total`)
     if (t.verifyLogUrl ?? t.verifyRunUrl)
-      L.push(`  - [本次装测完整日志](${clean(t.verifyLogUrl ?? t.verifyRunUrl!, 300)})` +
-        `${t.verifyLogUrl && t.verifyRunUrl ? `（[装测 job](${clean(t.verifyRunUrl, 300)})）` : ''}`)
+      L.push(`  - [本次装测完整日志 full verify log](${clean(t.verifyLogUrl ?? t.verifyRunUrl!, 300)})` +
+        `${t.verifyLogUrl && t.verifyRunUrl ? `（[装测 job verify job](${clean(t.verifyRunUrl, 300)})）` : ''}`)
   }
   // payload kind — a skill entry's verify is SKILL.md structure, not a
   // plugin load; without the marker the reviewer expects install evidence
   // that was never the bar for this category
-  if (t.skill) L.push('- 条目类型：skill（结构级验证，非插件安装实测）')
+  if (t.skill) L.push('- 条目类型 type：skill（结构级验证，非插件安装实测 / structure-level validation, not a plugin install test）')
   // package identity — "这是什么" before "安不安全". Pending entries have
   // no site page, so the npm/GitHub link IS the only way to see the package.
   if (t.src) {
     const pkg = t.src.kind === 'npm'
-      ? `[npm 包页](https://www.npmjs.com/package/${t.src.id})`
-      : `[GitHub 仓库](https://github.com/${t.src.repo ?? t.src.id})`
+      ? `[npm 包页 npm page](https://www.npmjs.com/package/${t.src.id})`
+      : `[GitHub 仓库 repo](https://github.com/${t.src.repo ?? t.src.id})`
     const bits = [
-      t.publishedAt ? `发布于 ${t.publishedAt.slice(0, 10)}` : null,
+      t.publishedAt ? `发布于 published ${t.publishedAt.slice(0, 10)}` : null,
       t.stars != null ? `★${t.stars.toLocaleString('en-US')}` : null,
     ].filter(Boolean).join(' · ')
-    L.push(`- 包来源：${pkg}${bits ? ` · ${bits}` : ''}`)
+    L.push(`- 包来源 source：${pkg}${bits ? ` · ${bits}` : ''}`)
   }
   // the claimed description verbatim — "描述与功能不符" objections can't be
   // checked without the text the AI objected to
-  if (t.description) L.push(`- 清单自述：「${clean(t.description, 300)}」`)
+  if (t.description) L.push(`- 清单自述 self-description：「${clean(t.description, 300)}」`)
   // held-update targets: WHAT changed is the review subject — a blind
   // "new version" verdict asks the maintainer to diff two tarballs by hand
   if (t.prevRef?.value && t.src) {
@@ -1071,19 +1076,19 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       // diff.intrinsic.com is dead (NXDOMAIN since ~2026-11) and no hosted
       // npm-diff service replaced it — two browsable version trees + the
       // one-command local diff are what actually open on a phone
-      L.push(`- 更新内容：[${clean(t.prevRef.value, 40)} 文件树](https://app.unpkg.com/${t.src.id}@${encodeURIComponent(t.prevRef.value)}/files) → [${clean(t.version ?? '?', 40)} 文件树](https://app.unpkg.com/${t.src.id}@${encodeURIComponent(t.version ?? '')}/files) · 精确 diff：\`npm diff --diff=${t.src.id}@${t.prevRef.value} --diff=${t.src.id}@${t.version ?? ''}\``)
+      L.push(`- 更新内容 what changed：[${clean(t.prevRef.value, 40)} 文件树 tree](https://app.unpkg.com/${t.src.id}@${encodeURIComponent(t.prevRef.value)}/files) → [${clean(t.version ?? '?', 40)} 文件树 tree](https://app.unpkg.com/${t.src.id}@${encodeURIComponent(t.version ?? '')}/files) · 精确 diff exact diff：\`npm diff --diff=${t.src.id}@${t.prevRef.value} --diff=${t.src.id}@${t.version ?? ''}\``)
     else if (t.src.kind === 'github')
-      L.push(`- 更新内容：[${t.prevRef.value.slice(0, 10)}… → ${(t.version ?? '?').slice(0, 10)}… 变更对比](https://github.com/${t.src.repo ?? t.src.id}/compare/${encodeURIComponent(t.prevRef.value)}...${encodeURIComponent(t.version ?? '')})`)
+      L.push(`- 更新内容 what changed：[${t.prevRef.value.slice(0, 10)}… → ${(t.version ?? '?').slice(0, 10)}… 变更对比 compare](https://github.com/${t.src.repo ?? t.src.id}/compare/${encodeURIComponent(t.prevRef.value)}...${encodeURIComponent(t.version ?? '')})`)
   }
   if (t.unscanned) {
-    L.push('- 静态扫描：**未运行**（findings/redFlags 为空是缺数据，不是无发现）')
+    L.push('- 静态扫描 static scan：**未运行 not run**（findings/redFlags 为空是缺数据，不是无发现 / empty findings means missing data, not no findings）')
   } else {
     // 0/0 must render too — "clean scan" and "never scanned" are different
     // facts and the AGENTS rule says 没扫到 ≠ 安全 has to be spelled out.
     // The stamp lets the reviewer see a stale-ruleset empty result for what
     // it is rather than reading it as fresh evidence.
-    const scanAt = t.scannedAt ? `（${t.scannedAt.slice(0, 10)}${t.rulesetVersion ? ` · ${t.rulesetVersion}` : ''} 扫过）` : ''
-    L.push(`- 静态扫描：redFlags ${t.redFlags ?? 0} / findings ${t.findings ?? 0}${scanAt}${(t.redFlags ?? 0) + (t.findings ?? 0) === 0 ? '——零命中，**没扫到不等于安全**' : ''}`)
+    const scanAt = t.scannedAt ? `（${t.scannedAt.slice(0, 10)}${t.rulesetVersion ? ` · ${t.rulesetVersion}` : ''} 扫过 scanned）` : ''
+    L.push(`- 静态扫描 static scan：redFlags ${t.redFlags ?? 0} / findings ${t.findings ?? 0}${scanAt}${(t.redFlags ?? 0) + (t.findings ?? 0) === 0 ? '——零命中，**没扫到不等于安全** / zero hits — **not scanned ≠ safe**' : ''}`)
   }
   const detailPage = t.slug && opts.pagesBase && t.sitePage
   // file links into the judged bytes: github blob@verdictSha (the exact
@@ -1140,14 +1145,14 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       // confirms instead of reconstructs. Key mirrors latestFlagContexts.
       const fkey = `${t.name.toLowerCase()}\0${t.version ?? ''}\0${f}`
       const fc = opts.flagContexts?.get(fkey)
-      if (fc?.ai) L.push(`    ↳ AI 初筛：${fc.ai.verdict === 'pass' ? '倾向良性' : '⚠️ 疑似异常'}——${clean(fc.ai.reasonZh, 240)}`)
-      else if (opts.deadCtx?.has(fkey)) L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文')
+      if (fc?.ai) L.push(`    ↳ AI 初筛 pre-read：${fc.ai.verdict === 'pass' ? '倾向良性 leans benign' : '⚠️ 疑似异常 suspected anomalous'}——${clean(fc.ai.reasonZh, 240)}`)
+      else if (opts.deadCtx?.has(fkey)) L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文 / AI pre-read unavailable — repeated judge failures, please read the source')
       else if (opts.deadDelta?.has(`${t.name.toLowerCase()}\0${f}`))
-        L.push('    ↳ AI 差异初筛不可用——多次拉取对比失败，请人工看原文')
+        L.push('    ↳ AI 差异初筛不可用——多次拉取对比失败，请人工看原文 / AI delta pre-read unavailable — repeated compare-fetch failures, please read the source')
       else if (SCAN_FLAG_RE.test(f) && !preKeys.has(f) && opts.flagContexts)
-        L.push(`    ↳ 超出 AI 预读上限（${FLAGS_PER_ENTRY} 条/包）——未判，请人工看原文`)
-      if (fc?.call) L.push(`    ↳ 实际调用 L${fc.call.line}: ${clean(fc.call.text, 160)}`)
-      if (fc?.script) L.push(`    ↳ 预读脚本：\`${clean(fc.script, 120)}\`——判词覆盖其入口逻辑`)
+        L.push(`    ↳ 超出 AI 预读上限（${FLAGS_PER_ENTRY} 条/包 per package）——未判，请人工看原文 / beyond the AI pre-read cap — unjudged, please read the source`)
+      if (fc?.call) L.push(`    ↳ 实际调用 actual call L${fc.call.line}: ${clean(fc.call.text, 160)}`)
+      if (fc?.script) L.push(`    ↳ 预读脚本 pre-read script：\`${clean(fc.script, 120)}\`——判词覆盖其入口逻辑 / the judgment covers its entry logic`)
     }
     // two provenances share one list: sec:* identity signals (the trigger)
     // vs static-scan hits (standing evidence on the whole tree). Flat-mixed
@@ -1156,33 +1161,33 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     const ident = t.redFlagList.filter(f => f.startsWith('sec:') || f.startsWith('sec-delta:'))
     const scan = t.redFlagList.filter(f => !f.startsWith('sec:') && !f.startsWith('sec-delta:'))
     if (ident.length && scan.length) {
-      L.push(`- 红旗清单（${t.redFlagList.length} 条 · 两类来源）：`)
-      L.push(`  · 身份/触发信号（${ident.length} 条——裁决须晚于信号观察时点）：`)
+      L.push(`- 红旗清单 red-flag list（${t.redFlagList.length} 条 · 两类来源 two sources）：`)
+      L.push(`  · 身份/触发信号 identity/trigger signals（${ident.length} 条——裁决须晚于信号观察时点 verdict must postdate signal observation）：`)
       for (const f of ident.slice(0, 10)) item(f)
-      if (ident.length > 10) L.push(`  · …另 ${ident.length - 10} 条`)
+      if (ident.length > 10) L.push(`  · …另 ${ident.length - 10} 条 more`)
       const covered = deltaFlagTouched?.touched === 0 && t.humanVerdict !== undefined
       const coverNote = covered
-        ? '；被标记代码自人工裁决以来未变——判词覆盖仍有效，不用重看'
-        : t.humanVerdict ? '；是否被此前人工判词覆盖请对照上方' : ''
-      L.push(`  · 存量扫描旗标（${scan.length} 条 · 整树静态规则命中——非本次触发信号${coverNote}）：`)
+        ? '；被标记代码自人工裁决以来未变——判词覆盖仍有效，不用重看 / flagged code unchanged since the human verdict — coverage still valid, no need to re-read'
+        : t.humanVerdict ? '；是否被此前人工判词覆盖请对照上方 / check above whether a prior human verdict covers these' : ''
+      L.push(`  · 存量扫描旗标 standing scan flags（${scan.length} 条 · 整树静态规则命中——非本次触发信号 whole-tree static hits — not this run's trigger${coverNote}）：`)
       if (scan.length > 3) {
         // a path dump is audit data, not a reading list — rule counts up
         // front, the full enumeration lives one tap away
         const byRule = new Map<string, number>()
         for (const f of scan) { const r = f.split(':')[0] ?? f; byRule.set(r, (byRule.get(r) ?? 0) + 1) }
-        L.push(`    按规则：${[...byRule].map(([r, n]) => `${r} ×${n}`).join('、')}——逐条清单见${detailPage ? '详情页' : 'index.json'}`)
+        L.push(`    按规则 by rule：${[...byRule].map(([r, n]) => `${r} ×${n}`).join('、')}——逐条清单见${detailPage ? '详情页 detail page' : 'index.json'} / per-flag enumeration there`)
       } else {
         for (const f of scan) item(f)
       }
     } else {
-      L.push(`- 红旗清单（${t.redFlagList.length} 条）：`)
+      L.push(`- 红旗清单 red-flag list（${t.redFlagList.length} 条）：`)
       for (const f of t.redFlagList.slice(0, 20)) item(f)
-      if (t.redFlagList.length > 20) L.push(`  - …另 ${t.redFlagList.length - 20} 条见 index.json`)
+      if (t.redFlagList.length > 20) L.push(`  - …另 ${t.redFlagList.length - 20} 条见 index.json / more in index.json`)
     }
   }
   if (t.scanPreview?.length) {
     const preKeys = new Set(prereadKeys(t))
-    L.push(`- 扫描摘录（前几条，完整清单见${detailPage ? '详情页' : 'index.json'}）：`)
+    L.push(`- 扫描摘录 scan excerpts（前几条 first few，完整清单见 full list in ${detailPage ? '详情页 detail page' : 'index.json'}）：`)
     for (const s of t.scanPreview) {
       // same rule:path — L<n> shape as flag rows → same pinned deep link;
       // a phone reader taps the path instead of hunting the file tree
@@ -1194,10 +1199,10 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
       if (m) {
         const ekey = `${t.name.toLowerCase()}\0${t.version ?? ''}\0${s}`
         const fc = opts.flagContexts?.get(ekey)
-        if (fc?.ai) L.push(`    ↳ AI 初筛：${fc.ai.verdict === 'pass' ? '倾向良性' : '⚠️ 疑似异常'}——${clean(fc.ai.reasonZh, 200)}`)
-        else if (opts.deadCtx?.has(ekey)) L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文')
-        else if (!preKeys.has(s) && opts.flagContexts) L.push(`    ↳ 超出 AI 预读上限——未判，请人工看原文`)
-        if (fc?.call) L.push(`    ↳ 实际调用 L${fc.call.line}: ${clean(fc.call.text, 160)}`)
+        if (fc?.ai) L.push(`    ↳ AI 初筛 pre-read：${fc.ai.verdict === 'pass' ? '倾向良性 leans benign' : '⚠️ 疑似异常 suspected anomalous'}——${clean(fc.ai.reasonZh, 200)}`)
+        else if (opts.deadCtx?.has(ekey)) L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文 / AI pre-read unavailable — repeated judge failures, please read the source')
+        else if (!preKeys.has(s) && opts.flagContexts) L.push(`    ↳ 超出 AI 预读上限 beyond pre-read cap——未判，请人工看原文 / unjudged, please read the source`)
+        if (fc?.call) L.push(`    ↳ 实际调用 actual call L${fc.call.line}: ${clean(fc.call.text, 160)}`)
       }
     }
   }
@@ -1207,8 +1212,8 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   // 📄 marks doc-like paths: the usual FP source, still worth a glance.
   if (t.hotFiles?.length) {
     const codeN = t.hotFiles.filter(f => !f.doc).length
-    L.push(`- 风险文件 TOP${t.hotFiles.length >= 10 ? '+' : ''}（代码 ${codeN} / 文档类 ${t.hotFiles.length - codeN}` +
-      `${(t.docFindings ?? 0) > 0 ? `；全部 findings 中文档路径 ${t.docFindings} 条` : ''}）：`)
+    L.push(`- 风险文件 risky files TOP${t.hotFiles.length >= 10 ? '+' : ''}（代码 ${codeN} / 文档类 docs ${t.hotFiles.length - codeN}` +
+      `${(t.docFindings ?? 0) > 0 ? `；全部 findings 中文档路径 doc-path findings ${t.docFindings} 条` : ''}）：`)
     for (const f of t.hotFiles) {
       const href = fileHref(f.path, f.line)
       const name = `\`${clean(f.path, 120)}${f.line ? `:L${f.line}` : ''}\``
@@ -1220,67 +1225,67 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
         .map(fx => opts.flagContexts?.get(`${t.name.toLowerCase()}\0${t.version ?? ''}\0${fx}`))
         .filter((c): c is FlagContext => !!c?.ai)
       const bad = ctxs.find(c => c.ai!.verdict === 'concern')
-      if (bad) L.push(`    ↳ AI 初筛：⚠️ 疑似异常——${clean(bad.ai!.reasonZh, 200)}`)
-      else if (ctxs.length) L.push(`    ↳ AI 初筛：${ctxs.length === f.n ? '全部' : `${ctxs.length} 处`}倾向良性——${clean(ctxs[0]!.ai!.reasonZh, 200)}`)
+      if (bad) L.push(`    ↳ AI 初筛 pre-read：⚠️ 疑似异常 suspected anomalous——${clean(bad.ai!.reasonZh, 200)}`)
+      else if (ctxs.length) L.push(`    ↳ AI 初筛 pre-read：${ctxs.length === f.n ? '全部 all ' : `${ctxs.length} 处 `}倾向良性 lean benign——${clean(ctxs[0]!.ai!.reasonZh, 200)}`)
       const shownCtx = bad ?? ctxs[0]
-      if (shownCtx?.script) L.push(`    ↳ 预读脚本：\`${clean(shownCtx.script, 120)}\`——判词覆盖其入口逻辑`)
+      if (shownCtx?.script) L.push(`    ↳ 预读脚本 pre-read script：\`${clean(shownCtx.script, 120)}\`——判词覆盖其入口逻辑 / the judgment covers its entry logic`)
       else if ((f.findings ?? []).length &&
                (f.findings ?? []).every(fx => opts.deadCtx?.has(`${t.name.toLowerCase()}\0${t.version ?? ''}\0${fx}`)))
-        L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文')
+        L.push('    ↳ AI 初筛不可用——多次判定失败，请人工看原文 / AI pre-read unavailable — repeated judge failures, please read the source')
       const callSite = (bad ?? ctxs[0])?.call
-      if (callSite) L.push(`    ↳ 实际调用 L${callSite.line}: ${clean(callSite.text, 160)}`)
+      if (callSite) L.push(`    ↳ 实际调用 actual call L${callSite.line}: ${clean(callSite.text, 160)}`)
     }
   }
   if (t.verdictSha && t.integrity && t.verdictSha !== t.integrity) {
-    L.push('- ⚠️ 裁决钉的字节与当前槽位完整性指纹不一致——疑似同版本换包（re-tag）：放行闸会拒绝按此裁决生效，等 drift 复审或人工重判')
+    L.push('- ⚠️ 裁决钉的字节与当前槽位完整性指纹不一致——疑似同版本换包（re-tag）：放行闸会拒绝按此裁决生效，等 drift 复审或人工重判 / the pinned bytes differ from the slot integrity fingerprint — suspected re-tag: the release gate refuses this verdict; wait for drift re-review or re-judge manually')
   } else if (t.verdictSha) {
     // always name the pinned bytes — "AI said pass" is unverifiable prose
     // until the reviewer can see WHICH commit/tarball it judged. github
     // entries (name = owner/repo, sha = commit) get a tree link so the
     // exact judged source opens in a browser tab, no download needed.
     const gh = !t.name.startsWith('@') && t.name.includes('/')
-    L.push(`- 裁决钉版：\`${t.verdictSha.slice(0, 12)}\`——${t.integrity ? '与槽位指纹一致' : '判词覆盖的字节'}${gh ? `（[浏览这份源码](https://github.com/${t.name}/tree/${t.verdictSha})）` : ''}`)
+    L.push(`- 裁决钉版 verdict pin：\`${t.verdictSha.slice(0, 12)}\`——${t.integrity ? '与槽位指纹一致 matches slot fingerprint' : '判词覆盖的字节 the bytes the verdict covers'}${gh ? `（[浏览这份源码 browse this source](https://github.com/${t.name}/tree/${t.verdictSha})）` : ''}`)
   }
   if (t.heldAt) {
-    L.push(`- 在押自：${t.heldAt.slice(0, 10)}${t.publishedAt ? `；npm 发布于 ${t.publishedAt.slice(0, 10)}` : ''}`)
+    L.push(`- 在押自 held since：${t.heldAt.slice(0, 10)}${t.publishedAt ? `；npm 发布于 published ${t.publishedAt.slice(0, 10)}` : ''}`)
   }
   if (opts.repo) {
-    L.push(`- 数据：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [ai-verdicts.jsonl](https://github.com/${opts.repo}/blob/catalog/ai-verdicts.jsonl)`)
+    L.push(`- 数据 data：[index.json](https://github.com/${opts.repo}/blob/catalog/index.json) / [ai-verdicts.jsonl](https://github.com/${opts.repo}/blob/catalog/ai-verdicts.jsonl)`)
     // the digest is the complete announcement surface — review issues are
     // per-target views INTO it; without this link the objection window has
     // no readable entry point (G1)
-    L.push(`- 预告面：[最新日报](https://github.com/${opts.repo}/tree/catalog/digest)（所有将放行版本在此公示）`)
+    L.push(`- 预告面 announcement surface：[最新日报 latest digest](https://github.com/${opts.repo}/tree/catalog/digest)（所有将放行版本在此公示 / all versions about to release are announced here）`)
     // pending entries never render on the site — linking them here 404s
     // (systematic, every concern/none issue); the flag-list/excerpt above
     // already carries the evidence when there is no page to point at
-    if (detailPage) L.push(`- 详情页：${opts.pagesBase}/p/${t.slug}.html`)
+    if (detailPage) L.push(`- 详情页 detail page：${opts.pagesBase}/p/${t.slug}.html`)
   } else {
-    L.push('- 数据：catalog 分支 `index.json` / `ai-verdicts.jsonl`')
+    L.push('- 数据 data：catalog 分支 `index.json` / `ai-verdicts.jsonl`')
   }
   if (opts.stuckLabel) {
     L.push('',
-      `> ⚠️ 本单已贴 \`${opts.stuckLabel}\` 但裁决未写盘（写盘失败或目标未解析——verdict:blocked 即解析失败标记）——标签事件不会重发：请摘除标签重贴（重新触发裁决），或评论 \`/approve\` / \`/concern 理由\` 显式下达。`)
+      `> ⚠️ 本单已贴 \`${opts.stuckLabel}\` 但裁决未写盘（写盘失败或目标未解析——verdict:blocked 即解析失败标记）——标签事件不会重发：请摘除标签重贴（重新触发裁决），或评论 \`/approve\` / \`/concern 理由\` 显式下达。 / This issue carries \`${opts.stuckLabel}\` but the verdict was not persisted (write failure or unresolvable target — verdict:blocked is the resolution-failure marker) — label events do not refire: remove and re-apply the label (re-triggers adjudication), or comment \`/approve\` / \`/concern reason\` explicitly.`)
   }
   const phoneLabels =
     t.verdict === 'flag' ? [
-      '- `verdict:pass` — 确认身份信号无风险（条目保持上架）',
-      '- `verdict:concern` — 人工刹车（条目立即回 pending 下架）',
+      '- `verdict:pass` — 确认身份信号无风险（条目保持上架）/ confirm the identity signal is benign (entry stays published)',
+      '- `verdict:concern` — 人工刹车（条目立即回 pending 下架）/ human brake (entry returns to pending immediately)',
     ] : t.verdict === 'none' ? [
-      '- `verdict:pass` — 人工放行（无 AI 判词，直接进入公告/放行链）',
-      '- `verdict:concern` — 人工拦截（锁死该版本）',
+      '- `verdict:pass` — 人工放行（无 AI 判词，直接进入公告/放行链）/ human release (no AI verdict; enters the announce/release chain directly)',
+      '- `verdict:concern` — 人工拦截（锁死该版本）/ human interception (locks the version)',
     ] : t.verdict === 'pass' ? [
-      '- `verdict:pass` — 人工放行（与 AI 判定一致，即刻进入公告/放行链）',
-      '- `verdict:concern` — 人工拦截（推翻 AI pass，锁死该版本）',
+      '- `verdict:pass` — 人工放行（与 AI 判定一致，即刻进入公告/放行链）/ human release (agrees with the AI verdict; enters the announce/release chain immediately)',
+      '- `verdict:concern` — 人工拦截（推翻 AI pass，锁死该版本）/ human interception (overturns the AI pass, locks the version)',
     ] : [
-      '- `verdict:pass` — 人工放行（覆盖 AI concern）',
+      '- `verdict:pass` — 人工放行（覆盖 AI concern）/ human release (overrides the AI concern)',
       '- `verdict:concern` — 人工拦截（锁死该版本）',
     ]
   L.push('',
-    '### 📱 手机裁决（点选，零打字）',
-    '本 issue → **Labels** → 勾选其一：',
+    '### 📱 手机裁决 mobile adjudication（点选，零打字 tap-only）',
+    '本 issue → **Labels** → 勾选其一 tick one：',
     ...phoneLabels,
     '',
-    '打标签后 verdict job 自动写回 `ai-verdicts.jsonl` 并关闭本单。也可评论 `/approve` 或 `/concern 理由`。')
+    '打标签后 verdict job 自动写回 `ai-verdicts.jsonl` 并关闭本单。也可评论 `/approve` 或 `/concern 理由`。 / After labeling, the verdict job writes back to `ai-verdicts.jsonl` and closes this issue. You may also comment `/approve` or `/concern reason`.')
   return L.join('\n')
 }
 
@@ -1787,7 +1792,7 @@ export async function main(
         '[.comments[]? | (.body // "") | select(startswith("该版本的审核单已自动关闭"))] | length > 0'])).trim()
       if (noted !== 'true') {
         await ghFn(['issue', 'comment', '-R', repo, String(i.number),
-          '--body', `该版本的审核单已自动关闭：${why}。`])
+          '--body', `该版本的审核单已自动关闭：${why}。\n\nThis version's review issue has been closed automatically: ${why}.`])
       }
       await ghFn(['issue', 'close', '-R', repo, String(i.number)])
       closed.push(i.title)

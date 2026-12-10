@@ -116,10 +116,10 @@ jobs:
             admin|maintain|write) echo "allowed=1" >> "$GITHUB_OUTPUT" ;;
             none|read|triage)
               gh issue edit "$ISSUE" -R "$REPO" --remove-label "$LABEL" || true
-              gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。" || true
+              gh issue comment "$ISSUE" -R "$REPO" --body "⛔ @$ACTOR 无裁决权限（${PERM:-unknown}）——标签已移除。仅仓库协作者（write 及以上）可用 verdict 标签。"$'\n\n'"⛔ @$ACTOR lacks verdict permission (${PERM:-unknown}) — label removed. Only repository collaborators (write or above) may use verdict labels." || true
               echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
             *)
-              gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。" || true
+              gh issue comment "$ISSUE" -R "$REPO" --body "⚠️ 无法确认 @$ACTOR 的仓库权限（API 暂时不可用）——标签已保留，请稍后重试。"$'\n\n'"⚠️ Could not confirm @$ACTOR's repository permission (API temporarily unavailable) — the label was kept; please retry later." || true
               echo "allowed=0" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: resolve verdict record
@@ -166,7 +166,7 @@ jobs:
           fi
           gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
           gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-          gh issue comment "$ISSUE" --body "无法解析裁决目标——用法：① [review] 单上勾 \`verdict:pass\`/\`verdict:concern\` 标签，或裸评论 \`/approve\`、\`/concern 理由\`；② 任意 issue 评论 \`/concern <pkg>[@ver] [理由]\`；③ 开 [concern] 表单。" || true
+          gh issue comment "$ISSUE" --body "无法解析裁决目标——用法：① [review] 单上勾 \`verdict:pass\`/\`verdict:concern\` 标签，或裸评论 \`/approve\`、\`/concern 理由\`；② 任意 issue 评论 \`/concern <pkg>[@ver] [理由]\`；③ 开 [concern] 表单。"$'\n\n'"Could not parse a verdict target — usage: ① on a [review] issue apply the \`verdict:pass\`/\`verdict:concern\` label, or comment \`/approve\` / \`/concern reason\` bare; ② on any issue comment \`/concern <pkg>[@ver] [reason]\`; ③ open a [concern] form." || true
       - name: target must exist in catalog index
         # name non-empty gates the cascade: when the resolve step was skipped
         # (gated-out labeled event) `skip` is empty too and every downstream
@@ -190,7 +190,7 @@ jobs:
             echo "exists=nobranch" >> "$GITHUB_OUTPUT"
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。" || true
+            gh issue comment "$ISSUE" --body "⚠️ catalog 数据面（catalog 分支）尚未初始化——裁决未写入。待首轮目录构建完成后再重新触发。"$'\n\n'"⚠️ The catalog data plane (catalog branch) is not initialized yet — verdict not written. Re-trigger after the first catalog build completes." || true
             exit 0
           fi
           # tip only — the full history (~14MB/index-commit) buys nothing for
@@ -212,7 +212,7 @@ jobs:
             echo "exists=0" >> "$GITHUB_OUTPUT"
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ \`$NAME\` 不在 catalog 索引中——未写入 verdict。检查包名或先提交收录。" || true
+            gh issue comment "$ISSUE" --body "⚠️ \`$NAME\` 不在 catalog 索引中——未写入 verdict。检查包名或先提交收录。"$'\n\n'"⚠️ \`$NAME\` is not in the catalog index — verdict not written. Check the package name or submit it for admission first." || true
             exit 0
           fi
           echo "exists=1" >> "$GITHUB_OUTPUT"
@@ -320,7 +320,7 @@ jobs:
           if [ "$ISREPO" != "1" ] && [ -z "$V" ] && [ "$PKGALL" != "1" ]; then
             gh label create verdict:blocked --color FBCA04 -d "verdict 未落地——目标/参数未解析，改正后可重试" --force 2>/dev/null || true
             gh issue edit "$ISSUE" --add-label verdict:blocked 2>/dev/null || true
-            gh issue comment "$ISSUE" --body "⚠️ 无法确定 \`$NAME\` 的目标版本（索引里无 latestVersion/pendingUpdate）——未写入 verdict，请显式指定 \`name@version\`（整包裁决用 \`name@*\`）。" || true
+            gh issue comment "$ISSUE" --body "⚠️ 无法确定 \`$NAME\` 的目标版本（索引里无 latestVersion/pendingUpdate）——未写入 verdict，请显式指定 \`name@version\`（整包裁决用 \`name@*\`）。"$'\n\n'"⚠️ Cannot determine the target version of \`$NAME\` (no latestVersion/pendingUpdate in the index) — verdict not written; specify \`name@version\` explicitly (use \`name@*\` for a package-level verdict)." || true
             echo "unresolved=1" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -446,7 +446,7 @@ jobs:
             echo "::warning::site dispatch failed twice — escalating to pipeline-alert"
             gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
             EX=$(gh issue list -R "$REPO" --label pipeline-alert --state open --search "site dispatch failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-            BODY="site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            BODY="site.yml 两次 dispatch 均失败——在下次 catalog/verify dispatch 或手动 \`gh workflow run site.yml\` 之前，concern/拦截在公开站点可能保持过期。Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"$'\n\n'"site.yml dispatch failed twice — a concern/brake may stay stale on the public site until the next catalog/verify dispatch or a manual \`gh workflow run site.yml\`. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             if [ -n "$EX" ]; then gh issue comment "$EX" -R "$REPO" --body "$BODY" || true
             else gh issue create -R "$REPO" --title "site dispatch failed (run ${GITHUB_RUN_ID})" --body "$BODY" --label pipeline-alert || true; fi
           }; }
@@ -491,15 +491,15 @@ jobs:
             const pkgAll = process.env.PKGALL === '1'
             let msg = pkgAll
               ? (process.env.V === 'concern'
-                ? `⚠️ 已记录人工 concern（${process.env.TARGET}，整个包）——该包所有版本的发布/更新已被阻断；已上架版本将被拉回 pending，未来版本同样被拦。记录可在 catalog 分支 ai-verdicts.jsonl 审计。`
-                : `✅ 已记录人工 pass（${process.env.TARGET}，整个包）——解除包级标记；各版本仍需自身裁决公示后放行。记录可在 catalog 分支 ai-verdicts.jsonl 审计。`)
+                ? `⚠️ 已记录人工 concern（${process.env.TARGET}，整个包）——该包所有版本的发布/更新已被阻断；已上架版本将被拉回 pending，未来版本同样被拦。记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n⚠️ Human concern recorded (${process.env.TARGET}, whole package) — release/update of ALL versions of this package is blocked; published versions will be pulled back to pending and future versions blocked too. Auditable in ai-verdicts.jsonl on the catalog branch.`
+                : `✅ 已记录人工 pass（${process.env.TARGET}，整个包）——解除包级标记；各版本仍需自身裁决公示后放行。记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n✅ Human pass recorded (${process.env.TARGET}, whole package) — the package-level brake is lifted; each version still needs its own adjudicated announcement before release. Auditable in ai-verdicts.jsonl on the catalog branch.`)
               : (process.env.V === 'concern'
-                ? `⚠️ 已记录人工 concern（${process.env.TARGET}）——该版本的发布/更新已被阻断；若已上架将被拉回 pending。记录可在 catalog 分支 ai-verdicts.jsonl 审计。`
-                : `✅ 已记录人工 pass（${process.env.TARGET}）——将在下次日报公示后进入上架流程。记录可在 catalog 分支 ai-verdicts.jsonl 审计。`)
+                ? `⚠️ 已记录人工 concern（${process.env.TARGET}）——该版本的发布/更新已被阻断；若已上架将被拉回 pending。记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n⚠️ Human concern recorded (${process.env.TARGET}) — release/update of this version is blocked; if published it will be pulled back to pending. Auditable in ai-verdicts.jsonl on the catalog branch.`
+                : `✅ 已记录人工 pass（${process.env.TARGET}）——将在下次日报公示后进入上架流程。记录可在 catalog 分支 ai-verdicts.jsonl 审计。\n\n✅ Human pass recorded (${process.env.TARGET}) — enters the release flow after the next digest announcement. Auditable in ai-verdicts.jsonl on the catalog branch.`)
             // pass on an unverified target can't release — say so instead of
             // implying it's on its way (H-17)
             if (process.env.V === 'pass' && process.env.VSTATUS && !['verified', 'skipped'].includes(process.env.VSTATUS))
-              msg += `\n\n当前验证：${process.env.VSTATUS}——该版本还需通过装测验证才会真正上架。`
+              msg += `\n\n当前验证：${process.env.VSTATUS}——该版本还需通过装测验证才会真正上架。\n\nCurrent verification: ${process.env.VSTATUS} — the version must pass install-test verification before it actually releases.`
             // informed override: a human pass on a red-flagged slot is legal
             // (it outranks the AI) but the ack echoes the flag count so the
             // decision is made knowingly, on the record. Package scope is
@@ -510,55 +510,55 @@ jobs:
             // "压过放行" here would promise releases the gate can't produce.
             if (process.env.V === 'pass' && Number(process.env.FLAGS) > 0)
               msg += pkgAll
-                ? `\n\n⚠️ 包内槽位共有 ${process.env.FLAGS} 个高危标记——包级 pass 只解除整包刹车；带旗标的版本仍需各自裁决 pass 才会放行。`
-                : `\n\n⚠️ 该槽位有 ${process.env.FLAGS} 个高危标记——人工 pass 将压过 AI 侧顾虑放行（见详情页标记清单）。`
+                ? `\n\n⚠️ 包内槽位共有 ${process.env.FLAGS} 个高危标记——包级 pass 只解除整包刹车；带旗标的版本仍需各自裁决 pass 才会放行。\n\n⚠️ Slots in this package carry ${process.env.FLAGS} high-risk flags in total — a package-level pass only lifts the whole-package brake; flagged versions still need their own adjudicated pass to release.`
+                : `\n\n⚠️ 该槽位有 ${process.env.FLAGS} 个高危标记——人工 pass 将压过 AI 侧顾虑放行（见详情页标记清单）。\n\n⚠️ This slot carries ${process.env.FLAGS} high-risk flags — the human pass overrides the AI-side concerns to release it (see the flag list on the detail page).`
             // redundant pass: the slot is already published with no hold —
             // the line is archived but is never an announcement candidate,
             // so it will not mature; don't imply a digest is coming
             if (process.env.V === 'pass' && !pkgAll && !process.env.HELDVER && process.env.DISPLAYED
               && process.env.TARGET.endsWith(`@${process.env.DISPLAYED}`)
               && ['verified', 'skipped'].includes(process.env.VSTATUS) && process.env.DUP !== '1')
-              msg += `\n\n注意：该版本当前已是展示版本且无在押更新——本裁决仅作审计存档，不进入日报公示/不改变上架状态。`
+              msg += `\n\n注意：该版本当前已是展示版本且无在押更新——本裁决仅作审计存档，不进入日报公示/不改变上架状态。\n\nNote: this version is already the displayed version with no held update — this verdict is archived for audit only; it enters no digest announcement and changes no release state.`
             // verdict landed on a version that isn't the current hold — the
             // maintainer probably saw a stale review issue (H-stale). A
             // package-level verdict intentionally spans the held slot too.
             if (!pkgAll && process.env.HELDVER && !process.env.TARGET.endsWith(`@${process.env.HELDVER}`))
-              msg += `\n\n注意：当前在押版本是 v${process.env.HELDVER}——此裁决针对的是另一个版本，不会改变在押目标。`
+              msg += `\n\n注意：当前在押版本是 v${process.env.HELDVER}——此裁决针对的是另一个版本，不会改变在押目标。\n\nNote: the currently held version is v${process.env.HELDVER} — this verdict targets a different version and will not change the held target.`
             // verdict version is neither the held candidate nor the displayed
             // release — archived in jsonl but with NO live slot (K-4)
             if (process.env.DEADSLOT)
-              msg += `\n\n⚠️ ${process.env.TARGET} 既不是当前在押候选也不是展示版本——裁决已存档（ai-verdicts.jsonl 可审计），但**没有生效槽位**：不会改变上架状态。要重判当前目标，请对相应版本重新裁决。`
+              msg += `\n\n⚠️ ${process.env.TARGET} 既不是当前在押候选也不是展示版本——裁决已存档（ai-verdicts.jsonl 可审计），但**没有生效槽位**：不会改变上架状态。要重判当前目标，请对相应版本重新裁决。\n\n⚠️ ${process.env.TARGET} is neither the currently held candidate nor the displayed version — the verdict is archived (auditable in ai-verdicts.jsonl) but has **no live slot**: it changes no release state. To re-judge the current target, adjudicate the corresponding version again.`
             // identical verdict already on file (edited-issue re-run / repeated
             // comment) — the append was skipped so the original `at` stands;
             // say so instead of implying a second line was written (HV-2)
             if (process.env.DUP === '1')
-              msg += `\n\n相同裁决已在记录中——本次未重复追加（保留原裁决时间与成熟度窗口）。`
+              msg += `\n\n相同裁决已在记录中——本次未重复追加（保留原裁决时间与成熟度窗口）。\n\nAn identical verdict is already on record — not appended again (the original verdict time and maturity window are preserved).`
             // this decision REVERSED a newer human verdict on the same key —
             // legal (latest wins) but never silent: e.g. a stale form edit
             // quietly re-braking a package a colleague just passed (HV-7)
             if (process.env.PREV && process.env.DUP !== '1')
-              msg += `\n\n⚠️ 本次裁决覆盖了更新的同键人工裁决（${process.env.PREV}）——确认这是有意反转而非过期表单/评论的误 replay。`
+              msg += `\n\n⚠️ 本次裁决覆盖了更新的同键人工裁决（${process.env.PREV}）——确认这是有意反转而非过期表单/评论的误 replay。\n\n⚠️ This verdict overrode a newer human verdict on the same key (${process.env.PREV}) — confirm this reversal is intentional, not a mistaken replay of a stale form/comment.`
             // this issue previously recorded a verdict for a DIFFERENT target —
             // an edited [concern] form retargets; the old target's verdict is
             // still live on the ledger unless it was superseded there (HV-13)
             if (process.env.PREVISSUE)
-              msg += `\n\n⚠️ 本单此前裁决过另一目标（${process.env.PREVISSUE}）——该裁决仍在记录中生效。若属改标且旧裁决应作废，请对 \`${process.env.PREVISSUE}\` 重新裁决覆盖。`
+              msg += `\n\n⚠️ 本单此前裁决过另一目标（${process.env.PREVISSUE}）——该裁决仍在记录中生效。若属改标且旧裁决应作废，请对 \`${process.env.PREVISSUE}\` 重新裁决覆盖。\n\n⚠️ This issue previously adjudicated a different target (${process.env.PREVISSUE}) — that verdict is still in effect. If this was a retargeting and the old verdict should be void, adjudicate \`${process.env.PREVISSUE}\` again to override it.`
             // echo the reason back so the maintainer sees what was recorded —
             // skip the auto-generated label text which is noise (HV-11)
             if (process.env.REASON && !process.env.REASON.startsWith('via label'))
-              msg += `\n\n理由：${process.env.REASON}`
+              msg += `\n\n理由 Reason：${process.env.REASON}`
             // bare /concern with no reason — the audit record carries no
             // rationale; offer the amend path (same verdict + new reason
             // lands as a correction, not a fresh window)
             if (!process.env.REASON && process.env.V === 'concern' && process.env.DUP !== '1')
-              msg += `\n\n未填写理由——审计记录里没有原因说明。补充方式：在任意 issue 评论 \`/concern ${process.env.TARGET} 新理由\`（相同裁决会以勘误追加，不重置成熟度）。`
+              msg += `\n\n未填写理由——审计记录里没有原因说明。补充方式：在任意 issue 评论 \`/concern ${process.env.TARGET} 新理由\`（相同裁决会以勘误追加，不重置成熟度）。\n\nNo reason given — the audit record has no explanation. To add one: comment \`/concern ${process.env.TARGET} new reason\` on any issue (the identical verdict is appended as a corrigendum without resetting maturity).`
             // verdict line landed but index.json was NOT folded — and the
             // auto-heal retry (dup-aware APPLY_ONLY pass) also failed. The
             // brake is recorded yet the public site/client keep showing the
             // old state; don't pretend it's live, and the re-trigger path is
             // REAL now (heal step re-folds without re-appending)
             if (process.env.APPLY === 'degraded')
-              msg += `\n\n⚠️ index 应用降级——裁决已存档且自动重试仍未同步 index.json：公开站点/客户端在下次 catalog 班（约 16h）前仍显示旧状态。重新触发同一命令可再次重试应用（幂等，不会重复追加裁决行）。`
+              msg += `\n\n⚠️ index 应用降级——裁决已存档且自动重试仍未同步 index.json：公开站点/客户端在下次 catalog 班（约 16h）前仍显示旧状态。重新触发同一命令可再次重试应用（幂等，不会重复追加裁决行）。\n\n⚠️ Degraded index apply — the verdict is archived but the auto-retry still has not synced index.json: the public site/client shows the old state until the next catalog run (~16h). Re-running the same command retries the apply (idempotent — no duplicate verdict lines).`
             // comment-post failure must not read as a lost verdict — the line
             // is already committed by now (HV-12). Swallow so the step (and
             // the failure() notifier) doesn't misfire a "may not have landed"
@@ -603,7 +603,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。" || true
+          gh issue comment "$ISSUE" --body "⚠️ 裁决流程失败——verdict **可能未落盘**（ai-verdicts.jsonl 无记录）。失败详情见 run：$RUN_URL ——修复后重新触发同一标签/命令即可重试。"$'\n\n'"⚠️ The verdict flow failed — the verdict **may not have been persisted** (no record in ai-verdicts.jsonl). Failure details: $RUN_URL — after the fix, re-trigger the same label/command to retry." || true
 
   # Maintainer retest channel — the escape hatch for terminal 'failed' slots
   # (genuine breakage AND harness false-positives like the 2025-11-04 sandbox
@@ -657,7 +657,7 @@ jobs:
             SPEC=$(printf '%s' "$TITLE" | sed -nE 's/^\[review\][[:space:]]+(.+)$/\1/p' | sed -e 's/[[:space:]]*$//')
           fi
           if [ -z "$SPEC" ]; then
-            comment "用法：在任意 issue 评论 \`/retest <pkg>[@ver]\`（逗号或空格分隔多个），或在 [review] 单里裸评 \`/retest\` 复验单上目标。仅仓库协作者。"
+            comment "用法：在任意 issue 评论 \`/retest <pkg>[@ver]\`（逗号或空格分隔多个），或在 [review] 单里裸评 \`/retest\` 复验单上目标。仅仓库协作者。"$'\n\n'"Usage: comment \`/retest <pkg>[@ver]\` on any issue (comma/space-separated for several), or bare \`/retest\` on a [review] issue to re-verify its target. Repository collaborators only."
             exit 0
           fi
           # names only — verify re-measures whatever version the slot holds;
@@ -695,15 +695,15 @@ jobs:
               // describe the stale hold, not the verifiable target
               const pu = e?.approval === "pending" ? undefined : e?.pendingUpdate
               const v = pu?.version ?? e?.latestVersion
-              if (!e) { notes.push(`${n} 不在目录`); continue }
+              if (!e) { notes.push(`${n} 不在目录 not in catalog`); continue }
               // github-kind entries have latestVersion=null but ARE verifiable —
               // the planner installs `owner/repo#sha` from source.repo/version —
               // a sha-less source.version has no reviewed bytes to measure and
               // the plan drops it: do not promise a dispatch that does nothing
               const ghInstallable = !v && e.source?.kind === "github" && !!(e.source.repo || e.source.id) && !!e.source?.version
-              if (!v && !ghInstallable) { notes.push(`${n} 无可验证版本/锚点`); continue }
+              if (!v && !ghInstallable) { notes.push(`${n} 无可验证版本/锚点 no verifiable version/anchor`); continue }
               const caps = pu?.capabilities ?? e.capabilities
-              if ((caps?.redFlags ?? []).length) notes.push(`${n} 带高危标记——计划会跳过`)
+              if ((caps?.redFlags ?? []).length) notes.push(`${n} 带高危标记——计划会跳过 carries high-risk flags — the plan skips it`)
               ok.push(e.name)
             }
             fs.writeFileSync("/tmp/rt-ok.txt", ok.join(","))
@@ -711,7 +711,7 @@ jobs:
           ' "$NAMES"
           TARGETS=$(cat /tmp/rt-ok.txt); WARN=$(cat /tmp/rt-warn.txt)
           if [ -z "$TARGETS" ]; then
-            comment "没有可重验的目标：${WARN:-未解析到包名}。用法：\`/retest <pkg>[@ver]\`。"
+            comment "没有可重验的目标：${WARN:-未解析到包名}。用法：\`/retest <pkg>[@ver]\`。"$'\n\n'"No re-verifiable targets: ${WARN:-no package name parsed}. Usage: \`/retest <pkg>[@ver]\`."
             exit 0
           fi
           # stamp BEFORE dispatching — the run lookup below must not grab a
@@ -723,8 +723,8 @@ jobs:
             || { comment "⚠️ 派发 verify.yml 失败——重验未启动，稍后重试 \`/retest\` 或手动 \`gh workflow run verify.yml -f targets='$TARGETS'\`。"; exit 1; }
           RUN_URL=$(sleep 8; gh run list --workflow=verify.yml -R "$GH_REPO" --limit 10 --json url,event,createdAt \
             --jq "[.[] | select(.event == \"workflow_dispatch\" and .createdAt >= \"$SINCE\")][0].url // empty" 2>/dev/null || true)
-          MSG="🔁 已派发重验：\`$TARGETS\`（retest 模式，绕过自动重试上限）——结果稍后合入 index，failed 终态也会重新实测。"
-          if [ -n "$WARN" ]; then MSG="$MSG"$'\n\n'"注意：$WARN"; fi
+          MSG="🔁 已派发重验：\`$TARGETS\`（retest 模式，绕过自动重试上限）——结果稍后合入 index，failed 终态也会重新实测。"$'\n\n'"🔁 Re-verification dispatched: \`$TARGETS\` (retest mode, bypassing the automatic retry cap) — results merge into the index shortly; terminal-failed entries get re-measured too."
+          if [ -n "$WARN" ]; then MSG="$MSG"$'\n\n'"注意 / note：$WARN"; fi
           if [ -n "$RUN_URL" ]; then MSG="$MSG"$'\n\n'"Run: $RUN_URL"; fi
           comment "$MSG"
 
@@ -752,5 +752,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⚠️ 本通道（[concern] 表单）仅限 maintainer 提交人工裁决。发现包的问题请：① 在该包的 [review] issue 里描述情况，或 ② 用普通 issue 报告——maintainer 会转为正式 concern。本 issue 已自动关闭。"
+          gh issue comment "$ISSUE" -R "$GH_REPO" --body "⚠️ 本通道（[concern] 表单）仅限 maintainer 提交人工裁决。发现包的问题请：① 在该包的 [review] issue 里描述情况，或 ② 用普通 issue 报告——maintainer 会转为正式 concern。本 issue 已自动关闭。"$'\n\n'"⚠️ This channel (the [concern] form) is for maintainer-submitted human verdicts only. To report a package problem: ① describe it in the package's [review] issue, or ② file a regular issue — a maintainer will convert it into a formal concern. This issue has been closed automatically."
           gh issue close "$ISSUE" -R "$GH_REPO"

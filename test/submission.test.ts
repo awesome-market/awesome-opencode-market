@@ -370,7 +370,7 @@ describe('submissionStatuses', () => {
     expect(rows.map(r => [r.issue, r.phase])).toEqual([
       [1, 'queued'], [2, 'review'],
     ])
-    expect(rows[0]!.phaseLabel).toBe('排队中')
+    expect(rows[0]!.phaseLabel).toBe('排队中 / queued')
   })
 
   it('rejected phase renders the stamped reason (S-7: the "届时会说明原因" promise)', () => {
@@ -384,7 +384,7 @@ describe('submissionStatuses', () => {
     expect(rows.map(r => [r.issue, r.phase])).toEqual([
       [7, 'rejected'], [8, 'rejected'], [9, 'review'],
     ])
-    expect(rows[0]!.phaseLabel).toBe('未通过收录规则')
+    expect(rows[0]!.phaseLabel).toBe('未通过收录规则 / rejected')
     expect(rows[0]!.detail).toContain('黑名单')
     expect(rows[1]!.detail).toContain('找不到')
   })
@@ -413,7 +413,7 @@ describe('submissionStatuses', () => {
     const seeds = ['{"name":"pend-pkg","issue":2,"notified":false}']
     const human = submissionStatuses(idx, seeds, [hv({ name: 'pend-pkg', version: '1.0.0', reason: 'steals data' })])
     expect(human[0]!.phase).toBe('blocked')
-    expect(human[0]!.phaseLabel).toBe('已被拦截')
+    expect(human[0]!.phaseLabel).toBe('已被拦截 / blocked')
     expect(human[0]!.detail).toContain('steals data')
     const ai = submissionStatuses(idx, seeds, [hv({ name: 'pend-pkg', version: '1.0.0', source: 'ai' })])
     expect(ai[0]!.phase).toBe('review')

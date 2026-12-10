@@ -46,8 +46,8 @@ describe('§8 aggregate bodies — row caps + honest marks + per-line routing', 
       { name: 'tested', version: '3.0.0', verification: 'verified' },
       { name: 'dead', version: '4.0.0', verification: 'failed' },
     ]))
-    expect(body).toContain('⚠️ 未跑过静态扫描（不等于安全）')
-    expect(body).toContain('⚠️ 红旗 3')
+    expect(body).toContain('⚠️ 未跑过静态扫描 / never static-scanned（不等于安全')
+    expect(body).toContain('⚠️ 红旗 redFlags 3')
     expect(body).toContain('findings 5')
     expect(body).toContain('已实测可装可用')
     expect(body).toContain('装不上或加载失败')
