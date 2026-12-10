@@ -739,7 +739,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:48.035Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@aexol_opencode-wizard-0.4.8.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:59.305Z level=WARN run=45d09820 message=\"failed to load plugin\" target=@aexol/opencode-wizard@0.4.8 ref=err_99e65fd0 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=123 role=server\n--- stream tail ---\n22:22:00.205Z level=INFO run=45d09820 message=\"watcher stopped\" path=/tmp/verify-SEWbnN/u type=entries http.span=1023 role=server\ntimestamp=2026-12-10T22:22:00.205Z level=INFO run=45d09820 message=\"watcher stopped\" path=/tmp/verify-SEWbnN/u/.config/opencode type=directory http.span=1023 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-hyzpekDu0u2xNXVVU4+B/8vC8ItQ38ojb6uMwLz/3jtX4mh8PYdEcQAkwB9v9KMFtZyFy90cxYPks/0VIg2sIw==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node ^20.19.0 || >=22.12.0; opencode >=1.14.18 <2"
@@ -24292,7 +24301,7 @@
         "id": "@nathwn12/oc-bifrost",
         "repo": "nathwn12/oc-collections",
         "repoId": 1410795001,
-        "version": "1.7.7"
+        "version": "1.7.8"
       },
       "description": {
         "en": "Run V1-era OpenCode plugins on V2: supported hooks bridge, the rest refuse out loud."
@@ -24313,9 +24322,9 @@
         "latest": "1.7.8"
       },
       "firstSeenAt": "2026-11-01T21:11:48.277Z",
-      "latestVersion": "1.7.7",
-      "publishedAt": "2026-12-04T18:41:02.555Z",
-      "integrity": "sha512-xDNKlL/uVb2QSN2SnfqvXo6/P6sRR9I0uOp1OHKWs9ZiT8vHhle2mYNlnFP8TfkJcnuQJkFtrQhWzInk2gomyA==",
+      "latestVersion": "1.7.8",
+      "publishedAt": "2026-12-10T21:39:10.131Z",
+      "integrity": "sha512-qZ/2RxAx/eoKpFPW86d6nIMohKSPkAMdg74NxK1ysniTaBdhAjSJ5p0NLUQMRfCQI+gUoZVLbiHa1dTlt3JKMg==",
       "metrics": {
         "stars": 0,
         "npmDownloads30d": 1699,
@@ -24324,16 +24333,16 @@
         "checkedAt": "2026-12-10T21:52:30.863Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-04T19:09:55.921Z",
+        "scannedAt": "2026-12-10T21:52:30.863Z",
         "rulesetVersion": "r14",
         "findings": [
           "child-process:package/dist/provision.js — L34: *      always direct (`spawnSync` with `shell: false` and an argv array):",
           "child-process:package/dist/registry.js — L38: import { spawnSync } from \"node:child_process\";",
           "child-process:package/dist/shell.js — L26: import { spawn } from \"node:child_process\";",
-          "pack-script:package/package.json — L58: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check\"",
+          "pack-script:package/package.json — L59: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check\"",
           "network-call:package/scripts/vendor-update.mjs — L107: const response = await fetch(`https://api.github.com/repos/${UPSTREAM}/releases/latest`, {",
           "child-process:package/scripts/vendor-update.mjs — L26: import { spawnSync } from \"node:child_process\"",
-          "child-process:package/dist/registry.d.ts — L83: * attempt below is executed DIRECTLY (`spawnSync` with `shell: false` and an"
+          "child-process:package/dist/registry.d.ts — L92: * attempt below is executed DIRECTLY (`spawnSync` with `shell: false` and an"
         ],
         "redFlags": [],
         "pluginModule": true,
@@ -24343,53 +24352,16 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:24:10.605Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48479071641/job/148922212417",
-        "integrity": "sha512-xDNKlL/uVb2QSN2SnfqvXo6/P6sRR9I0uOp1OHKWs9ZiT8vHhle2mYNlnFP8TfkJcnuQJkFtrQhWzInk2gomyA==",
+        "verifiedAt": "2026-12-10T22:21:36.241Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
+        "integrity": "sha512-qZ/2RxAx/eoKpFPW86d6nIMohKSPkAMdg74NxK1ysniTaBdhAjSJ5p0NLUQMRfCQI+gUoZVLbiHa1dTlt3JKMg==",
         "harnessGen": 6
       },
       "compat": {
-        "engines": "node >=22",
+        "engines": "node ^22.23.4 || ^24.22.1 || >=26.12.1",
         "peer": "@opencode/plugin@>=2.2.6 <3"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.7.8",
-        "capabilities": {
-          "scannedAt": "2026-12-10T21:52:30.863Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/dist/provision.js — L34: *      always direct (`spawnSync` with `shell: false` and an argv array):",
-            "child-process:package/dist/registry.js — L38: import { spawnSync } from \"node:child_process\";",
-            "child-process:package/dist/shell.js — L26: import { spawn } from \"node:child_process\";",
-            "pack-script:package/package.json — L59: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check\"",
-            "network-call:package/scripts/vendor-update.mjs — L107: const response = await fetch(`https://api.github.com/repos/${UPSTREAM}/releases/latest`, {",
-            "child-process:package/scripts/vendor-update.mjs — L26: import { spawnSync } from \"node:child_process\"",
-            "child-process:package/dist/registry.d.ts — L92: * attempt below is executed DIRECTLY (`spawnSync` with `shell: false` and an"
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node ^22.23.4 || ^24.22.1 || >=26.12.1",
-          "peer": "@opencode/plugin@>=2.2.6 <3"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-qZ/2RxAx/eoKpFPW86d6nIMohKSPkAMdg74NxK1ysniTaBdhAjSJ5p0NLUQMRfCQI+gUoZVLbiHa1dTlt3JKMg==",
-        "publishedAt": "2026-12-10T21:39:10.131Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T21:52:30.863Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "@naxodev/opencode-vim",
@@ -41951,8 +41923,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:21.374Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
+        "integrity": "f3c4dd29c555cfb58e65b5296e6437d1b7d66878",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -58882,8 +58859,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:14.600Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/aiconsultancy_subspace-f44d8cf7cb73.log",
+        "integrity": "f44d8cf7cb737d26e38deb11cc12215e3b59e853",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -68156,12 +68140,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:08:22.754Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48636087216/job/149473376365",
+        "verifiedAt": "2026-12-10T22:21:42.738Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833513",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-codex-orch-0.0.3.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:08:32.930Z level=WARN run=1b7c7a5a message=\"failed to load plugin\" target=opencode-codex-orch@0.0.3 ref=err_4dd75289 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=213 role=server\n--- stream tail ---\n20:08:33.849Z level=INFO run=1b7c7a5a message=\"watcher stopped\" path=/tmp/verify-YnJyZR/u type=entries http.span=1132 role=server\ntimestamp=2026-12-10T20:08:33.849Z level=INFO run=1b7c7a5a message=\"watcher stopped\" path=/tmp/verify-YnJyZR/u/.config/opencode type=directory http.span=1132 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:50.717Z level=WARN run=a63a53cd message=\"failed to load plugin\" target=opencode-codex-orch@0.0.3 ref=err_87c9028c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=220 role=server\n--- stream tail ---\n0T22:21:51.409Z level=INFO run=a63a53cd message=\"watcher stopped\" path=/tmp/verify-GLtTIL/u type=entries http.span=912 role=server\ntimestamp=2026-12-10T22:21:51.415Z level=INFO run=a63a53cd message=\"watcher stopped\" path=/tmp/verify-GLtTIL/u/.config/opencode type=directory http.span=918 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-+vN4er/x/kQ2oJg/1n62SuV4jUGH2U2WOt9CyoFmDx6LxFxy2lDtuQJLZpHXzKFOzDL6839DO+IuztRz5KLeCw==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -70550,8 +70534,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:29.697Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/alvarolorentedev_opencode-taskfeed-e4d013ce7c63.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install alvarolorentedev/opencode-taskfeed#e4d013ce7c63fc95f8fc9ec303d3cdce19f6f6fd: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "e4d013ce7c63fc95f8fc9ec303d3cdce19f6f6fd",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "bun >=1.2.0; node >=22.0.0",
@@ -70623,8 +70615,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:27.333Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
+        "integrity": "79b890ed326183e926becf5dc1b63bc9bc3d5277",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "approved",
@@ -70690,12 +70687,12 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
+        "status": "verified",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:30.821Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452872",
-        "integrity": "d275f635157d4e3791cfa5b7fa8a12496f34aa1a",
+        "verifiedAt": "2026-12-10T22:21:49.819Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "integrity": "84e0113a3596483db84052f7727216bdab3ea581",
         "harnessGen": 6
       },
       "compat": {},
@@ -75119,12 +75116,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:21.069Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452962",
+        "verifiedAt": "2026-12-10T22:21:21.557Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/drizzy-agent-0.5.3.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:29.697Z level=WARN run=03e1f0b6 message=\"failed to load plugin\" target=drizzy-agent@0.5.3 ref=err_fa83c6a1 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=161 role=server\n--- stream tail ---\n0T20:01:30.384Z level=INFO run=03e1f0b6 message=\"watcher stopped\" path=/tmp/verify-y5yoPR/u type=entries http.span=848 role=server\ntimestamp=2026-12-10T20:01:30.385Z level=INFO run=03e1f0b6 message=\"watcher stopped\" path=/tmp/verify-y5yoPR/u/.config/opencode type=directory http.span=849 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:31.651Z level=WARN run=1dd4a92b message=\"failed to load plugin\" target=drizzy-agent@0.5.3 ref=err_ec44dc12 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=225 role=server\n--- stream tail ---\n22:21:32.477Z level=INFO run=1dd4a92b message=\"watcher stopped\" path=/tmp/verify-NwcrL1/u type=entries http.span=1051 role=server\ntimestamp=2026-12-10T22:21:32.477Z level=INFO run=1dd4a92b message=\"watcher stopped\" path=/tmp/verify-NwcrL1/u/.config/opencode type=directory http.span=1051 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-uAygg1jejZCo8dBQ3h3cotNyzZjI7/lDV1EA2mpcXH3SB/Zqvdd+hWq1U4Y2LyCC+iAcqdiENwWKBhV6cLC+MA==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -79292,7 +79289,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:22.512Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/create-vasvibe-0.3.0.log",
+        "logExcerpt": "client install simulation failed: no loadable skill in tarball (no SKILL.md found)",
+        "integrity": "sha512-dYk6zi/mTmSFA60NPZrJb3qtwUigo3ukG90YB+JPwKuAF8S+2Ibf5oVZpsHylRUtQ4yb8/N3VJyDTGGjVMxu+w==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=18"
@@ -87306,12 +87312,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:32.258Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452962",
+        "verifiedAt": "2026-12-10T22:21:20.376Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/arthurfiorette_opencode-super-sessions-8bcbc8061459.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install arthurfiorette/opencode-super-sessions#8bcbc8061459a82c6140e34e92a84308bc41cc4e: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepack makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "8bcbc8061459a82c6140e34e92a84308bc41cc4e",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -87765,8 +87771,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:35.468Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "integrity": "87cd217e4490142d4340e8a4914ea296ed521e9b",
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=22.12"
@@ -97663,8 +97674,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:37.824Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
+        "integrity": "e89607065cb2a2e63ec432b30204ed61252ed8dd",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "approved",
@@ -101152,8 +101168,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:29.846Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/BB-84C_bgs-modding-superpowers-ecf7cbe3f4ad.log",
+        "logExcerpt": "\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "ecf7cbe3f4ad576bfc9016e36e9e6ed6b9bf70af",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -101712,12 +101736,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:33.379Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452872",
+        "verifiedAt": "2026-12-10T22:21:40.827Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833458",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@bd7pil_ocrc-0.25.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:39.785Z level=WARN run=78349fdf message=\"failed to load plugin\" target=@bd7pil/ocrc@0.25.2 ref=err_0d7fab3c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=276 role=server\n--- stream tail ---\n78349fdf message=\"failed to load plugin\" target=@bd7pil/ocrc@0.25.2 ref=err_0d7fab3c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=276 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:46.636Z level=WARN run=74a8f6b4 message=\"failed to load plugin\" target=@bd7pil/ocrc@0.25.2 ref=err_eea14b55 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=299 role=server\n--- stream tail ---\n22:21:47.460Z level=INFO run=74a8f6b4 message=\"watcher stopped\" path=/tmp/verify-JkGcur/u type=entries http.span=1123 role=server\ntimestamp=2026-12-10T22:21:47.461Z level=INFO run=74a8f6b4 message=\"watcher stopped\" path=/tmp/verify-JkGcur/u/.config/opencode type=directory http.span=1124 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-Glmw62a10crlypTRcJMtxQGC70bLkI2f0pekeczeEklbg89bq8x87FjAjqp9dkqPGVcxRnPTrAFqKUSuJ0vDAg==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -103851,8 +103875,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:51.801Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "integrity": "f1af6c4c240502f7a653d42b8e594ea7dcc0e07a",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "approved"
@@ -110584,12 +110613,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:33.385Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452798",
+        "verifiedAt": "2026-12-10T22:21:17.120Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833551",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/ide-byebye-0.1.1.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:41.336Z level=WARN run=de87d7d5 message=\"failed to load plugin\" target=ide-byebye@0.1.1 ref=err_dbfb59c4 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=1097 role=server\n--- stream tail ---\n20:01:42.204Z level=INFO run=de87d7d5 message=\"watcher stopped\" path=/tmp/verify-SFmSS0/u type=entries http.span=1965 role=server\ntimestamp=2026-12-10T20:01:42.205Z level=INFO run=de87d7d5 message=\"watcher stopped\" path=/tmp/verify-SFmSS0/u/.config/opencode type=directory http.span=1966 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:26.498Z level=WARN run=bad65285 message=\"failed to load plugin\" target=ide-byebye@0.1.1 ref=err_3395d908 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=710 role=server\n--- stream tail ---\n22:21:27.310Z level=INFO run=bad65285 message=\"watcher stopped\" path=/tmp/verify-TroLJW/u type=entries http.span=1522 role=server\ntimestamp=2026-12-10T22:21:27.311Z level=INFO run=bad65285 message=\"watcher stopped\" path=/tmp/verify-TroLJW/u/.config/opencode type=directory http.span=1523 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-Mzm1sLW5k8P8ODczfJFJQ93reL6t9sdSg+YBZPFF/CxdWSMYs3T8IqrPKvDwrty33Vi2+yQl+heHbtXs82sElA==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -129011,12 +129040,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:11:51.913Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48636764194/job/149475733645",
+        "verifiedAt": "2026-12-10T22:21:25.247Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@skj1724_oh-my-opencode-4.0.7.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:12:00.017Z level=WARN run=b18f05c5 message=\"failed to load plugin\" target=@skj1724/oh-my-opencode@4.0.7 ref=err_7a0a12d0 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=178 role=server\n--- stream tail ---\nessage=\"failed to load plugin\" target=@skj1724/oh-my-opencode@4.0.7 ref=err_7a0a12d0 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=178 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:33.497Z level=WARN run=7df1ec76 message=\"failed to load plugin\" target=@skj1724/oh-my-opencode@4.0.7 ref=err_1280739d cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=251 role=server\n--- stream tail ---\nessage=\"failed to load plugin\" target=@skj1724/oh-my-opencode@4.0.7 ref=err_1280739d cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=251 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-Py+ri7OPj6XM3VEJzKTFOcNgNMGT9RyrkSGK7QiwX9NDVJ5UoRRg5Uy8jFtSZLkx+onrg5wiSNODkmdJO0XoMA==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -137366,12 +137395,12 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:33.989Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452966",
+        "verifiedAt": "2026-12-10T22:21:44.649Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833540",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/dot-studio-0.2.13.log",
         "logExcerpt": "client install simulation failed: no loadable skill in tarball (no SKILL.md found)",
         "integrity": "sha512-EUty8wauvkAGEAaeQgIyziPY53AwbzC6nL280oGr3uN0TPVdS7yCGVNt6nLnzFUgIS6ATxsaMzzMyR8U5+INwQ==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -137449,12 +137478,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:05:11.767Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48635418365/job/149471106286",
+        "verifiedAt": "2026-12-10T22:21:21.321Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-aicodewith-auth-0.1.56.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:05:15.792Z level=WARN run=32aae317 message=\"failed to load plugin\" target=opencode-aicodewith-auth@0.1.56 ref=err_160428f2 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=89 role=server\n--- stream tail ---\n Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])\" http.span=692 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:25.719Z level=WARN run=470f487c message=\"failed to load plugin\" target=opencode-aicodewith-auth@0.1.56 ref=err_e1621f50 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=120 role=server\n--- stream tail ---\n0T22:21:26.385Z level=INFO run=470f487c message=\"watcher stopped\" path=/tmp/verify-Mgec0j/u type=entries http.span=786 role=server\ntimestamp=2026-12-10T22:21:26.387Z level=INFO run=470f487c message=\"watcher stopped\" path=/tmp/verify-Mgec0j/u/.config/opencode type=directory http.span=788 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-a+u3/FqzcbOSDHyu3jstPDpv6QiH1zWfnbJadbEzkV495GUtk4w8SoLoyAWYMEaL0YSs3JLgwFt17fNkUhsrfw==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -138812,7 +138841,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:23.075Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/oh-my-opencode-serverlocal-0.1.30.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:37.193Z level=WARN run=a261e02e message=\"failed to load plugin\" target=oh-my-opencode-serverlocal@0.1.30 ref=err_73030a16 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=222 role=server\n--- stream tail ---\n0T22:21:37.940Z level=INFO run=a261e02e message=\"watcher stopped\" path=/tmp/verify-NfMxoL/u type=entries http.span=969 role=server\ntimestamp=2026-12-10T22:21:37.951Z level=INFO run=a261e02e message=\"watcher stopped\" path=/tmp/verify-NfMxoL/u/.config/opencode type=directory http.span=980 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-QlK2IRe4UiVsx8a+B447NpzZ/MsurDEhbWOKHc/zLstEsRiINtwMCN+fOhwFpILL7buFsWkYXCjaqAPbaE2lxA==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "peer": "zod@^4.0.0"
@@ -145688,12 +145726,12 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
+        "status": "verified",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:23.026Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468453035",
-        "integrity": "13f76c09389ea96f1de568d057d83ec4c8db8f06",
+        "verifiedAt": "2026-12-10T22:21:30.923Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833551",
+        "integrity": "c58156b87b39f2b742ab2d61dd9623f1ec10eb98",
         "harnessGen": 6
       },
       "compat": {},
@@ -146727,8 +146765,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:37.775Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/dibstern_conduit-098f3443fd21.log",
+        "integrity": "098f3443fd21a0879a814b816a5db45c76f8ec85",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=26.10.0 <27"
@@ -150595,12 +150640,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:23.453Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452872",
+        "verifiedAt": "2026-12-10T22:21:18.892Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@doeixd_opencode-ralph-rlm-0.3.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:28.147Z level=WARN run=8c5deac5 message=\"failed to load plugin\" target=@doeixd/opencode-ralph-rlm@0.3.2 ref=err_56c2156a cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])\" http.span=193 role=server\n--- stream tail ---\n20:01:28.965Z level=INFO run=8c5deac5 message=\"watcher stopped\" path=/tmp/verify-0w96L9/u type=entries http.span=1011 role=server\ntimestamp=2026-12-10T20:01:28.966Z level=INFO run=8c5deac5 message=\"watcher stopped\" path=/tmp/verify-0w96L9/u/.config/opencode type=directory http.span=1012 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:25.624Z level=WARN run=75975ef2 message=\"failed to load plugin\" target=@doeixd/opencode-ralph-rlm@0.3.2 ref=err_b92f72af cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])\" http.span=291 role=server\n--- stream tail ---\n22:21:26.927Z level=INFO run=75975ef2 message=\"watcher stopped\" path=/tmp/verify-6VFp3G/u type=entries http.span=1594 role=server\ntimestamp=2026-12-10T22:21:26.931Z level=INFO run=75975ef2 message=\"watcher stopped\" path=/tmp/verify-6VFp3G/u/.config/opencode type=directory http.span=1598 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-MPg+JyqC8MmJSyH+gGBldpggV+gicED6bJUnf86bNzkNmtqA1/sLMfk7r6ZLZayEI6N49B8BCBMPZUksVUcwpQ==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -162323,8 +162368,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:38.203Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/esafak_muninn-f3287f5a3711.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install esafak/muninn#f3287f5a371164276a9f760ee6fcb480de0448af: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "f3287f5a371164276a9f760ee6fcb480de0448af",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -172788,12 +172841,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:39.690Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452908",
+        "verifiedAt": "2026-12-10T22:21:33.826Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@forceuser_opencode-img-0.1.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:40.845Z level=WARN run=388ec83b message=\"failed to load plugin\" target=@forceuser/opencode-img@0.1.2 ref=err_b1223744 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=121 role=server\n--- stream tail ---\n20:01:41.888Z level=INFO run=388ec83b message=\"watcher stopped\" path=/tmp/verify-vflDEy/u type=entries http.span=1164 role=server\ntimestamp=2026-12-10T20:01:41.889Z level=INFO run=388ec83b message=\"watcher stopped\" path=/tmp/verify-vflDEy/u/.config/opencode type=directory http.span=1165 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:34.898Z level=WARN run=8b31c308 message=\"failed to load plugin\" target=@forceuser/opencode-img@0.1.2 ref=err_21fd660d cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=98 role=server\n--- stream tail ---\n0T22:21:35.560Z level=INFO run=8b31c308 message=\"watcher stopped\" path=/tmp/verify-j6WTP1/u type=entries http.span=760 role=server\ntimestamp=2026-12-10T22:21:35.560Z level=INFO run=8b31c308 message=\"watcher stopped\" path=/tmp/verify-j6WTP1/u/.config/opencode type=directory http.span=760 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-vBeMAH2nrbGIJOmvhL7NSr+jamzq5B4yBhxdtc09kyZk5aTQ8qbqaKEmqk8Om21uDt38zLQCQa//1ygMbTrfsQ==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -180769,12 +180822,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:40.641Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452887",
+        "verifiedAt": "2026-12-10T22:21:44.007Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-websearch-cited-1.0.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T20:01:44.621Z level=WARN run=5ade6938 message=\"failed to load plugin\" target=opencode-websearch-cited@1.0.2 ref=err_833b93d7 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=236 role=server\n--- stream tail ---\n20:01:45.904Z level=INFO run=5ade6938 message=\"watcher stopped\" path=/tmp/verify-Ftrq9H/u type=entries http.span=1519 role=server\ntimestamp=2026-12-10T20:01:45.904Z level=INFO run=5ade6938 message=\"watcher stopped\" path=/tmp/verify-Ftrq9H/u/.config/opencode type=directory http.span=1519 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:46.601Z level=WARN run=e6c0b015 message=\"failed to load plugin\" target=opencode-websearch-cited@1.0.2 ref=err_689d257c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=147 role=server\n--- stream tail ---\n0T22:21:47.251Z level=INFO run=e6c0b015 message=\"watcher stopped\" path=/tmp/verify-E44brO/u type=entries http.span=797 role=server\ntimestamp=2026-12-10T22:21:47.251Z level=INFO run=e6c0b015 message=\"watcher stopped\" path=/tmp/verify-E44brO/u/.config/opencode type=directory http.span=797 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-8NbmH39CIIhzKcsGc3nCN/PWcXYRxYDD7cSK+0QVpdbUIXaOgR839o1oojWuC+mbVRUlQnM4xZblNej1gPXFXw==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -186484,7 +186537,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:36.524Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833551",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@guard22_opencode-status-signals-0.3.4.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:37.467Z level=WARN run=3138c222 message=\"failed to load plugin\" target=@guard22/opencode-status-signals@0.3.4 ref=err_4c0dd493 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=144 role=server\n--- stream tail ---\n0T22:21:38.126Z level=INFO run=3138c222 message=\"watcher stopped\" path=/tmp/verify-389lJm/u type=entries http.span=803 role=server\ntimestamp=2026-12-10T22:21:38.126Z level=INFO run=3138c222 message=\"watcher stopped\" path=/tmp/verify-389lJm/u/.config/opencode type=directory http.span=803 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-NagEYCVMk0vq/F16sTypeVTZut1ZGYGcIA/oDuEWaZJt3C1V4aAym4j6TfwP4kAZO52fQdzHaOc8mf47ZhLizQ==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=18; opencode ^1.3.0"
@@ -190899,7 +190961,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:41.163Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/magpie-aws-bedrock-sso-0.3.0.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:42.208Z level=WARN run=237134c5 message=\"failed to load plugin\" target=magpie-aws-bedrock-sso@0.3.0 ref=err_315ad8ad cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=134 role=server\n--- stream tail ---\n0T22:21:42.960Z level=INFO run=237134c5 message=\"watcher stopped\" path=/tmp/verify-UJHL9V/u type=entries http.span=886 role=server\ntimestamp=2026-12-10T22:21:42.960Z level=INFO run=237134c5 message=\"watcher stopped\" path=/tmp/verify-UJHL9V/u/.config/opencode type=directory http.span=886 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-pusj5chHglxdXGYym7mHcMeJNstCFnNbPOlq/6xQudq9d2ERjHYlBRwHVzbZ9pVEmh/2LJKYT4SQ4vJ+l7YwDA==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=20"
@@ -191178,8 +191249,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:30.381Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/hashgraph-online_hol-guard-fd67fef592df.log",
+        "integrity": "fd67fef592dfbf8d4b4007ff87eabc476c1eb5d1",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -192837,7 +192915,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:32.732Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@heidi-dang_flowdeck-2.4.0.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:40.375Z level=WARN run=6ea22c08 message=\"failed to load plugin\" target=@heidi-dang/flowdeck@2.4.0 ref=err_4d14932b cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=308 role=server\n--- stream tail ---\n22:21:41.988Z level=INFO run=6ea22c08 message=\"watcher stopped\" path=/tmp/verify-W07iM3/u type=entries http.span=1921 role=server\ntimestamp=2026-12-10T22:21:41.990Z level=INFO run=6ea22c08 message=\"watcher stopped\" path=/tmp/verify-W07iM3/u/.config/opencode type=directory http.span=1923 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-mcHMn1bH5QWfGpo2JOCJf/8n0FxmpLpX/B4LW2OQduNbswpxCXBFAs3sFR8ipbB6wdQ8ADIbXIr7uEGoBruaSw==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=20.0.0; opencode >=1.18.18",
@@ -195693,7 +195780,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:57.884Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/hivemind-context-governance-2.8.3.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:22:04.461Z level=WARN run=b01db919 message=\"failed to load plugin\" target=hivemind-context-governance@2.8.3 ref=err_6023811c cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=248 role=server\n--- stream tail ---\n0T22:22:05.136Z level=INFO run=b01db919 message=\"watcher stopped\" path=/tmp/verify-PGgpSc/u type=entries http.span=923 role=server\ntimestamp=2026-12-10T22:22:05.136Z level=INFO run=b01db919 message=\"watcher stopped\" path=/tmp/verify-PGgpSc/u/.config/opencode type=directory http.span=923 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-W0ziLo/0sQkLtggy2Yn/s/4R1dZ98ZQ61TYIy8MtyjdExkKNUGFQLJnV1otYaawogWxwqq8MyI8rNAfMH/BLvw==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=20.0.0",
@@ -198520,12 +198616,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:05:21.391Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48635418365/job/149471106344",
+        "verifiedAt": "2026-12-10T22:21:27.417Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833551",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/hugobatista_opencode-peak-badge-20f5e228baec.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install hugobatista/opencode-peak-badge#20f5e228baecc9e070e3a585dfcddbf91c66a3ee: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "20f5e228baecc9e070e3a585dfcddbf91c66a3ee",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -198725,12 +198821,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:35.905Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452990",
+        "verifiedAt": "2026-12-10T22:21:34.559Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/hugobatista_opencode-usage-insights-122d4ca7a508.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install hugobatista/opencode-usage-insights#122d4ca7a508e7364c646a89411b6bce61836fd8: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "122d4ca7a508e7364c646a89411b6bce61836fd8",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -241302,8 +241398,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:43.120Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/kunickiaj_codemem-2d4343735897.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install kunickiaj/codemem#2d4343735897c940f2d95c2e98420eb429f2df9b: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "2d4343735897c940f2d95c2e98420eb429f2df9b",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=24.15.0"
@@ -262069,8 +262173,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:37.272Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "integrity": "e3e0baaa39482197bf07d09a405c08ad39c03945",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "approved"
@@ -281938,7 +282047,7 @@
         "id": "opencode-codex-memory",
         "repo": "moritzfl/opencode-codex-memory",
         "repoId": 1289472157,
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "description": {
         "en": "Persistent memory plugin for opencode — ports codex's two-phase memory system (extraction → consolidation → injection → citation feedback)"
@@ -281960,9 +282069,9 @@
         "latest": "1.0.1"
       },
       "firstSeenAt": "2026-11-12T21:15:17.621Z",
-      "latestVersion": "1.0.0",
-      "publishedAt": "2026-12-10T19:30:12.369Z",
-      "integrity": "sha512-ONzDqchjNE3iJAJWpepuBvHjg4H1072pzIn9aQdis1/+mFEfRxvGgVug6cZ9w34d+oub5dOadX6DnFhyT23XCw==",
+      "latestVersion": "1.0.1",
+      "publishedAt": "2026-12-10T20:27:31.514Z",
+      "integrity": "sha512-KDbn0ovI9O3++hcEgW70odfiiZ5m8i2YwUDRQgcWVb/RqOJ2phreyY2Io2ICNbhjR5mtysWCF7AVuhZ4+hzP7w==",
       "metrics": {
         "stars": 13,
         "npmDownloads30d": null,
@@ -281971,7 +282080,7 @@
         "checkedAt": "2026-12-10T21:52:30.863Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-10T19:36:27.985Z",
+        "scannedAt": "2026-12-10T21:52:30.863Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/dist/src/v2/service.js — L143: const response = await fetch(url, { headers, signal });",
@@ -281985,49 +282094,16 @@
         "status": "verified",
         "level": "render",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:36.465Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452962",
-        "integrity": "sha512-ONzDqchjNE3iJAJWpepuBvHjg4H1072pzIn9aQdis1/+mFEfRxvGgVug6cZ9w34d+oub5dOadX6DnFhyT23XCw==",
+        "verifiedAt": "2026-12-10T22:21:37.289Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833551",
+        "integrity": "sha512-KDbn0ovI9O3++hcEgW70odfiiZ5m8i2YwUDRQgcWVb/RqOJ2phreyY2Io2ICNbhjR5mtysWCF7AVuhZ4+hzP7w==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "bun >=1.3.14",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.0.1",
-        "capabilities": {
-          "scannedAt": "2026-12-10T21:52:30.863Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/dist/src/v2/service.js — L143: const response = await fetch(url, { headers, signal });",
-            "pack-script:package/package.json — L52: \"prepack\": \"npm run build && npm run smoke\","
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server",
-          "tui",
-          "gui"
-        ],
-        "compat": {
-          "engines": "bun >=1.3.14",
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-KDbn0ovI9O3++hcEgW70odfiiZ5m8i2YwUDRQgcWVb/RqOJ2phreyY2Io2ICNbhjR5mtysWCF7AVuhZ4+hzP7w==",
-        "publishedAt": "2026-12-10T20:27:31.514Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T21:52:30.863Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-backslash-newline",
@@ -295153,8 +295229,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:45.873Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "integrity": "e411e5b368fff92eb9cc6fbe0ee98fb0c66ab13a",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -304984,7 +305065,7 @@
         "id": "oc-flight-deck",
         "repo": "nathwn12/oc-collections",
         "repoId": 1410795001,
-        "version": "0.25.12"
+        "version": "0.25.13"
       },
       "description": {
         "en": "Live cost, token, cache and context telemetry for every OpenCode session in your sidebar."
@@ -305006,9 +305087,9 @@
         "latest": "0.25.13"
       },
       "firstSeenAt": "2026-11-01T21:11:48.277Z",
-      "latestVersion": "0.25.12",
-      "publishedAt": "2026-12-04T18:52:42.648Z",
-      "integrity": "sha512-QoLpi3fvG2ABRhrb73dnek4PcyDxyOa/Y8acONPhzKIoEcGnfBFsgq/fBC+/E4nsqcQqA8B4ZIFa7XAoHwLtOw==",
+      "latestVersion": "0.25.13",
+      "publishedAt": "2026-12-10T21:43:46.529Z",
+      "integrity": "sha512-PL+kL/bIfcD3vex/ick9C/o77umnzl4ebWlfSX1jhYqK7PjihNhr55zYuQNCteEk2tp7N//IKvgmCNZH0/kO8A==",
       "metrics": {
         "stars": 0,
         "npmDownloads30d": null,
@@ -305017,12 +305098,12 @@
         "checkedAt": "2026-12-10T21:52:30.863Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-04T19:09:55.921Z",
+        "scannedAt": "2026-12-10T21:52:30.863Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/dist/tui/index.js — L786: const response = await fetch(url, init);",
-          "child-process:package/dist/tui/index.js — L4164: import { spawn } from \"child_process\";",
-          "pack-script:package/package.json — L62: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check && bun run compile\"",
+          "child-process:package/dist/tui/index.js — L4225: import { spawn } from \"child_process\";",
+          "pack-script:package/package.json — L64: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check && bun run compile\"",
           "child-process:package/src/tui/codex-quota.ts — L1: import { spawn } from \"node:child_process\";",
           "network-call:package/src/tui/go.ts — L219: const response = await fetch(url, init);"
         ],
@@ -305034,51 +305115,16 @@
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:25:23.382Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48479071641/job/148922212876",
-        "integrity": "sha512-QoLpi3fvG2ABRhrb73dnek4PcyDxyOa/Y8acONPhzKIoEcGnfBFsgq/fBC+/E4nsqcQqA8B4ZIFa7XAoHwLtOw==",
+        "verifiedAt": "2026-12-10T22:21:38.567Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "integrity": "sha512-PL+kL/bIfcD3vex/ick9C/o77umnzl4ebWlfSX1jhYqK7PjihNhr55zYuQNCteEk2tp7N//IKvgmCNZH0/kO8A==",
         "harnessGen": 6
       },
       "compat": {
-        "engines": "bun >=1.4.0; node >=22",
+        "engines": "bun >=1.4.0; node ^22.23.4 || ^24.22.1 || >=26.12.1",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, @opencode/plugin@>=2.3.2"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.25.13",
-        "capabilities": {
-          "scannedAt": "2026-12-10T21:52:30.863Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/dist/tui/index.js — L786: const response = await fetch(url, init);",
-            "child-process:package/dist/tui/index.js — L4225: import { spawn } from \"child_process\";",
-            "pack-script:package/package.json — L64: \"prepublishOnly\": \"node ../../scripts/check-version-cell.mjs . && bun run check && bun run compile\"",
-            "child-process:package/src/tui/codex-quota.ts — L1: import { spawn } from \"node:child_process\";",
-            "network-call:package/src/tui/go.ts — L219: const response = await fetch(url, init);"
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "engines": "bun >=1.4.0; node ^22.23.4 || ^24.22.1 || >=26.12.1",
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, @opencode/plugin@>=2.3.2"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-PL+kL/bIfcD3vex/ick9C/o77umnzl4ebWlfSX1jhYqK7PjihNhr55zYuQNCteEk2tp7N//IKvgmCNZH0/kO8A==",
-        "publishedAt": "2026-12-10T21:43:46.529Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T21:52:30.863Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "oc-gpu",
@@ -350829,8 +350875,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:38.884Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
+        "integrity": "0a6e4fd504ec05a85a9ce2b23c05f67dae119168",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -352553,7 +352604,7 @@
         "id": "ponytail-on-stimulants",
         "repo": "phall1/ponytail-on-stimulants",
         "repoId": 1378807986,
-        "version": "0.6.0"
+        "version": "0.7.0"
       },
       "description": {
         "en": "Minimal architecture. Maximal execution. Completion discipline for coding agents."
@@ -352576,9 +352627,9 @@
         "latest": "0.7.0"
       },
       "firstSeenAt": "2026-11-12T16:45:49.889Z",
-      "latestVersion": "0.6.0",
-      "publishedAt": "2026-11-26T19:13:29.613Z",
-      "integrity": "sha512-hn4o9RkWzFcgqJRFwMSi9GT5OmypBqwvNonjt9gIZNuV99c1NfsKVuE/oI94+J2RsVOR/N/W9aNoD7CY/JMSIQ==",
+      "latestVersion": "0.7.0",
+      "publishedAt": "2026-12-10T17:20:38.045Z",
+      "integrity": "sha512-IHzclnmzAW+uarq+1vA2z/mgJO2BvVCDKUbPfag9aYXJx4UpVcD4NzFpGvIC76hr6HctgHJ40UH77EVOKcLn+Q==",
       "metrics": {
         "stars": 3,
         "npmDownloads30d": null,
@@ -352587,10 +352638,10 @@
         "checkedAt": "2026-12-10T19:36:27.985Z"
       },
       "capabilities": {
-        "scannedAt": "2026-11-26T22:55:20.775Z",
+        "scannedAt": "2026-12-10T19:36:27.985Z",
         "rulesetVersion": "r14",
         "findings": [
-          "child-process:package/completion-gate/index.js — L225: return await exec('git', args, { cwd, timeout: 5000 });",
+          "child-process:package/completion-gate/index.js — L236: return await exec('git', args, { cwd, timeout: 5000 });",
           "child-process:package/completion-gate/recap.js — L42: return await exec('git', args, { cwd, timeout: 3000 });"
         ],
         "redFlags": [],
@@ -352601,42 +352652,13 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:19:21.410Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48478470387/job/148920116342",
-        "integrity": "sha512-hn4o9RkWzFcgqJRFwMSi9GT5OmypBqwvNonjt9gIZNuV99c1NfsKVuE/oI94+J2RsVOR/N/W9aNoD7CY/JMSIQ==",
+        "verifiedAt": "2026-12-10T22:21:27.060Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833493",
+        "integrity": "sha512-IHzclnmzAW+uarq+1vA2z/mgJO2BvVCDKUbPfag9aYXJx4UpVcD4NzFpGvIC76hr6HctgHJ40UH77EVOKcLn+Q==",
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.7.0",
-        "capabilities": {
-          "scannedAt": "2026-12-10T19:36:27.985Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/completion-gate/index.js — L236: return await exec('git', args, { cwd, timeout: 5000 });",
-            "child-process:package/completion-gate/recap.js — L42: return await exec('git', args, { cwd, timeout: 3000 });"
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {},
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-IHzclnmzAW+uarq+1vA2z/mgJO2BvVCDKUbPfag9aYXJx4UpVcD4NzFpGvIC76hr6HctgHJ40UH77EVOKcLn+Q==",
-        "publishedAt": "2026-12-10T17:20:38.045Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T19:36:27.985Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-harness-kit",
@@ -353838,8 +353860,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:42.425Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
+        "integrity": "a3d16ee539068987dcc2da3f49cd845bfcb62399",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "approved",
@@ -388204,8 +388231,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:58.562Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "integrity": "3cbe6efccccfd4d9d6fa8cc8a0f266b0a657e435",
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -393027,7 +393059,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "load",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:26.906Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@sigmasd_acp-chat-0.5.2.log",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-10T22:21:27.747Z level=WARN run=90ddb9a0 message=\"failed to load plugin\" target=@sigmasd/acp-chat@0.5.2 ref=err_8ffbb2b5 cause=\"Cause([Die(SyntaxError: Export named 'stripTypeScriptTypes' not found in module 'node:module'.)])\" http.span=116 role=server\n--- stream tail ---\n0T22:21:28.378Z level=INFO run=90ddb9a0 message=\"watcher stopped\" path=/tmp/verify-zLyn5O/u type=entries http.span=747 role=server\ntimestamp=2026-12-10T22:21:28.384Z level=INFO run=90ddb9a0 message=\"watcher stopped\" path=/tmp/verify-zLyn5O/u/.config/opencode type=directory http.span=753 role=server\n\nserve reports the plugin failed to load",
+        "integrity": "sha512-sb1a3M3W1HZNpG0Ye3HPeBDHEHNV6Km/Cs4nzCTe4bEWCjahjeplWHOInNLCG3iFUJCLMJN1EYwORMwhIXaVYQ==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=24.11",
@@ -398446,12 +398487,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T20:01:47.759Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48634735952/job/149468452887",
+        "verifiedAt": "2026-12-10T22:21:25.420Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Snakeblack_ospec-workflow-1c8e9779fc9e.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install Snakeblack/ospec-workflow#1c8e9779fc9e83795855568dc9457c4c5bbbd8b5: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "1c8e9779fc9e83795855568dc9457c4c5bbbd8b5",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -415947,8 +415988,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:46.657Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/termio-sh_termio-b8e49a943dee.log",
+        "integrity": "b8e49a943dee35b661aac5e31a819e511bbc576d",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -416893,8 +416941,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:38.954Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833784",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/texugo7badger_OLYMPUS-b4179c776f41.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install texugo7badger/OLYMPUS#b4179c776f4135aa827a98229214e01dc6cea68f: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/preinstall/postinstall makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "b4179c776f4135aa827a98229214e01dc6cea68f",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -426265,7 +426321,7 @@
         "id": "opencode-lacuna",
         "repo": "Trollgeir/lacuna",
         "repoId": 1431284579,
-        "version": "0.4.3"
+        "version": "0.4.4"
       },
       "description": {
         "en": "OpenCode plugin that lets the model archive parts of its own context and restore them later."
@@ -426287,9 +426343,9 @@
         "latest": "0.4.4"
       },
       "firstSeenAt": "2026-11-02T13:08:32.592Z",
-      "latestVersion": "0.4.3",
-      "publishedAt": "2026-11-13T13:49:53.531Z",
-      "integrity": "sha512-fZg7bJYaDxVtZLwQR5P7O7bSiy2Gngx4YCEXCSUbYl1QVeLXoB86+IGSepyUD7LQ7wIV1YWi1Obv2Khi4XZ8hw==",
+      "latestVersion": "0.4.4",
+      "publishedAt": "2026-12-10T20:46:11.343Z",
+      "integrity": "sha512-675ui38EfcrDvq+sNUY/djP/ci5GLRTm65vGkvOKrC0XxkNu281M8BeP6sqoAplG0cS8aZCkT21VS+y9bJGsxg==",
       "metrics": {
         "stars": 5,
         "npmDownloads30d": null,
@@ -426298,58 +426354,29 @@
         "checkedAt": "2026-12-10T21:52:30.863Z"
       },
       "capabilities": {
-        "scannedAt": "2026-11-19T17:31:16.677Z",
+        "scannedAt": "2026-12-10T21:52:30.863Z",
         "rulesetVersion": "r14",
         "findings": [
           "network-call:package/src/opencode/tui/plugin.js — L49: if (props.sessionID) void feed.fetch(props.sessionID);",
           "network-call:package/src/opencode/tui/state.ts — L56: async fetch(sessionID: string): Promise<void> {"
         ],
-        "redFlags": []
+        "redFlags": [],
+        "pluginModule": true,
+        "skillPayload": false
       },
       "verification": {
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:11:22.612Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48477259295/job/148916112672",
-        "integrity": "sha512-fZg7bJYaDxVtZLwQR5P7O7bSiy2Gngx4YCEXCSUbYl1QVeLXoB86+IGSepyUD7LQ7wIV1YWi1Obv2Khi4XZ8hw==",
+        "verifiedAt": "2026-12-10T22:21:44.904Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833446",
+        "integrity": "sha512-675ui38EfcrDvq+sNUY/djP/ci5GLRTm65vGkvOKrC0XxkNu281M8BeP6sqoAplG0cS8aZCkT21VS+y9bJGsxg==",
         "harnessGen": 6
       },
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.4.4",
-        "capabilities": {
-          "scannedAt": "2026-12-10T21:52:30.863Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "network-call:package/src/opencode/tui/plugin.js — L49: if (props.sessionID) void feed.fetch(props.sessionID);",
-            "network-call:package/src/opencode/tui/state.ts — L56: async fetch(sessionID: string): Promise<void> {"
-          ],
-          "redFlags": [],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-675ui38EfcrDvq+sNUY/djP/ci5GLRTm65vGkvOKrC0XxkNu281M8BeP6sqoAplG0cS8aZCkT21VS+y9bJGsxg==",
-        "publishedAt": "2026-12-10T20:46:11.343Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T21:52:30.863Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "@tropass/connect",
@@ -429074,8 +429101,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:22:00.974Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833436",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/ulises-jeremias_agent-toolkit-191135f9b02c.log",
+        "integrity": "191135f9b02c2da16b208301c2e5c8f190e6dcd2",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -441707,8 +441741,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:28.510Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833474",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/wangyufengsky_agent-workflow-d4e45cf684e9.log",
+        "integrity": "d4e45cf684e9bab52d3f06f4f248d1f5cd7e5707",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=24.19.0 <25"
@@ -461825,8 +461866,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-10T22:21:47.113Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48661218388/job/149562833600",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/ZaxbyHub_opencode-swarm-774c29dc4c11.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install ZaxbyHub/opencode-swarm#774c29dc4c111943a8c52fb4978ddd6ab521ce52: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "774c29dc4c111943a8c52fb4978ddd6ab521ce52",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "bun >=1.3.13; node >=22.13",
