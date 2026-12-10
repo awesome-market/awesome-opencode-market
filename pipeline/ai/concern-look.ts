@@ -771,11 +771,12 @@ export async function oneshotLook(
   e: CatalogIndex['plugins'][number],
   v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined },
   ver: string | null,
-  opts: { model?: string | undefined; chat?: ChatFn | undefined; fetchText?: ((url: string) => Promise<string | null>) | undefined; listFiles?: (() => Promise<string[]>) | undefined } = {},
+  opts: { model?: string | undefined; chat?: ChatFn | undefined; fetchText?: ((url: string) => Promise<string | null>) | undefined; listFiles?: (() => Promise<string[]>) | undefined; listFileInfos?: (() => Promise<{ path: string; size: number }[]>) | undefined } = {},
 ): Promise<LookResult> {
   const chat = opts.chat ?? omlxChat
   // tier-0: claim-check on the material alone — the "re-read the evidence"
-  // pass. The first judge answered "is this package OK"; this asks the
+  // pass. The first judge answered "is this package OK";
+  // this asks the
   // narrower "is THIS claim supported", and the material already carries
   // flagctx windows. Only evidence-hungry claims escalate to fetch.
   const tier0User = `${lookUser(e, v, ver)}\n\nThis is a read-only security review — judge ONLY from the material above; no additional files were fetched. If the material cannot settle the claim, answer "inconclusive".\n\nReply with ONLY the JSON object.`
@@ -794,7 +795,7 @@ export async function oneshotLook(
   if (consistent) {
     return { resp: tier0, raw: tier0Raw, depth: 'material' }
   }
-  const fileInfos = opts.listFiles ? null : await pkgFileInfo(ee)
+  const fileInfos = opts.listFileInfos ? await opts.listFileInfos() : opts.listFiles ? null : await pkgFileInfo(ee)
   const files = opts.listFiles ? await opts.listFiles() : (fileInfos ?? []).map(f => f.path)
   const requiredFiles = resolveRequiredFiles(requiredFiles0, files)
   // planner candidates: real tree when we have it, else flagged paths from
@@ -887,6 +888,24 @@ export async function oneshotLook(
     const clean = normPkgPath(p)
     if (!clean.includes('..') && picks.length < ONESHOT_FETCH_CAP && !picks.includes(clean)) picks.push(clean)
   }
+  // Decisive evidence (required + caller picks) must never be starved by
+  // size — the fetch budget is consumed in pick order, so a big required
+  // file ahead of a tiny decisive one (a 1KB types.d.ts caller hit behind a
+  // 16KB truncated audit.js) deterministically evicts the small file from
+  // EVERY attempt: missingFiles never empties, evidenceComplete never
+  // flips, and the slot retried the same guaranteed miss forever
+  // (chncaesar@0.9.3 — three identical evidence-incompletes). Fetch
+  // decisive files smallest-first so each byte completes the most files;
+  // planner context still gets whatever budget remains. Stable sort keeps
+  // planner order among themselves.
+  const decisiveSet = new Set([...requiredFiles, ...callerPicks].map(normPkgPath))
+  const byteSize = new Map((fileInfos ?? []).map(f => [f.path, f.size]))
+  picks.sort((a, b) => {
+    const da = decisiveSet.has(a) ? 0 : 1, db = decisiveSet.has(b) ? 0 : 1
+    if (da !== db) return da - db
+    if (da === 0) return (byteSize.get(a) ?? 8192) - (byteSize.get(b) ?? 8192)
+    return 0
+  })
   // Many skill repos have no scanner path and a vague manifest claim; the
   // planner then has nothing concrete to anchor on and may return an empty
   // plan. Deterministically seed the obvious evidence files instead of
