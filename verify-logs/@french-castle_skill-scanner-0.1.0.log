@@ -1,0 +1,48 @@
+spec: @french-castle/skill-scanner@0.1.0
+apiNames: @french-castle/skill-scanner, skill-scanner
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-e5cjzr/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35091
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T05:52:56.878Z level=INFO run=775d0a14 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@french-castle/skill-scanner@0.1.0\"]" role=cli
+timestamp=2026-12-10T05:52:59.021Z level=INFO run=65dac038 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35091\"]" role=cli
+timestamp=2026-12-10T05:52:59.168Z level=INFO run=65dac038 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T05:52:59.186Z level=INFO run=65dac038 message="database schema bootstrap completed" migrations=75 durationMs=19 role=server
+timestamp=2026-12-10T05:52:59.298Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/.config/opencode type=directory ignores=6 http.span=69 role=server
+timestamp=2026-12-10T05:52:59.301Z level=INFO run=65dac038 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-10T05:52:59.301Z level=INFO run=65dac038 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher subscribe" path=/ type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.302Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-10T05:52:59.303Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-10T05:52:59.318Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/.config/opencode type=directory backend=inotify ignores=6 http.span=89 role=server
+timestamp=2026-12-10T05:52:59.327Z level=INFO run=65dac038 message="location services booted" directory=/tmp/verify-e5cjzr/u workspaceID=undefined durationMs=63 http.span=98 role=server
+timestamp=2026-12-10T05:52:59.336Z level=INFO run=65dac038 msg="loading plugin" id=@french-castle/skill-scanner@0.1.0 entrypoint=file:///tmp/verify-e5cjzr/u/cache/opencode/npm/@french-castle/skill-scanner@0.1.0/1796881978818/node_modules/@french-castle/skill-scanner/dist/index.js http.span=107 role=server
+timestamp=2026-12-10T05:52:59.354Z level=WARN run=65dac038 message="failed to load plugin" target=@french-castle/skill-scanner@0.1.0 ref=err_efbfb41c cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=125 role=server
+timestamp=2026-12-10T05:52:59.805Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T05:52:59.805Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:52:59.805Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T05:52:59.806Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T05:52:59.806Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:52:59.806Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T05:52:59.806Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:52:59.822Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-10T05:52:59.823Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:52:59.823Z level=INFO run=65dac038 message="watcher subscribe" path=/tmp/verify-e5cjzr/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-10T05:52:59.823Z level=INFO run=65dac038 message="watcher started" path=/tmp/verify-e5cjzr/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:52:59.842Z level=INFO run=65dac038 message=event event.id=evt_25e8319c2001n1luCfnY2GDgxM event.created=1796881979842 event.type=provider.updated event.location.directory=/tmp/verify-e5cjzr/u event.location.workspaceID=undefined event.data={} http.span=613 role=server
+timestamp=2026-12-10T05:52:59.857Z level=INFO run=65dac038 message=event event.id=evt_25e8319d1001vEL7mnpMbXN0eL event.created=1796881979857 event.type=model.updated event.location.directory=/tmp/verify-e5cjzr/u event.location.workspaceID=undefined event.data={} http.span=628 role=server
+timestamp=2026-12-10T05:52:59.864Z level=INFO run=65dac038 message=event event.id=evt_25e8319d8001yMOBEsPA1YrA0l event.created=1796881979864 event.type=agent.updated event.location.directory=/tmp/verify-e5cjzr/u event.location.workspaceID=undefined event.data={} http.span=635 role=server
+timestamp=2026-12-10T05:52:59.865Z level=INFO run=65dac038 message=event event.id=evt_25e8319d8002stKFLmen22K6hU event.created=1796881979864 event.type=command.updated event.location.directory=/tmp/verify-e5cjzr/u event.location.workspaceID=undefined event.data={} http.span=636 role=server
