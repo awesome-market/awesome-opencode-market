@@ -159,3 +159,78 @@ describe('namecheck main — end-to-end patch', () => {
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 })
+
+describe('namecheck — uncovered edge paths', () => {
+  const fileWith = (dir: string, plugins: unknown[]) => {
+    const file = join(dir, 'index.json')
+    writeFileSync(file, idxOf(plugins))
+    return file
+  }
+
+  it('unpinned github entries are skipped — nothing reviewed to check', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nc-'))
+    try {
+      const unpinned = entry({ source: { kind: 'github', id: 'x/unpinned' } })
+      const file = fileWith(dir, [unpinned])
+      let fetchCount = 0
+      const counting = (async (u: string) => { fetchCount++; return { ok: false } }) as never
+      const r = await main(file, { fetchFn: counting })
+      expect(r.checked).toBe(0)
+      expect(fetchCount).toBe(0)
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  it('no package.json at the pin → collision cleared (nothing installable by name)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nc-'))
+    try {
+      const collided = entry({
+        source: { kind: 'github', id: 'x/nopkg', version: SHA },
+        nameCollision: { npmName: 'old', npmRepo: null, checkedAt: 't' },
+      })
+      const file = fileWith(dir, [collided])
+      const r = await main(file, { fetchFn: fetchOf({ raw: { 'x/nopkg': null } }) })
+      expect(r.cleared).toEqual(['browser-v2-repo'])
+      const written = JSON.parse(readFileSync(file, 'utf8'))
+      expect(written.plugins[0].nameCollision).toBeUndefined()
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  it('idempotent re-run reports no changes — patch is a no-op when state matches', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nc-'))
+    try {
+      const file = fileWith(dir, [entry()])
+      const routes = {
+        raw: { 'HadiAlizade77/opencode-browser-v2': { name: 'opencode-browser-v2' } },
+        npm: { 'opencode-browser-v2': { repository: { url: 'https://github.com/barrenechea/opencode-browser' } } },
+      }
+      await main(file, { fetchFn: fetchOf(routes) })
+      // second run over the already-patched index: checked but nothing newly collided
+      const r2 = await main(file, { fetchFn: fetchOf(routes) })
+      expect(r2.checked).toBe(1)
+      expect(r2.collided).toEqual([])
+      expect(r2.cleared).toEqual([])
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  it('npm registry failure must NOT clear an existing collision (fail-closed, like the raw side)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nc-'))
+    try {
+      const collided = entry({
+        source: { kind: 'github', id: 'HadiAlizade77/opencode-browser-v2', version: SHA },
+        nameCollision: { npmName: 'opencode-browser-v2', npmRepo: 'barrenechea/opencode-browser', checkedAt: 't' },
+      })
+      const file = fileWith(dir, [collided])
+      // raw fetch fine, npm lookup throws — a network failure is not "name free"
+      const fetchMock = (async (url: string) => {
+        if (url.includes('raw.githubusercontent.com')) {
+          return { ok: true, headers: { get: () => null }, text: async () => JSON.stringify({ name: 'opencode-browser-v2' }), body: null } as never
+        }
+        throw new Error('npm registry down')
+      }) as never
+      const r = await main(file, { fetchFn: fetchMock })
+      const written = JSON.parse(readFileSync(file, 'utf8'))
+      expect(written.plugins[0].nameCollision).toBeDefined()
+      expect(r.failed).toEqual(['browser-v2-repo'])
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+})

@@ -307,6 +307,63 @@ describe('rule 2 — displayed verify-fail → rollback to installable older ver
   })
 })
 
+describe('rule 2 — uncovered edge paths', () => {
+  it('github-kind approved terminal fail → delisted (no version walk exists)', async () => {
+    const e = mkEntry('o/repo', {
+      source: { kind: 'github', id: 'o/repo', repo: 'o/repo', version: 'a'.repeat(40) },
+      verification: termFail(),
+    })
+    const res = await applyVerifyFailRules([e], [], mkDeps(null))
+    const out = res.plugins[0]!
+    expect(out.approval).toBe('pending')
+    expect(out.approvalReason).toBe('verify-failed')
+    expect(out.pendingUpdate).toBeUndefined()
+    expect(res.delisted).toEqual(['o/repo@2.0.0'])
+  })
+
+  it('deprecated rollback candidate extracts the replacement name', async () => {
+    const e = mkEntry('depr-pkg', { verification: termFail() })
+    const pk = mkPk({
+      '1.0.0': { main: 'i.js', deprecated: 'use @other/pkg instead' },
+      '2.0.0': { main: 'i.js' },
+    })
+    const res = await applyVerifyFailRules([e], [], mkDeps(pk))
+    const out = res.plugins[0]!
+    expect(out.latestVersion).toBe('1.0.0')
+    expect(out.deprecated).toBe(true)
+    expect(out.replacement).toBe('@other/pkg')
+  })
+
+  it('scanTarball throwing on the closest candidate walks deeper', async () => {
+    const e = mkEntry('scanboom-pkg', { verification: termFail() })
+    const pk = mkPk({ '1.0.0': { main: 'i.js' }, '1.9.0': { main: 'i.js' }, '2.0.0': { main: 'i.js' } })
+    const deps = {
+      ...mkDeps(pk),
+      scanTarball: async (buf: Buffer) => {
+        void buf
+        calls++
+        if (calls === 1) throw new Error('scan exploded')
+        return goodScan
+      },
+    }
+    let calls = 0
+    const res = await applyVerifyFailRules([e], [], deps)
+    expect(res.plugins[0]!.latestVersion).toBe('1.0.0')
+    expect(res.rolledBack).toEqual(['scanboom-pkg@2.0.0→1.0.0'])
+  })
+
+  it('rollback cap overflow defers the entry to the next run untouched', async () => {
+    const entries = Array.from({ length: 30 }, (_, i) =>
+      mkEntry(`cap-pkg-${i}`, { verification: termFail() }))
+    const pk = mkPk({ '1.0.0': { main: 'i.js' }, '2.0.0': { main: 'i.js' } })
+    const res = await applyVerifyFailRules(entries, [], { ...mkDeps(pk), rollbackCap: 3 })
+    expect(res.rolledBack).toHaveLength(3)
+    // overflow entries keep their failed slot — not rolled back, not delisted
+    const untouched = res.plugins.filter(p => p.latestVersion === '2.0.0')
+    expect(untouched.length).toBe(27)
+  })
+})
+
 describe('failedVerifyVersions merge carry', () => {
   it('mergeEntries carries the blacklist from prev when the fresh entry lacks it', () => {
     const prev = mkEntry('carry-pkg', { failedVerifyVersions: ['2.0.0'] })

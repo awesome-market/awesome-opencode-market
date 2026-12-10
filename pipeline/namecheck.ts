@@ -64,12 +64,16 @@ export async function main(file: string, opts: {
   const npmCache = new Map<string, NpmDoc | null>()
   const npmDocOf = async (name: string): Promise<NpmDoc | null> => {
     if (npmCache.has(name)) return npmCache.get(name)!
-    try {
-      const r = await f(`https://registry.npmjs.org/${name.replace('/', '%2f')}`)
-      const doc = r.ok ? await readJsonCapped<NpmDoc>(r, 64 * 1024 * 1024) : null
-      npmCache.set(name, doc)
-      return doc
-    } catch { npmCache.set(name, null); return null }
+    // network failure ≠ name-free: a 404/!ok means the name is unregistered
+    // (no collision), but a thrown fetch is infrastructure — rethrow so the
+    // caller marks the entry failed and PRESERVES any existing collision
+    // (the raw-github side already behaves this way; clearing on a transient
+    // outage was fail-open asymmetric, and caching null poisoned later entries
+    // sharing the same npm name within the run)
+    const r = await f(`https://registry.npmjs.org/${name.replace('/', '%2f')}`)
+    const doc = r.ok ? await readJsonCapped<NpmDoc>(r, 64 * 1024 * 1024) : null
+    npmCache.set(name, doc)
+    return doc
   }
 
   let changed = false

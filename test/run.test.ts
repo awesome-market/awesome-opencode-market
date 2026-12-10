@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { run, loadOldIndex, anchorIntegrity, DRIFT_FLAG } from '../pipeline/run.ts'
+import { run, loadOldIndex, anchorIntegrity, DRIFT_FLAG, loadMetricsHistory, delta30, replacementOf, clip } from '../pipeline/run.ts'
 import { RULESET_VERSION } from '../pipeline/scan/rules.ts'
 
 function mkTgz(): Buffer {
@@ -827,5 +827,57 @@ describe('verify-fail tombstone readmission — harness-gen amnesty aware (#7657
     const d = mkdtempSync(join(tmpdir(), 'zt-'))
     const idx = await run({ outPath: join(d, 'i.json'), oldIndexPath: oldWithTomb(d, {}), fetchFn: fixture(), now: 't' })
     expect(idx.plugins.find(p => p.name === 'zom-pkg')).toBeTruthy()
+  })
+})
+
+describe('run.ts pure helpers — metrics history + deprecation parsing', () => {
+  const NOW = Date.parse('2026-04-15T00:00:00Z')
+
+  it('delta30: newest point ≥30d old is the base; younger points ignored', () => {
+    const pts: [number, number][] = [
+      [NOW - 60 * 24 * 3600 * 1000, 100],   // 60d old
+      [NOW - 40 * 24 * 3600 * 1000, 150],   // 40d old — newest eligible
+      [NOW - 10 * 24 * 3600 * 1000, 400],   // 10d old — too young, ignored
+    ]
+    expect(delta30(pts, 500, NOW)).toBe(350)   // 500 − 150
+  })
+  it('delta30: history not reaching back 30d → null (absent evidence, not zero)', () => {
+    const pts: [number, number][] = [[NOW - 10 * 24 * 3600 * 1000, 100]]
+    expect(delta30(pts, 500, NOW)).toBeNull()
+    expect(delta30(undefined, 500, NOW)).toBeNull()
+    expect(delta30(pts, null, NOW)).toBeNull()
+  })
+  it('loadMetricsHistory: malformed file degrades to empty, junk points filtered', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'hist-'))
+    const missing = loadMetricsHistory(join(dir, 'nope.json'))
+    expect(missing.e).toEqual({})
+    const f = join(dir, 'h.json')
+    writeFileSync(f, JSON.stringify({ e: {
+      good: { s: [[1, 10], [2, 20]], d: [[3, 30]] },
+      junk: { s: [['x', 1], [1], [1, 'y'], [4, 40]] },   // only [4,40] valid
+      wrongtype: 'not-an-object',
+      arr: { s: 'not-array' },
+    } }))
+    const h = loadMetricsHistory(f)
+    expect(h.e.good!.s).toHaveLength(2)
+    expect(h.e.junk!.s).toEqual([[4, 40]])
+    expect(h.e.junk!.d).toBeUndefined()
+    expect(h.e.wrongtype).toEqual({})
+    expect(h.e.arr).toEqual({})
+    writeFileSync(f, '{not json')
+    expect(loadMetricsHistory(f).e).toEqual({})
+  })
+  it('replacementOf: deprecation message package extraction across phrasings', () => {
+    expect(replacementOf(null)).toBeNull()
+    expect(replacementOf('')).toBeNull()
+    expect(replacementOf('use @scope/new-pkg instead')).toBe('@scope/new-pkg')
+    expect(replacementOf('moved to other-pkg')).toBe('other-pkg')
+    expect(replacementOf('renamed to `backticked`')).toBe('backticked')
+    expect(replacementOf('this package is deprecated')).toBeNull()   // no target phrase
+  })
+  it('clip bounds attacker-controlled finding payloads', () => {
+    expect(clip('short')).toBe('short')
+    expect(clip('x'.repeat(500))).toHaveLength(120)
+    expect(clip('x'.repeat(500), 10)).toHaveLength(10)
   })
 })

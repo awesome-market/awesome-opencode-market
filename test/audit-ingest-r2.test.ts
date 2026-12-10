@@ -157,6 +157,30 @@ describe('B: remerge — remote tombstones newer than the entry epoch evict', ()
   })
 })
 
+
+describe('B2: remerge — category normalization and null-remote passthrough', () => {
+  it('null remote returns ours wholesale (first publish, no base)', () => {
+    const ours = mkIndex([mkEntry('pkg')])
+    expect(remerge(ours, null)).toBe(ours)
+  })
+  it('legacy/unknown category ids are dropped; whitelisted ids survive on entries and in the dict', () => {
+    const entry = mkEntry('pkg', { category: ['author-invented-tag', 'tools', '工具与能力'] })
+    const ours = mkIndex([entry], [])
+    ours.categories = { 'author-invented-tag': { en: 'x', zh: 'x' }, tools: { en: 'tools', zh: '工具' } }
+    // null passthrough — normalization happens only in the merge path
+    expect(remerge(ours, null)).toBe(ours)
+    const remote = mkIndex([], [])
+    const merged = remerge(ours, remote)
+    const cats = merged.plugins[0]!.category ?? []
+    // author-invented dropped; whitelisted id kept; legacy zh display name normalized to its id
+    expect(cats).not.toContain('author-invented-tag')
+    expect(cats).toContain('tools')
+    expect(cats).not.toContain('工具与能力')   // zh display → id, not carried raw
+    for (const id of cats) expect(merged.categories[id]).toBeDefined()
+    expect(merged.categories['author-invented-tag']).toBeUndefined()
+  })
+})
+
 describe('C: pendingUpdate.compat — the held version\'s engines/peer', () => {
   it('hold surgery stores the candidate compat; display keeps the shown version\'s', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ir2-compat-'))

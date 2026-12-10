@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseSubmission, seedLine } from '../pipeline/submission.ts'
 import { markNotified } from '../pipeline/notify-published.ts'
-import { submissionStatuses, concernOn } from '../pipeline/submission-status.ts'
+import { submissionStatuses, concernOn, upsertStatusComment, type StatusRow } from '../pipeline/submission-status.ts'
 import { latestVerdicts, latestHumanVerdicts } from '../pipeline/verdicts.ts'
 import { AiVerdict } from '../src/schema.ts'
 import { applySeedOutcomes, main as seedOutcomeMain } from '../pipeline/seed-outcome.ts'
@@ -562,5 +562,59 @@ describe('applySeedOutcomes', () => {
     writeFileSync(op, JSON.stringify({ 'REJ': 'blocklisted', '': '', num: 5 }))
     seedOutcomeMain(['node', 'x', ip, sp, op])
     expect(JSON.parse(readFileSync(sp, 'utf8').split('\n')[0]!).rejected).toBe('blocklisted')
+  })
+})
+
+describe('upsertStatusComment — label re-arm via gh', () => {
+  const withGhStub = (fn: (logPath: string) => void) => {
+    const dir = mkdtempSync(join(tmpdir(), 'ghstub-'))
+    const log = join(dir, 'gh-calls.log')
+    const stateFile = join(dir, 'state')
+    writeFileSync(join(dir, 'gh'), [
+      '#!/bin/sh',
+      `echo "$@" >> "${log}"`,
+      'for a in "$@"; do if [ "$a" = "--jq" ]; then',
+      `  if [ -f "${stateFile}" ]; then echo 9001; fi`,
+      'fi; done',
+      'for a in "$@"; do if [ "$a" = "POST" ]; then',
+      `  touch "${stateFile}"`,
+      'fi; done',
+      '',
+    ].join('\n'), { mode: 0o755 })
+    const old = process.env.PATH
+    process.env.PATH = `${dir}:${old}`
+    try { fn(log) } finally { process.env.PATH = old; rmSync(dir, { recursive: true, force: true }) }
+  }
+  const row = (phase: StatusRow['phase']): StatusRow => ({
+    issue: 42, key: 'pkg', phase, phaseLabel: 'x', detail: 'd',
+  })
+
+  it('rejected phase adds submission:rejected and removes submission:approved', () => {
+    withGhStub(log => {
+      expect(upsertStatusComment('o/r', row('rejected'), 'run1')).toBe(true)
+      const calls = readFileSync(log, 'utf8')
+      expect(calls).toContain('--add-label submission:rejected')
+      expect(calls).toContain('--remove-label submission:approved')
+    })
+  })
+
+  it('non-rejected phase removes the rejected label (verdict superseded)', () => {
+    withGhStub(log => {
+      expect(upsertStatusComment('o/r', row('review'), 'run1')).toBe(true)
+      const calls = readFileSync(log, 'utf8')
+      expect(calls).toContain('--remove-label submission:rejected')
+      expect(calls).not.toContain('--add-label')
+    })
+  })
+
+  it('second run updates the same comment instead of duplicating it', () => {
+    withGhStub(log => {
+      upsertStatusComment('o/r', row('review'), 'run1')
+      upsertStatusComment('o/r', row('blocked'), 'run1')
+      const calls = readFileSync(log, 'utf8')
+      // first POST creates, second must PATCH (upsert by sentinel) — at most one POST
+      expect((calls.match(/POST /g) ?? []).length).toBeLessThanOrEqual(1)
+      expect(calls).toContain('PATCH')
+    })
   })
 })
