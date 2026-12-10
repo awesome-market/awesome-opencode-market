@@ -137,17 +137,40 @@ export function latestConcernLooks(list: ConcernLook[]): Map<string, ConcernLook
  *  flag-context's judge-unavailable); everything else is bounded so a
  *  permanently-broken entry stops burning agent sessions. */
 const RETRY_BUDGET = 3
+/** Minimum spacing for a retry to count as an INDEPENDENT poison signal.
+ *  The sweep cadence is minutes; backend/network failure windows are tens of
+ *  minutes to hours. Three attempts inside one window are ONE observation of
+ *  the same transient cause — counting them as three made a single flaky
+ *  half-hour exhaust the entire budget and permanently dead-key legitimate
+ *  slots (chncaesar@0.9.3: three evidence-incompletes in 30min → silently
+ *  dropped from every future sweep while the issue still read "awaiting AI
+ *  second look"). Clustered attempts collapse into one budget unit; death
+ *  requires RETRY_BUDGET independent windows. */
+export const RETRY_SPACING_MS = 2 * 3600 * 1000
+/** attempts of one key, clustered: consecutive attempts closer than
+ *  RETRY_SPACING_MS count as a single budget unit */
+function spacedAttemptUnits(atList: string[]): number {
+  const ts = atList.map(a => Date.parse(a)).filter(t => Number.isFinite(t)).sort((a, b) => a - b)
+  let units = 0, prev = -Infinity
+  for (const t of ts) {
+    if (t - prev >= RETRY_SPACING_MS) units++   // gap opens a new failure window
+    prev = t
+  }
+  return units
+}
 export function deadLookKeys(list: ConcernLook[]): Set<string> {
-  const attempts = new Map<string, number>()
+  const byKey = new Map<string, string[]>()
   for (const a of list) {
     if (a.aiNote === undefined) continue
     const k = `${a.name.toLowerCase()}\0${a.version ?? ''}`
-    attempts.set(k, (attempts.get(k) ?? 0) + 1)
+    const arr = byKey.get(k) ?? []
+    arr.push(a.at)
+    byKey.set(k, arr)
   }
-  return new Set([...attempts.entries()]
-    .filter(([k, n]) => {
+  return new Set([...byKey.entries()]
+    .filter(([k, ats]) => {
       const latest = latestConcernLooks(list).get(k)
-      return latest?.aiNote !== 'devin-unavailable' && latest?.aiNote !== 'opencode-unavailable' && latest?.aiNote !== 'oneshot-unavailable' && n >= RETRY_BUDGET
+      return latest?.aiNote !== 'devin-unavailable' && latest?.aiNote !== 'opencode-unavailable' && latest?.aiNote !== 'oneshot-unavailable' && spacedAttemptUnits(ats) >= RETRY_BUDGET
     })
     .map(([k]) => k))
 }
@@ -1118,7 +1141,7 @@ type Plugin = CatalogIndex['plugins'][number]
  *  human — a human verdict of either kind retires the question (pass
  *  releases, concern locks), and a look newer than the verdict already
  *  answered it. */
-export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?: string): { e: Plugin; v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined; at: string }; ver: string | null }[] {
+export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?: string, nowMs: number = Date.now()): { e: Plugin; v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined; at: string }; ver: string | null }[] {
   const all = loadVerdicts(verdictsPath)
   const latest = latestVerdicts(all)
   const human = latestHumanVerdicts(all)
@@ -1162,6 +1185,13 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     // genuinely poisonous slot stops burning compute after RETRY_BUDGET.
     const answered = look?.claimCheck != null && coherentLookPair(look.claimCheck, look.suggestion)
     if (look && look.verdictAt && look.at >= v.at && answered && !unprovenBehavioralDismissal) continue
+    // a null-answer attempt earns its retry only after RETRY_SPACING_MS —
+    // the transient cause needs time to clear; re-burning compute every
+    // sweep inside one failure window is what clustered budgets dead-keyed
+    if (look && look.verdictAt && look.at >= v.at && !answered) {
+      const age = nowMs - Date.parse(look.at)
+      if (Number.isFinite(age) && age < RETRY_SPACING_MS) continue
+    }
     out.push({ e, v, ver })
   }
   return out
