@@ -3,12 +3,31 @@ apiNames: theclawbay
 verdict: plugin absent from /api/plugin after the load window
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-FtrxCm/u"},"data":[]}
+{"location":{"directory":"/tmp/verify-GxMTry/u"},"data":[]}
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:40409
+server listening on http://127.0.0.1:35191
  ›   Error: command serve not found
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-08T10:15:34.427Z level=INFO run=9ded0031 message="cli starting" version=2.4.6 channel=latest local=false args="[\"plugin\",\"add\",\"theclawbay@0.6.15\"]" role=cli
+timestamp=2026-12-10T05:48:02.727Z level=INFO run=b5014c3d message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"theclawbay@0.6.15\"]" role=cli
+timestamp=2026-12-10T05:48:05.151Z level=INFO run=3bd17fee message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35191\"]" role=cli
+timestamp=2026-12-10T05:48:05.460Z level=INFO run=3bd17fee message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-10T05:48:05.497Z level=INFO run=3bd17fee message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T05:48:05.518Z level=INFO run=3bd17fee message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-10T05:48:05.816Z level=INFO run=3bd17fee message="watcher subscribe" path=/tmp/verify-GxMTry/u/.config/opencode type=directory ignores=6 http.span=90 role=server
+timestamp=2026-12-10T05:48:05.819Z level=INFO run=3bd17fee message="watcher subscribe" path=/etc type=entries ignores=0 http.span=93 role=server
+timestamp=2026-12-10T05:48:05.820Z level=INFO run=3bd17fee message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=94 role=server
+timestamp=2026-12-10T05:48:05.820Z level=INFO run=3bd17fee message="watcher subscribe" path=/ type=entries ignores=0 http.span=94 role=server
+timestamp=2026-12-10T05:48:05.821Z level=INFO run=3bd17fee message="watcher started" path=/ type=entries backend=node ignores=0 http.span=95 role=server
+timestamp=2026-12-10T05:48:05.821Z level=INFO run=3bd17fee message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=95 role=server
+timestamp=2026-12-10T05:48:05.821Z level=INFO run=3bd17fee message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=95 role=server
+timestamp=2026-12-10T05:48:05.821Z level=INFO run=3bd17fee message="watcher subscribe" path=/tmp/verify-GxMTry type=entries ignores=0 http.span=95 role=server
+timestamp=2026-12-10T05:48:05.822Z level=INFO run=3bd17fee message="watcher started" path=/tmp/verify-GxMTry type=entries backend=node ignores=0 http.span=96 role=server
+timestamp=2026-12-10T05:48:05.822Z level=INFO run=3bd17fee message="watcher subscribe" path=/tmp/verify-GxMTry/u type=entries ignores=0 http.span=96 role=server
+timestamp=2026-12-10T05:48:05.822Z level=INFO run=3bd17fee message="watcher started" path=/tmp/verify-GxMTry/u type=entries backend=node ignores=0 http.span=96 role=server
+timestamp=2026-12-10T05:48:05.845Z level=INFO run=3bd17fee message="watcher started" path=/tmp/verify-GxMTry/u/.config/opencode type=directory backend=inotify ignores=6 http.span=119 role=server
+timestamp=2026-12-10T05:48:05.859Z level=INFO run=3bd17fee message="location services booted" directory=/tmp/verify-GxMTry/u workspaceID=undefined durationMs=78 http.span=133 role=server
+timestamp=2026-12-10T05:48:05.869Z level=INFO run=3bd17fee msg="loading plugin" id=theclawbay@0.6.15 entrypoint=file:///tmp/verify-GxMTry/u/cache/opencode/npm/theclawbay@0.6.15/1796881684597/node_modules/theclawbay/dist/index.js http.span=143 role=server
+timestamp=2026-12-10T05:48:05.997Z level=WARN run=3bd17fee message="failed to load plugin" target=theclawbay@0.6.15 ref=err_eac27a36 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=271 role=server
