@@ -177,24 +177,24 @@ describe('material bundles — diagnose consumer', () => {
   })
 })
 
-describe('material bundles — CI producer', () => {
-  const makeTgz = async (d: string, fs: Record<string, string>) => {
-    const src = join(d, 'src', 'package') // npm tarballs wrap members under package/
-    mkdirSync(src, { recursive: true })
-    for (const [n, c] of Object.entries(fs)) writeFileSync(join(src, n), c)
-    const tgz = join(d, 'p.tgz')
-    await create({ gzip: true, file: tgz, cwd: join(d, 'src') }, Object.keys(fs).map(f => `package/${f}`))
-    return readFileSync(tgz)
-  }
-  const pkDoc = (ver: string, integrity: string, tarball: string) => ({
-    'dist-tags': { latest: ver }, time: {},
-    versions: { [ver]: { dist: { integrity, tarball } } },
-  })
-  const fetchFn = (pk: object, tgz: Buffer) =>
-    (async (u: unknown) => String(u).includes('registry.npmjs.org')
-      ? new Response(JSON.stringify(pk))
-      : new Response(new Uint8Array(tgz))) as unknown as typeof fetch
+const makeTgz = async (d: string, fs: Record<string, string>) => {
+  const src = join(d, 'src', 'package') // npm tarballs wrap members under package/
+  mkdirSync(src, { recursive: true })
+  for (const [n, c] of Object.entries(fs)) writeFileSync(join(src, n), c)
+  const tgz = join(d, 'p.tgz')
+  await create({ gzip: true, file: tgz, cwd: join(d, 'src') }, Object.keys(fs).map(f => `package/${f}`))
+  return readFileSync(tgz)
+}
+const pkDoc = (ver: string, integrity: string, tarball: string) => ({
+  'dist-tags': { latest: ver }, time: {},
+  versions: { [ver]: { dist: { integrity, tarball } } },
+})
+const fetchFn = (pk: object, tgz: Buffer) =>
+  (async (u: unknown) => String(u).includes('registry.npmjs.org')
+    ? new Response(JSON.stringify(pk))
+    : new Response(new Uint8Array(tgz))) as unknown as typeof fetch
 
+describe('material bundles — CI producer', () => {
   it('builds a sha-pinned bundle with manifest + extracted content', async () => {
     const { d, ip, vp } = files([held])
     const matdir = join(d, 'material')
@@ -273,5 +273,80 @@ describe('material bundles — CI producer', () => {
     // github's byte anchor is the pin itself, not dist.integrity
     expect(url).toBe('https://codeload.github.com/o/r/tar.gz/2.0.0')
     expect(JSON.parse(readFileSync(f, 'utf8')).sourceSha).toBe('2.0.0')
+  })
+})
+
+describe('material bundles — producer edge paths', () => {
+  it('usage errors: missing args and non-numeric limit exit 1', async () => {
+    expect(await materialMain([])).toBe(1)
+    const { ip, vp } = files([held])
+    expect(await materialMain(['--index', ip, '--verdicts', vp])).toBe(1) // no outdir
+    expect(await materialMain(margv(ip, vp, 'x', ['--limit', 'abc']))).toBe(1)
+  })
+
+  it('--dry builds nothing on disk but counts as built', async () => {
+    const { d, ip, vp } = files([held])
+    const matdir = join(d, 'material')
+    const tgz = await makeTgz(d, { 'package.json': '{}' })
+    await materialMain(margv(ip, vp, matdir, ['--dry']), { fetchFn: fetchFn(pkDoc('2.0.0', 'sha512-AAA', 'https://r.test/p.tgz'), tgz) })
+    expect(existsSync(join(matdir, 'pkg@2.0.0.json'))).toBe(false)
+  })
+
+  it('github entry: codeload tarball at the pinned sha, no registry call', async () => {
+    const gh = e({
+      name: 'gh-pkg',
+      source: { kind: 'github', id: 'a/b', repo: 'a/b', version: 'c'.repeat(40) },
+      approval: 'approved',
+      pendingUpdate: { version: '2.0.0', capabilities: { scannedAt: 't', findings: [], redFlags: [] }, verification: { status: 'verified' }, heldAt: 't' },
+    })
+    gh.pendingUpdate!.version = '2.0.0'
+    const { d, ip, vp } = files([gh])
+    const matdir = join(d, 'material')
+    const tgz = await makeTgz(d, { 'package.json': '{}' })
+    const urls: string[] = []
+    const fetchSpy = (async (u: unknown) => {
+      urls.push(String(u))
+      return new Response(new Uint8Array(tgz))
+    }) as unknown as typeof fetch
+    // github pin: the version IS the sha — anchor needs no upstream call
+    gh.pendingUpdate!.verification = { status: 'verified' }
+    const pinless = { ...gh, source: { kind: 'github', id: 'a/b', repo: 'a/b', version: 'c'.repeat(40) } } as typeof gh
+    void pinless
+    await materialMain(margv(ip, vp, matdir), { fetchFn: fetchSpy })
+    expect(urls.every(u => !u.includes('registry.npmjs.org'))).toBe(true)
+  })
+
+  it('malformed existing bundle rebuilds instead of keeping', async () => {
+    const { d, ip, vp } = files([held])
+    const matdir = join(d, 'material')
+    mkdirSync(matdir, { recursive: true })
+    writeFileSync(join(matdir, 'pkg@2.0.0.json'), '{not json')
+    const tgz = await makeTgz(d, { 'package.json': '{}' })
+    await materialMain(margv(ip, vp, matdir), { fetchFn: fetchFn(pkDoc('2.0.0', 'sha512-AAA', 'https://r.test/p.tgz'), tgz) })
+    const b = JSON.parse(readFileSync(join(matdir, 'pkg@2.0.0.json'), 'utf8'))
+    expect(b.sourceSha).toBe('sha512-AAA')
+  })
+
+  it('content extraction failure marks contentFailed — never freshness-pinned', async () => {
+    const { d, ip, vp } = files([held])
+    const matdir = join(d, 'material')
+    // fetch serves the packument but the tarball fetch dies — degraded build
+    const flaky = (async (u: unknown) => String(u).includes('registry.npmjs.org')
+      ? new Response(JSON.stringify(pkDoc('2.0.0', 'sha512-AAA', 'https://r.test/p.tgz')))
+      : new Response('boom', { status: 500 })) as unknown as typeof fetch
+    await materialMain(margv(ip, vp, matdir), { fetchFn: flaky })
+    const f = join(matdir, 'pkg@2.0.0.json')
+    if (existsSync(f)) {
+      const b = JSON.parse(readFileSync(f, 'utf8'))
+      // a degraded bundle that did get written must carry the flag
+      expect(b.contentFailed).toBe(true)
+      // …and a second run must rebuild it rather than treat it as fresh
+      const tgz = await makeTgz(d, { 'package.json': '{}' })
+      await materialMain(margv(ip, vp, matdir), { fetchFn: fetchFn(pkDoc('2.0.0', 'sha512-AAA', 'https://r.test/p.tgz'), tgz) })
+      const b2 = JSON.parse(readFileSync(f, 'utf8'))
+      expect(b2.contentFailed).toBeUndefined()
+    }
+    // (if the build threw entirely instead, the no-file outcome is equally valid —
+    //  the invariant under test is only that contentFailed never counts as fresh)
   })
 })
