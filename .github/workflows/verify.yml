@@ -516,7 +516,16 @@ jobs:
           BODY="npm latest \`@opencode/cli\` is \`$LATEST\` but the verify host pin is \`$PINNED\` (pipeline/publish/merge.ts) — new 'verified' stamps measure a host users no longer install, and every existing stamp is host-stale."
           BODY="$BODY"$'\n\n'"Bump procedure: edit OPENCODE_VERSION → re-audit the SECURITY ASSUMPTION in pipeline/verify/verify.ts (the pin test in test/verify-marker.test.ts fails until the lazy-load marker trust and /api/plugin shape are re-verified) → merge; the hostStale tier + failed-slot amnesty re-queue the catalog automatically."
           BODY="$BODY"$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}"
-          if [ -n "$EX" ]; then gh issue comment "$EX" -R "$GH_REPO" --body "$BODY" || true
+          if [ -n "$EX" ]; then
+            # re-comment only when the drifted version CHANGED — the drain loop
+            # re-runs this job every cycle while the queue is non-empty, and a
+            # comment per cycle is pure noise on a multi-day drift (a maintainer
+            # reads the version bump, not the heartbeat)
+            LAST=$(gh issue view "$EX" -R "$GH_REPO" --json comments --jq '.comments[-1].body // ""' 2>/dev/null || true)
+            case "$LAST" in
+              *"\`$LATEST\`"*) echo "drift at $LATEST already reported — skipping repeat comment" ;;
+              *) gh issue comment "$EX" -R "$GH_REPO" --body "$BODY" || true ;;
+            esac
           else gh issue create -R "$GH_REPO" --title "opencode host drift: npm $LATEST vs pin $PINNED" --body "$BODY" --label pipeline-alert || true; fi
 
   alert:
