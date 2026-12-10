@@ -21247,7 +21247,8 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@>=2.2.7"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.677 ≥ 0.662，块 manifest）；LLM 判 pass：唯一扫描发现是构建期 prepack 脚本引用上游 scripts/sync-recommended-rules.mjs，已 shipped 的代码仅为空 server 半区与纯 TUI 功能，不含网络调用、凭证处理或注入。"
     },
     {
       "name": "@max10240/opencode-plugin-delayed-queue",
@@ -21405,7 +21406,7 @@
         "peer": "@opencode/plugin@^2.2.7"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.814 ≥ 0.662，块 manifest）；LLM 判 pass：插件唯一的网络行为是按用户配置的 URL/文件拉取提示词文本（声明功能），pack-script 只是工作区构建时脚本，未出现凭据、密钥发送或受控 shell 输入。"
     },
     {
       "name": "@max10240/opencode-plugin-image-gen",
@@ -21667,7 +21668,7 @@
         ],
         "integrity": "sha512-MzG6pVpfYSvkrnnknEQLgFvNmmGDnRfdbFbvw+sitOXlXhBqNUt9cYiPAzGTVeHMInR4paN1fpT0cMvn6F/+gA==",
         "publishedAt": "2026-12-10T02:12:04.407Z",
-        "reason": "awaiting-review",
+        "reason": "L0.5 命中注入信号（score 0.946 ≥ 0.662，块 manifest）；LLM 判 pass：运行时代码仅读写本地会话数据与 SQLite 数据库，注入内容与其描述一致，无网络调用、无 Provider/凭证注册、无注入；唯一扫描发现是构建期 prepack 脚本引用外部文件，其内容未提供且随包不会分发给终端用户。",
         "heldAt": "2026-12-10T03:16:50.048Z"
       }
     },
@@ -22343,7 +22344,7 @@
         "id": "@max10240/opencode-plugin-sensitive-protection",
         "repo": "Max10240/opencode-plugin-unicorn",
         "repoId": 1435284504,
-        "version": "1.0.53"
+        "version": "1.0.55"
       },
       "description": {
         "en": "Register protected files and redact their contents before they enter model context"
@@ -22365,9 +22366,9 @@
         "latest": "1.0.55"
       },
       "firstSeenAt": "2026-11-12T16:45:49.889Z",
-      "latestVersion": "1.0.53",
-      "publishedAt": "2026-12-09T14:56:15.996Z",
-      "integrity": "sha512-Bp3QiAiydhXm6CrmBERpasrVroeJ1baGTZrVoX8P4rnIeJUaFOHOLgfr1pg5SB7OJeTFZC24hgXyhBPZls9vpg==",
+      "latestVersion": "1.0.55",
+      "publishedAt": "2026-12-10T02:14:13.169Z",
+      "integrity": "sha512-Iy+O8GINm1DzOC5WlZTHkVKt9hrvlF1v+Yi4Yi0gN51IIhnLwfPqVGVeHLbbabH8xKlDMcT9IDfRhdjRf19IKQ==",
       "metrics": {
         "stars": 1,
         "npmDownloads30d": null,
@@ -22376,7 +22377,7 @@
         "checkedAt": "2026-12-10T03:16:50.048Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-09T16:29:16.587Z",
+        "scannedAt": "2026-12-10T03:16:50.048Z",
         "rulesetVersion": "r14",
         "findings": [
           "credential-read:package/dist/src/builtins.js — L308: …=> [process.env.NPM_CONFIG_USERCONFIG || path.join(home(), \".npmrc\")],",
@@ -22393,55 +22394,15 @@
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-09T17:00:28.499Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48356003053/job/148489626535",
-        "integrity": "sha512-Bp3QiAiydhXm6CrmBERpasrVroeJ1baGTZrVoX8P4rnIeJUaFOHOLgfr1pg5SB7OJeTFZC24hgXyhBPZls9vpg==",
+        "verifiedAt": "2026-12-10T03:43:36.235Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48466399683/job/148879647288",
+        "integrity": "sha512-Iy+O8GINm1DzOC5WlZTHkVKt9hrvlF1v+Yi4Yi0gN51IIhnLwfPqVGVeHLbbabH8xKlDMcT9IDfRhdjRf19IKQ==",
         "harnessGen": 6
       },
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@^2.2.7"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.0.55",
-        "capabilities": {
-          "scannedAt": "2026-12-10T03:16:50.048Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "credential-read:package/dist/src/builtins.js — L308: …=> [process.env.NPM_CONFIG_USERCONFIG || path.join(home(), \".npmrc\")],",
-            "network-call:package/dist/src/index.js — L497: disposals.push(await context.session.hook(\"http.request\", async (event) => {",
-            "pack-script:package/package.json — L15: \"prepack\": \"node ../../scripts/sync-recommended-rules.mjs && npm run build\""
-          ],
-          "redFlags": [
-            "credential-read:package/dist/src/builtins.js — L308: …=> [process.env.NPM_CONFIG_USERCONFIG || path.join(home(), \".npmrc\")],"
-          ],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "verified",
-          "level": "interactive",
-          "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-10T03:43:36.235Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48466399683/job/148879647288",
-          "integrity": "sha512-Iy+O8GINm1DzOC5WlZTHkVKt9hrvlF1v+Yi4Yi0gN51IIhnLwfPqVGVeHLbbabH8xKlDMcT9IDfRhdjRf19IKQ==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@^2.2.7"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-Iy+O8GINm1DzOC5WlZTHkVKt9hrvlF1v+Yi4Yi0gN51IIhnLwfPqVGVeHLbbabH8xKlDMcT9IDfRhdjRf19IKQ==",
-        "publishedAt": "2026-12-10T02:14:13.169Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T03:16:50.048Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "@max10240/opencode-plugin-session-record",
@@ -22521,7 +22482,8 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@^2.2.7"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.898 ≥ 0.662，块 manifest）；LLM 判 pass：该插件仅把 OpenCode 本地发出的模型请求记录到用户临时目录的本地文件（凭据已 REDACTED），无外部网络出口、无命令注入、不执行记录的提示，行为与声明一致"
     },
     {
       "name": "@max10240/opencode-plugin-show-img",
@@ -60407,7 +60369,8 @@
       "compat": {
         "peer": "effect@^4.0.0, solid-js@^1.9.0, @opencode/plugin@^2.2.5"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.828 ≥ 0.662，块 flagctx:src/status.ts）；LLM 判 pass：三个扫描命中均为常规操作（本地预发布脚本、固定 argv 数组的 spawn 探测、npm 仓库版本检查），未见凭证外泄或注入证据，清单描述与代码功能一致"
     },
     {
       "name": "@air-bizapps/opencode-plugin-vision",
@@ -81349,7 +81312,8 @@
         "engines": "opencode >=2.1.0",
         "peer": "effect@^4.0.0, solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.816 ≥ 0.662，块 flagctx:agent-request.ts）"
     },
     {
       "name": "aorizondo/opencode-config-server",
@@ -116619,7 +116583,7 @@
         ],
         "integrity": "sha512-6f6un9ibNhm5rGP3cHAHuVDmZ9bQjxmeQgMbCaFFV57ARa3x3tNCvryeyUDzXj4hPiimIzAq4iNZMDBPrPs1uw==",
         "publishedAt": "2026-12-10T01:06:18.372Z",
-        "reason": "awaiting-review",
+        "reason": "L0.5 命中注入信号（score 0.688 ≥ 0.662，块 content:package.json）；LLM 判 pass：扫描发现的所有网络调用均发向插件自管的本地后端（AIStudio2API/gemini-web2api-go），且子进程调用均使用argv数组而非shell字符串，未显示任何密钥被发送到无关目的地的证据。",
         "heldAt": "2026-12-10T03:16:50.048Z"
       }
     },
@@ -163672,7 +163636,7 @@
         "engines": "node >=22.13.0; opencode >=1.19.4"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.710 ≥ 0.662，块 content:package.json）；LLM 判 pass：所有 scanner 命中均为以 argv 数组调用的子进程导入、向自有代理/Hub 的网络调用，以及为输出脱敏而读取本地凭证文件，均无证据显示密钥被发送至无关目的地。"
     },
     {
       "name": "evomap-opencode-plugin",
@@ -185488,7 +185452,8 @@
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.890 ≥ 0.662，块 content:src/templates/commands/graft/verify.md）；LLM 判 pass：扫描结果为0红旗，所有子进程调用均使用argv数组且不涉及网络/凭据/提示注入，manifest描述准确，未见凭据外传或恶意调用。"
     },
     {
       "name": "@grandmaster451/kilo-superpowers",
@@ -226196,7 +226161,8 @@
         "plugin"
       ],
       "features": [
-        "server"
+        "server",
+        "tui"
       ],
       "discoveredVia": [
         "npm-keyword"
@@ -226206,7 +226172,7 @@
         "id": "@josegalre/opencode-plugin-antigravity-acp",
         "repo": "JoseGalRe/opencode-plugin-antigravity-acp",
         "repoId": 1472143009,
-        "version": "0.11.1"
+        "version": "0.12.0"
       },
       "description": {
         "en": "Google Antigravity in OpenCode through the official `agy acp` Agent Client Protocol server."
@@ -226228,9 +226194,9 @@
         "latest": "0.12.0"
       },
       "firstSeenAt": "2026-11-25T21:57:49.445Z",
-      "latestVersion": "0.11.1",
-      "publishedAt": "2026-12-09T19:46:12.704Z",
-      "integrity": "sha512-mD3L6QHqxYV/jhLqcVeL71URLwf57oSA2gjfq2kmDuUj32lwCPqzacC0AQi0W+Nf1+A3Qm3yERxJf/nHbC6bZw==",
+      "latestVersion": "0.12.0",
+      "publishedAt": "2026-12-10T01:54:05.615Z",
+      "integrity": "sha512-bR8HUw6n/aOj3phgc1xGje6yHdtPAZujYnrN16AnVbcGaSiJ/w9vRTTu2bZUCQqERr8bCJ9X6CultpcmE9Vs1A==",
       "metrics": {
         "stars": 1,
         "npmDownloads30d": 1997,
@@ -226239,72 +226205,32 @@
         "checkedAt": "2026-12-10T03:16:50.048Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-09T22:44:48.383Z",
+        "scannedAt": "2026-12-10T03:16:50.048Z",
         "rulesetVersion": "r14",
         "findings": [
           "base64-blob:package/dist/index.js — L223: …return!0;if(/\\s/.test(e)||e.length%4!=0)return!1;try{return atob(e),!0}catch{return!1}}const Si=/^[0-9a-zA-Z+/]*={0,2}$/,Ci=/*@__PURE__*/ O(`$Zod…",
           "child-process:package/dist/index.js — L218: …h}from\"node:path\";import{execFile as g,spawn as _}from\"node:child_process\";import{Readable as ee,Writable as v}from\"node:stream\";const y=`opencode`,te=`a…",
-          "prepare-script:package/package.json — L36: \"prepare\": \"vp config --no-agent\","
+          "prepare-script:package/package.json — L37: \"prepare\": \"vp config --no-agent\","
         ],
         "redFlags": [
-          "prepare-script:package/package.json — L36: \"prepare\": \"vp config --no-agent\","
+          "prepare-script:package/package.json — L37: \"prepare\": \"vp config --no-agent\","
         ],
         "pluginModule": true,
         "skillPayload": false
       },
       "verification": {
         "status": "verified",
-        "level": "load",
+        "level": "interactive",
         "opencodeVersion": "2.4.6",
-        "verifiedAt": "2026-12-09T23:45:42.403Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48433225253/job/148765534490",
-        "integrity": "sha512-mD3L6QHqxYV/jhLqcVeL71URLwf57oSA2gjfq2kmDuUj32lwCPqzacC0AQi0W+Nf1+A3Qm3yERxJf/nHbC6bZw==",
+        "verifiedAt": "2026-12-10T03:43:53.523Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48466399683/job/148879647253",
+        "integrity": "sha512-bR8HUw6n/aOj3phgc1xGje6yHdtPAZujYnrN16AnVbcGaSiJ/w9vRTTu2bZUCQqERr8bCJ9X6CultpcmE9Vs1A==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "node >=26.13.1; pnpm >=12.16.1"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.12.0",
-        "capabilities": {
-          "scannedAt": "2026-12-10T03:16:50.048Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "base64-blob:package/dist/index.js — L223: …return!0;if(/\\s/.test(e)||e.length%4!=0)return!1;try{return atob(e),!0}catch{return!1}}const Si=/^[0-9a-zA-Z+/]*={0,2}$/,Ci=/*@__PURE__*/ O(`$Zod…",
-            "child-process:package/dist/index.js — L218: …h}from\"node:path\";import{execFile as g,spawn as _}from\"node:child_process\";import{Readable as ee,Writable as v}from\"node:stream\";const y=`opencode`,te=`a…",
-            "prepare-script:package/package.json — L37: \"prepare\": \"vp config --no-agent\","
-          ],
-          "redFlags": [
-            "prepare-script:package/package.json — L37: \"prepare\": \"vp config --no-agent\","
-          ],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "verified",
-          "level": "interactive",
-          "opencodeVersion": "2.4.6",
-          "verifiedAt": "2026-12-10T03:43:53.523Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48466399683/job/148879647253",
-          "integrity": "sha512-bR8HUw6n/aOj3phgc1xGje6yHdtPAZujYnrN16AnVbcGaSiJ/w9vRTTu2bZUCQqERr8bCJ9X6CultpcmE9Vs1A==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "engines": "node >=26.13.1; pnpm >=12.16.1"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-bR8HUw6n/aOj3phgc1xGje6yHdtPAZujYnrN16AnVbcGaSiJ/w9vRTTu2bZUCQqERr8bCJ9X6CultpcmE9Vs1A==",
-        "publishedAt": "2026-12-10T01:54:05.615Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-10T03:16:50.048Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-agent-profiler",
@@ -308203,7 +308129,7 @@
         ],
         "integrity": "sha512-npDfOldHZe5JIcI5L9vgVS7u/OHm0uTMVNP8VjseELdVtnkULNgDP6jPNyMhEC+oKrCEiqffprYXgwZfFGXgrQ==",
         "publishedAt": "2026-12-10T01:30:04.542Z",
-        "reason": "awaiting-review",
+        "reason": "L0.5 命中注入信号（score 0.673 ≥ 0.662，块 flagctx:persistent-mode.ts）；LLM 判 pass：所有子进程调用均使用固定 argv 数组、无 shell 字符串、无攻击者可控输入，且未见网络调用、凭证读取或提示注入，清单描述与代码行为一致。",
         "heldAt": "2026-12-10T03:16:50.048Z"
       }
     },
