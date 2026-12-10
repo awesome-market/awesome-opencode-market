@@ -1,0 +1,58 @@
+spec: magpie-aws-bedrock-sso@0.3.3
+apiNames: magpie-aws-bedrock-sso
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-28smZn/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39187
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T13:19:00.492Z level=INFO run=a9757f71 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"magpie-aws-bedrock-sso@0.3.3\"]" role=cli
+timestamp=2026-12-10T13:19:00.788Z level=INFO run=3e4eff6b message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39187\"]" role=cli
+timestamp=2026-12-10T13:19:00.906Z level=INFO run=3e4eff6b message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T13:19:00.918Z level=INFO run=3e4eff6b message="database schema bootstrap completed" migrations=75 durationMs=12 role=server
+timestamp=2026-12-10T13:19:01.018Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/.config/opencode type=directory ignores=6 http.span=60 role=server
+timestamp=2026-12-10T13:19:01.021Z level=INFO run=3e4eff6b message="watcher subscribe" path=/etc type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-10T13:19:01.021Z level=INFO run=3e4eff6b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-10T13:19:01.021Z level=INFO run=3e4eff6b message="watcher subscribe" path=/ type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-10T13:19:01.022Z level=INFO run=3e4eff6b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-10T13:19:01.022Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-10T13:19:01.022Z level=INFO run=3e4eff6b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-10T13:19:01.022Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-10T13:19:01.022Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-10T13:19:01.023Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-10T13:19:01.023Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-10T13:19:01.037Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/.config/opencode type=directory backend=inotify ignores=6 http.span=79 role=server
+timestamp=2026-12-10T13:19:01.049Z level=INFO run=3e4eff6b message="location services booted" directory=/tmp/verify-28smZn/u workspaceID=undefined durationMs=60 http.span=91 role=server
+timestamp=2026-12-10T13:19:01.055Z level=INFO run=3e4eff6b msg="loading plugin" id=magpie-aws-bedrock-sso@0.3.3 entrypoint=file:///tmp/verify-28smZn/u/cache/opencode/npm/magpie-aws-bedrock-sso@0.3.3/1796908740628/node_modules/magpie-aws-bedrock-sso/index.mjs http.span=97 role=server
+timestamp=2026-12-10T13:19:01.061Z level=WARN run=3e4eff6b message="failed to load plugin" target=magpie-aws-bedrock-sso@0.3.3 ref=err_2d347fed cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=103 role=server
+timestamp=2026-12-10T13:19:01.391Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T13:19:01.391Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T13:19:01.391Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T13:19:01.392Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T13:19:01.392Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T13:19:01.392Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T13:19:01.393Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T13:19:01.430Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-10T13:19:01.430Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T13:19:01.431Z level=INFO run=3e4eff6b message="watcher subscribe" path=/tmp/verify-28smZn/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-10T13:19:01.431Z level=INFO run=3e4eff6b message="watcher started" path=/tmp/verify-28smZn/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T13:19:01.455Z level=INFO run=3e4eff6b message=event event.id=evt_2601b734f0012x52CSy178mlUC event.created=1796908741455 event.type=provider.updated event.location.directory=/tmp/verify-28smZn/u event.location.workspaceID=undefined event.data={} http.span=497 role=server
+timestamp=2026-12-10T13:19:01.466Z level=INFO run=3e4eff6b message=event event.id=evt_2601b735a001gn51OpLLAbysaK event.created=1796908741466 event.type=model.updated event.location.directory=/tmp/verify-28smZn/u event.location.workspaceID=undefined event.data={} http.span=508 role=server
+timestamp=2026-12-10T13:19:01.473Z level=INFO run=3e4eff6b message=event event.id=evt_2601b7361001HGW4HKvotP1FYm event.created=1796908741473 event.type=agent.updated event.location.directory=/tmp/verify-28smZn/u event.location.workspaceID=undefined event.data={} http.span=515 role=server
+timestamp=2026-12-10T13:19:01.474Z level=INFO run=3e4eff6b message=event event.id=evt_2601b73610021hp4ELvrBXPkdA event.created=1796908741473 event.type=command.updated event.location.directory=/tmp/verify-28smZn/u event.location.workspaceID=undefined event.data={} http.span=516 role=server
+timestamp=2026-12-10T13:19:01.673Z level=INFO run=3e4eff6b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-10T13:19:01.673Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-10T13:19:01.673Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-10T13:19:01.677Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/CLAUDE.md type=file role=server
+timestamp=2026-12-10T13:19:01.677Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/AGENTS.md type=file role=server
+timestamp=2026-12-10T13:19:01.677Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/etc type=entries http.span=735 role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/ type=entries http.span=735 role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp type=entries http.span=735 role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn type=entries http.span=735 role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u type=entries http.span=735 role=server
+timestamp=2026-12-10T13:19:01.693Z level=INFO run=3e4eff6b message="watcher stopped" path=/tmp/verify-28smZn/u/.config/opencode type=directory http.span=735 role=server
