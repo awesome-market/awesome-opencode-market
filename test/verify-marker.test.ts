@@ -26,13 +26,29 @@ import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
  *  returns the location+data envelope, Plugin.Info keeps source.type='package'
  *  + target and state active/failed. A local marker-probe also confirmed plugin
  *  stdout CAN reach serve output in 2.4.x — the removed scrape would have been
- *  forgeable. */
+ *  forgeable.
+ *
+ *  2.5.1 audit (2026-12-10): release notes 2.5.0/2.5.1 reviewed. The one
+ *  plugin-adjacent upgrade note — stricter `plugin.use` policy — only bites
+ *  when plugin.use rules are configured; the harness configures none, and a
+ *  live github-kind `plugin add owner/repo#sha` fails with the SAME
+ *  'git dep preparation failed' on 2.4.6 and 2.5.1 alike (the pre-existing
+ *  pacote upstream bug anomalyco/opencode#62817 the harness already detects),
+ *  so no behavioral delta on the git install path. Live 2.5.1 probe:
+ *  OPENCODE_PASSWORD honored (401 unauth / 200 authed), /api/plugin keeps the
+ *  {location.directory, data[]} envelope, and a server-feature npm install
+ *  surfaces as {source:{type:'package',target},state:{status:'active'}} within
+ *  ~6s of boot — inside the 20s polling window, async-loading contract intact.
+ *  TUI-only plugins still route to cli.json, server plugins to opencode.json
+ *  (serverRequired logic unaffected). Plugin stdout still reaches serve
+ *  output (automode log lines observed) — markers stay diagnostic-only, which
+ *  the harness already assumes. */
 it('OPENCODE_VERSION stays pinned to the version the serve contract was audited under', () => {
   expect(OPENCODE_VERSION,
     'host bumped — re-audit the verify serve contract in pipeline/verify/verify.ts: ' +
     'async/background plugin loading must remain compatible with polling, /api/plugin must keep ' +
     'the parsed package-entry shape, and OPENCODE_PASSWORD must still be honored.')
-    .toBe('2.4.6')
+    .toBe('2.5.1')
 })
 
 const spawnOf = (out: string): SpawnFn => (() => ({
