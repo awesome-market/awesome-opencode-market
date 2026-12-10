@@ -39,20 +39,20 @@ const MARKER = '<!-- submission-status -->'
 
 /** run.ts seed-outcome codes → 发生了啥→为啥→咋办 (AGENTS.md error contract) */
 export const REJECT_REASONS: Record<string, string> = {
-  'pkg-not-found': 'npm 上找不到这个包——包名可能拼写有误，或包尚未发布/已被下架。确认包名后回复本 issue 即可重新审查。',
-  'fetch-error': 'npm registry 暂时不可用，收录端没能取到包信息——下一轮目录构建会自动重试，无需操作。',
-  'no-plugin-evidence': '包内缺少 opencode 插件信号（keywords、main 入口或 README 安装说明都未命中收录规则）。修好 package.json 后回复本 issue 重新审查。',
-  'no-plugin-shape': '包声明了入口（main/exports）但代码里没有 opencode 插件定义——目录按「可被 `opencode plugin add` 加载的插件」收录，CLI 工具、API 服务等普通 Node 包不在收录范围。如这确为插件（入口文件 default 导出 `{id, setup}`/`{id, effect}` 或使用 `Plugin.define`），回复本 issue 说明入口位置，maintainer 会人工复核。',
-  'blocklisted': '该包在收录黑名单中，目录不会收录。如认为误封请联系 maintainer。',
-  'template-spam': '同一 owner 下的投稿批量模板痕迹过重，被反垃圾规则拦截。如为误伤请联系 maintainer。',
-  'archived-or-fork': '仓库已归档或为 fork——目录只收录仍在维护的主仓库。',
-  'archived': '仓库已归档——目录只收录仍在维护的仓库。',
-  'repo-not-found': 'GitHub 仓库不存在或不可访问（404）。确认仓库地址后回复本 issue 重新审查。',
-  'repo-fetch-error': 'GitHub 暂时不可达（网络错误或限流），收录端没能取到仓库信息——下一轮目录构建会自动重试，无需操作。',
-  'no-opencode-evidence': '仓库缺少 opencode 专属信号（`.opencode/` 目录、`opencode.json` 或 `opencode-*` topic）。补齐后回复本 issue 重新审查。',
-  'invalid-repo': '仓库地址格式不正确——需要 `owner/repo` 形式（如 `alice/my-plugin`）。修正后回复本 issue 重新审查。',
-  'run-error': '目录构建处理该投稿时出错（流水线异常，非包本身问题）——下一轮目录构建会自动重试，无需操作；若多轮后仍停留在此状态请联系 maintainer。',
-  'verify-failed': '目录在受控环境实测安装/加载该版本失败（verify 终态判定，重试预算已用完）——此版本不予收录。修复后发布新版本号即可重新进入审查；同版本号重新发布不会自动重审。',
+  'pkg-not-found': 'npm 上找不到这个包——包名可能拼写有误，或包尚未发布/已被下架。确认包名后回复本 issue 即可重新审查。\n\nPackage not found on npm — the name may be misspelled, or the package is unpublished/removed. Confirm the name and reply to this issue to re-enter review.',
+  'fetch-error': 'npm registry 暂时不可用，收录端没能取到包信息——下一轮目录构建会自动重试，无需操作。\n\nThe npm registry is temporarily unavailable and the admission side could not fetch package info — the next catalog build retries automatically; no action needed.',
+  'no-plugin-evidence': '包内缺少 opencode 插件信号（keywords、main 入口或 README 安装说明都未命中收录规则）。修好 package.json 后回复本 issue 重新审查。\n\nNo opencode plugin signals found in the package (keywords, main entry, or README install instructions all missed the admission rules). Fix package.json and reply to this issue to re-enter review.',
+  'no-plugin-shape': '包声明了入口（main/exports）但代码里没有 opencode 插件定义——目录按「可被 `opencode plugin add` 加载的插件」收录，CLI 工具、API 服务等普通 Node 包不在收录范围。如这确为插件（入口文件 default 导出 `{id, setup}`/`{id, effect}` 或使用 `Plugin.define`），回复本 issue 说明入口位置，maintainer 会人工复核。\n\nThe package declares an entry point (main/exports) but contains no opencode plugin definition — the catalog admits plugins loadable via `opencode plugin add`; plain Node packages like CLI tools or API services are out of scope. If this IS a plugin (the entry default-exports `{id, setup}`/`{id, effect}` or uses `Plugin.define`), reply with the entry location and a maintainer will re-check manually.',
+  'blocklisted': '该包在收录黑名单中，目录不会收录。如认为误封请联系 maintainer。\n\nThis package is on the admission blocklist and will not be cataloged. Contact a maintainer if you believe this is a mistake.',
+  'template-spam': '同一 owner 下的投稿批量模板痕迹过重，被反垃圾规则拦截。如为误伤请联系 maintainer。\n\nSubmissions under this owner show heavy batch-template patterns and were stopped by anti-spam rules. Contact a maintainer if this is a false positive.',
+  'archived-or-fork': '仓库已归档或为 fork——目录只收录仍在维护的主仓库。\n\nThe repository is archived or a fork — the catalog only admits actively maintained primary repositories.',
+  'archived': '仓库已归档——目录只收录仍在维护的仓库。\n\nThe repository is archived — the catalog only admits actively maintained repositories.',
+  'repo-not-found': 'GitHub 仓库不存在或不可访问（404）。确认仓库地址后回复本 issue 重新审查。\n\nThe GitHub repository does not exist or is inaccessible (404). Confirm the repository address and reply to this issue to re-enter review.',
+  'repo-fetch-error': 'GitHub 暂时不可达（网络错误或限流），收录端没能取到仓库信息——下一轮目录构建会自动重试，无需操作。\n\nGitHub is temporarily unreachable (network error or rate limit) and the admission side could not fetch repository info — the next catalog build retries automatically; no action needed.',
+  'no-opencode-evidence': '仓库缺少 opencode 专属信号（`.opencode/` 目录、`opencode.json` 或 `opencode-*` topic）。补齐后回复本 issue 重新审查。\n\nThe repository lacks opencode-specific signals (a `.opencode/` directory, `opencode.json`, or an `opencode-*` topic). Add them and reply to this issue to re-enter review.',
+  'invalid-repo': '仓库地址格式不正确——需要 `owner/repo` 形式（如 `alice/my-plugin`）。修正后回复本 issue 重新审查。\n\nThe repository address is malformed — it must be in `owner/repo` form (e.g. `alice/my-plugin`). Fix it and reply to this issue to re-enter review.',
+  'run-error': '目录构建处理该投稿时出错（流水线异常，非包本身问题）——下一轮目录构建会自动重试，无需操作；若多轮后仍停留在此状态请联系 maintainer。\n\nThe catalog build errored while processing this submission (a pipeline fault, not a package problem) — the next catalog build retries automatically; no action needed. If it is still in this state after several runs, contact a maintainer.',
+  'verify-failed': '目录在受控环境实测安装/加载该版本失败（verify 终态判定，重试预算已用完）——此版本不予收录。修复后发布新版本号即可重新进入审查；同版本号重新发布不会自动重审。\n\nThe catalog\'s controlled-environment install/load test of this version failed terminally (retry budget exhausted) — this version will not be admitted. Publish a NEW version number with the fix to re-enter review; re-publishing the same version does not trigger re-review.',
 }
 
 /** One-line bounded reason for the status comment — reviewer text rendered
@@ -132,28 +132,28 @@ export function submissionStatuses(
     if (c?.source === 'human') {
       rows.push({
         issue, key: s.key, phase: 'blocked',
-        phaseLabel: '已被拦截',
-        detail: `**${s.key}** 被 maintainer 标记为 concern——该版本不会上架。${c.reason ? `理由：${clip(c.reason)}。` : ''}如认为是误判或已修复，请在本 issue 说明，maintainer 会复核。`,
+        phaseLabel: '已被拦截 / blocked',
+        detail: `**${s.key}** 被 maintainer 标记为 concern——该版本不会上架。${c.reason ? `理由：${clip(c.reason)}。` : ''}如认为是误判或已修复，请在本 issue 说明，maintainer 会复核。\n\n**${s.key}** was flagged as a concern by a maintainer — this version will not be published.${c.reason ? ` Reason: ${clip(c.reason)}.` : ''} If you believe this is a misjudgment or the issue is fixed, reply on this issue and a maintainer will re-check.`,
       })
     } else if (e) {
       rows.push({
         issue, key: s.key, phase: 'review',
-        phaseLabel: '评审中',
-        detail: `**${s.key}** 已进入目录收录流程，当前处于待审状态——${c ? `评审已标记 concern（${c.reason ? clip(c.reason) : '未附理由'}），等待 maintainer 复核；如认为误判可在本 issue 说明。` : '等待评审结论与公示期。通过后自动上架，本 issue 会收到通知。'}`,
+        phaseLabel: '评审中 / reviewing',
+        detail: `**${s.key}** 已进入目录收录流程，当前处于待审状态——${c ? `评审已标记 concern（${c.reason ? clip(c.reason) : '未附理由'}），等待 maintainer 复核；如认为误判可在本 issue 说明。` : '等待评审结论与公示期。通过后自动上架，本 issue 会收到通知。'}\n\n**${s.key}** has entered the catalog admission flow and is awaiting review — ${c ? `a concern was flagged during review (${c.reason ? clip(c.reason) : 'no reason given'}) and awaits maintainer confirmation; reply here if you believe it is a misjudgment.` : 'awaiting the review verdict and maturity window. On approval it publishes automatically and this issue gets notified.'}`,
       })
     } else if (s.rejected) {
       rows.push({
         issue, key: s.key, phase: 'rejected',
-        phaseLabel: '未通过收录规则',
-        detail: `**${s.key}** 未通过目录收录规则：${REJECT_REASONS[s.rejected] ?? `原因代码 \`${s.rejected}\`——修复后回复本 issue 重新审查。`}`,
+        phaseLabel: '未通过收录规则 / rejected',
+        detail: `**${s.key}** 未通过目录收录规则：${REJECT_REASONS[s.rejected] ?? `原因代码 \`${s.rejected}\`——修复后回复本 issue 重新审查。\n\nReason code \`${s.rejected}\` — fix the issue and reply here to re-enter review.`}`,
       })
     } else {
       rows.push({
         issue, key: s.key, phase: c ? 'review' : 'queued',
-        phaseLabel: c ? '评审中' : '排队中',
+        phaseLabel: c ? '评审中 / reviewing' : '排队中 / queued',
         detail: c
-          ? `**${s.key}** 已通过机器初审并进入收录队列，但评审已标记 concern（${c.reason ? clip(c.reason) : '未附理由'}）——如维持拦截则不会上架；如认为误判可在本 issue 说明。`
-          : `**${s.key}** 已通过机器初审并进入收录队列，等待下一次目录构建处理。若较长时间停留在此阶段，可能被收录规则拦截——届时会在本 issue 说明原因。`,
+          ? `**${s.key}** 已通过机器初审并进入收录队列，但评审已标记 concern（${c.reason ? clip(c.reason) : '未附理由'}）——如维持拦截则不会上架；如认为误判可在本 issue 说明。\n\n**${s.key}** passed machine pre-screening and joined the admission queue, but review has flagged a concern (${c.reason ? clip(c.reason) : 'no reason given'}) — if the brake stands it will not be published; reply here if you believe it is a misjudgment.`
+          : `**${s.key}** 已通过机器初审并进入收录队列，等待下一次目录构建处理。若较长时间停留在此阶段，可能被收录规则拦截——届时会在本 issue 说明原因。\n\n**${s.key}** passed machine pre-screening and joined the admission queue, awaiting the next catalog build. If it stays in this phase for a long time it may have been stopped by admission rules — the reason will be posted on this issue.`,
       })
     }
   }
@@ -166,7 +166,7 @@ function gh(args: string[]): string {
 
 /** Upsert the pinned status comment on one issue. Returns true on success. */
 export function upsertStatusComment(repo: string, row: StatusRow, runId: string): boolean {
-  const body = `${MARKER}\n**投稿进度**：${row.phaseLabel}\n\n${row.detail}\n\n_状态由目录流水线定期刷新（run ${runId}）_`
+  const body = `${MARKER}\n**投稿进度 / Submission status**：${row.phaseLabel}\n\n${row.detail}\n\n_状态由目录流水线定期刷新 / refreshed periodically by the catalog pipeline（run ${runId}）_`
   try {
     // --paginate + jq filter finds OUR marker comment across all pages; the
     // first id wins (there should only ever be one). Bot-scoped like every
