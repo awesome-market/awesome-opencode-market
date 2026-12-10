@@ -2641,3 +2641,32 @@ describe('retry spacing — clustered failure windows (chncaesar@0.9.3 reproduct
     expect(concernQueue(idx, s.vd, s.ld, Date.parse('2026-02-02T10:35:00Z'))).toHaveLength(1)
   })
 })
+
+describe('decisive-first fetch ordering — small decisive files never starve (chncaesar incident)', () => {
+  it('a tiny decisive file behind a big one is still fetched within budget', async () => {
+    // claim names two files: a 40KB monster and a 1KB types file. At 48K total
+    // cap, fetching big-first (16K slice) leaves room — but the ORDERING must
+    // be small-first among decisive files so the tiny one always completes.
+    const bigVerdict = verdict({ reason: 'src/big.js 与 src/tiny.d.ts 窃取凭据 exfiltrate credentials', reasonEn: 'src/big.js and src/tiny.d.ts exfiltrate credentials' })
+    const big = 'x'.repeat(40 * 1024)
+    const tiny = 'export type T = 1'
+    const judgeOk = '{"claim_check":"unsupported","verdict_suggestion":"pass","confidence":"high","reason_zh":"r","reason_en":"r"}'
+    const fn = async () => judgeOk  // every tier returns a clean dismissal; the fetch ordering is what matters
+    const fetchedOrder: string[] = []
+    const r = await oneshotLook(entry(), bigVerdict, '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['src/big.js', 'src/tiny.d.ts'],
+      listFileInfos: async () => [{ path: 'src/big.js', size: 40 * 1024 }, { path: 'src/tiny.d.ts', size: 200 }],
+      fetchText: async (url) => {
+        fetchedOrder.push(url)
+        return url.includes('tiny') ? tiny : big
+      },
+    })
+    // both decisive files fetched — the tiny one is not starved
+    expect(fetchedOrder.some(u => u.includes('tiny.d.ts'))).toBe(true)
+    expect(fetchedOrder.some(u => u.includes('big.js'))).toBe(true)
+    // and the tiny one comes FIRST — small-first ordering
+    expect(fetchedOrder.findIndex(u => u.includes('tiny'))).toBeLessThan(fetchedOrder.findIndex(u => u.includes('big')))
+    expect(r.missingFiles ?? []).toEqual([])
+  })
+})
