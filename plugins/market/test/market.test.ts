@@ -49,7 +49,9 @@ describe('market plugin', () => {
     expect(code).toContain('opencode-market')
     // CJS marker: module.exports or exports usage — ESM `export` statements must not appear top-level
     expect(code).not.toMatch(/^export\s+(default|\{)/m)
-  })
+    // dist/ is gitignored, so cold CI always pays the esbuild compile here —
+    // 8s observed on a loaded runner vs the 5s default timeout
+  }, 30_000)
   it('fetchIndex parses index shape', async () => {
     const s = await serveIndex()
     try {
