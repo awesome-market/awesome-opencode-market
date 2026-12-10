@@ -1,0 +1,44 @@
+spec: gopeak@2.3.7
+apiNames: gopeak
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Arpy9r/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34561
+[SERVER] Could not find Godot in common locations for linux
+[SERVER] Set GODOT_PATH=/path/to/godot environment variable or pass { godotPath: '/path/to/godot' } in the config to specify the correct path.
+[SERVER] Using default path: /usr/bin/godot, but this may not work.
+[SERVER] This fallback behavior will be removed in a future version. Set strictPathValidation: true to opt-in to the new behavior.
+[SERVER] Warning: Using potentially invalid Godot path: /usr/bin/godot
+[SERVER] This may cause issues when executing Godot commands
+[SERVER] This fallback behavior will be removed in a future version. Set strictPathValidation: true to opt-in to the new behavior.
+[SERVER] Using Godot at: /usr/bin/godot
+Godot MCP server running on stdio
+[2026-12-10T11:04:57.575Z] [GodotBridge:INFO] Unified HTTP+WS bridge listening on 127.0.0.1:6505
+[SERVER] Godot Editor Bridge started on 127.0.0.1:6505
+[2026-12-10T11:04:58.734Z] [GodotBridge:INFO] WebSocket bridge stopped
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T11:04:53.686Z level=INFO run=d3454496 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"gopeak@2.3.7\"]" role=cli
+timestamp=2026-12-10T11:04:56.824Z level=INFO run=e8ff3621 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34561\"]" role=cli
+timestamp=2026-12-10T11:04:56.964Z level=INFO run=e8ff3621 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T11:04:56.991Z level=INFO run=e8ff3621 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-10T11:04:57.000Z level=INFO run=e8ff3621 message="database schema bootstrap completed" migrations=75 durationMs=36 role=server
+timestamp=2026-12-10T11:04:57.326Z level=INFO run=e8ff3621 message="watcher subscribe" path=/tmp/verify-Arpy9r/u/.config/opencode type=directory ignores=6 http.span=71 role=server
+timestamp=2026-12-10T11:04:57.330Z level=INFO run=e8ff3621 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-10T11:04:57.331Z level=INFO run=e8ff3621 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-10T11:04:57.331Z level=INFO run=e8ff3621 message="watcher subscribe" path=/ type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-10T11:04:57.332Z level=INFO run=e8ff3621 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-10T11:04:57.332Z level=INFO run=e8ff3621 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-10T11:04:57.332Z level=INFO run=e8ff3621 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-10T11:04:57.333Z level=INFO run=e8ff3621 message="watcher subscribe" path=/tmp/verify-Arpy9r type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-10T11:04:57.333Z level=INFO run=e8ff3621 message="watcher started" path=/tmp/verify-Arpy9r type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-10T11:04:57.334Z level=INFO run=e8ff3621 message="watcher subscribe" path=/tmp/verify-Arpy9r/u type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-10T11:04:57.334Z level=INFO run=e8ff3621 message="watcher started" path=/tmp/verify-Arpy9r/u type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-10T11:04:57.355Z level=INFO run=e8ff3621 message="watcher started" path=/tmp/verify-Arpy9r/u/.config/opencode type=directory backend=inotify ignores=6 http.span=100 role=server
+timestamp=2026-12-10T11:04:57.375Z level=INFO run=e8ff3621 message="location services booted" directory=/tmp/verify-Arpy9r/u workspaceID=undefined durationMs=78 http.span=120 role=server
+timestamp=2026-12-10T11:04:57.379Z level=INFO run=e8ff3621 msg="loading plugin" id=gopeak@2.3.7 entrypoint=file:///tmp/verify-Arpy9r/u/cache/opencode/npm/gopeak@2.3.7/1796900696623/node_modules/gopeak/build/index.js http.span=124 role=server
+timestamp=2026-12-10T11:04:57.557Z level=WARN run=e8ff3621 message="failed to load plugin" target=gopeak@2.3.7 ref=err_b905dfb1 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=302 role=server
