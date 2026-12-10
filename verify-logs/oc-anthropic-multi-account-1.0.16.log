@@ -1,0 +1,60 @@
+spec: oc-anthropic-multi-account@1.0.16
+apiNames: oc-anthropic-multi-account
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-TEKUpF/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33611
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T08:41:13.427Z level=INFO run=c56ebc5e message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"oc-anthropic-multi-account@1.0.16\"]" role=cli
+timestamp=2026-12-10T08:41:21.004Z level=INFO run=54129e58 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"33611\"]" role=cli
+timestamp=2026-12-10T08:41:21.213Z level=INFO run=54129e58 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T08:41:21.230Z level=INFO run=54129e58 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-10T08:41:21.237Z level=INFO run=54129e58 message="database schema bootstrap completed" migrations=75 durationMs=24 role=server
+timestamp=2026-12-10T08:41:21.554Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/.config/opencode type=directory ignores=6 http.span=64 role=server
+timestamp=2026-12-10T08:41:21.557Z level=INFO run=54129e58 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-10T08:41:21.558Z level=INFO run=54129e58 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-10T08:41:21.558Z level=INFO run=54129e58 message="watcher subscribe" path=/ type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-10T08:41:21.558Z level=INFO run=54129e58 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-10T08:41:21.558Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-10T08:41:21.559Z level=INFO run=54129e58 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-10T08:41:21.559Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-10T08:41:21.559Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-10T08:41:21.559Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-10T08:41:21.559Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-10T08:41:21.578Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-10T08:41:21.591Z level=INFO run=54129e58 message="location services booted" directory=/tmp/verify-TEKUpF/u workspaceID=undefined durationMs=62 http.span=101 role=server
+timestamp=2026-12-10T08:41:21.597Z level=INFO run=54129e58 msg="loading plugin" id=oc-anthropic-multi-account@1.0.16 entrypoint=file:///tmp/verify-TEKUpF/u/cache/opencode/npm/oc-anthropic-multi-account@1.0.16/1796892080816/node_modules/oc-anthropic-multi-account/dist/index.js http.span=107 role=server
+timestamp=2026-12-10T08:41:21.603Z level=WARN run=54129e58 message="failed to load plugin" target=oc-anthropic-multi-account@1.0.16 ref=err_e818c6d2 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=113 role=server
+timestamp=2026-12-10T08:41:22.213Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T08:41:22.214Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T08:41:22.214Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T08:41:22.215Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T08:41:22.216Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T08:41:22.216Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T08:41:22.216Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T08:41:22.240Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-10T08:41:22.242Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T08:41:22.245Z level=INFO run=54129e58 message="watcher subscribe" path=/tmp/verify-TEKUpF/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-10T08:41:22.245Z level=INFO run=54129e58 message="watcher started" path=/tmp/verify-TEKUpF/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T08:41:22.274Z level=INFO run=54129e58 message=event event.id=evt_25f1d4062001fbqo6KJdFav18h event.created=1796892082274 event.type=provider.updated event.location.directory=/tmp/verify-TEKUpF/u event.location.workspaceID=undefined event.data={} http.span=784 role=server
+timestamp=2026-12-10T08:41:22.287Z level=INFO run=54129e58 message=event event.id=evt_25f1d406f001dHixnMxpYCQcWn event.created=1796892082287 event.type=model.updated event.location.directory=/tmp/verify-TEKUpF/u event.location.workspaceID=undefined event.data={} http.span=797 role=server
+timestamp=2026-12-10T08:41:22.294Z level=INFO run=54129e58 message=event event.id=evt_25f1d407600146l46xajqRJtd6 event.created=1796892082294 event.type=agent.updated event.location.directory=/tmp/verify-TEKUpF/u event.location.workspaceID=undefined event.data={} http.span=804 role=server
+timestamp=2026-12-10T08:41:22.295Z level=INFO run=54129e58 message=event event.id=evt_25f1d4077001un8HybCvbpC1EQ event.created=1796892082295 event.type=command.updated event.location.directory=/tmp/verify-TEKUpF/u event.location.workspaceID=undefined event.data={} http.span=805 role=server
+timestamp=2026-12-10T08:41:22.376Z level=ERROR run=54129e58 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=886 role=server
+timestamp=2026-12-10T08:41:22.415Z level=INFO run=54129e58 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-10T08:41:22.416Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-10T08:41:22.416Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-10T08:41:22.425Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/CLAUDE.md type=file role=server
+timestamp=2026-12-10T08:41:22.425Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/AGENTS.md type=file role=server
+timestamp=2026-12-10T08:41:22.426Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-10T08:41:22.451Z level=INFO run=54129e58 message="watcher stopped" path=/etc type=entries http.span=961 role=server
+timestamp=2026-12-10T08:41:22.451Z level=INFO run=54129e58 message="watcher stopped" path=/ type=entries http.span=961 role=server
+timestamp=2026-12-10T08:41:22.451Z level=INFO run=54129e58 message="watcher stopped" path=/tmp type=entries http.span=961 role=server
+timestamp=2026-12-10T08:41:22.451Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF type=entries http.span=961 role=server
+timestamp=2026-12-10T08:41:22.451Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u type=entries http.span=961 role=server
+timestamp=2026-12-10T08:41:22.452Z level=INFO run=54129e58 message="watcher stopped" path=/tmp/verify-TEKUpF/u/.config/opencode type=directory http.span=962 role=server
