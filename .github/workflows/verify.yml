@@ -506,14 +506,14 @@ jobs:
             # forever after the pin bump that resolved it.
             EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "opencode host drift in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
             if [ -n "$EX" ]; then
-              gh issue comment "$EX" -R "$GH_REPO" --body "自愈：host pin 已为 $PINNED，与 npm latest 一致——告警条件消失，自动关闭。" || true
+              gh issue comment "$EX" -R "$GH_REPO" --body "自愈：host pin 已为 $PINNED，与 npm latest 一致——告警条件消失，自动关闭。\n\nSelf-heal: the host pin is now $PINNED, matching npm latest — the alert condition is gone; closing automatically." || true
               gh issue close "$EX" -R "$GH_REPO" || true
             fi
             exit 0
           fi
           gh label create pipeline-alert --color d93f0b --force 2>/dev/null || true
           EX=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "opencode host drift in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
-          BODY="npm latest \`@opencode/cli\` is \`$LATEST\` but the verify host pin is \`$PINNED\` (pipeline/publish/merge.ts) — new 'verified' stamps measure a host users no longer install, and every existing stamp is host-stale."
+          BODY="npm 最新版 \`@opencode/cli\` 为 \`$LATEST\`，而 verify 宿主钉在 \`$PINNED\`（pipeline/publish/merge.ts）——新盖的 'verified' 章测的是用户不再安装的宿主，全部存量章已宿主过期。\n\nnpm latest \`@opencode/cli\` is \`$LATEST\` but the verify host pin is \`$PINNED\` (pipeline/publish/merge.ts) — new 'verified' stamps measure a host users no longer install, and every existing stamp is host-stale."
           BODY="$BODY"$'\n\n'"Bump procedure: edit OPENCODE_VERSION → re-audit the SECURITY ASSUMPTION in pipeline/verify/verify.ts (the pin test in test/verify-marker.test.ts fails until the lazy-load marker trust and /api/plugin shape are re-verified) → merge; the hostStale tier + failed-slot amnesty re-queue the catalog automatically."
           BODY="$BODY"$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}"
           if [ -n "$EX" ]; then
@@ -555,11 +555,11 @@ jobs:
           # scopes the match — a body mention in an unrelated issue isn't a hit.
           EXISTING=$(gh issue list --repo "$GH_REPO" --label pipeline-alert --state open --search "verify workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "Failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "再次失败 / failed again: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           else
             gh issue create --repo "$GH_REPO" \
               --title "verify workflow failed (run ${GITHUB_RUN_ID})" \
-              --body "Automated alert: the verify workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+              --body "自动告警：verify 工作流失败。\n\nAutomated alert: the verify workflow failed."$'\n\n'"Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
               --label "pipeline-alert"
           fi
 
@@ -583,6 +583,6 @@ jobs:
         run: |
           N=$(gh issue list -R "$GH_REPO" --label pipeline-alert --state open --search "verify workflow failed in:title" --json number --jq '.[0].number // empty' 2>/dev/null || true)
           if [ -n "$N" ]; then
-            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。"
+            gh issue comment "$N" -R "$GH_REPO" --body "自愈：run ${GITHUB_RUN_ID} 成功——告警条件已消失，自动关闭。\n\nSelf-heal: run ${GITHUB_RUN_ID} succeeded — the alert condition is gone; closing automatically."
             gh issue close "$N" -R "$GH_REPO" && echo "alert-resolve: closed #$N"
           fi
