@@ -5499,7 +5499,7 @@
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.939 ≥ 0.662，块 flagctx:src/audit.ts）；LLM 判 pass：所有网络调用均发往配置好的 provider 自有 endpoint（chatCompletionsUrl(provider.baseUrl)），所有子进程均使用数组参数且无 shell 注入，未发现密钥被发送至无关目的地的证据。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@christiangalsterer/opencode-requesty-plugin",
@@ -21343,8 +21343,7 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@>=2.2.7"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.677 ≥ 0.662，块 manifest）；LLM 判 pass：唯一扫描结果是 prepack 构建时的同步规则脚本，服务器半区为显式 no-op，代码中无网络调用、凭据读写或 shell 注入，描述与功能一致。"
+      "approval": "approved"
     },
     {
       "name": "@max10240/opencode-plugin-delayed-queue",
@@ -21735,8 +21734,7 @@
       "compat": {
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.5.10, @opentui/solid@>=0.5.10, @opencode/plugin@^2.2.7"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.946 ≥ 0.662，块 manifest）；LLM 判 pass：该插件仅通过插件 API 读取自身会话的消息并写入本地数据库与状态，无网络调用、无 Shell 执行、无凭据处理或混淆，唯一的扫描发现是前版本已有的构建/打包脚本，描述与行为一致。"
+      "approval": "approved"
     },
     {
       "name": "@max10240/opencode-plugin-non-blocking",
@@ -32193,8 +32191,7 @@
         "engines": "bun >=1.3.14",
         "peer": "@opencode/plugin@>=2.3.0 <2.4 || 2.4.1 || 2.4.2 || 2.4.3 || 2.4.4 || 2.4.5 || 2.4.6 || 2.5.0 || 2.5.1"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.753 ≥ 0.662，块 flagctx:src/prime.ts）；LLM 判 pass：扫描命中的 prime.ts 仅以数组参数调用 Bun.spawn 执行本地 bd CLI（无 shell 字符串），未见凭证外传、网络调用、混淆或 prompt-injection 证据，manifest 描述与代码声明的 Beads 集成/prime 上下文注入/任务代理功能一致。"
+      "approval": "approved"
     },
     {
       "name": "@softmill/opencode-mem0-oss",
@@ -56542,7 +56539,7 @@
         "engines": "node >=24.2.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install agentsyaml/opencode-chat-room#bc0b5223d5e537b02674bad975c27e337fcf1bf3: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@alexsun-top/opencode-turbo",
@@ -58904,7 +58901,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -140908,7 +140905,7 @@
         "engines": "node >=22.23.4; pnpm >=11 <13"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：Error: Plugin package has no server, GUI, or TUI entrypoint: dceoy/opencode-action#c17eb2a5227436cc870748127ab9358cb74debf6"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-coding-quota",
@@ -194924,8 +194921,7 @@
       "compat": {
         "engines": "magpie >=0.1.5918"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.763 ≥ 0.662，块 content:package.json）"
+      "approval": "approved"
     },
     {
       "name": "@scsndbb/oc-media",
@@ -234045,8 +234041,7 @@
         "engines": "node >=22",
         "peer": "@opencode/plugin@^2.0.6, @opencode-ai/plugin@^1.18.29"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.681 ≥ 0.662，块 content:dist/openclaw/cc-safety-net/package.json）；LLM 判 pass：该包为安全拦截插件，所有扫描命中均为其自身规则定义与正常的 CLI 自检/版本检查（fetch 仅访问 npm registry 且失败返回 null），无任何凭证外发、shell 注入或恶意网络调用的正面对证据。"
+      "approval": "approved"
     },
     {
       "name": "open-grok-build",
@@ -265506,7 +265501,7 @@
         "peer": "@opencode-ai/plugin@>=1.14.41, @opencode/plugin@>=2.3.2, @opentui/core@>=0.4.5, @opentui/solid@>=0.4.5, solid-js@>=1.9.10"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install marcusrbrown/opencode-copilot-delegate#d8f00b5aff0c8c1af639e955ee488474c390495e: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "marcusrbrown/systematic",
@@ -339991,8 +339986,7 @@
         "engines": "node >=24",
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.1, @opentui/solid@>=0.8.1"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.758 ≥ 0.662，块 flagctx:src/quota/service.ts）；LLM 判 pass：唯一被标记的网络调用把用户已配置的 auth.access/auth.key 发送到用户自己的 auth.server 与 OpenCode 用量/状态 API，属于调用提供商自身 API 查看配额，而非将凭证发送给无关目的地址，且 manifest 描述与代码一致。"
+      "approval": "approved"
     },
     {
       "name": "opencode-usage-desktop",
@@ -461724,7 +461718,7 @@
         "peer": "@xenova/transformers@^2.17.2"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install ZaxbyHub/opencode-swarm#d1122e810237e0a6664c823bf4950106bb14d01b: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-zaxbystatus",
