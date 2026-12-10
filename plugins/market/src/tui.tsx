@@ -9,7 +9,7 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { useTerminalDimensions, useKeyboard } from '@opentui/solid'
 import { createSignal, createMemo, createEffect, For, Show, onMount, type JSX } from 'solid-js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
 import { dedupeToSpec, removeSpec, cleanSpec, featuresMap } from './spec.js'
 import { installSkillTar, uninstallSkillDir, globalSkillsRoot, MAX_SKILL_TGZ } from './skill-install.js'
 import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
@@ -417,7 +417,7 @@ export default Plugin.define({
       // skill half: tarball fetch + installSkillTar. Tracked in jobs with an
       // AbortController so 'C' can cancel the download (previously the fetch
       // was untracked — double 'i' raced two installs, 'C' couldn't reach it).
-      const installSkill = async (e: MarketEntry, plan: InstallPlan): Promise<HalfResult> => {
+      const installSkill = async (e: MarketEntry, plan: InstallPlan, pick?: string): Promise<HalfResult> => {
         if (!plan.skill) return 'fail'
         // per-half busy mark — updateAll's skill lane checks THIS (not the
         // shared jobs map) so its plugin lane's registration can't read as
@@ -458,12 +458,16 @@ export default Plugin.define({
             url = `https://codeload.github.com/${repo}/tar.gz/${gitPinRef(fresh.source?.version)}`
           } else {
             // pin to the catalog-approved version — dist-tags.latest is the
-            // pendingUpdate users are NOT allowed to get yet (hold semantics)
-            if (!fresh.latestVersion) throw new Error('no approved version to install')
-            const meta = await fetchPkgVersionMeta(fresh.name, fresh.latestVersion)
-            if (!meta.tarball) throw new Error(`no tarball for approved v${fresh.latestVersion}`)
+            // pendingUpdate users are NOT allowed to get yet (hold semantics).
+            // A dev pick retargets the tarball to that version: skillTarget
+            // drops the catalog integrity anchor for picked bytes (it would
+            // false-fail) and keeps the packument's own dist.integrity.
+            const ver = pick && pick !== fresh.latestVersion ? pick : fresh.latestVersion
+            if (!ver) throw new Error('no approved version to install')
+            const meta = await fetchPkgVersionMeta(fresh.name, ver)
+            if (!meta.tarball) throw new Error(`no tarball for v${ver}`)
             url = meta.tarball
-            integrity = fresh.integrity ?? meta.integrity
+            integrity = skillTarget(fresh.latestVersion, fresh.integrity, meta.integrity, pick).integrity
           }
           // zip-bomb guard: stream-counted read caps actual bytes — a lying/
           // absent content-length can't buffer the whole body unchecked;
@@ -478,7 +482,10 @@ export default Plugin.define({
           const okI = await integrityMatches(buf, integrity)
           if (okI === false) throw new Error(t('integrityFail'))
           const msg = await installSkillTar({ name: fresh.name, gzipped: buf, root: await globalSkillsRoot() })
-          const v = verMarker(fresh) ?? 'local'
+          // journal the bytes ACTUALLY installed — a dev pick must record the
+          // pick, not the approved version, or the update check would compare
+          // phantom bytes (and either suppress a real update or lie 'current')
+          const v = (pick && pick !== fresh.latestVersion ? pick : verMarker(fresh)) ?? 'local'
           await mutate(d => { d.skillVers ??= {}; d.skillVers[fresh.name] = v })
           setInstalled({ ...installed(), [`__skill_${skillId(fresh.name)}`]: v })
           setStatus(`${fresh.name} ${t('installed')} (${msg})`)
@@ -505,21 +512,30 @@ export default Plugin.define({
           const plan = installPlan(e)
           const sync = halvesFor(e)
           // dev-mode version pick — 'i' carries it, updateAll never does.
-          // A picked version skips the skill half: the catalog only ships the
-          // APPROVED skill bundle, pairing it with an older plugin would lie
+          // Both halves install the PICKED version: the skill half retargets
+          // its tarball to the pick too, so dual-nature installs stay matched
           const pv = store.devVerPick ? pickVer()[e.name] : undefined
           // no downgrade op — a pick is live only when strictly newer than
           // installed; at/below it the install judges by latestVersion
-          const iv = halfState(e, installed(), store.skillVers).ver
+          const hsNow = halfState(e, installed(), store.skillVers)
+          const iv = hsNow.ver
           const usePick = !!pv && !!e.latestVersion && pv !== e.latestVersion
             && (!iv || versionCmp(pv, iv) > 0)
-          log(`install start ${e.name} plugin=${sync.plugin} skill=${usePick ? false : sync.skill}${usePick ? ` pick=v${pv}` : ''}`)
-          if (!sync.plugin && !sync.skill) { setStatus(t('allLatest')); return true }
+          // an explicit pick IS the install target — catalog-outdatedness is
+          // irrelevant when the user named a version, so installed halves join
+          // the sync set even when they match the approved version (missing
+          // halves still aren't resurrected — a deliberate uninstall stands)
+          const syncEff = usePick ? {
+            plugin: sync.plugin || (plan.plugin && hsNow.pluginOn),
+            skill: (sync.skill || (plan.skill !== null && hsNow.skillOn)) && plan.skill !== null,
+          } : sync
+          log(`install start ${e.name} plugin=${syncEff.plugin} skill=${syncEff.skill}${usePick ? ` pick=v${pv}` : ''}`)
+          if (!syncEff.plugin && !syncEff.skill) { setStatus(t('allLatest')); return true }
           setStatus(tf('installingN', { name: e.name }))
           // halves run concurrently — plugin add mutates opencode.json, skill
           // install writes the skills root; independent surfaces (GUI parity)
-          const pJob = sync.plugin ? installPluginHalf(e, !!installed()[e.name] && hasUpdate(e, installed()[e.name]!), usePick ? pv : undefined) : Promise.resolve('ok' as HalfResult)
-          const sJob = sync.skill && !usePick ? installSkill(e, plan) : Promise.resolve('ok' as HalfResult)
+          const pJob = syncEff.plugin ? installPluginHalf(e, !!installed()[e.name] && hasUpdate(e, installed()[e.name]!), usePick ? pv : undefined) : Promise.resolve('ok' as HalfResult)
+          const sJob = syncEff.skill ? installSkill(e, plan, usePick ? pv : undefined) : Promise.resolve('ok' as HalfResult)
           return (await pJob) === 'ok' && (await sJob) === 'ok'
         } catch (x) {
           // halves encode expected failures as HalfResult — a rejection here is

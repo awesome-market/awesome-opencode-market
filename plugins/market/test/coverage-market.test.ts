@@ -5,8 +5,7 @@ import { join } from 'node:path'
 import {
   sha256Hex, sha256HexBytes, enginesSatisfied, assertApprovedPin, pinSpec,
   search, skillsUrl, healthUrl, sanitizeState, versionCmp, fmtN, readBodyBounded,
-  sanitizeIndex, installPlan,
-} from '../src/catalog.ts'
+  sanitizeIndex, installPlan, skillTarget } from '../src/catalog.ts'
 import type { MarketEntry, MarketIndex } from '../src/catalog.ts'
 import {
   assertPkgName, assertSpecForName, strArrayField, pluginEntries, marketLogPath, skillsRoot,
@@ -262,5 +261,32 @@ describe('skill-install.ts helpers', () => {
 
   it('globalSkillsRoot delegates to skillsRoot', async () => {
     expect(await globalSkillsRoot()).toContain('skills')
+  })
+})
+
+describe('skillTarget — dev-pick retargeting + integrity anchor discipline', () => {
+  it('no pick → approved version carrying the catalog anchor', () => {
+    const r = skillTarget('2.0.0', 'sha512-catalog', 'sha512-pk')
+    expect(r).toEqual({ ver: '2.0.0', integrity: 'sha512-catalog', picked: false })
+  })
+  it('pick → picked version, catalog anchor DROPPED (would false-fail), packument integrity kept', () => {
+    const r = skillTarget('2.0.0', 'sha512-catalog', 'sha512-pk', '1.4.0')
+    expect(r.ver).toBe('1.4.0')
+    expect(r.integrity).toBe('sha512-pk')       // transport-grade, not the review anchor
+    expect(r.picked).toBe(true)
+  })
+  it('pick equal to approved is no pick — catalog anchor stays valid for those exact bytes', () => {
+    const r = skillTarget('2.0.0', 'sha512-catalog', 'sha512-pk', '2.0.0')
+    expect(r).toEqual({ ver: '2.0.0', integrity: 'sha512-catalog', picked: false })
+  })
+  it('missing catalog integrity falls back to packument even for approved installs', () => {
+    expect(skillTarget('2.0.0', null, 'sha512-pk').integrity).toBe('sha512-pk')
+  })
+  it('no approved version and no pick → null ver (caller errors honestly)', () => {
+    expect(skillTarget(null, null, 'sha512-pk').ver).toBeNull()
+  })
+  it('a picked install never carries the approved anchor even when packument lacks one', () => {
+    const r = skillTarget('2.0.0', 'sha512-catalog', null, '1.4.0')
+    expect(r.integrity).toBeNull()   // unverifiable — NOT the wrong anchor
   })
 })
