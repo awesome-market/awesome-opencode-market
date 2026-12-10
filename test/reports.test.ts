@@ -342,7 +342,7 @@ describe('verify-fail 日报', () => {
     expect(body).toContain('AI 判过但装不上：**2**')
     expect(body).toContain('| dp1 | 3.0 |')
     const issue = verifyFailIssueBody([], '2026-11-16', 'o/r', [{ name: 'dp1', version: '3.0' }])
-    expect(issue).toContain('**1 个 AI 判过但装不上**')
+    expect(issue).toContain('**1 个 AI 判过但装不上 / AI-passed but uninstallable**')
   })
 
   it('verifyFailBody：阶段计数 + 明细表 + 非安全判定声明', () => {
@@ -363,7 +363,7 @@ describe('verify-fail 日报', () => {
   it('verifyFailIssueBody：汇总 + 前20截断 + 日报链接', () => {
     const rows = Array.from({ length: 25 }, (_, i) => ({ name: `p${i}`, version: '1', stage: 'load', summary: 's' }))
     const body = verifyFailIssueBody(rows, '2026-11-16', 'o/r')
-    expect(body).toContain('**当前 25 个装测失败条目**')
+    expect(body).toContain('**当前 25 个装测失败条目 / entries failing install-test**')
     expect(body).toContain('样本（前 20')
     expect(body).toContain('docs/reports/verify-fail.md')
     expect((body.match(/`p\d+`/g) ?? []).length).toBe(20)
@@ -384,6 +384,6 @@ describe('verify-fail 日报', () => {
     expect(vf).toContain('装测失败日报 — 2026-11-15')
     expect(vf).toContain('| pkg | 1.0.0 | load |')
     const iss = readFileSync(join(out, 'verify-fail-issue.md'), 'utf8')
-    expect(iss).toContain('**当前 1 个装测失败条目**')
+    expect(iss).toContain('**当前 1 个装测失败条目 / entries failing install-test**')
   })
 })

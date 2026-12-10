@@ -311,12 +311,16 @@ export function verifyFailIssueBody(rows: VerifyFailRow[], date: string, repo?: 
   const doc = repo ? `https://github.com/${repo}/blob/main/docs/reports/verify-fail.md` : undefined
   return `机械装测测量结果日报（${date} 更新）——逐条 issue 已停用，全表见 ${doc ?? 'docs/reports/verify-fail.md'}
 
-**当前 ${rows.length} 个装测失败条目** · ${stageLine}
-**${deadPass.length} 个 AI 判过但装不上**（判词有效、字节装不上——不再逐条开单，翻案靠重测/上游修复）
+Mechanical install-test measurement report (updated ${date}) — per-entry issues are retired; the full table lives at ${doc ?? 'docs/reports/verify-fail.md'}
+
+**当前 ${rows.length} 个装测失败条目 / entries failing install-test** · ${stageLine}
+**${deadPass.length} 个 AI 判过但装不上 / AI-passed but uninstallable**（判词有效、字节装不上——不再逐条开单，翻案靠重测/上游修复 / verdict valid but the bytes don't install — no more per-entry issues; overturning comes from re-verification or upstream fixes）
 
 这些条目是 verify 实测"装不上/加载失败"的测量回声，不是安全判定：重测翻 verified 或人工 verdict 后自动离开日报。历史 issue 见 label:concern:verify（已关闭）。
 
-${rows.length > 20 ? `### 样本（前 20，全表见日报文件）\n${top}` : `### 全表\n${top || '_暂无_'}`}
+These entries are measurement echoes of verify's install/load failures, not safety verdicts: they leave the report automatically once re-measured verified or human-verdicted. Historical issues live under label:concern:verify (closed).
+
+${rows.length > 20 ? `### 样本（前 20，全表见日报文件）/ sample (first 20; full table in the report file)\n${top}` : `### 全表 / full table\n${top || '_暂无 none_'}`}
 `
 }
 

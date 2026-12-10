@@ -1787,7 +1787,7 @@ export async function main(
         '[.comments[]? | (.body // "") | select(startswith("该版本的审核单已自动关闭"))] | length > 0'])).trim()
       if (noted !== 'true') {
         await ghFn(['issue', 'comment', '-R', repo, String(i.number),
-          '--body', `该版本的审核单已自动关闭：${why}。`])
+          '--body', `该版本的审核单已自动关闭：${why}。\n\nThis version's review issue has been closed automatically: ${why}.`])
       }
       await ghFn(['issue', 'close', '-R', repo, String(i.number)])
       closed.push(i.title)
