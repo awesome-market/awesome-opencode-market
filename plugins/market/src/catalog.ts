@@ -262,6 +262,27 @@ export function approvedTarballUrl(
   return typeof url === 'string' && /^https:\/\//i.test(url) ? url : null
 }
 
+/** Which artifact a dev-mode skill install should target, and whose integrity
+ *  anchor applies. Default: the catalog-approved version carrying the
+ *  catalog's reviewed-bytes anchor. A version pick retargets the tarball to
+ *  the picked version — and MUST NOT keep the catalog anchor: it describes
+ *  the APPROVED bytes and would false-fail against any other version. For a
+ *  pick the packument's own dist.integrity is the best available check
+ *  (transport-grade: same-registry self-consistency, not a review anchor).
+ *  A pick equal to the approved version is no pick at all — the catalog
+ *  anchor stays valid for those exact bytes. */
+export function skillTarget(
+  approvedVer: string | null | undefined,
+  entryIntegrity: string | null | undefined,
+  metaIntegrity: string | null,
+  pick?: string,
+): { ver: string | null; integrity: string | null; picked: boolean } {
+  const picked = !!pick && pick !== approvedVer
+  const ver = picked ? pick! : (approvedVer ?? null)
+  const integrity = picked ? metaIntegrity : (entryIntegrity ?? metaIntegrity)
+  return { ver, integrity, picked }
+}
+
 export async function fetchIndex(url = DEFAULT_INDEX_URL): Promise<MarketIndex> {
   // delegates to the sha-verified path — a plain fetch+parse must not exist
   // as a way to bypass the published-manifest check (S-14)
