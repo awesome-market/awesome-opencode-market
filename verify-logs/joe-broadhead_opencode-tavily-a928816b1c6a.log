@@ -1,0 +1,30 @@
+spec: joe-broadhead/opencode-tavily#a928816b1c6a9d39f5d75ee0a89b3bcc86d08f3e
+apiNames: joe-broadhead/opencode-tavily, opencode-tavily
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-5nPsbR/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38489
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T05:24:54.236Z level=INFO run=7bc79c08 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"joe-broadhead/opencode-tavily#a928816b1c6a9d39f5d75ee0a89b3bcc86d08f3e\"]" role=cli
+timestamp=2026-12-10T05:24:55.907Z level=INFO run=a6345bfb message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"38489\"]" role=cli
+timestamp=2026-12-10T05:24:56.179Z level=INFO run=a6345bfb message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T05:24:56.519Z level=INFO run=a6345bfb message="database schema bootstrap completed" migrations=75 durationMs=340 role=server
+timestamp=2026-12-10T05:24:56.649Z level=INFO run=a6345bfb message="watcher subscribe" path=/tmp/verify-5nPsbR/u/.config/opencode type=directory ignores=6 http.span=80 role=server
+timestamp=2026-12-10T05:24:56.653Z level=INFO run=a6345bfb message="watcher subscribe" path=/etc type=entries ignores=0 http.span=84 role=server
+timestamp=2026-12-10T05:24:56.654Z level=INFO run=a6345bfb message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-10T05:24:56.654Z level=INFO run=a6345bfb message="watcher subscribe" path=/ type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-10T05:24:56.654Z level=INFO run=a6345bfb message="watcher started" path=/ type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-10T05:24:56.654Z level=INFO run=a6345bfb message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-10T05:24:56.656Z level=INFO run=a6345bfb message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-10T05:24:56.656Z level=INFO run=a6345bfb message="watcher subscribe" path=/tmp/verify-5nPsbR type=entries ignores=0 http.span=87 role=server
+timestamp=2026-12-10T05:24:56.656Z level=INFO run=a6345bfb message="watcher started" path=/tmp/verify-5nPsbR type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-10T05:24:56.656Z level=INFO run=a6345bfb message="watcher subscribe" path=/tmp/verify-5nPsbR/u type=entries ignores=0 http.span=87 role=server
+timestamp=2026-12-10T05:24:56.656Z level=INFO run=a6345bfb message="watcher started" path=/tmp/verify-5nPsbR/u type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-10T05:24:56.674Z level=INFO run=a6345bfb message="watcher started" path=/tmp/verify-5nPsbR/u/.config/opencode type=directory backend=inotify ignores=6 http.span=105 role=server
+timestamp=2026-12-10T05:24:56.689Z level=INFO run=a6345bfb message="location services booted" directory=/tmp/verify-5nPsbR/u workspaceID=undefined durationMs=83 http.span=120 role=server
+timestamp=2026-12-10T05:24:56.692Z level=INFO run=a6345bfb msg="loading plugin" id=joe-broadhead/opencode-tavily#a928816b1c6a9d39f5d75ee0a89b3bcc86d08f3e entrypoint=file:///tmp/verify-5nPsbR/u/cache/opencode/npm/git-opencode-tavily-00bcdc9a0aee/1796880295549/node_modules/@we-the-rebel-alliance/tavily-plugin/dist/index.js http.span=123 role=server

@@ -1,0 +1,59 @@
+spec: joe-broadhead/opencode-elevenlabs#0c1ef831d1fdb66ddd1aad5d82631eedf775171c
+apiNames: joe-broadhead/opencode-elevenlabs, opencode-elevenlabs
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-AIElaF/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46577
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-10T05:26:02.061Z level=INFO run=1e793185 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"joe-broadhead/opencode-elevenlabs#0c1ef831d1fdb66ddd1aad5d82631eedf775171c\"]" role=cli
+timestamp=2026-12-10T05:26:04.000Z level=INFO run=eb6cc2fa message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"46577\"]" role=cli
+timestamp=2026-12-10T05:26:04.381Z level=INFO run=eb6cc2fa message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-10T05:26:04.471Z level=INFO run=eb6cc2fa message="database schema bootstrap completed" migrations=75 durationMs=90 role=server
+timestamp=2026-12-10T05:26:04.692Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/.config/opencode type=directory ignores=6 http.span=102 role=server
+timestamp=2026-12-10T05:26:04.697Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/etc type=entries ignores=0 http.span=107 role=server
+timestamp=2026-12-10T05:26:04.697Z level=INFO run=eb6cc2fa message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=107 role=server
+timestamp=2026-12-10T05:26:04.698Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/ type=entries ignores=0 http.span=108 role=server
+timestamp=2026-12-10T05:26:04.699Z level=INFO run=eb6cc2fa message="watcher started" path=/ type=entries backend=node ignores=0 http.span=109 role=server
+timestamp=2026-12-10T05:26:04.699Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=109 role=server
+timestamp=2026-12-10T05:26:04.700Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=110 role=server
+timestamp=2026-12-10T05:26:04.700Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF type=entries ignores=0 http.span=110 role=server
+timestamp=2026-12-10T05:26:04.700Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF type=entries backend=node ignores=0 http.span=110 role=server
+timestamp=2026-12-10T05:26:04.701Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u type=entries ignores=0 http.span=111 role=server
+timestamp=2026-12-10T05:26:04.701Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u type=entries backend=node ignores=0 http.span=111 role=server
+timestamp=2026-12-10T05:26:04.727Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/.config/opencode type=directory backend=inotify ignores=6 http.span=137 role=server
+timestamp=2026-12-10T05:26:04.736Z level=INFO run=eb6cc2fa message="location services booted" directory=/tmp/verify-AIElaF/u workspaceID=undefined durationMs=73 http.span=146 role=server
+timestamp=2026-12-10T05:26:04.748Z level=INFO run=eb6cc2fa msg="loading plugin" id=joe-broadhead/opencode-elevenlabs#0c1ef831d1fdb66ddd1aad5d82631eedf775171c entrypoint=file:///tmp/verify-AIElaF/u/cache/opencode/npm/git-opencode-elevenlabs-9918dacbeef4/1796880363589/node_modules/@we-the-rebel-alliance/elevenlabs-plugin/dist/index.js http.span=158 role=server
+timestamp=2026-12-10T05:26:05.263Z level=WARN run=eb6cc2fa message="failed to load plugin" plugin.id=elevenlabs cause="Cause([Die(Error: HOST_UNTESTED: elevenlabs supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])" http.span=673 role=server
+timestamp=2026-12-10T05:26:05.267Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T05:26:05.267Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:26:05.267Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T05:26:05.268Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-10T05:26:05.268Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:26:05.268Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-10T05:26:05.268Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:26:05.285Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-10T05:26:05.286Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:26:05.287Z level=INFO run=eb6cc2fa message="watcher subscribe" path=/tmp/verify-AIElaF/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-10T05:26:05.287Z level=INFO run=eb6cc2fa message="watcher started" path=/tmp/verify-AIElaF/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-10T05:26:05.308Z level=INFO run=eb6cc2fa message=event event.id=evt_25e6a76fc001hfHiuVVBXB0ZOw event.created=1796880365308 event.type=provider.updated event.location.directory=/tmp/verify-AIElaF/u event.location.workspaceID=undefined event.data={} http.span=718 role=server
+timestamp=2026-12-10T05:26:05.319Z level=INFO run=eb6cc2fa message=event event.id=evt_25e6a7707001Ai7WBr1j3et7fA event.created=1796880365319 event.type=model.updated event.location.directory=/tmp/verify-AIElaF/u event.location.workspaceID=undefined event.data={} http.span=729 role=server
+timestamp=2026-12-10T05:26:05.324Z level=INFO run=eb6cc2fa message=event event.id=evt_25e6a770c001KrE3DbBn6XW4sb event.created=1796880365324 event.type=agent.updated event.location.directory=/tmp/verify-AIElaF/u event.location.workspaceID=undefined event.data={} http.span=734 role=server
+timestamp=2026-12-10T05:26:05.325Z level=INFO run=eb6cc2fa message=event event.id=evt_25e6a770d001RHdYY5W2D3xDa8 event.created=1796880365325 event.type=command.updated event.location.directory=/tmp/verify-AIElaF/u event.location.workspaceID=undefined event.data={} http.span=735 role=server
+timestamp=2026-12-10T05:26:05.373Z level=ERROR run=eb6cc2fa message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=783 role=server
+timestamp=2026-12-10T05:26:05.684Z level=INFO run=eb6cc2fa message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-10T05:26:05.684Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-10T05:26:05.684Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-10T05:26:05.691Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/CLAUDE.md type=file role=server
+timestamp=2026-12-10T05:26:05.692Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/AGENTS.md type=file role=server
+timestamp=2026-12-10T05:26:05.692Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/etc type=entries http.span=1118 role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/ type=entries http.span=1118 role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp type=entries http.span=1118 role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF type=entries http.span=1118 role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u type=entries http.span=1118 role=server
+timestamp=2026-12-10T05:26:05.708Z level=INFO run=eb6cc2fa message="watcher stopped" path=/tmp/verify-AIElaF/u/.config/opencode type=directory http.span=1118 role=server
