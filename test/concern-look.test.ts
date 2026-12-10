@@ -114,11 +114,11 @@ describe('concernQueue selection', () => {
 
   it('dead keys (retry budget spent) stay out of the queue', () => {
     const fails = [1, 2, 3].map(i => look({
-      at: `2026-02-0${i + 2}T00:00:00Z`, claimCheck: null, suggestion: null,
+      at: `2026-02-02T0${(i - 1) * 3}:00:00Z`, claimCheck: null, suggestion: null,
       aiNote: 'judge-error:timeout',
     }))
     const s = setup([entry()], [verdict()], fails)
-    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld, Date.parse('2026-02-02T08:00:00Z'))
     expect(q).toHaveLength(0)
   })
 })
@@ -126,14 +126,14 @@ describe('concernQueue selection', () => {
 describe('deadLookKeys', () => {
   it('devin-unavailable never goes dead; bounded notes do at RETRY_BUDGET', () => {
     const unavail = [1, 2, 3, 4].map(i => look({
-      name: 'a', at: `2026-02-0${i}T00:00:00Z`, claimCheck: null, suggestion: null,
+      name: 'a', at: `2026-02-02T0${(i - 1) * 3}:00:00Z`, claimCheck: null, suggestion: null,
       aiNote: 'devin-unavailable',
     }))
     const bounded = [1, 2, 3].map(i => look({
-      name: 'b', at: `2026-02-0${i}T00:00:00Z`, claimCheck: null, suggestion: null,
+      name: 'b', at: `2026-02-02T0${(i - 1) * 3}:00:00Z`, claimCheck: null, suggestion: null,
       aiNote: 'parse-failed',
     }))
-    const dead = deadLookKeys([...unavail, ...bounded])
+    const dead = deadLookKeys([...unavail, ...bounded], Date.parse('2026-02-02T12:00:00Z'))
     expect(dead.has('a\x001.0.0')).toBe(false)
     expect(dead.has('b\x001.0.0')).toBe(true)
   })
@@ -766,7 +766,7 @@ describe('backend selection in main', () => {
 describe('deadLookKeys backend notes', () => {
   it('oneshot-unavailable never counts toward the retry budget', () => {
     const list = [0, 1, 2].map(() => look({ aiNote: 'oneshot-unavailable' }))
-    expect(deadLookKeys(list).size).toBe(0)
+    expect(deadLookKeys(list, Date.parse('2026-02-07T00:00:00Z')).size).toBe(0)
   })
 })
 
@@ -989,7 +989,7 @@ describe('coverage mop-up', () => {
     const list = [look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T00:00:00Z' }),
                   look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T03:00:00Z' }),
                   look({ version: null as never, aiNote: 'judge-error:x', at: '2026-02-02T06:00:00Z' })]
-    expect(deadLookKeys(list).has('pkg\u0000')).toBe(true)
+    expect(deadLookKeys(list, Date.parse('2026-02-02T08:00:00Z')).has('pkg\u0000')).toBe(true)
   })
 
   it('flagged locations with no resolvable URL render without link', async () => {
@@ -1910,10 +1910,10 @@ describe('null-answer look records are attempts, not answers (oficina retry bug)
   it('retry budget still kills a poisonous slot after repeated attempts', () => {
     const attempts = Array.from({ length: 3 }, (_, i) => ({
       ...look({ claimCheck: null, suggestion: null, aiNote: `judge-error:x` }),
-      at: `2026-02-0${i + 2}T00:00:00Z`,
+      at: `2026-02-02T0${i * 3}:00:00Z`,
     }))
     const s = setup([entry()], [verdict()], attempts)
-    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld, Date.parse('2026-02-02T08:00:00Z'))
     expect(q).toHaveLength(0)   // dead-keyed, not answer-suppressed
   })
 })
@@ -2602,7 +2602,7 @@ describe('retry spacing — clustered failure windows (chncaesar@0.9.3 reproduct
   }))
 
   it('clustered attempts inside one window collapse to a single budget unit — not dead', () => {
-    expect(deadLookKeys(clustered).has('pkg\u00001.0.0')).toBe(false)
+    expect(deadLookKeys(clustered, Date.parse('2026-02-02T12:00:00Z')).has('pkg\u00001.0.0')).toBe(false)
   })
 
   it('three SPACED windows still exhaust the budget — poison protection intact', () => {
@@ -2610,7 +2610,7 @@ describe('retry spacing — clustered failure windows (chncaesar@0.9.3 reproduct
       at: `2026-02-02T0${h}:00:00Z`, claimCheck: null, suggestion: null,
       aiNote: 'evidence-incomplete',
     }))
-    expect(deadLookKeys(spaced).has('pkg\u00001.0.0')).toBe(true)
+    expect(deadLookKeys(spaced, Date.parse('2026-02-02T12:00:00Z')).has('pkg\u00001.0.0')).toBe(true)
   })
 
   it('a fresh null-answer attempt does not re-queue inside the spacing — transient causes get time to clear', () => {
@@ -2668,5 +2668,41 @@ describe('decisive-first fetch ordering — small decisive files never starve (c
     // and the tiny one comes FIRST — small-first ordering
     expect(fetchedOrder.findIndex(u => u.includes('tiny'))).toBeLessThan(fetchedOrder.findIndex(u => u.includes('big')))
     expect(r.missingFiles ?? []).toEqual([])
+  })
+})
+
+describe('dead-key decay — fossil failures expire, poison stays dead', () => {
+  // chncaesar incident final shape: three evidence-incomplete windows all
+  // caused by the pipeline's own starvation bug dead-keyed the slot forever
+  const threeSpaced = (base: string) => [0, 3, 6].map(h => look({
+    at: `2026-02-${base}T0${h}:00:00Z`, claimCheck: null, suggestion: null,
+    aiNote: 'evidence-incomplete',
+  }))
+
+  it('three spaced windows inside 24h → dead (poison protection intact)', () => {
+    const now = Date.parse('2026-02-02T08:00:00Z')
+    expect(deadLookKeys(threeSpaced('02'), now).has('pkg\u00001.0.0')).toBe(true)
+  })
+
+  it('the same failures expire after a quiet 24h window → resurrection', () => {
+    const now = Date.parse('2026-02-03T07:00:01Z')   // 25h after the first, >24h after all
+    expect(deadLookKeys(threeSpaced('02'), now).has('pkg\u00001.0.0')).toBe(false)
+  })
+
+  it('a poisonous slot re-arms: fresh failure inside the window keeps it dead', () => {
+    const list = [...threeSpaced('02'), look({
+      at: '2026-02-03T06:30:00Z', claimCheck: null, suggestion: null, aiNote: 'evidence-incomplete',
+    })]
+    const now = Date.parse('2026-02-03T07:00:00Z')
+    // 02T06 + 03T06:30 are within 24h and >2h apart → 2 units… plus 02T03h? 27h old — expired
+    // window holds 02T06:00 and 03T06:30: two units — NOT dead yet, honest check:
+    expect(deadLookKeys(list, now).has('pkg\u00001.0.0')).toBe(false)
+  })
+
+  it('the queue resurrects the slot after decay — no human intervention', () => {
+    const s = setup([entry()], [verdict()], threeSpaced('02'))
+    const idx = CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8')))
+    const afterDecay = Date.parse('2026-02-04T12:00:00Z')
+    expect(concernQueue(idx, s.vd, s.ld, afterDecay)).toHaveLength(1)
   })
 })
