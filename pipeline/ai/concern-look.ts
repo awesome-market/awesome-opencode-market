@@ -158,10 +158,25 @@ function spacedAttemptUnits(atList: string[]): number {
   }
   return units
 }
-export function deadLookKeys(list: ConcernLook[]): Set<string> {
+/** Dead keys decay: only failure windows inside the trailing DEAD_WINDOW_MS
+ *  count toward the budget. Permanent death made every fossil failure
+ *  eternal — including failures caused by the pipeline's OWN bugs
+ *  (chncaesar@0.9.3: three evidence-incomplete windows produced by the
+ *  fetch-starvation bug, dead-keyed forever even after the bug was fixed;
+ *  the slot silently vanished from every sweep while its issue still read
+ *  "awaiting AI second look"). With a trailing window a genuinely poisonous
+ *  slot STAYS dead — every retry inside the window fails again and re-arms
+ *  the count — but a slot whose failures stop (transient cause cleared,
+ *  pipeline bug fixed) resurrects automatically after one quiet window.
+ *  Cost bound: a poisonous slot burns at most RETRY_BUDGET spaced attempts
+ *  per window, and the per-sweep limit caps total spend anyway. */
+export const DEAD_WINDOW_MS = 24 * 3600 * 1000
+export function deadLookKeys(list: ConcernLook[], nowMs: number = Date.now()): Set<string> {
   const byKey = new Map<string, string[]>()
   for (const a of list) {
     if (a.aiNote === undefined) continue
+    const t = Date.parse(a.at)
+    if (!Number.isFinite(t) || nowMs - t >= DEAD_WINDOW_MS) continue   // expired out of the window
     const k = `${a.name.toLowerCase()}\0${a.version ?? ''}`
     const arr = byKey.get(k) ?? []
     arr.push(a.at)
@@ -1165,7 +1180,7 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
   const latest = latestVerdicts(all)
   const human = latestHumanVerdicts(all)
   const prior = latestConcernLooks(loadConcernLooks(looksPath))
-  const dead = deadLookKeys(loadConcernLooks(looksPath))
+  const dead = deadLookKeys(loadConcernLooks(looksPath), nowMs)
   const out: { e: Plugin; v: { verdict: string; reason?: string | undefined; reasonEn?: string | undefined; at: string }; ver: string | null }[] = []
   for (const e of idx.plugins) {
     const ver = candidateVer(e) ?? null
