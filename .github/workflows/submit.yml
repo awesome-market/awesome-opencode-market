@@ -1000,9 +1000,9 @@ jobs:
             // verification-state honesty (concern.yml parity): a pass on an
             // unverified/failed/skipped slot does NOT mean verified release
             const vsNotes = {
-              unverified: '该版本还未装测——公示期通过后还需通过装测验证才会真正可用。 / not yet install-tested — even after the announcement window it must pass verification to become installable.',,
-              failed: '该版本上次装测失败——pass 已记录，但装测不通过不会显示为可安装。 / last install-test failed — the pass is recorded, but it will not show as installable until the test passes.',,
-              skipped: '该版本因高危信号未跑装测——人工 pass 放行即代表人工背书这些风险。 / install-test was skipped over high-risk signals — a human pass means a human endorses those risks.',,
+              unverified: '该版本还未装测——公示期通过后还需通过装测验证才会真正可用。 / not yet install-tested — even after the announcement window it must pass verification to become installable.',
+              failed: '该版本上次装测失败——pass 已记录，但装测不通过不会显示为可安装。 / last install-test failed — the pass is recorded, but it will not show as installable until the test passes.',
+              skipped: '该版本因高危信号未跑装测——人工 pass 放行即代表人工背书这些风险。 / install-test was skipped over high-risk signals — a human pass means a human endorses those risks.',
             }
             if (process.env.V === 'pass' && process.env.NOSEED !== '1'
                 && process.env.EXISTS === '1' && vsNotes[process.env.VSTATUS])
@@ -1026,9 +1026,9 @@ jobs:
             // the maintainer knows the permitted path, not just 'wait'.
             if (process.env.NOSEED === '1' && process.env.V === 'pass') {
               const why = {
-                invalid: '上次初审结论为 invalid（包不存在或证据不足）——请先修正投稿内容（包名/仓库），回复本 issue 重新审查后再裁决。 / last initial review was invalid (package missing or insufficient evidence) — fix the submission (name/repo) and reply to this issue for re-review before adjudicating.',,
-                error: '上次初审因机器故障未完成——回复本 issue 任意评论触发重审，待初审产出可钉版本后再裁决。 / last initial review did not complete due to machine fault — reply with any comment to trigger re-review; adjudicate after it produces a pinnable version.',,
-                flagged: '上次初审有红旗但未产出可钉定的版本——请按初审报告修复并回复本 issue 重新审查。 / last initial review had red flags and produced no pinnable version — fix per the report and reply to re-review.',,
+                invalid: '上次初审结论为 invalid（包不存在或证据不足）——请先修正投稿内容（包名/仓库），回复本 issue 重新审查后再裁决。 / last initial review was invalid (package missing or insufficient evidence) — fix the submission (name/repo) and reply to this issue for re-review before adjudicating.',
+                error: '上次初审因机器故障未完成——回复本 issue 任意评论触发重审，待初审产出可钉版本后再裁决。 / last initial review did not complete due to machine fault — reply with any comment to trigger re-review; adjudicate after it produces a pinnable version.',
+                flagged: '上次初审有红旗但未产出可钉定的版本——请按初审报告修复并回复本 issue 重新审查。 / last initial review had red flags and produced no pinnable version — fix per the report and reply to re-review.',
               }
               msg = `⛔ 未记录裁决：找不到已审版本可钉定——**人工 pass 不能放行从未扫描过的包**。${why[process.env.LASTREVIEW] ?? '请等初审完成（或先按初审报告修复）后再 `/approve`；如需直接裁决请走 [concern] 表单显式指定版本。'}\n\n⛔ Verdict not recorded: no reviewed version to pin — **a human pass cannot release a package that was never scanned**. Wait for the initial review to complete (or fix per its report) before \`/approve\`; to adjudicate directly use the [concern] form with an explicit version.`
             }
