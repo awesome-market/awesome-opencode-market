@@ -204,11 +204,17 @@ describe('namecheck — uncovered edge paths', () => {
         npm: { 'opencode-browser-v2': { repository: { url: 'https://github.com/barrenechea/opencode-browser' } } },
       }
       await main(file, { fetchFn: fetchOf(routes) })
-      // second run over the already-patched index: checked but nothing newly collided
+      // second run over the already-patched index: the collision VERDICT is
+      // stable — same npmName/npmRepo, nothing cleared. (checkedAt refreshes
+      // per run — evidence freshness — so the report may count the rewrite;
+      // timestamp equality across a second boundary is not the invariant)
       const r2 = await main(file, { fetchFn: fetchOf(routes) })
       expect(r2.checked).toBe(1)
-      expect(r2.collided).toEqual([])
       expect(r2.cleared).toEqual([])
+      const after = JSON.parse(readFileSync(file, 'utf8'))
+      const c = after.plugins[0].nameCollision
+      expect(c.npmName).toBe('opencode-browser-v2')
+      expect(c.npmRepo).toBe('barrenechea/opencode-browser')
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 

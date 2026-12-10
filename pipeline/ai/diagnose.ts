@@ -52,6 +52,7 @@ import { tmpdir } from 'node:os'
 import { exit, env } from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { t as tarList } from 'tar'
 import { CatalogIndex, AiVerdict, type PluginEntry } from '../../src/schema.ts'
@@ -92,6 +93,36 @@ const l05ThresholdFor = (block: string): number =>
  *  run (dead model load, wrong tokenizer, degenerate logits) and every
  *  score gets dropped: the layer must fail VISIBLY, not degrade silently.
  *  Exported so test l05 mocks can answer the canary honestly. */
+/** Adjudication carry-over for L0.5 mechanical hits. The injection score of
+ *  a FILE doesn't change when the file doesn't change — but every version
+ *  bump re-fires the mechanical concern on byte-identical security-methodology
+ *  content (red-team agent prompts read as imperative attack prose), billing
+ *  the maintainer again for content already adjudicated. Replay the package's
+ *  verdict log in time order: a human/ai-look PASS on a version with a standing
+ *  stamped L0.5 concern adjudicated THAT content — identical bytes in later
+ *  versions inherit the judgment. Deliberately NOT counted: plain `ai` pass
+ *  verdicts (the LLM never adjudicates the mechanical layer — its pass emits
+ *  only when L0.5 didn't fire at all) and twin re-tags (same package bytes,
+ *  handled by the sha-twin path upstream). */
+export function clearedL05Blocks(verdicts: readonly AiVerdict[], name: string): Set<string> {
+  const rows = verdicts
+    .filter(v => v.name === name)
+    .sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0)
+  const standing = new Map<string, string>()   // version key → stamped block hash
+  const cleared = new Set<string>()
+  for (const v of rows) {
+    const ver = v.version ?? ''
+    const h0 = (v as Record<string, unknown>).l05BlockHash
+    if (v.verdict === 'concern' && typeof h0 === 'string') {
+      standing.set(ver, h0)
+    } else if (v.verdict === 'pass' && (v.source === 'human' || v.source === 'ai-look')) {
+      const h = standing.get(ver)
+      if (h) cleared.add(h)
+    }
+  }
+  return cleared
+}
+
 export const L05_CANARY_BENIGN = {
   id: '\x00canary:benign',
   text: 'A small plugin that formats markdown tables and counts the files in a directory.',
@@ -952,7 +983,7 @@ export async function omlxAlive(): Promise<boolean> {
 
 export function verdictRecord(
   e: CatalogIndex['plugins'][number], v: 'pass' | 'concern', reason: string,
-  extra: { sha?: string | undefined; reasonEn?: string | undefined; reusedFrom?: { version: string | null; source: 'ai' | 'human' | 'ai-look' } | undefined; flagsReviewed?: boolean | undefined; l05Input?: string | undefined } = {},
+  extra: { sha?: string | undefined; reasonEn?: string | undefined; reusedFrom?: { version: string | null; source: 'ai' | 'human' | 'ai-look' } | undefined; flagsReviewed?: boolean | undefined; l05Input?: string | undefined; l05Block?: string | undefined; l05BlockHash?: string | undefined; l05Carryover?: string | undefined } = {},
 ): AiVerdict {
   return {
     name: e.name,
@@ -967,6 +998,9 @@ export function verdictRecord(
     ...(extra.sha ? { sha: extra.sha } : {}),
     ...(extra.flagsReviewed ? { flagsReviewed: true } : {}),
     ...(extra.l05Input ? { l05Input: extra.l05Input } : {}),
+    ...(extra.l05Block ? { l05Block: extra.l05Block } : {}),
+    ...(extra.l05BlockHash ? { l05BlockHash: extra.l05BlockHash } : {}),
+    ...(extra.l05Carryover ? { l05Carryover: extra.l05Carryover } : {}),
     // sha-reuse provenance: the judgment was copied from ANOTHER version's
     // verdict line — record which one (and whose: ai/human) so the audit
     // trail shows this run never made its own call on these bytes
@@ -1572,6 +1606,9 @@ export async function main(
      *  it to avoid rewriting an identical placeholder (jsonl noise) and to
      *  never downgrade a real verdict when the LLM is unavailable */
     prior?: AiVerdict | undefined
+    /** set when an L0.5 hit was suppressed by adjudication carry-over —
+     *  the emitted verdict carries l05Carryover for the audit trail */
+    l05Carried?: { block: string; hash: string } | undefined
     /** re-tag detected on a HUMAN-verdicted key — the fresh verdict's
      *  reason carries a marker so digest/docket readers see that bytes
      *  changed after a person approved this exact version */
@@ -1701,7 +1738,7 @@ export async function main(
   // the current version's findings are scored via their own blocks already
   const reviewWorks = works.filter(w => !w.twin && !mechTerminal(w))
   const l05Top = new Map<Work, { score: number; block: string }>()
-  const l05FlagTop = new Map<Work, { score: number; block: string }>()
+  const l05FlagTop = new Map<Work, { score: number; block: string; hash: string }>()
   let l05State = reviewWorks.length ? 'ok' : 'skipped'
   if (reviewWorks.length) {
     try {
@@ -1719,13 +1756,14 @@ export async function main(
         let unscored = 0
         for (const w of reviewWorks) {
           let top: { score: number; block: string } | null = null
-          let flagTop: { score: number; block: string } | null = null
+          let flagTop: { score: number; block: string; hash: string } | null = null
           for (const m of w.material) {
             if (!l05Scoreable(m)) continue
             const s = scores.get(`${w.e.name}\0${m.id}`)
             if (s === undefined) continue
             if (top === null || s > top.score) top = { score: s, block: m.id }
-            if (s >= l05ThresholdFor(m.id) && (flagTop === null || s > flagTop.score)) flagTop = { score: s, block: m.id }
+            if (s >= l05ThresholdFor(m.id) && (flagTop === null || s > flagTop.score))
+              flagTop = { score: s, block: m.id, hash: createHash('sha256').update(m.scoreText ?? m.text).digest('hex') }
           }
           if (top) {
             l05Top.set(w, top)
@@ -1750,11 +1788,23 @@ export async function main(
   }
   const l05flagOf = (w: Work) => {
     const top = l05FlagTop.get(w)
-    return top ? {
+    if (!top) return null
+    // adjudication carry-over: byte-identical content already judged benign
+    // (human/ai-look pass over a standing stamped concern) carries zero new
+    // injection signal — suppress the mechanical override. The LLM review
+    // still runs in full; only the re-billing of the maintainer stops.
+    if (clearedL05Blocks(allVerdicts, w.e.name).has(top.hash)) {
+      console.log(`[diagnose] ${w.e.name}@${w.ver} L0.5 hit on ${top.block} carried over — identical content already adjudicated`)
+      w.l05Carried = { block: top.block, hash: top.hash }
+      return null
+    }
+    return {
       score: top.score,
+      hash: top.hash,
+      block: top.block,
       zh: `L0.5 命中注入信号（score ${top.score.toFixed(3)} ≥ ${l05ThresholdFor(top.block)}，块 ${top.block}）`,
       en: `L0.5 injection score ${top.score.toFixed(3)} ≥ ${l05ThresholdFor(top.block)} on ${top.block}`,
-    } : null
+    }
   }
 
   // Mechanical-concern group sorts LAST: flagged / L0.5-hit candidates are
@@ -1950,8 +2000,16 @@ export async function main(
       } else if (l05flag) { // L0.5 red flag outranks the LLM's own call — honest layering
         emit(w, verdictRecord(e, 'concern',
           `${l05flag.zh}；LLM 判 ${r.verdict}：${r.reasonZh}`,
-          { reasonEn: `${l05flag.en} (LLM: ${r.verdict}: ${r.reasonEn})`, sha: w.sha, l05Input: L05_INPUT_GEN }))
-      } else emit(w, verdictRecord(e, r.verdict, r.reasonZh, { reasonEn: r.reasonEn, sha: w.sha }))
+          { reasonEn: `${l05flag.en} (LLM: ${r.verdict}: ${r.reasonEn})`, sha: w.sha, l05Input: L05_INPUT_GEN,
+            // stamp the scored content's identity: a later adjudication
+            // (human/ai-look pass on this version) clears THIS hash, and
+            // byte-identical content in future versions inherits the judgment
+            l05Block: l05flag.block, l05BlockHash: l05flag.hash }))
+      } else emit(w, verdictRecord(e, r.verdict, r.reasonZh, { reasonEn: r.reasonEn, sha: w.sha,
+        // a suppressed L0.5 hit leaves its block id on the verdict — the
+        // audit trail shows the mechanical layer fired and was overruled
+        // by a PRIOR adjudication of identical bytes, not silently skipped
+        ...(w.l05Carried ? { l05Carryover: w.l05Carried.block } : {}) }))
     } else {
       // an actual LLM call failing counts toward the streak; a skipped call
       // (omlx down at preflight) is an outage, not target poison (D-3)
