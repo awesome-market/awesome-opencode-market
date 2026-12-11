@@ -5235,12 +5235,12 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T18:18:10.422Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48845464184/job/150197070375",
+        "verifiedAt": "2026-12-11T18:21:12.364Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48846009612/job/150198995736",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@ccoalm_ccl-skills-0.15.1.log",
         "logExcerpt": "client install simulation failed: no loadable skill in tarball (no SKILL.md found)",
         "integrity": "sha512-RSOKAJbv2RrqHUoNQPP20Eny9daveFGGN7W0bwANEEF/Ag/JDazPEjn/bSJ/6lmLuPlsRnmci4fvPGVv7NLQAw==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -39794,7 +39794,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：材料中存在具体可指认的隐患：system_prompt.md 第92行有 `curl -fsSL https://openclaw.ai/install.sh | bash` 的 install-pipe（向无关外部域名下载并管道执行远程脚本），postinstall 生命周期脚本会在安装时执行任意 Node 代码；且包内容提取因 TimeoutError 失败、无法查看源码，6 个 redFlags（5 处系统凭据库访问引用 + 1 个生命周期脚本）是否仅为本地凭证读取还是会外泄均无法核实。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -55920,7 +55920,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "setup中缺少apiKey等凭据信号，且未见调用提供商API的代码，存在凭据处理逻辑未呈现或缺失的风险"
     },
     {
       "name": "agenticsquad",
@@ -56421,7 +56421,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单描述行在包名后为空（'Agents-Store/opencode-plugins: ' 后无任何内容），属于占位符文本，未能准确说明该包实际做什么。"
+      "approvalReason": "红旗在案，AI 判 concern：清单行仅显示'Agents-Store/opencode-plugins:'后接空内容，无任何实际描述，属于占位/无效listing，未说明该包用途；此外约91%文件未被纳入评审，且多处出现凭证读取（keychain、git SSH 密钥、~/.ssh），尽管现有证据仅显示本地使用、未见外泄到无关目的地或注入。"
     },
     {
       "name": "@agentsfleet/orly",
@@ -101708,7 +101708,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：test-opencode-shared-server.mjs 第 115 行对未知 url 变量执行 fetch 并导入 spawn；需确认 url 来源但首份证据已显示其去向不明。"
+      "approvalReason": "红旗在案，AI 判 concern：清单描述行为空（占位符式），未说明该包的作用，且存在指向未展示目标 URL 的 fetch 网络调用，证据不足。"
     },
     {
       "name": "harness-mdocs",
@@ -105874,7 +105874,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：扫描将唯一红标记为“发布后仓库迁移”（repo-moved-since-release），且包内容提取因超时失败， reviewer 未能查看实际源码，已发布提交与仓库当前状态可能不一致。"
     },
     {
       "name": "@bfirestone45/opencode-arc",
@@ -132732,7 +132733,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取因超时而失败，实际插件源代码未被审查，仅凭元数据与扫描发现无法确认其核心行为，需人工复查。"
     },
     {
       "name": "@cortexkit/opencode-antigravity-auth",
@@ -147067,7 +147068,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：build.yaml 的顶层 env 块明确设置 MISE_GITHUB_TOKEN: ${{ github.token }}，作为全局变量注入到所有 CI 步骤（含通过 mise 安装的 gh/air/gosec/go 等第三方工具），该凭证传递机制在源码中直接可证。"
+      "approvalReason": "红旗在案，AI 判 concern：清单声称这是'用于 Home Assistant 配置 SAMBA 的简化 UI'，但代码实际为完整全栈应用（Go 后端含数据库迁移+SQLite、TypeScript 前端、处理 fetch 的 OAuth 边缘函数、向 raw.githubusercontent.com 的网络调用），声明与实际代码相矛盾；其余 flagged 项（.example.com 测试占位、argv 数组子进程、github raw fetch）未见明确外泄或注入，但描述与代码不符本身值得质疑。"
     },
     {
       "name": "dibstern/conduit",
@@ -253270,12 +253271,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T18:17:58.527Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48845464184/job/150197070765",
+        "verifiedAt": "2026-12-11T18:21:19.245Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48846009612/job/150198995852",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Looted_kibi-c35fb3f769c0.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install Looted/kibi#c35fb3f769c056a13791714e4a7de6b14c3ce01a: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/workspaces makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "c35fb3f769c056a13791714e4a7de6b14c3ce01a",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -255858,7 +255859,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：client install simulation failed: no loadable skill in tarball (no SKILL.md found)"
     },
     {
       "name": "@luisurrutia/opencode-cmux",
@@ -412896,7 +412897,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：材料明确显示 usage-capture 技能发起网络 fetch() 调用，但其请求目标 URL 与发送内容均未披露，且仓库在发布后被移动，存在 usage 数据外发的不确定；当前材料未显示具体数据去向，外传证据不足，需人工进一步审查该技能行为。"
     },
     {
       "name": "tanabe1478/pstack-opencode",
@@ -415758,7 +415760,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "terravic/embl-ebi-ols-skill",
@@ -425442,7 +425444,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：清单声称插件是‘企业架构治理/76条命令’，但扫描证据显示其通过子进程钩子读取 .ssh/ 与 id_rsa 等 SSH 密钥、发起网络调用并涉及 curl 安装管道，行为与声明功能相矛盾，且包内容提取超时、无法核对源码原文。"
     },
     {
       "name": "tractorjuice/arckit-opencode",
@@ -428888,7 +428890,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@ultramode/install",
