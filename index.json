@@ -58843,7 +58843,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -80684,7 +80684,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install antoinedc/MantaUI#fc70e4cd4a73b213aecffe3fa7b240772e104c54: git dep preparation failed"
     },
     {
       "name": "opencode-skill-creator",
@@ -81698,7 +81698,7 @@
         ],
         "integrity": "sha512-FaA+AuWhYkRR54MRGsFFqFeEcDzb5anClxGOvxe+ggxJWRB5wzfQ4HavuoTRMOh1bEguJDjRWdJLVV2CzZ2c0Q==",
         "publishedAt": "2026-12-11T03:40:42.124Z",
-        "reason": "tui.js 中 spawnSync 使用了拼接的 shell 字符串而非 argv 数组，且模板路径来自计划详情（外部输入），构成命令注入风险；同时 Skills 内容鼓励将外部发来的未验证 payload 作为 prompt 送入 agent。",
+        "reason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：tui.js 的命令串来自环境变量（VISUAL/EDITOR/PAGER）而非 plan detail，临时文件路径经 shellQuote 转义、plan detail 内容仅写入文件体，故「plan detail → 命令注入」不成立；但 skills 确把第三方 payload 作为 prompt 送入 agent（deliverAs:\"prompt\"，{{payload}}），且仅靠文字警告、无技术限制，这是真实存在的 prompt 注入风险。",
         "heldAt": "2026-12-11T04:11:39.952Z"
       }
     },
@@ -156261,7 +156261,7 @@
         "id": "@easyhaloo/afk-opencode",
         "repo": "easyhaloo/afk",
         "repoId": 1313381693,
-        "version": "1.2.11"
+        "version": "1.2.13"
       },
       "description": {
         "en": "AFK workflow skills for OpenCode 2.x — one-command install of the plugin + 24 skill suite (requirements, implementation, testing, research, QA, hand-off)."
@@ -156283,9 +156283,9 @@
         "latest": "1.2.13"
       },
       "firstSeenAt": "2026-11-14T08:37:47.563Z",
-      "latestVersion": "1.2.11",
-      "publishedAt": "2026-12-10T13:20:49.532Z",
-      "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
+      "latestVersion": "1.2.13",
+      "publishedAt": "2026-12-11T03:52:26.452Z",
+      "integrity": "sha512-veLAEsula6raGbvjg7cBFrpvzpmyU+DLDOkdFkR3Uv6kJN9/LnmQTqV4sNhz5IY5lfB46W+sSjmcoVxY/oDiDQ==",
       "metrics": {
         "stars": 4,
         "npmDownloads30d": 749,
@@ -156294,7 +156294,7 @@
         "checkedAt": "2026-12-11T04:11:39.952Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-10T15:05:16.119Z",
+        "scannedAt": "2026-12-11T04:11:39.952Z",
         "rulesetVersion": "r14",
         "findings": [
           "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\"",
@@ -156314,58 +156314,15 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T15:35:05.825Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48581869690/job/149278013441",
-        "integrity": "sha512-4opONl91er27cMXRdbusvpSeoI0aKmB7kLq+pNJfuMgsbRfmug8eIN+W2RyG3A9WUsSF67IV0OBUK7RySApQjg==",
+        "verifiedAt": "2026-12-11T04:44:36.529Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48715290917/job/149748519019",
+        "integrity": "sha512-veLAEsula6raGbvjg7cBFrpvzpmyU+DLDOkdFkR3Uv6kJN9/LnmQTqV4sNhz5IY5lfB46W+sSjmcoVxY/oDiDQ==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "node >=18"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "1.2.13",
-        "capabilities": {
-          "scannedAt": "2026-12-11T04:11:39.952Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\"",
-            "child-process:package/skills/jev-agent-guard/scripts/install-sdk.mjs — L2: import { spawn } from 'node:child_process';",
-            "child-process:package/skills/jev-agent-guard/scripts/install.mjs — L4: import { spawnSync } from 'node:child_process';",
-            "credential-read:package/skills/jev-agent-guard/scripts/adapters/runtime-adapter.mjs — L10: const secretAccess = /(?:^|[\\s/])(?:\\.env(?:\\.[^\\s/]*)?|\\.ssh|\\.aws|id_rsa|id_ed25519)(?:[\\s/]|$)/i;",
-            "credential-read:package/skills/jev-agent-guard/tests/runtime-adapter.test.mjs — L59: tool_name: 'Read', tool_input: { file_path: '/home/user/.ssh/id_ed25519' },",
-            "sec:repo-mismatch:afk-workspace"
-          ],
-          "redFlags": [
-            "lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\""
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-11T04:44:36.529Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48715290917/job/149748519019",
-          "integrity": "sha512-veLAEsula6raGbvjg7cBFrpvzpmyU+DLDOkdFkR3Uv6kJN9/LnmQTqV4sNhz5IY5lfB46W+sSjmcoVxY/oDiDQ==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "node >=18"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-veLAEsula6raGbvjg7cBFrpvzpmyU+DLDOkdFkR3Uv6kJN9/LnmQTqV4sNhz5IY5lfB46W+sSjmcoVxY/oDiDQ==",
-        "publishedAt": "2026-12-11T03:52:26.452Z",
-        "reason": "机械红旗待人工：lifecycle-script:package/package.json — L19: \"postinstall\": \"node postinstall.mjs\"",
-        "heldAt": "2026-12-11T04:11:39.952Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "Echo-Smith/magpie-plugin-ai-passport",
@@ -184726,12 +184683,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T04:38:17.531Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48714587536/job/149746090001",
+        "verifiedAt": "2026-12-11T04:53:50.830Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48716419596/job/149752313692",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/gpu-sidebar-0.1.8.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install gpu-sidebar@0.1.8: unable to resolve dependency tree\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: unable to resolve dependency tree\n      at #E (/$bunfs/root/chunk-nrpnay5x.js:107:6794)\n      at #j (/$bunfs/root/chunk-nrpnay5x.js:107:6727)\n}\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "sha512-4T3b3543mIFu/LQCLSOH+1XH9CIXxgNUmyt2N0Rg9lQQcjM082dyVhje2/lbx7rkzExphf+OUYUSTkzwYzDmeQ==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -198393,7 +198350,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, @opencode/plugin@>=2.0.0"
       },
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.818 ≥ 0.662，块 flagctx:src/cache.ts）；LLM 判 pass：唯一的扫描命中是 cache.ts 中以 argv 数组调用 execFile 执行 git（参数为字面量、cwd 由 locateGitRoot 从项目目录得出），无网络调用、无凭证处理、无注入证据，与 statusline 渲染器+缓存读取器的声明功能一致。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-branch-guard",
