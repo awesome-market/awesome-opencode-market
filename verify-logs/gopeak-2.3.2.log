@@ -3,10 +3,10 @@ apiNames: gopeak
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-tOliE2/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-ZiV8N9/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:36391
+server listening on http://127.0.0.1:44127
 [SERVER] Could not find Godot in common locations for linux
 [SERVER] Set GODOT_PATH=/path/to/godot environment variable or pass { godotPath: '/path/to/godot' } in the config to specify the correct path.
 [SERVER] Using default path: /usr/bin/godot, but this may not work.
@@ -16,10 +16,44 @@ server listening on http://127.0.0.1:36391
 [SERVER] This fallback behavior will be removed in a future version. Set strictPathValidation: true to opt-in to the new behavior.
 [SERVER] Using Godot at: /usr/bin/godot
 Godot MCP server running on stdio
-[2026-12-11T13:56:09.566Z] [GodotBridge:INFO] Unified HTTP+WS bridge listening on 127.0.0.1:6505
+[2026-12-11T16:06:18.814Z] [GodotBridge:INFO] Unified HTTP+WS bridge listening on 127.0.0.1:6505
 [SERVER] Godot Editor Bridge started on 127.0.0.1:6505
-[2026-12-11T13:56:10.136Z] [GodotBridge:INFO] WebSocket bridge stopped
+[2026-12-11T16:06:19.699Z] [GodotBridge:INFO] WebSocket bridge stopped
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-11T13:56:07.365Z level=INFO run=0518ce69 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"gopeak@2.3.2\"]" role=cli
+timestamp=2026-12-11T16:06:14.101Z level=INFO run=6ef2ce98 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"gopeak@2.3.2\"]" role=cli
+timestamp=2026-12-11T16:06:18.336Z level=INFO run=51064905 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"44127\"]" role=cli
+timestamp=2026-12-11T16:06:18.474Z level=INFO run=51064905 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T16:06:18.495Z level=INFO run=51064905 message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-11T16:06:18.614Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/.config/opencode type=directory ignores=6 http.span=69 role=server
+timestamp=2026-12-11T16:06:18.617Z level=INFO run=51064905 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-11T16:06:18.617Z level=INFO run=51064905 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-11T16:06:18.617Z level=INFO run=51064905 message="watcher subscribe" path=/ type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-11T16:06:18.618Z level=INFO run=51064905 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-11T16:06:18.618Z level=INFO run=51064905 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-11T16:06:18.618Z level=INFO run=51064905 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-11T16:06:18.618Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9 type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-11T16:06:18.618Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9 type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-11T16:06:18.619Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-11T16:06:18.619Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-11T16:06:18.634Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/.config/opencode type=directory backend=inotify ignores=6 http.span=89 role=server
+timestamp=2026-12-11T16:06:18.647Z level=INFO run=51064905 message="location services booted" directory=/tmp/verify-ZiV8N9/u workspaceID=undefined durationMs=58 http.span=102 role=server
+timestamp=2026-12-11T16:06:18.651Z level=INFO run=51064905 msg="loading plugin" id=gopeak@2.3.2 entrypoint=file:///tmp/verify-ZiV8N9/u/cache/opencode/npm/gopeak@2.3.2/1797005178119/node_modules/gopeak/build/index.js http.span=106 role=server
+timestamp=2026-12-11T16:06:18.797Z level=WARN run=51064905 message="failed to load plugin" target=gopeak@2.3.2 ref=err_d321339d cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=252 role=server
+timestamp=2026-12-11T16:06:19.230Z level=ERROR run=51064905 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=685 role=server
+timestamp=2026-12-11T16:06:19.236Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T16:06:19.237Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T16:06:19.237Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T16:06:19.238Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T16:06:19.238Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T16:06:19.238Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T16:06:19.238Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T16:06:19.268Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T16:06:19.268Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T16:06:19.269Z level=INFO run=51064905 message="watcher subscribe" path=/tmp/verify-ZiV8N9/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T16:06:19.269Z level=INFO run=51064905 message="watcher started" path=/tmp/verify-ZiV8N9/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T16:06:19.290Z level=INFO run=51064905 message=event event.id=evt_265daf99a001qlrWT8u4XArsUi event.created=1797005179290 event.type=provider.updated event.location.directory=/tmp/verify-ZiV8N9/u event.location.workspaceID=undefined event.data={} http.span=745 role=server
+timestamp=2026-12-11T16:06:19.304Z level=INFO run=51064905 message=event event.id=evt_265daf9a8001etnYKOi7w7gmJA event.created=1797005179304 event.type=model.updated event.location.directory=/tmp/verify-ZiV8N9/u event.location.workspaceID=undefined event.data={} http.span=759 role=server
+timestamp=2026-12-11T16:06:19.312Z level=INFO run=51064905 message=event event.id=evt_265daf9b00015cOls9v9JH54Vj event.created=1797005179312 event.type=agent.updated event.location.directory=/tmp/verify-ZiV8N9/u event.location.workspaceID=undefined event.data={} http.span=767 role=server
+timestamp=2026-12-11T16:06:19.312Z level=INFO run=51064905 message=event event.id=evt_265daf9b0002ZlQkyRW7rv00Tp event.created=1797005179312 event.type=command.updated event.location.directory=/tmp/verify-ZiV8N9/u event.location.workspaceID=undefined event.data={} http.span=767 role=server

@@ -1,0 +1,34 @@
+spec: @hughcube/statusline@1.5.12
+apiNames: @hughcube/statusline, statusline
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-4VMgXI/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38607
+received SIGTERM again during shutdown; exiting. Still pending:
+  0.2s  layer @opencode/Worktree releasing
+  0.2s  layer @opencode/example/LocationServiceMap releasing
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T16:06:41.181Z level=INFO run=42992812 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@hughcube/statusline@1.5.12\"]" role=cli
+timestamp=2026-12-11T16:06:47.560Z level=INFO run=29806e62 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"38607\"]" role=cli
+timestamp=2026-12-11T16:06:47.870Z level=INFO run=29806e62 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T16:06:47.920Z level=INFO run=29806e62 message="database schema bootstrap completed" migrations=75 durationMs=50 role=server
+timestamp=2026-12-11T16:06:48.183Z level=INFO run=29806e62 message="watcher subscribe" path=/tmp/verify-4VMgXI/u/.config/opencode type=directory ignores=6 http.span=156 role=server
+timestamp=2026-12-11T16:06:48.187Z level=INFO run=29806e62 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=160 role=server
+timestamp=2026-12-11T16:06:48.188Z level=INFO run=29806e62 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=161 role=server
+timestamp=2026-12-11T16:06:48.188Z level=INFO run=29806e62 message="watcher subscribe" path=/ type=entries ignores=0 http.span=161 role=server
+timestamp=2026-12-11T16:06:48.188Z level=INFO run=29806e62 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=161 role=server
+timestamp=2026-12-11T16:06:48.189Z level=INFO run=29806e62 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=162 role=server
+timestamp=2026-12-11T16:06:48.189Z level=INFO run=29806e62 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=162 role=server
+timestamp=2026-12-11T16:06:48.189Z level=INFO run=29806e62 message="watcher subscribe" path=/tmp/verify-4VMgXI type=entries ignores=0 http.span=162 role=server
+timestamp=2026-12-11T16:06:48.189Z level=INFO run=29806e62 message="watcher started" path=/tmp/verify-4VMgXI type=entries backend=node ignores=0 http.span=162 role=server
+timestamp=2026-12-11T16:06:48.190Z level=INFO run=29806e62 message="watcher subscribe" path=/tmp/verify-4VMgXI/u type=entries ignores=0 http.span=163 role=server
+timestamp=2026-12-11T16:06:48.190Z level=INFO run=29806e62 message="watcher started" path=/tmp/verify-4VMgXI/u type=entries backend=node ignores=0 http.span=163 role=server
+timestamp=2026-12-11T16:06:48.213Z level=INFO run=29806e62 message="watcher started" path=/tmp/verify-4VMgXI/u/.config/opencode type=directory backend=inotify ignores=6 http.span=186 role=server
+timestamp=2026-12-11T16:06:48.233Z level=INFO run=29806e62 msg="loading plugin" id=@hughcube/statusline@1.5.12 entrypoint=file:///tmp/verify-4VMgXI/u/cache/opencode/npm/@hughcube/statusline@1.5.12/1797005207328/node_modules/@hughcube/statusline/src/index.ts http.span=206 role=server
+timestamp=2026-12-11T16:06:48.238Z level=WARN run=29806e62 message="failed to load plugin" target=@hughcube/statusline@1.5.12 ref=err_ee577d0e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=211 role=server
+timestamp=2026-12-11T16:06:48.262Z level=INFO run=29806e62 message="location services booted" directory=/tmp/verify-4VMgXI/u workspaceID=undefined durationMs=114 http.span=235 role=server
