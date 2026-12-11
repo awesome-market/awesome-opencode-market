@@ -1,0 +1,59 @@
+spec: hivemind-context-governance@2.8.2
+apiNames: hivemind-context-governance
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-rrCNwh/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34413
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T04:41:30.178Z level=INFO run=ee441f92 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"hivemind-context-governance@2.8.2\"]" role=cli
+timestamp=2026-12-11T04:41:33.313Z level=INFO run=89d86bc0 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34413\"]" role=cli
+timestamp=2026-12-11T04:41:33.417Z level=INFO run=89d86bc0 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T04:41:33.426Z level=INFO run=89d86bc0 message="database schema bootstrap completed" migrations=75 durationMs=10 role=server
+timestamp=2026-12-11T04:41:33.551Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/.config/opencode type=directory ignores=6 http.span=39 role=server
+timestamp=2026-12-11T04:41:33.553Z level=INFO run=89d86bc0 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher subscribe" path=/ type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.554Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-11T04:41:33.555Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-11T04:41:33.555Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-11T04:41:33.555Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-11T04:41:33.567Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/.config/opencode type=directory backend=inotify ignores=6 http.span=55 role=server
+timestamp=2026-12-11T04:41:33.574Z level=INFO run=89d86bc0 message="location services booted" directory=/tmp/verify-rrCNwh/u workspaceID=undefined durationMs=37 http.span=62 role=server
+timestamp=2026-12-11T04:41:33.580Z level=INFO run=89d86bc0 msg="loading plugin" id=hivemind-context-governance@2.8.2 entrypoint=file:///tmp/verify-rrCNwh/u/cache/opencode/npm/hivemind-context-governance@2.8.2/1796964093200/node_modules/hivemind-context-governance/dist/index.js http.span=68 role=server
+timestamp=2026-12-11T04:41:33.680Z level=WARN run=89d86bc0 message="failed to load plugin" target=hivemind-context-governance@2.8.2 ref=err_d6b81ab0 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=168 role=server
+timestamp=2026-12-11T04:41:33.981Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T04:41:33.982Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T04:41:33.982Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T04:41:33.982Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T04:41:33.982Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T04:41:33.983Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T04:41:33.983Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T04:41:33.995Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T04:41:33.996Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T04:41:33.996Z level=INFO run=89d86bc0 message="watcher subscribe" path=/tmp/verify-rrCNwh/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T04:41:33.996Z level=INFO run=89d86bc0 message="watcher started" path=/tmp/verify-rrCNwh/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T04:41:34.011Z level=INFO run=89d86bc0 message=event event.id=evt_26368103b001NDbKNTIudFJTg6 event.created=1796964094011 event.type=provider.updated event.location.directory=/tmp/verify-rrCNwh/u event.location.workspaceID=undefined event.data={} http.span=499 role=server
+timestamp=2026-12-11T04:41:34.023Z level=INFO run=89d86bc0 message=event event.id=evt_263681047001vD1yp6R2IBG5Cx event.created=1796964094023 event.type=model.updated event.location.directory=/tmp/verify-rrCNwh/u event.location.workspaceID=undefined event.data={} http.span=511 role=server
+timestamp=2026-12-11T04:41:34.029Z level=INFO run=89d86bc0 message=event event.id=evt_26368104d0013NStzx3q2bfotg event.created=1796964094029 event.type=agent.updated event.location.directory=/tmp/verify-rrCNwh/u event.location.workspaceID=undefined event.data={} http.span=517 role=server
+timestamp=2026-12-11T04:41:34.029Z level=INFO run=89d86bc0 message=event event.id=evt_26368104d002My3EPhrSjotPnw event.created=1796964094029 event.type=command.updated event.location.directory=/tmp/verify-rrCNwh/u event.location.workspaceID=undefined event.data={} http.span=517 role=server
+timestamp=2026-12-11T04:41:34.319Z level=ERROR run=89d86bc0 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=807 role=server
+timestamp=2026-12-11T04:41:34.406Z level=INFO run=89d86bc0 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-11T04:41:34.407Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-11T04:41:34.407Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-11T04:41:34.410Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/CLAUDE.md type=file role=server
+timestamp=2026-12-11T04:41:34.410Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/AGENTS.md type=file role=server
+timestamp=2026-12-11T04:41:34.410Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-11T04:41:34.422Z level=INFO run=89d86bc0 message="watcher stopped" path=/etc type=entries http.span=910 role=server
+timestamp=2026-12-11T04:41:34.422Z level=INFO run=89d86bc0 message="watcher stopped" path=/ type=entries http.span=910 role=server
+timestamp=2026-12-11T04:41:34.422Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp type=entries http.span=910 role=server
+timestamp=2026-12-11T04:41:34.422Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh type=entries http.span=910 role=server
+timestamp=2026-12-11T04:41:34.422Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u type=entries http.span=910 role=server
+timestamp=2026-12-11T04:41:34.424Z level=INFO run=89d86bc0 message="watcher stopped" path=/tmp/verify-rrCNwh/u/.config/opencode type=directory http.span=912 role=server
