@@ -743,12 +743,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T13:43:23.157Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48794592517/job/150016720579",
+        "verifiedAt": "2026-12-11T13:56:08.138Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48796696355/job/150024114639",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/@aexol_opencode-wizard-0.4.4.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-11T13:43:32.819Z level=WARN run=096691f4 message=\"failed to load plugin\" target=@aexol/opencode-wizard@0.4.4 ref=err_57168f80 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=134 role=server\n--- stream tail ---\n1T13:43:33.473Z level=INFO run=096691f4 message=\"watcher stopped\" path=/tmp/verify-DOXzbX/u type=entries http.span=788 role=server\ntimestamp=2026-12-11T13:43:33.473Z level=INFO run=096691f4 message=\"watcher stopped\" path=/tmp/verify-DOXzbX/u/.config/opencode type=directory http.span=788 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-11T13:56:18.450Z level=WARN run=88ebdc25 message=\"failed to load plugin\" target=@aexol/opencode-wizard@0.4.4 ref=err_ba4b89cd cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=135 role=server\n--- stream tail ---\n1T13:56:19.088Z level=INFO run=88ebdc25 message=\"watcher stopped\" path=/tmp/verify-9RTB4E/u type=entries http.span=773 role=server\ntimestamp=2026-12-11T13:56:19.088Z level=INFO run=88ebdc25 message=\"watcher stopped\" path=/tmp/verify-9RTB4E/u/.config/opencode type=directory http.span=773 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-/Rcun5EHu9ZNnHIKeQP0NvUmAbcVIHqBI/EOrWWaZb1e62mbXAgzlP+xfKaE4jmP5l3IxPYR8bXIJEeW82YCTg==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -55951,12 +55951,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T13:43:24.575Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48794592517/job/150016720780",
+        "verifiedAt": "2026-12-11T13:56:01.213Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48796696355/job/150024114611",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/agenticfactorylabs_agentic-loop-evals-83e7067e4560.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install agenticfactorylabs/agentic-loop-evals#83e7067e45608a32a4a8705c79513d0ac8b80d80: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "83e7067e45608a32a4a8705c79513d0ac8b80d80",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -150904,7 +150904,7 @@
         "peer": "@opencode-ai/plugin@*"
       },
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "failedVerifyVersions": [
         "0.4.3",
         "0.4.2",
@@ -185294,8 +185294,7 @@
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.808 ≥ 0.662，块 content:src/templates/commands/graft/verify.md）；LLM 判 pass：所有扫描命中均为本地 git 子进程调用（均使用 argv 数组、无 shell 字符串）与构建脚本，未显示任何网络调用、凭据外传、提示注入或混淆行为，manifest 描述与 package.json 一致且准确。"
+      "approval": "approved"
     },
     {
       "name": "@grandmaster451/kilo-superpowers",
@@ -188945,12 +188944,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T13:40:09.166Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48794122891/job/150014947676",
+        "verifiedAt": "2026-12-11T13:56:07.275Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48796696355/job/150024114485",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/gopeak-2.3.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-11T13:40:12.823Z level=WARN run=7bf9f51b message=\"failed to load plugin\" target=gopeak@2.3.2 ref=err_3eefffe3 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"])))])\" http.span=466 role=server\n--- stream tail ---\n=server\ntimestamp=2026-12-11T13:40:13.673Z level=INFO run=7bf9f51b message=event event.id=evt_2655538e9001oTpLTbsDV6WSKD event.created=1796996413673 event.type=command.updated event.location.directory=/tmp/verify-jDk6jJ/u event.location.workspaceID=undefined event.data={} http.span=1316 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- stream tail ---\ntimestamp=2026-12-11T13:56:07.365Z level=INFO run=0518ce69 message=\"cli starting\" version=2.5.1 channel=latest local=false args=\"[\\\"plugin\\\",\\\"add\\\",\\\"gopeak@2.3.2\\\"]\" role=cli\n\nserve reports the plugin failed to load",
         "integrity": "sha512-hCcPkvVXIrZ3OyVri2WBjxHxNW53gjCpV8P8EsicW6DlOLmhdWrxEKbCFbnGc7ZlpG0hFamU1Vogoo8L9a7SQg==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -317499,8 +317498,7 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.728 ≥ 0.662，块 finding:4:sec-delta:obfuscation）；LLM 判 pass：所有扫描命中（fetch 调用、静态 client-ip 占位头、base64 图片解码、new Function schema 编译）均为插件按声明调用华为云 CodeArts 官方 InferHub 网关、用 AK/SK 做 HMAC-SHA256 签名的合法行为，未显示任何密钥发往无关目的地的证据"
+      "approval": "approved"
     },
     {
       "name": "opencode-codebuddy-auth",
