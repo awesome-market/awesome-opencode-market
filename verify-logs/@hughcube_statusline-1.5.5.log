@@ -1,0 +1,59 @@
+spec: @hughcube/statusline@1.5.5
+apiNames: @hughcube/statusline, statusline
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-K2CaLW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40515
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T06:58:37.670Z level=INFO run=a30b82bd message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@hughcube/statusline@1.5.5\"]" role=cli
+timestamp=2026-12-11T06:58:42.535Z level=INFO run=631f2345 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40515\"]" role=cli
+timestamp=2026-12-11T06:58:42.905Z level=INFO run=631f2345 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T06:58:42.926Z level=INFO run=631f2345 message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-11T06:58:43.019Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/.config/opencode type=directory ignores=6 http.span=51 role=server
+timestamp=2026-12-11T06:58:43.022Z level=INFO run=631f2345 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=54 role=server
+timestamp=2026-12-11T06:58:43.023Z level=INFO run=631f2345 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-11T06:58:43.023Z level=INFO run=631f2345 message="watcher subscribe" path=/ type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-11T06:58:43.023Z level=INFO run=631f2345 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-11T06:58:43.023Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-11T06:58:43.023Z level=INFO run=631f2345 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-11T06:58:43.024Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-11T06:58:43.024Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-11T06:58:43.024Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-11T06:58:43.024Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-11T06:58:43.041Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=73 role=server
+timestamp=2026-12-11T06:58:43.052Z level=INFO run=631f2345 message="location services booted" directory=/tmp/verify-K2CaLW/u workspaceID=undefined durationMs=53 http.span=84 role=server
+timestamp=2026-12-11T06:58:43.056Z level=INFO run=631f2345 msg="loading plugin" id=@hughcube/statusline@1.5.5 entrypoint=file:///tmp/verify-K2CaLW/u/cache/opencode/npm/@hughcube/statusline@1.5.5/1796972322348/node_modules/@hughcube/statusline/src/index.ts http.span=88 role=server
+timestamp=2026-12-11T06:58:43.061Z level=WARN run=631f2345 message="failed to load plugin" target=@hughcube/statusline@1.5.5 ref=err_6a317dbc cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=93 role=server
+timestamp=2026-12-11T06:58:43.444Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T06:58:43.445Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T06:58:43.445Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T06:58:43.445Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T06:58:43.445Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T06:58:43.446Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T06:58:43.446Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T06:58:43.465Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T06:58:43.465Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T06:58:43.466Z level=INFO run=631f2345 message="watcher subscribe" path=/tmp/verify-K2CaLW/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T06:58:43.466Z level=INFO run=631f2345 message="watcher started" path=/tmp/verify-K2CaLW/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T06:58:43.482Z level=INFO run=631f2345 message=event event.id=evt_263e5a29a0017DL3stSydahLaf event.created=1796972323482 event.type=provider.updated event.location.directory=/tmp/verify-K2CaLW/u event.location.workspaceID=undefined event.data={} http.span=514 role=server
+timestamp=2026-12-11T06:58:43.492Z level=INFO run=631f2345 message=event event.id=evt_263e5a2a4001wwkYvGBv8PY2mG event.created=1796972323492 event.type=model.updated event.location.directory=/tmp/verify-K2CaLW/u event.location.workspaceID=undefined event.data={} http.span=524 role=server
+timestamp=2026-12-11T06:58:43.498Z level=INFO run=631f2345 message=event event.id=evt_263e5a2aa0015Pj1GCzd5okdFM event.created=1796972323498 event.type=agent.updated event.location.directory=/tmp/verify-K2CaLW/u event.location.workspaceID=undefined event.data={} http.span=530 role=server
+timestamp=2026-12-11T06:58:43.498Z level=INFO run=631f2345 message=event event.id=evt_263e5a2aa002Qejrv3zy0U8wOa event.created=1796972323498 event.type=command.updated event.location.directory=/tmp/verify-K2CaLW/u event.location.workspaceID=undefined event.data={} http.span=530 role=server
+timestamp=2026-12-11T06:58:43.648Z level=ERROR run=631f2345 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=680 role=server
+timestamp=2026-12-11T06:58:43.687Z level=INFO run=631f2345 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-11T06:58:43.687Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-11T06:58:43.688Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-11T06:58:43.690Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/CLAUDE.md type=file role=server
+timestamp=2026-12-11T06:58:43.691Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/AGENTS.md type=file role=server
+timestamp=2026-12-11T06:58:43.691Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-11T06:58:43.707Z level=INFO run=631f2345 message="watcher stopped" path=/etc type=entries http.span=739 role=server
+timestamp=2026-12-11T06:58:43.707Z level=INFO run=631f2345 message="watcher stopped" path=/ type=entries http.span=739 role=server
+timestamp=2026-12-11T06:58:43.707Z level=INFO run=631f2345 message="watcher stopped" path=/tmp type=entries http.span=739 role=server
+timestamp=2026-12-11T06:58:43.707Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW type=entries http.span=739 role=server
+timestamp=2026-12-11T06:58:43.707Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u type=entries http.span=739 role=server
+timestamp=2026-12-11T06:58:43.711Z level=INFO run=631f2345 message="watcher stopped" path=/tmp/verify-K2CaLW/u/.config/opencode type=directory http.span=743 role=server
