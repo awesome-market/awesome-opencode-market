@@ -1,0 +1,58 @@
+spec: oc-anthropic-multi-account@1.0.10
+apiNames: oc-anthropic-multi-account
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-tGfpn5/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40433
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T11:31:22.615Z level=INFO run=9ff3141c message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"oc-anthropic-multi-account@1.0.10\"]" role=cli
+timestamp=2026-12-11T11:31:29.656Z level=INFO run=ed320622 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40433\"]" role=cli
+timestamp=2026-12-11T11:31:29.859Z level=INFO run=ed320622 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T11:31:29.895Z level=INFO run=ed320622 message="database schema bootstrap completed" migrations=75 durationMs=36 role=server
+timestamp=2026-12-11T11:31:30.119Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/.config/opencode type=directory ignores=6 http.span=75 role=server
+timestamp=2026-12-11T11:31:30.123Z level=INFO run=ed320622 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-11T11:31:30.123Z level=INFO run=ed320622 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-11T11:31:30.124Z level=INFO run=ed320622 message="watcher subscribe" path=/ type=entries ignores=0 http.span=80 role=server
+timestamp=2026-12-11T11:31:30.124Z level=INFO run=ed320622 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-11T11:31:30.124Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=80 role=server
+timestamp=2026-12-11T11:31:30.125Z level=INFO run=ed320622 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-11T11:31:30.125Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5 type=entries ignores=0 http.span=81 role=server
+timestamp=2026-12-11T11:31:30.125Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5 type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-11T11:31:30.125Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u type=entries ignores=0 http.span=81 role=server
+timestamp=2026-12-11T11:31:30.125Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-11T11:31:30.150Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/.config/opencode type=directory backend=inotify ignores=6 http.span=106 role=server
+timestamp=2026-12-11T11:31:30.161Z level=INFO run=ed320622 message="location services booted" directory=/tmp/verify-tGfpn5/u workspaceID=undefined durationMs=78 http.span=117 role=server
+timestamp=2026-12-11T11:31:30.172Z level=INFO run=ed320622 msg="loading plugin" id=oc-anthropic-multi-account@1.0.10 entrypoint=file:///tmp/verify-tGfpn5/u/cache/opencode/npm/oc-anthropic-multi-account@1.0.10/1796988689392/node_modules/oc-anthropic-multi-account/dist/index.js http.span=128 role=server
+timestamp=2026-12-11T11:31:30.176Z level=WARN run=ed320622 message="failed to load plugin" target=oc-anthropic-multi-account@1.0.10 ref=err_b309023f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=132 role=server
+timestamp=2026-12-11T11:31:30.645Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T11:31:30.646Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:30.646Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T11:31:30.646Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T11:31:30.647Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:30.647Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T11:31:30.647Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:30.668Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T11:31:30.668Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:30.669Z level=INFO run=ed320622 message="watcher subscribe" path=/tmp/verify-tGfpn5/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T11:31:30.670Z level=INFO run=ed320622 message="watcher started" path=/tmp/verify-tGfpn5/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:30.693Z level=INFO run=ed320622 message=event event.id=evt_264df6105001XUySheU3sbt3mf event.created=1796988690693 event.type=provider.updated event.location.directory=/tmp/verify-tGfpn5/u event.location.workspaceID=undefined event.data={} http.span=649 role=server
+timestamp=2026-12-11T11:31:30.712Z level=INFO run=ed320622 message=event event.id=evt_264df6118001VlHDvEQOuWUN0r event.created=1796988690712 event.type=model.updated event.location.directory=/tmp/verify-tGfpn5/u event.location.workspaceID=undefined event.data={} http.span=668 role=server
+timestamp=2026-12-11T11:31:30.720Z level=INFO run=ed320622 message=event event.id=evt_264df6120001U8bdJpdFwctUEE event.created=1796988690720 event.type=agent.updated event.location.directory=/tmp/verify-tGfpn5/u event.location.workspaceID=undefined event.data={} http.span=676 role=server
+timestamp=2026-12-11T11:31:30.721Z level=INFO run=ed320622 message=event event.id=evt_264df6121001ybNjHMzM8jiCXq event.created=1796988690721 event.type=command.updated event.location.directory=/tmp/verify-tGfpn5/u event.location.workspaceID=undefined event.data={} http.span=677 role=server
+timestamp=2026-12-11T11:31:30.860Z level=INFO run=ed320622 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-11T11:31:30.860Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-11T11:31:30.860Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-11T11:31:30.865Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/CLAUDE.md type=file role=server
+timestamp=2026-12-11T11:31:30.865Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/AGENTS.md type=file role=server
+timestamp=2026-12-11T11:31:30.865Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-11T11:31:30.882Z level=INFO run=ed320622 message="watcher stopped" path=/etc type=entries http.span=838 role=server
+timestamp=2026-12-11T11:31:30.882Z level=INFO run=ed320622 message="watcher stopped" path=/ type=entries http.span=838 role=server
+timestamp=2026-12-11T11:31:30.882Z level=INFO run=ed320622 message="watcher stopped" path=/tmp type=entries http.span=838 role=server
+timestamp=2026-12-11T11:31:30.882Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5 type=entries http.span=838 role=server
+timestamp=2026-12-11T11:31:30.882Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u type=entries http.span=838 role=server
+timestamp=2026-12-11T11:31:30.884Z level=INFO run=ed320622 message="watcher stopped" path=/tmp/verify-tGfpn5/u/.config/opencode type=directory http.span=840 role=server

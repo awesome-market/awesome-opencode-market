@@ -1,0 +1,49 @@
+spec: @zilliz/memsearch-opencode@0.4.8
+apiNames: @zilliz/memsearch-opencode, memsearch-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-sK6B2y/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39959
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T11:31:14.348Z level=INFO run=8ec2474a message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@zilliz/memsearch-opencode@0.4.8\"]" role=cli
+timestamp=2026-12-11T11:31:24.401Z level=INFO run=9e48abe9 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39959\"]" role=cli
+timestamp=2026-12-11T11:31:24.531Z level=INFO run=9e48abe9 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T11:31:24.549Z level=INFO run=9e48abe9 message="database schema bootstrap completed" migrations=75 durationMs=18 role=server
+timestamp=2026-12-11T11:31:24.640Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/.config/opencode type=directory ignores=6 http.span=41 role=server
+timestamp=2026-12-11T11:31:24.643Z level=INFO run=9e48abe9 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-11T11:31:24.643Z level=INFO run=9e48abe9 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher subscribe" path=/ type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.644Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T11:31:24.645Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-11T11:31:24.662Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/.config/opencode type=directory backend=inotify ignores=6 http.span=63 role=server
+timestamp=2026-12-11T11:31:24.668Z level=INFO run=9e48abe9 message="location services booted" directory=/tmp/verify-sK6B2y/u workspaceID=undefined durationMs=45 http.span=69 role=server
+timestamp=2026-12-11T11:31:24.676Z level=INFO run=9e48abe9 msg="loading plugin" id=@zilliz/memsearch-opencode@0.4.8 entrypoint=file:///tmp/verify-sK6B2y/u/cache/opencode/npm/@zilliz/memsearch-opencode@0.4.8/1796988684214/node_modules/@zilliz/memsearch-opencode/index.ts http.span=77 role=server
+timestamp=2026-12-11T11:31:25.036Z level=WARN run=9e48abe9 message="failed to load plugin" plugin.id=memsearch cause="Cause([Die(Error: MemSearch CLI unavailable. Install with uv tool install 'memsearch[onnx]'.)])" http.span=437 role=server
+timestamp=2026-12-11T11:31:25.044Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T11:31:25.045Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:25.045Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T11:31:25.060Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T11:31:25.060Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:25.060Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T11:31:25.061Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:25.075Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T11:31:25.075Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:25.076Z level=INFO run=9e48abe9 message="watcher subscribe" path=/tmp/verify-sK6B2y/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T11:31:25.076Z level=INFO run=9e48abe9 message="watcher started" path=/tmp/verify-sK6B2y/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T11:31:25.094Z level=INFO run=9e48abe9 message=event event.id=evt_264df4b26001MszP71IHD7UloZ event.created=1796988685094 event.type=provider.updated event.location.directory=/tmp/verify-sK6B2y/u event.location.workspaceID=undefined event.data={} http.span=495 role=server
+timestamp=2026-12-11T11:31:25.103Z level=INFO run=9e48abe9 message=event event.id=evt_264df4b2f001MX7njgOzz1ACsN event.created=1796988685103 event.type=model.updated event.location.directory=/tmp/verify-sK6B2y/u event.location.workspaceID=undefined event.data={} http.span=504 role=server
+timestamp=2026-12-11T11:31:25.109Z level=INFO run=9e48abe9 message=event event.id=evt_264df4b3500128aaTb1WxazTCR event.created=1796988685109 event.type=agent.updated event.location.directory=/tmp/verify-sK6B2y/u event.location.workspaceID=undefined event.data={} http.span=510 role=server
+timestamp=2026-12-11T11:31:25.110Z level=INFO run=9e48abe9 message=event event.id=evt_264df4b36001FaT2yxRk7kPo2O event.created=1796988685110 event.type=command.updated event.location.directory=/tmp/verify-sK6B2y/u event.location.workspaceID=undefined event.data={} http.span=511 role=server
+timestamp=2026-12-11T11:31:25.220Z level=ERROR run=9e48abe9 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=621 role=server
