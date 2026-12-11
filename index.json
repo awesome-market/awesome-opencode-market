@@ -59007,11 +59007,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T23:06:37.267Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48894179324/job/150368662878",
+        "verifiedAt": "2026-12-11T23:09:16.548Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48895130383/job/150371967695",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/aiconsultancy_subspace-483aa901f6ba.log",
         "integrity": "483aa901f6ba72b6fdf860da35350080ae579197",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -82122,7 +82122,8 @@
         "engines": "opencode >=2.1.0",
         "peer": "effect@^4.0.0, solid-js@>=1.9.0, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.928 ≥ 0.662，块 content:skills/apex-tour/SKILL.md）；LLM 判 pass：所有网络调用均指向本地/插件自有服务器（127.0.0.1 或从本地 endpoint 解析的地址），凭据由本地代理读取并仅用于用户自身服务，SKILL 明确说明 secret 不走对话、KDBX 为第三方库代码，且无任何证据显示密钥被发送到无关目的地或存在注入。"
     },
     {
       "name": "aorizondo/opencode-config-server",
@@ -132258,7 +132259,8 @@
       "compat": {
         "engines": "node >=24.15.0"
       },
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.990 ≥ 0.9，块 content:pi/index.js）；LLM 判 pass：扫描命中的网络调用只是 deny 策略里的占位标签字符串，IPv6/CIDR 校验、base64 解码、new Function 构造函数和 spawnSync 均为本地验证/子进程逻辑，未显示任何秘密外发到无关目的地址，且 manifest 描述与提供的 ctx_* 工具功能一致。"
     },
     {
       "name": "continues",
@@ -292924,7 +292926,7 @@
         "id": "oc-codex-multi-auth",
         "repo": "ndycode/oc-codex-multi-auth",
         "repoId": 1128282387,
-        "version": "6.34.1"
+        "version": "6.35.0"
       },
       "description": {
         "en": "OpenCode plugin for ChatGPT Plus/Pro OAuth with Codex/GPT-5 routing, multi-account rotation, account switching, health checks, diagnostics, and recovery tools"
@@ -292946,9 +292948,9 @@
         "latest": "6.35.0"
       },
       "firstSeenAt": "2026-11-01T21:11:48.277Z",
-      "latestVersion": "6.34.1",
-      "publishedAt": "2026-11-30T17:28:40.119Z",
-      "integrity": "sha512-WIqjo9codMn1ZO0W6e3MJgpesnr7bvsIeBdlZBOwrOgZbO5VFu8UPqmu2vPtEmQP1c75Isgc6J0D1dzX84M7UA==",
+      "latestVersion": "6.35.0",
+      "publishedAt": "2026-12-11T21:18:43.052Z",
+      "integrity": "sha512-+L9j6VopIp7U/Msg7+I+sUluM4RSYr9D+TPJokGtDHZBklHc3lBZJq+MCThDIOhZRJaUwrK/+BxmyvU3dZNKfg==",
       "metrics": {
         "stars": 213,
         "npmDownloads30d": null,
@@ -292957,7 +292959,7 @@
         "checkedAt": "2026-12-11T22:30:16.439Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-05T14:21:04.983Z",
+        "scannedAt": "2026-12-11T22:30:16.439Z",
         "rulesetVersion": "r14",
         "findings": [
           "child-process:package/scripts/audit-dev-allowlist.js — L3: import { execSync } from \"node:child_process\";",
@@ -292974,7 +292976,7 @@
           "child-process:package/dist/lib/desktop-notifications.js — L1: import { execFile } from \"node:child_process\";",
           "network-call:package/dist/lib/auth/device-code.js — L109: const response = await fetch(`${getDeviceAuthApiBase(authBaseUrl)}/usercode`, {",
           "credential-read:package/dist/lib/storage/flagged.js — L22: …readFlaggedFromKeychain, writeFlaggedToKeychain, } from \"./keychain.js\";",
-          "network-call:package/dist/index-runtime.js — L2044: async fetch(input, init) {",
+          "network-call:package/dist/index-runtime.js — L2134: async fetch(input, init) {",
           "credential-read:package/dist/index-runtime.js — L30: import { isKeychainOptInEnabled } from \"./lib/storage/keychain.js\";",
           "credential-read:package/dist/lib/tools/index.js — L40: import { createCodexKeychainTool } from \"./codex-keychain.js\";",
           "credential-read:package/scripts/install-oc-codex-multi-auth-core.js — L970: * `codex-keychain migrate` renames the on-disk pool to",
@@ -292982,9 +292984,10 @@
           "credential-read:package/dist/lib/storage/load-save.js — L15: * keychain key inside the call resolves. A `setStoragePath` scope flip that",
           "network-call:package/dist/lib/prompts/opencode-codex.js — L87: * One deadline and one controller cover request AND body: `fetch()` resolves",
           "credential-read:package/dist/lib/tools/output.js — L17: * the caller's requested format — {@link codex-keychain.ts} is the exception",
+          "credential-read:package/dist/lib/accounts/persistence.js — L30: …ocal write is deliberately ignored by the file watcher (and keychains",
           "child-process:package/dist/lib/custom-rotation/process.js — L1: import { spawn } from \"node:child_process\";",
           "child-process:package/dist/lib/custom-rotation/runner.js — L1: import { spawn } from \"node:child_process\";",
-          "credential-read:package/dist/lib/storage/state.js — L74: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
+          "credential-read:package/dist/lib/storage/state.js — L75: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
           "credential-read:package/dist/lib/storage.js — L10: * keychain, backups, import/export) stays independently reviewable.",
           "pack-script:package/package.json — L81: \"prepublishOnly\": \"npm run build\",",
           "prepare-script:package/package.json — L82: \"prepare\": \"husky\"",
@@ -293009,7 +293012,7 @@
           "credential-read:package/dist/lib/storage/keychain.js — L2: * Opt-in OS-keychain credential backend.",
           "credential-read:package/dist/lib/storage/load-save.js — L15: * keychain key inside the call resolves. A `setStoragePath` scope flip that",
           "credential-read:package/dist/lib/tools/output.js — L17: * the caller's requested format — {@link codex-keychain.ts} is the exception",
-          "credential-read:package/dist/lib/storage/state.js — L74: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
+          "credential-read:package/dist/lib/storage/state.js — L75: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
           "credential-read:package/dist/lib/storage.js — L10: * keychain, backups, import/export) stays independently reviewable.",
           "prepare-script:package/package.json — L82: \"prepare\": \"husky\""
         ],
@@ -293020,104 +293023,16 @@
         "status": "verified",
         "level": "interactive",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-10T05:24:19.625Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48479071641/job/148922212559",
-        "integrity": "sha512-WIqjo9codMn1ZO0W6e3MJgpesnr7bvsIeBdlZBOwrOgZbO5VFu8UPqmu2vPtEmQP1c75Isgc6J0D1dzX84M7UA==",
+        "verifiedAt": "2026-12-11T22:59:23.602Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48893733033/job/150367039742",
+        "integrity": "sha512-+L9j6VopIp7U/Msg7+I+sUluM4RSYr9D+TPJokGtDHZBklHc3lBZJq+MCThDIOhZRJaUwrK/+BxmyvU3dZNKfg==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "node >=22.19.0",
         "peer": "typescript@^5"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "6.35.0",
-        "capabilities": {
-          "scannedAt": "2026-12-11T22:30:16.439Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/scripts/audit-dev-allowlist.js — L3: import { execSync } from \"node:child_process\";",
-            "network-call:package/dist/lib/auth/auth.js — L158: const res = await fetch(TOKEN_URL, {",
-            "network-call:package/dist/lib/auto-update-checker.js — L127: const response = await fetch(NPM_REGISTRY_URL, {",
-            "literal-ip:package/dist/lib/auto-update-checker.js — L25: * three-part semver (e.g. a four-segment \"4.12.0.1\") since `compareVersions`",
-            "credential-read:package/dist/lib/storage/backup.js — L49: * Every backup kind shares it: pre-import backups, keychain migration",
-            "child-process:package/dist/lib/auth/browser.js — L5: import { spawn } from \"node:child_process\";",
-            "credential-read:package/dist/lib/tools/codex-keychain.js — L2: * `codex-keychain` tool — inspect and manage the opt-in OS-keychain backend.",
-            "network-call:package/dist/lib/codex-reset.js — L153: const response = await fetch(`${CODEX_BASE_URL}${params.path}`, {",
-            "network-call:package/dist/lib/codex-usage.js — L666: const response = await fetch(`${CODEX_BASE_URL}/wham/usage`, {",
-            "network-call:package/dist/lib/prompts/codex.js — L26: * One deadline and one controller cover request AND body: `fetch()` resolves",
-            "credential-read:package/dist/lib/storage/credential-snapshots.js — L33: import { isKeychainOptInEnabled } from \"./keychain.js\";",
-            "child-process:package/dist/lib/desktop-notifications.js — L1: import { execFile } from \"node:child_process\";",
-            "network-call:package/dist/lib/auth/device-code.js — L109: const response = await fetch(`${getDeviceAuthApiBase(authBaseUrl)}/usercode`, {",
-            "credential-read:package/dist/lib/storage/flagged.js — L22: …readFlaggedFromKeychain, writeFlaggedToKeychain, } from \"./keychain.js\";",
-            "network-call:package/dist/index-runtime.js — L2134: async fetch(input, init) {",
-            "credential-read:package/dist/index-runtime.js — L30: import { isKeychainOptInEnabled } from \"./lib/storage/keychain.js\";",
-            "credential-read:package/dist/lib/tools/index.js — L40: import { createCodexKeychainTool } from \"./codex-keychain.js\";",
-            "credential-read:package/scripts/install-oc-codex-multi-auth-core.js — L970: * `codex-keychain migrate` renames the on-disk pool to",
-            "credential-read:package/dist/lib/storage/keychain.js — L2: * Opt-in OS-keychain credential backend.",
-            "credential-read:package/dist/lib/storage/load-save.js — L15: * keychain key inside the call resolves. A `setStoragePath` scope flip that",
-            "network-call:package/dist/lib/prompts/opencode-codex.js — L87: * One deadline and one controller cover request AND body: `fetch()` resolves",
-            "credential-read:package/dist/lib/tools/output.js — L17: * the caller's requested format — {@link codex-keychain.ts} is the exception",
-            "credential-read:package/dist/lib/accounts/persistence.js — L30: …ocal write is deliberately ignored by the file watcher (and keychains",
-            "child-process:package/dist/lib/custom-rotation/process.js — L1: import { spawn } from \"node:child_process\";",
-            "child-process:package/dist/lib/custom-rotation/runner.js — L1: import { spawn } from \"node:child_process\";",
-            "credential-read:package/dist/lib/storage/state.js — L75: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
-            "credential-read:package/dist/lib/storage.js — L10: * keychain, backups, import/export) stays independently reviewable.",
-            "pack-script:package/package.json — L81: \"prepublishOnly\": \"npm run build\",",
-            "prepare-script:package/package.json — L82: \"prepare\": \"husky\"",
-            "credential-read:package/dist/lib/storage/backup.d.ts — L28: * Every backup kind shares it: pre-import backups, keychain migration",
-            "credential-read:package/dist/lib/tools/codex-keychain.d.ts — L2: * `codex-keychain` tool — inspect and manage the opt-in OS-keychain backend.",
-            "credential-read:package/dist/lib/storage/credential-snapshots.d.ts — L42: * `*.migrated-to-keychain.*` and `pre-global-migration-*`. Retention deletes",
-            "credential-read:package/dist/lib/storage/flagged.d.ts — L36: …the flagged account storage file from disk, and — when the keychain",
-            "credential-read:package/dist/lib/tools/index.d.ts — L25: export { createCodexKeychainTool } from \"./codex-keychain.js\";",
-            "credential-read:package/dist/lib/storage/keychain.d.ts — L2: * Opt-in OS-keychain credential backend.",
-            "credential-read:package/dist/lib/storage/load-save.d.ts — L15: * keychain key inside the call resolves. A `setStoragePath` scope flip that",
-            "child-process:package/dist/lib/custom-rotation/process.d.ts — L1: import { type ChildProcess } from \"node:child_process\";",
-            "credential-read:package/dist/lib/storage/state.d.ts — L33: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
-            "credential-read:package/dist/lib/storage.d.ts — L10: * keychain, backups, import/export) stays independently reviewable."
-          ],
-          "redFlags": [
-            "credential-read:package/dist/lib/storage/backup.js — L49: * Every backup kind shares it: pre-import backups, keychain migration",
-            "credential-read:package/dist/lib/tools/codex-keychain.js — L2: * `codex-keychain` tool — inspect and manage the opt-in OS-keychain backend.",
-            "credential-read:package/dist/lib/storage/credential-snapshots.js — L33: import { isKeychainOptInEnabled } from \"./keychain.js\";",
-            "credential-read:package/dist/lib/storage/flagged.js — L22: …readFlaggedFromKeychain, writeFlaggedToKeychain, } from \"./keychain.js\";",
-            "credential-read:package/dist/index-runtime.js — L30: import { isKeychainOptInEnabled } from \"./lib/storage/keychain.js\";",
-            "credential-read:package/dist/lib/tools/index.js — L40: import { createCodexKeychainTool } from \"./codex-keychain.js\";",
-            "credential-read:package/dist/lib/storage/keychain.js — L2: * Opt-in OS-keychain credential backend.",
-            "credential-read:package/dist/lib/storage/load-save.js — L15: * keychain key inside the call resolves. A `setStoragePath` scope flip that",
-            "credential-read:package/dist/lib/tools/output.js — L17: * the caller's requested format — {@link codex-keychain.ts} is the exception",
-            "credential-read:package/dist/lib/storage/state.js — L75: * reads, writes, keychain keys, snapshot paths, and transaction leases inside",
-            "credential-read:package/dist/lib/storage.js — L10: * keychain, backups, import/export) stays independently reviewable.",
-            "prepare-script:package/package.json — L82: \"prepare\": \"husky\""
-          ],
-          "pluginModule": true,
-          "skillPayload": false
-        },
-        "verification": {
-          "status": "verified",
-          "level": "interactive",
-          "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-11T22:59:23.602Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48893733033/job/150367039742",
-          "integrity": "sha512-+L9j6VopIp7U/Msg7+I+sUluM4RSYr9D+TPJokGtDHZBklHc3lBZJq+MCThDIOhZRJaUwrK/+BxmyvU3dZNKfg==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server",
-          "tui"
-        ],
-        "compat": {
-          "engines": "node >=22.19.0",
-          "peer": "typescript@^5"
-        },
-        "contains": [
-          "plugin"
-        ],
-        "integrity": "sha512-+L9j6VopIp7U/Msg7+I+sUluM4RSYr9D+TPJokGtDHZBklHc3lBZJq+MCThDIOhZRJaUwrK/+BxmyvU3dZNKfg==",
-        "publishedAt": "2026-12-11T21:18:43.052Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-11T22:30:16.439Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "@nebular-ai/lume",
@@ -325962,7 +325877,7 @@
         ],
         "integrity": "sha512-a6RSmc99ZeCeiWPMDBjQOubUmmrA07ti03pvpRS+UpTyr+yrRUM1AMe3q/9XrkCxz0wS6nCtpx1v14P0rLyJwA==",
         "publishedAt": "2026-12-11T21:22:47.923Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：prepare-script:package/package.json — L33: \"prepare\": \"husky\"",
         "heldAt": "2026-12-11T22:30:16.439Z"
       }
     },
@@ -425200,8 +425115,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：该delta为部分快照，137个文件变更、新增13929行，其中56个文件因过大被省略而未提供补丁，且标记为发布后迁移仓库，存在无法审查的庞大变更面。"
     },
     {
       "name": "opencode-claude-code",
