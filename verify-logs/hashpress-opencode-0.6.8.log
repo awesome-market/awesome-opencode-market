@@ -1,0 +1,59 @@
+spec: hashpress-opencode@0.6.8
+apiNames: hashpress-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-k6OVYJ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45201
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T18:11:49.312Z level=INFO run=1bf6ea18 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"hashpress-opencode@0.6.8\"]" role=cli
+timestamp=2026-12-11T18:11:49.801Z level=INFO run=25d4d526 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"45201\"]" role=cli
+timestamp=2026-12-11T18:11:50.008Z level=INFO run=25d4d526 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T18:11:50.032Z level=INFO run=25d4d526 message="database schema bootstrap completed" migrations=75 durationMs=24 role=server
+timestamp=2026-12-11T18:11:50.258Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/.config/opencode type=directory ignores=6 http.span=79 role=server
+timestamp=2026-12-11T18:11:50.262Z level=INFO run=25d4d526 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=83 role=server
+timestamp=2026-12-11T18:11:50.263Z level=INFO run=25d4d526 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=84 role=server
+timestamp=2026-12-11T18:11:50.263Z level=INFO run=25d4d526 message="watcher subscribe" path=/ type=entries ignores=0 http.span=84 role=server
+timestamp=2026-12-11T18:11:50.263Z level=INFO run=25d4d526 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=84 role=server
+timestamp=2026-12-11T18:11:50.264Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-11T18:11:50.264Z level=INFO run=25d4d526 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-11T18:11:50.264Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-11T18:11:50.264Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-11T18:11:50.264Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u type=entries ignores=0 http.span=85 role=server
+timestamp=2026-12-11T18:11:50.265Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-11T18:11:50.285Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=106 role=server
+timestamp=2026-12-11T18:11:50.300Z level=INFO run=25d4d526 message="location services booted" directory=/tmp/verify-k6OVYJ/u workspaceID=undefined durationMs=79 http.span=121 role=server
+timestamp=2026-12-11T18:11:50.305Z level=INFO run=25d4d526 msg="loading plugin" id=hashpress-opencode@0.6.8 entrypoint=file:///tmp/verify-k6OVYJ/u/cache/opencode/npm/hashpress-opencode@0.6.8/1797012709542/node_modules/hashpress-opencode/dist/index.js http.span=126 role=server
+timestamp=2026-12-11T18:11:50.308Z level=WARN run=25d4d526 message="failed to load plugin" target=hashpress-opencode@0.6.8 ref=err_923a7eed cause="Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/plugin' imported from /tmp/verify-k6OVYJ/u/cache/opencode/npm/hashpress-opencode@0.6.8/1797012709542/node_modules/hashpress-opencode/dist/index.js)])" http.span=129 role=server
+timestamp=2026-12-11T18:11:50.954Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T18:11:50.955Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T18:11:50.955Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T18:11:50.956Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T18:11:50.956Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T18:11:50.956Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T18:11:50.957Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T18:11:50.980Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T18:11:50.980Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T18:11:50.981Z level=INFO run=25d4d526 message="watcher subscribe" path=/tmp/verify-k6OVYJ/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T18:11:50.982Z level=INFO run=25d4d526 message="watcher started" path=/tmp/verify-k6OVYJ/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T18:11:51.011Z level=INFO run=25d4d526 message=event event.id=evt_2664de6620011mfX5duzsP29wW event.created=1797012711011 event.type=provider.updated event.location.directory=/tmp/verify-k6OVYJ/u event.location.workspaceID=undefined event.data={} http.span=832 role=server
+timestamp=2026-12-11T18:11:51.044Z level=INFO run=25d4d526 message=event event.id=evt_2664de684001eju48WLcwEtqAH event.created=1797012711044 event.type=model.updated event.location.directory=/tmp/verify-k6OVYJ/u event.location.workspaceID=undefined event.data={} http.span=865 role=server
+timestamp=2026-12-11T18:11:51.064Z level=INFO run=25d4d526 message=event event.id=evt_2664de696001wFwNPWyoYchTiG event.created=1797012711062 event.type=agent.updated event.location.directory=/tmp/verify-k6OVYJ/u event.location.workspaceID=undefined event.data={} http.span=885 role=server
+timestamp=2026-12-11T18:11:51.065Z level=INFO run=25d4d526 message=event event.id=evt_2664de699001crqnLXS1HnCAu3 event.created=1797012711065 event.type=command.updated event.location.directory=/tmp/verify-k6OVYJ/u event.location.workspaceID=undefined event.data={} http.span=886 role=server
+timestamp=2026-12-11T18:11:51.161Z level=ERROR run=25d4d526 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=982 role=server
+timestamp=2026-12-11T18:11:51.189Z level=INFO run=25d4d526 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-11T18:11:51.189Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-11T18:11:51.189Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-11T18:11:51.192Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/CLAUDE.md type=file role=server
+timestamp=2026-12-11T18:11:51.192Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/AGENTS.md type=file role=server
+timestamp=2026-12-11T18:11:51.193Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-11T18:11:51.211Z level=INFO run=25d4d526 message="watcher stopped" path=/etc type=entries http.span=1032 role=server
+timestamp=2026-12-11T18:11:51.211Z level=INFO run=25d4d526 message="watcher stopped" path=/ type=entries http.span=1032 role=server
+timestamp=2026-12-11T18:11:51.211Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp type=entries http.span=1032 role=server
+timestamp=2026-12-11T18:11:51.211Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ type=entries http.span=1032 role=server
+timestamp=2026-12-11T18:11:51.211Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u type=entries http.span=1032 role=server
+timestamp=2026-12-11T18:11:51.212Z level=INFO run=25d4d526 message="watcher stopped" path=/tmp/verify-k6OVYJ/u/.config/opencode type=directory http.span=1033 role=server
