@@ -1,0 +1,58 @@
+spec: gopeak@2.3.4
+apiNames: gopeak
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-00UxQp/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39933
+[SERVER] Could not find Godot in common locations for linux
+[SERVER] Set GODOT_PATH=/path/to/godot environment variable or pass { godotPath: '/path/to/godot' } in the config to specify the correct path.
+[SERVER] Using default path: /usr/bin/godot, but this may not work.
+[SERVER] This fallback behavior will be removed in a future version. Set strictPathValidation: true to opt-in to the new behavior.
+[SERVER] Warning: Using potentially invalid Godot path: /usr/bin/godot
+[SERVER] This may cause issues when executing Godot commands
+[SERVER] This fallback behavior will be removed in a future version. Set strictPathValidation: true to opt-in to the new behavior.
+[SERVER] Using Godot at: /usr/bin/godot
+Godot MCP server running on stdio
+[2026-12-11T02:31:00.900Z] [GodotBridge:INFO] Unified HTTP+WS bridge listening on 127.0.0.1:6505
+[SERVER] Godot Editor Bridge started on 127.0.0.1:6505
+[2026-12-11T02:31:01.709Z] [GodotBridge:INFO] WebSocket bridge stopped
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-11T02:30:57.494Z level=INFO run=83ed7d5f message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"gopeak@2.3.4\"]" role=cli
+timestamp=2026-12-11T02:31:00.445Z level=INFO run=15ae4214 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39933\"]" role=cli
+timestamp=2026-12-11T02:31:00.653Z level=INFO run=15ae4214 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-11T02:31:00.679Z level=INFO run=15ae4214 message="database schema bootstrap completed" migrations=75 durationMs=26 role=server
+timestamp=2026-12-11T02:31:00.755Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/.config/opencode type=directory ignores=6 http.span=42 role=server
+timestamp=2026-12-11T02:31:00.757Z level=INFO run=15ae4214 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-11T02:31:00.758Z level=INFO run=15ae4214 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-11T02:31:00.758Z level=INFO run=15ae4214 message="watcher subscribe" path=/ type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T02:31:00.758Z level=INFO run=15ae4214 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-11T02:31:00.758Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=45 role=server
+timestamp=2026-12-11T02:31:00.759Z level=INFO run=15ae4214 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-11T02:31:00.759Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp type=entries ignores=0 http.span=46 role=server
+timestamp=2026-12-11T02:31:00.759Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-11T02:31:00.759Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u type=entries ignores=0 http.span=46 role=server
+timestamp=2026-12-11T02:31:00.759Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-11T02:31:00.774Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/.config/opencode type=directory backend=inotify ignores=6 http.span=61 role=server
+timestamp=2026-12-11T02:31:00.781Z level=INFO run=15ae4214 message="location services booted" directory=/tmp/verify-00UxQp/u workspaceID=undefined durationMs=44 http.span=68 role=server
+timestamp=2026-12-11T02:31:00.789Z level=INFO run=15ae4214 msg="loading plugin" id=gopeak@2.3.4 entrypoint=file:///tmp/verify-00UxQp/u/cache/opencode/npm/gopeak@2.3.4/1796956260295/node_modules/gopeak/build/index.js http.span=76 role=server
+timestamp=2026-12-11T02:31:00.886Z level=WARN run=15ae4214 message="failed to load plugin" target=gopeak@2.3.4 ref=err_2e9f6c12 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=173 role=server
+timestamp=2026-12-11T02:31:01.237Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T02:31:01.237Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T02:31:01.238Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T02:31:01.238Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-11T02:31:01.238Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T02:31:01.238Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-11T02:31:01.238Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T02:31:01.253Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-11T02:31:01.253Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T02:31:01.253Z level=INFO run=15ae4214 message="watcher subscribe" path=/tmp/verify-00UxQp/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-11T02:31:01.254Z level=INFO run=15ae4214 message="watcher started" path=/tmp/verify-00UxQp/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-11T02:31:01.268Z level=INFO run=15ae4214 message=event event.id=evt_262f08b94001J7KnOpNplwsksN event.created=1796956261268 event.type=provider.updated event.location.directory=/tmp/verify-00UxQp/u event.location.workspaceID=undefined event.data={} http.span=555 role=server
+timestamp=2026-12-11T02:31:01.275Z level=INFO run=15ae4214 message=event event.id=evt_262f08b9b001HosHfBRvgE9NoQ event.created=1796956261275 event.type=model.updated event.location.directory=/tmp/verify-00UxQp/u event.location.workspaceID=undefined event.data={} http.span=562 role=server
+timestamp=2026-12-11T02:31:01.280Z level=INFO run=15ae4214 message=event event.id=evt_262f08ba0001UI7rZlcxviz0C9 event.created=1796956261280 event.type=agent.updated event.location.directory=/tmp/verify-00UxQp/u event.location.workspaceID=undefined event.data={} http.span=567 role=server
+timestamp=2026-12-11T02:31:01.281Z level=INFO run=15ae4214 message=event event.id=evt_262f08ba0002VSgBzyDOIrYgwQ event.created=1796956261280 event.type=command.updated event.location.directory=/tmp/verify-00UxQp/u event.location.workspaceID=undefined event.data={} http.span=568 role=server
