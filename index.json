@@ -59037,7 +59037,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -71000,12 +71000,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-11T20:45:31.526Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48871874402/job/150290717007",
+        "verifiedAt": "2026-12-11T20:58:20.088Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/48874027880/job/150298282201",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/alvarolorentedev_opencode-taskfeed-cb276a9c29cf.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install alvarolorentedev/opencode-taskfeed#cb276a9c29cf3966d26cc985dfbbaa08784c95a5: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepublishOnly makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "cb276a9c29cf3966d26cc985dfbbaa08784c95a5",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -81196,7 +81196,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install antoinedc/MantaUI#ce0efe998dc9ce51cc9226bebc025bcf3f99e570: git dep preparation failed"
     },
     {
       "name": "opencode-skill-creator",
@@ -164674,7 +164674,7 @@
         "engines": "node >=22.13.0; opencode >=1.19.4"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])"
     },
     {
       "name": "evomap-opencode-plugin",
@@ -406512,7 +406512,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：新增 npm 运行时在安装阶段从 GitHub 拉取并执行原生二进制、引用未随 payload 给出的 cache-windows.mjs（Windows 缓存/驱动/PowerShell 逻辑），并引入 proper-lockfile/tar/yauzl 等依赖，扩大了安装期的网络调用与原生代码执行面。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：npm 运行时（cache.mjs 的 publishGeneration→proveRuntime、bin.mjs 的 execve/spawn）确实会从 GitHub 拉取并在安装/运行期执行原生二进制；cache-windows.mjs 通过 execFile 调用 powershell.exe 执行 base64 编码的 .ps1 脚本，且 package.json 新增了 proper-lockfile/tar/yauzl 依赖。"
     },
     {
       "name": "subagent-live-status-plugin",
