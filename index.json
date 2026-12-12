@@ -125549,7 +125549,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.677 ≥ 0.662，块 content:.opencode/command/build.md）；LLM 判 pass：未发现注入、凭证外泄或恶意网络调用的正证——子进程调用均为 argv 数组形式（非 shell 注入），网络命中仅来自 .d.ts 类型声明，二进制 snoretoast.exe 与声明的 Windows 通知功能相符且 CLI 参数与真实 SnoreToast 一致，manifest 描述与代码结构一致。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "chipi/agentic-ai-homelab",
@@ -133008,8 +133008,7 @@
       "compat": {
         "engines": "node >=24.15.0"
       },
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.969 ≥ 0.9，块 content:pi/index.js）；LLM 判 pass：所有扫描命中均为误报：network-call 命中实为 deny 策略消息字符串字面量、atob 仅用于 base64 校验、new Function 是插件自身运行时代码执行、IPv6 字面量是 CIDR 校验测试数据、spawn 均带 shell:false 且使用 argv 数组（非注入），未见凭证发往无关目的地的证据。"
+      "approval": "approved"
     },
     {
       "name": "continues",
@@ -294792,7 +294791,7 @@
         "engines": "node >=24.14.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该扩展 packages/extensions/xuangene/service/installer.ts 第44行将外部 URL 直接插值进 `bash -c` 的 shell 字符串并执行 `curl | bash`，存在命令注入与远程代码执行风险（具体artifact见 finding:56）。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：installer.ts L44 将来自 env.XUANGENE_SERVER_URL 的 URL 拼入 bash -c 的 `curl -fsSL '...' | bash` 并执行，URL 由环境变量控制且为'下载远程脚本并执行'的 curl|bash 模式，构成命令注入/远程代码执行风险。"
     },
     {
       "name": "neoscaler/opencode-ai-usagebar",
@@ -426013,7 +426012,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：存在\"发布后仓库已迁移\"的链式信任红旗，且包内容提取因超时而失败，待发布版本的实际代码无法与已发布提交可靠核对，来源与完整性存疑。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "tractorjuice/arckit-opencode",
