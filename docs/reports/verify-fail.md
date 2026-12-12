@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-11
+# 装测失败日报 — 2026-12-12
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**1**
 - 按阶段：**install** 1
-- AI 判过但装不上：**148**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**147**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,10 +17,8 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
-| @hughcube/statusline | 1.5.9 |
-| @hxnnxs/opencode-council | 0.1.1 |
-| @jjangga0214/opencode-codex | 2.0.0 |
 | @niebaopeng/ocusage | 1.0.6 |
+| @sigmasd/acp-chat | 0.6.2 |
 | 199084/opencode-relay-pool | — |
 | 1cyberlangke1/my-opencode-toolkit | — |
 | 4nkitd/opencode-workspace-sidebar | — |
@@ -30,6 +28,7 @@
 | 897243839/dream-RSI-memory | — |
 | a-saeedia/bource-mcp | — |
 | aahljhljhlj-ux/opencode-session-analyzer | — |
+| aburkard/opencode-thought-pet | — |
 | Adamkadaban/opencode-package-managers-hook | — |
 | adamtrepka/token-fence | — |
 | adyoi/mcp-rag-memory | — |
@@ -37,10 +36,10 @@
 | afwlehmann/opencode-worktree-plugin | — |
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
+| ailucius/praex-cli | — |
 | aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
-| alibaba/loongsuite-pilot | — |
 | alv67/ocsync | — |
 | alvarolorentedev/opencode-mobile | — |
 | alvmarrod/omarchy-opencode-usage | — |
@@ -49,6 +48,7 @@
 | AndresArzamendia/Pastoral | — |
 | AndyYJF/magpie-google-ai-ultra-pi | — |
 | anggaralabshq/tempa | — |
+| antoinedc/MantaUI | — |
 | Apeironics/prompt-refine-skill | — |
 | APLaS-Plus/opencode-autoguard | — |
 | ar27111994/agent-harness | — |
@@ -68,7 +68,9 @@
 | br4zz4/opencode-smart-session-picker | — |
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | CanArslanDev/opencode-invalid-request-fix | — |
+| carlos-flow | 3.9.1 |
 | ccsert/opencode-review-gitea | — |
+| chncaesar/opencode-plugin-memory | — |
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
@@ -87,9 +89,9 @@
 | garikipatisai-code/sdlc-lean | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
-| hashgraph-online/hol-guard | — |
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
+| IgorGanapolsky/ThumbGate | — |
 | ilahomesick/opencode-true-mem-v2 | — |
 | Jerit3787/opencode-go-usage | — |
 | jn-s3s/opencode-tui-quota-usage | — |
@@ -112,22 +114,20 @@
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
 | kriss-spy/opencode-latex | — |
+| Looted/kibi | — |
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
 | major/opencode-mythos-plugin | — |
-| marcusrbrown/systematic | — |
 | maxgfr/unmark | — |
 | MeanLesss/opencode-file-browser | — |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
 | netanelavr/clalit-mcp | — |
-| NulledNah/CapriPanel | — |
 | NulledNah/DeepSeekPanel | — |
 | NulledNah/FreelancerSync | — |
 | open-autopm | 3.6.11 |
 | opencode-cn | 1.2.27 |
 | opencode-gemini-proxy | 1.1.0 |
-| opencode-rename-chat | 0.1.0 |
 | opencode-telegram-bot | 1.1.2 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
@@ -153,11 +153,10 @@
 | szsnzz/opencode-recall | — |
 | terry2010/opencode-loop-recover | — |
 | tickernelz/opencode-mem | — |
+| ulises-jeremias/agent-toolkit | — |
 | uncscode/particula | — |
 | Vatsim-Scandinavia/controlcenter | — |
 | Verbiflow/mako | — |
-| vityasyyy/dotfiles | — |
-| wangyufengsky/agent-workflow | — |
 | YonCZ/OpenCode-Presence | — |
 | zademy/opencode-context-mode | — |
 | ZaxbyHub/opencode-swarm | — |
