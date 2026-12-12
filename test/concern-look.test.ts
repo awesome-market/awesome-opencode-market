@@ -2706,3 +2706,89 @@ describe('dead-key decay — fossil failures expire, poison stays dead', () => {
     expect(concernQueue(idx, s.vd, s.ld, afterDecay)).toHaveLength(1)
   })
 })
+
+describe('material-depth release lane — description/provenance claims (vanguard incident)', () => {
+  it('high-confidence material dismissal of a POSITIVE claim emits ai-look:pass verdict', async () => {
+    // vanguard-frontier-agentic: tier-0 answered unsupported+pass/high from
+    // material alone (the manifest line IS the evidence for a description
+    // claim), but every release gate demanded depth:'fetched' — the slot
+    // suppressed forever with no verdict and no automation left.
+    const s = setup([entry()], [verdict({
+      reason: 'manifest 描述行为空占位符，未说明包实际功能',
+      reasonEn: 'manifest description line is an empty placeholder',
+    })])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => ({
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'high', reason_zh: '描述与内容一致', reason_en: 'description matches content' },
+        raw: '{}', depth: 'material',
+      }),
+    })
+    const v = readFileSync(vspool, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l))
+    expect(v).toHaveLength(1)
+    expect(v[0]!.verdict).toBe('pass')
+    expect(v[0]!.source).toBe('ai-look')
+    expect(v[0]!.lookDepth).toBe('material')
+    expect(v[0]!.claimClass).toBe('material')
+  })
+
+  it('material depth does NOT release behavioral or mechanical claims', async () => {
+    const s = setup([entry()], [verdict({
+      reason: '凭据可能外传至未知端点 exfiltration to unknown endpoint',
+      reasonEn: 'credentials may exfiltrate to unknown endpoint',
+    })])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => ({
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'high', reason_zh: 'r', reason_en: 'r' },
+        raw: '{}', depth: 'material',
+      }),
+    })
+    expect(existsSync(vspool) ? readFileSync(vspool, 'utf8').trim() : '').toBe('')
+  })
+})
+
+describe('evidence-unattainable — structural starvation is terminal (chncaesar/bifrost shape)', () => {
+  const starve = (missing: string[], truncated: string[]) => ({
+    resp: null as never, raw: '', note: 'evidence-incomplete' as const,
+    missingFiles: missing, truncatedFiles: truncated,
+  })
+
+  it('identical missing/truncated signature across attempts → terminal note → dead key', async () => {
+    const prior = {
+      name: 'pkg', version: '1.0.0', verdictAt: '2026-02-01T00:00:00Z',
+      at: '2026-02-02T08:00:00Z', claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete', missingFiles: ['dist/big.js'],
+      truncatedFiles: ['src/a.js'],
+    }
+    const s = setup([entry()], [verdict()], [prior])
+    await lookMain([...args(s), '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => starve(['dist/big.js'], ['src/a.js']),
+    })
+    const out = loadConcernLooks(s.spool)
+    expect(out).toHaveLength(1)
+    expect(out[0]!.aiNote).toBe('evidence-unattainable')
+    // terminal: dead on FIRST sight, no budget windows needed
+    const looksPath = s.spool
+    expect(deadLookKeys(loadConcernLooks(looksPath), Date.parse('2026-02-02T10:00:00Z')).has('pkg\u00001.0.0')).toBe(true)
+  })
+
+  it('a DIFFERENT gap signature is not structural — stays retryable evidence-incomplete', async () => {
+    const prior = {
+      name: 'pkg', version: '1.0.0', verdictAt: '2026-02-01T00:00:00Z',
+      at: '2026-02-02T08:00:00Z', claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete', missingFiles: ['dist/other.js'],
+      truncatedFiles: [],
+    }
+    const s = setup([entry()], [verdict()], [prior])
+    await lookMain([...args(s), '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => starve(['dist/big.js'], ['src/a.js']),
+    })
+    const out = loadConcernLooks(s.spool)
+    expect(out[0]!.aiNote).toBe('evidence-incomplete')
+  })
+})

@@ -185,7 +185,13 @@ export function deadLookKeys(list: ConcernLook[], nowMs: number = Date.now()): S
   return new Set([...byKey.entries()]
     .filter(([k, ats]) => {
       const latest = latestConcernLooks(list).get(k)
-      return latest?.aiNote !== 'devin-unavailable' && latest?.aiNote !== 'opencode-unavailable' && latest?.aiNote !== 'oneshot-unavailable' && spacedAttemptUnits(ats) >= RETRY_BUDGET
+      // 'evidence-unattainable' is a TERMINAL note: the identical decisive
+      // gap repeated across attempts proves the evidence demand exceeds the
+      // fetch budget by construction — no retry can ever change the outcome,
+      // so the slot dies on first sight instead of burning RETRY_BUDGET
+      // windows per decay cycle forever.
+      return latest?.aiNote === 'evidence-unattainable'
+        || (latest?.aiNote !== 'devin-unavailable' && latest?.aiNote !== 'opencode-unavailable' && latest?.aiNote !== 'oneshot-unavailable' && spacedAttemptUnits(ats) >= RETRY_BUDGET)
     })
     .map(([k]) => k))
 }
@@ -1249,6 +1255,7 @@ export async function main(
   installMarketProxy(proxy)
   const idx = CatalogIndex.parse(JSON.parse(readFileSync(idxPath!, 'utf8')))
   const queue = concernQueue(idx, verdictsPath!, looksPath)
+  const allLooks = looksPath ? loadConcernLooks(looksPath) : []
   console.log(`[concern-look] ${queue.length} concern slots pending second-look`)
   if (dry) {
     for (const w of queue.slice(0, limit)) console.log(`  ${w.e.name}@${w.ver ?? '?'} — ${(w.v.reason ?? '').slice(0, 80)}`)
@@ -1432,6 +1439,23 @@ export async function main(
         : backend === 'opencode' ? 'opencode-default'   // whatever the user's opencode.json resolves to (local Ornith today)
         : (model ?? env.CONCERN_LOOK_MODEL ?? env.DEVIN_CONCERN_MODEL ?? 'swe-2-flash-high'),
     }
+    // Structural evidence starvation: when the SAME decisive files are
+    // missing or truncated across consecutive evidence-incomplete attempts,
+    // the evidence demand exceeds the fetch budget BY CONSTRUCTION — every
+    // retry reproduces the identical gap (chncaesar@0.9.3, oc-bifrost@1.7.8,
+    // aidevops all died this way, each burning budget windows on a
+    // guaranteed miss). Mark the repeat terminal: deadLookKeys retires the
+    // slot immediately and the human lane gets an honest 'cannot automate'
+    // signal instead of an endless 'awaiting second look'.
+    if (note === 'evidence-incomplete') {
+      const sig = JSON.stringify([...(rec.missingFiles ?? []), ...(rec.truncatedFiles ?? [])].sort())
+      const repeated = allLooks.some(a =>
+        a.name.toLowerCase() === w.e.name.toLowerCase()
+        && (a.version ?? '') === (w.ver ?? '')
+        && (a.aiNote === 'evidence-incomplete' || a.aiNote === 'evidence-unattainable')
+        && JSON.stringify([...(a.missingFiles ?? []), ...(a.truncatedFiles ?? [])].sort()) === sig)
+      if (repeated) rec.aiNote = 'evidence-unattainable'
+    }
     appendFileSync(spoolPath!, `${JSON.stringify(rec)}\n`)
     // auto-resolve: a supported claim is terminal HOLD evidence — write an
     // ai-look:concern verdict so the slot leaves the human queue without a
@@ -1512,6 +1536,35 @@ export async function main(
       }
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, behavioral/absence-refuted)`)
+    }
+    // Material-depth release: claims whose SUBJECT is the review material
+    // itself — manifest description vs. package content, provenance, repo
+    // moves, placeholder text (the POSITIVE_CLAIM family) — are fully
+    // answerable from the material: the manifest line IS the evidence, no
+    // file fetch can add information the claim didn't already contain. A
+    // high-confidence unsupported+pass at material depth therefore carries
+    // the same evidentiary weight as a fetched dismissal for THIS claim
+    // class, and requiring 'fetched' stranded exactly these slots in the
+    // human queue forever (vanguard-frontier-agentic: tier-0 answered
+    // high-confidence from material, every release gate demanded fetched,
+    // the answered record suppressed re-queue, the issue read "awaiting
+    // human" with no automation left). Behavioral/mechanical claims keep
+    // their fetched-depth requirement — code evidence is their substance.
+    if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
+        && rec.depth === 'material' && rec.confidence === 'high'
+        && !behavioralClaim(w.v)
+        && POSITIVE_CLAIM.test(claimOnly(`${w.v.reason ?? ''} ${w.v.reasonEn ?? ''}`))) {
+      const verdict = {
+        name: w.e.name, version: w.ver, verdict: 'pass',
+        reason: `AI 二审高置信推翻材料可判指控（描述/出处类——证据即审核材料本身），自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
+        ...(rec.reasonEn ? { reasonEn: `AI second-look refuted a material-answerable claim (description/provenance) with high confidence — auto-released (${backendName}): ${rec.reasonEn}` } : {}),
+        at: rec.at, source: 'ai-look',
+        lookCheck: 'unsupported', lookDepth: 'material', claimClass: 'material',
+        lookConfidence: 'high',
+        ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
+      }
+      appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
+      console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, material/high-confidence)`)
     }
     wrote++
     console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → ${rec.claimCheck ?? 'fail'}${rec.suggestion ? ` (${rec.suggestion})` : ''}${note ? ` [${note}]` : ''}`)
