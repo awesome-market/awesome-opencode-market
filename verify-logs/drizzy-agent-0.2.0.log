@@ -1,0 +1,47 @@
+spec: drizzy-agent@0.2.0
+apiNames: drizzy-agent
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-3KxedT/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40183
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-12T21:08:08.122Z level=INFO run=750bc6c3 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"drizzy-agent@0.2.0\"]" role=cli
+timestamp=2026-12-12T21:08:13.585Z level=INFO run=eb2d4f4a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40183\"]" role=cli
+timestamp=2026-12-12T21:08:13.714Z level=INFO run=eb2d4f4a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-12T21:08:13.726Z level=INFO run=eb2d4f4a message="database schema bootstrap completed" migrations=75 durationMs=12 role=server
+timestamp=2026-12-12T21:08:13.820Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/.config/opencode type=directory ignores=6 http.span=32 role=server
+timestamp=2026-12-12T21:08:13.822Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-12T21:08:13.822Z level=INFO run=eb2d4f4a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=34 role=server
+timestamp=2026-12-12T21:08:13.822Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/ type=entries ignores=0 http.span=34 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT type=entries ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u type=entries ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.823Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u type=entries backend=node ignores=0 http.span=35 role=server
+timestamp=2026-12-12T21:08:13.834Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/.config/opencode type=directory backend=inotify ignores=6 http.span=46 role=server
+timestamp=2026-12-12T21:08:13.839Z level=INFO run=eb2d4f4a message="location services booted" directory=/tmp/verify-3KxedT/u workspaceID=undefined durationMs=33 http.span=51 role=server
+timestamp=2026-12-12T21:08:13.846Z level=INFO run=eb2d4f4a msg="loading plugin" id=drizzy-agent@0.2.0 entrypoint=file:///tmp/verify-3KxedT/u/cache/opencode/npm/drizzy-agent@0.2.0/1797109693360/node_modules/drizzy-agent/dist/index.js http.span=58 role=server
+timestamp=2026-12-12T21:08:13.911Z level=WARN run=eb2d4f4a message="failed to load plugin" target=drizzy-agent@0.2.0 ref=err_fe9158de cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=123 role=server
+timestamp=2026-12-12T21:08:14.167Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T21:08:14.167Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T21:08:14.167Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T21:08:14.168Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T21:08:14.168Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T21:08:14.168Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T21:08:14.168Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T21:08:14.177Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-12T21:08:14.177Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T21:08:14.177Z level=INFO run=eb2d4f4a message="watcher subscribe" path=/tmp/verify-3KxedT/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-12T21:08:14.178Z level=INFO run=eb2d4f4a message="watcher started" path=/tmp/verify-3KxedT/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T21:08:14.188Z level=INFO run=eb2d4f4a message=event event.id=evt_26c15beec0012A52GIJ5CdrZuT event.created=1797109694188 event.type=provider.updated event.location.directory=/tmp/verify-3KxedT/u event.location.workspaceID=undefined event.data={} http.span=400 role=server
+timestamp=2026-12-12T21:08:14.195Z level=INFO run=eb2d4f4a message=event event.id=evt_26c15bef3001mJnxP2NNFM5qbg event.created=1797109694195 event.type=model.updated event.location.directory=/tmp/verify-3KxedT/u event.location.workspaceID=undefined event.data={} http.span=407 role=server
+timestamp=2026-12-12T21:08:14.199Z level=INFO run=eb2d4f4a message=event event.id=evt_26c15bef7001TiDXRhu2nevWJp event.created=1797109694199 event.type=agent.updated event.location.directory=/tmp/verify-3KxedT/u event.location.workspaceID=undefined event.data={} http.span=411 role=server
+timestamp=2026-12-12T21:08:14.199Z level=INFO run=eb2d4f4a message=event event.id=evt_26c15bef7002dEtS1UzN4xHXTG event.created=1797109694199 event.type=command.updated event.location.directory=/tmp/verify-3KxedT/u event.location.workspaceID=undefined event.data={} http.span=411 role=server
+timestamp=2026-12-12T21:08:14.445Z level=ERROR run=eb2d4f4a message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=657 role=server
