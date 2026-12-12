@@ -1,0 +1,31 @@
+spec: @heidi-dang/flowdeck@2.2.1
+apiNames: @heidi-dang/flowdeck, flowdeck
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-nep99h/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39935
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-12T12:03:06.775Z level=INFO run=ab52ff5e message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@heidi-dang/flowdeck@2.2.1\"]" role=cli
+timestamp=2026-12-12T12:03:12.449Z level=INFO run=f80c4802 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39935\"]" role=cli
+timestamp=2026-12-12T12:03:12.845Z level=INFO run=f80c4802 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-12T12:03:12.960Z level=INFO run=f80c4802 message="database schema bootstrap completed" migrations=75 durationMs=115 role=server
+timestamp=2026-12-12T12:03:13.069Z level=INFO run=f80c4802 message="watcher subscribe" path=/tmp/verify-nep99h/u/.config/opencode type=directory ignores=6 http.span=60 role=server
+timestamp=2026-12-12T12:03:13.072Z level=INFO run=f80c4802 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-12T12:03:13.073Z level=INFO run=f80c4802 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-12T12:03:13.073Z level=INFO run=f80c4802 message="watcher subscribe" path=/ type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-12T12:03:13.073Z level=INFO run=f80c4802 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-12T12:03:13.073Z level=INFO run=f80c4802 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-12T12:03:13.074Z level=INFO run=f80c4802 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-12T12:03:13.074Z level=INFO run=f80c4802 message="watcher subscribe" path=/tmp/verify-nep99h type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-12T12:03:13.074Z level=INFO run=f80c4802 message="watcher started" path=/tmp/verify-nep99h type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-12T12:03:13.074Z level=INFO run=f80c4802 message="watcher subscribe" path=/tmp/verify-nep99h/u type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-12T12:03:13.074Z level=INFO run=f80c4802 message="watcher started" path=/tmp/verify-nep99h/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-12T12:03:13.090Z level=INFO run=f80c4802 message="watcher started" path=/tmp/verify-nep99h/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-12T12:03:13.098Z level=INFO run=f80c4802 message="location services booted" directory=/tmp/verify-nep99h/u workspaceID=undefined durationMs=54 http.span=89 role=server
+timestamp=2026-12-12T12:03:13.107Z level=INFO run=f80c4802 msg="loading plugin" id=@heidi-dang/flowdeck@2.2.1 entrypoint=file:///tmp/verify-nep99h/u/cache/opencode/npm/@heidi-dang/flowdeck@2.2.1/1797076992195/node_modules/@heidi-dang/flowdeck/dist/index.js http.span=98 role=server
+timestamp=2026-12-12T12:03:13.301Z level=WARN run=f80c4802 message="failed to load plugin" target=@heidi-dang/flowdeck@2.2.1 ref=err_eefa56fe cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=292 role=server
