@@ -1,0 +1,58 @@
+spec: opencode-tokenmeter-tui@1.4.0
+apiNames: opencode-tokenmeter-tui
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-XVEWp2/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:37833
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-12T01:23:16.279Z level=INFO run=397702bf message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-tokenmeter-tui@1.4.0\"]" role=cli
+timestamp=2026-12-12T01:23:22.705Z level=INFO run=894ee146 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"37833\"]" role=cli
+timestamp=2026-12-12T01:23:22.824Z level=INFO run=894ee146 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-12T01:23:22.851Z level=INFO run=894ee146 message="database schema bootstrap completed" migrations=75 durationMs=27 role=server
+timestamp=2026-12-12T01:23:22.966Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/.config/opencode type=directory ignores=6 http.span=67 role=server
+timestamp=2026-12-12T01:23:22.969Z level=INFO run=894ee146 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-12T01:23:22.970Z level=INFO run=894ee146 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-12T01:23:22.970Z level=INFO run=894ee146 message="watcher subscribe" path=/ type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-12T01:23:22.970Z level=INFO run=894ee146 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-12T01:23:22.970Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-12T01:23:22.970Z level=INFO run=894ee146 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-12T01:23:22.971Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2 type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-12T01:23:22.971Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2 type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-12T01:23:22.971Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-12T01:23:22.972Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-12T01:23:22.989Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/.config/opencode type=directory backend=inotify ignores=6 http.span=90 role=server
+timestamp=2026-12-12T01:23:23.003Z level=INFO run=894ee146 message="location services booted" directory=/tmp/verify-XVEWp2/u workspaceID=undefined durationMs=59 http.span=104 role=server
+timestamp=2026-12-12T01:23:23.007Z level=INFO run=894ee146 msg="loading plugin" id=opencode-tokenmeter-tui@1.4.0 entrypoint=file:///tmp/verify-XVEWp2/u/cache/opencode/npm/opencode-tokenmeter-tui@1.4.0/1797038602520/node_modules/opencode-tokenmeter-tui/dist/tui.js http.span=108 role=server
+timestamp=2026-12-12T01:23:23.051Z level=WARN run=894ee146 message="failed to load plugin" target=opencode-tokenmeter-tui@1.4.0 ref=err_3dbce3c0 cause="Cause([Die(Error: Environment variable \"OPENTUI_FORCE_WCWIDTH\" is already registered with different configuration. Existing: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations when the variable is present\",\"type\":\"string\",\"required\":false}, New: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations\",\"type\":\"boolean\",\"default\":false})])" http.span=152 role=server
+timestamp=2026-12-12T01:23:23.452Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T01:23:23.452Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T01:23:23.452Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T01:23:23.453Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T01:23:23.453Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T01:23:23.453Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T01:23:23.453Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T01:23:23.473Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-12T01:23:23.473Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T01:23:23.474Z level=INFO run=894ee146 message="watcher subscribe" path=/tmp/verify-XVEWp2/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-12T01:23:23.474Z level=INFO run=894ee146 message="watcher started" path=/tmp/verify-XVEWp2/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T01:23:23.492Z level=INFO run=894ee146 message=event event.id=evt_267d8fce4001jqiZWWDu6GDY1c event.created=1797038603492 event.type=provider.updated event.location.directory=/tmp/verify-XVEWp2/u event.location.workspaceID=undefined event.data={} http.span=593 role=server
+timestamp=2026-12-12T01:23:23.502Z level=INFO run=894ee146 message=event event.id=evt_267d8fced001ZJ938tEBU9zhmp event.created=1797038603502 event.type=model.updated event.location.directory=/tmp/verify-XVEWp2/u event.location.workspaceID=undefined event.data={} http.span=603 role=server
+timestamp=2026-12-12T01:23:23.507Z level=INFO run=894ee146 message=event event.id=evt_267d8fcf3001kMHRctgelTqo3L event.created=1797038603507 event.type=agent.updated event.location.directory=/tmp/verify-XVEWp2/u event.location.workspaceID=undefined event.data={} http.span=608 role=server
+timestamp=2026-12-12T01:23:23.507Z level=INFO run=894ee146 message=event event.id=evt_267d8fcf3002MQP23ZeA2alGCD event.created=1797038603507 event.type=command.updated event.location.directory=/tmp/verify-XVEWp2/u event.location.workspaceID=undefined event.data={} http.span=608 role=server
+timestamp=2026-12-12T01:23:23.683Z level=INFO run=894ee146 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-12T01:23:23.683Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-12T01:23:23.683Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-12T01:23:23.687Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/CLAUDE.md type=file role=server
+timestamp=2026-12-12T01:23:23.688Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/AGENTS.md type=file role=server
+timestamp=2026-12-12T01:23:23.688Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-12T01:23:23.706Z level=INFO run=894ee146 message="watcher stopped" path=/etc type=entries http.span=807 role=server
+timestamp=2026-12-12T01:23:23.706Z level=INFO run=894ee146 message="watcher stopped" path=/ type=entries http.span=807 role=server
+timestamp=2026-12-12T01:23:23.706Z level=INFO run=894ee146 message="watcher stopped" path=/tmp type=entries http.span=807 role=server
+timestamp=2026-12-12T01:23:23.706Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2 type=entries http.span=807 role=server
+timestamp=2026-12-12T01:23:23.706Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u type=entries http.span=807 role=server
+timestamp=2026-12-12T01:23:23.707Z level=INFO run=894ee146 message="watcher stopped" path=/tmp/verify-XVEWp2/u/.config/opencode type=directory http.span=808 role=server

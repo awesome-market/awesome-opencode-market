@@ -1,0 +1,31 @@
+spec: @skj1724/oh-my-opencode@4.0.0
+apiNames: @skj1724/oh-my-opencode, oh-my-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ajo6eN/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:32933
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-12T01:23:12.814Z level=INFO run=54a0cbd7 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@skj1724/oh-my-opencode@4.0.0\"]" role=cli
+timestamp=2026-12-12T01:23:21.073Z level=INFO run=7743eaa1 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"32933\"]" role=cli
+timestamp=2026-12-12T01:23:21.406Z level=INFO run=7743eaa1 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-12T01:23:21.427Z level=INFO run=7743eaa1 message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-12T01:23:21.544Z level=INFO run=7743eaa1 message="watcher subscribe" path=/tmp/verify-ajo6eN/u/.config/opencode type=directory ignores=6 http.span=65 role=server
+timestamp=2026-12-12T01:23:21.546Z level=INFO run=7743eaa1 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-12T01:23:21.547Z level=INFO run=7743eaa1 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-12T01:23:21.547Z level=INFO run=7743eaa1 message="watcher subscribe" path=/ type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-12T01:23:21.548Z level=INFO run=7743eaa1 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-12T01:23:21.548Z level=INFO run=7743eaa1 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-12T01:23:21.548Z level=INFO run=7743eaa1 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-12T01:23:21.548Z level=INFO run=7743eaa1 message="watcher subscribe" path=/tmp/verify-ajo6eN type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-12T01:23:21.549Z level=INFO run=7743eaa1 message="watcher started" path=/tmp/verify-ajo6eN type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-12T01:23:21.549Z level=INFO run=7743eaa1 message="watcher subscribe" path=/tmp/verify-ajo6eN/u type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-12T01:23:21.549Z level=INFO run=7743eaa1 message="watcher started" path=/tmp/verify-ajo6eN/u type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-12T01:23:21.567Z level=INFO run=7743eaa1 message="watcher started" path=/tmp/verify-ajo6eN/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-12T01:23:21.576Z level=INFO run=7743eaa1 message="location services booted" directory=/tmp/verify-ajo6eN/u workspaceID=undefined durationMs=61 http.span=97 role=server
+timestamp=2026-12-12T01:23:21.587Z level=INFO run=7743eaa1 msg="loading plugin" id=@skj1724/oh-my-opencode@4.0.0 entrypoint=file:///tmp/verify-ajo6eN/u/cache/opencode/npm/@skj1724/oh-my-opencode@4.0.0/1797038600866/node_modules/@skj1724/oh-my-opencode/dist/index.js http.span=108 role=server
+timestamp=2026-12-12T01:23:21.697Z level=WARN run=7743eaa1 message="failed to load plugin" target=@skj1724/oh-my-opencode@4.0.0 ref=err_267f09af cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=218 role=server
