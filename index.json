@@ -40149,7 +40149,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：该包把 `curl https://openclaw.ai/install.sh | bash` 远程安装命令嵌入到其启动的 AI 编码 Agent 所 consumed 的系统提示资源文件 system_prompt.md（L92），并在 postinstall 中执行拉取并运行远程目录/补丁脚本，构成安装时及 Agent 上下文中的远程执行风险；但未看到密钥被发送到无关目的地的证据。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -57973,7 +57973,7 @@
         "engines": "node >=24.22.x"
       },
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：package.json 第 8 行确有 \"prepare\": \"vp config\"，npm/pnpm 安装阶段会执行 prepare 钩子并调用第三方 vite-plus 的 CLI，构成安装时代码执行向量；而「仓库已迁移」这一来源存疑点无法从当前静态文件验证（且当前 source 路径与元数据一致，缺少发布历史证据），整体仍无法排除。"
+      "approvalReason": "红旗在案，AI 判 concern：package.json 的 prepare 脚本在安装时自动执行 'vp config'，而材料未展示该命令实际行为，作为安装后自动运行的入口点，其供应链风险无法从现有材料验证。"
     },
     {
       "name": "@agync/opencode-agent-hub",
@@ -68621,7 +68621,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "alisattorov06/ali-kiro",
@@ -76102,12 +76102,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-12T21:08:08.051Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49026349222/job/150799822749",
+        "verifiedAt": "2026-12-12T21:23:31.581Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49027848445/job/150804755203",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/drizzy-agent-0.2.0.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-12T21:08:13.911Z level=WARN run=eb2d4f4a message=\"failed to load plugin\" target=drizzy-agent@0.2.0 ref=err_fe9158de cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=123 role=server\n--- stream tail ---\n Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])\" http.span=657 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-12T21:23:37.374Z level=WARN run=3c4d9970 message=\"failed to load plugin\" target=drizzy-agent@0.2.0 ref=err_dacb3ca6 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=145 role=server\n--- stream tail ---\n2T21:23:38.018Z level=INFO run=3c4d9970 message=\"watcher stopped\" path=/tmp/verify-bPzHEQ/u type=entries http.span=789 role=server\ntimestamp=2026-12-12T21:23:38.022Z level=INFO run=3c4d9970 message=\"watcher stopped\" path=/tmp/verify-bPzHEQ/u/.config/opencode type=directory http.span=793 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-vgBOTzGkxAJQ/YqoRUtNjnjixfzrTTk+kOI8A1RTWR/aGyUN1zDfWuwkFezljpF9TFMx0uTnq5+djuYbFPsnrA==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -144132,7 +144132,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：新增 auto-pass 实验模式会绕过审批边界，与包自身“保留审批边界与必需检查”的声明直接矛盾，且通过正则匹配 read-only explain 提示词触发，构成新的生命周期行为与目的冲突"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "denggui-ai/shy-cameo-skill",
@@ -158998,7 +158998,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "清单描述声称“完全远程掌控Telegram、抓取你的文件、监视AI训练”，但提取失败导致未见setup(ctx)主体、无apiKey认证信号、且scan 145条finding（含fetch本地CDP、强递归HTTP、外部服务调用、Telemetry）因内容不可见而无法判断去向与威胁，声明与代码证据严重脱节。"
     },
     {
       "name": "opencode-rehydar",
@@ -163470,7 +163470,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "escoffier-labs/brigade",
@@ -209481,7 +209481,7 @@
         "engines": "bun >=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-bifrost",
@@ -225124,12 +225124,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-12T21:11:39.760Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49026633403/job/150800816825",
+        "verifiedAt": "2026-12-12T21:23:34.506Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49027848445/job/150804755216",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-tokenmeter-tui-1.1.1.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-12T21:11:45.100Z level=WARN run=ab6de2ed message=\"failed to load plugin\" target=opencode-tokenmeter-tui@1.1.1 ref=err_844375dd cause=\"Cause([Die(Error: Environment variable \\\"OPENTUI_FORCE_WCWIDTH\\\" is already registered with different configuration. Existing: {\\\"name\\\":\\\"OPENTUI_FORCE_WCWIDTH\\\",\\\"description\\\":\\\"Use wcwidth for character width calculations when the variable is present\\\",\\\"type\\\":\\\"string\\\",\\\"required\\\":false}, New: {\\\"name\\\":\\\"OPENTUI_FORCE_WCWIDTH\\\",\\\"description\\\":\\\"Use wcwidth for character width calculations\\\",\\\"type\\\":\\\"boolean\\\",\\\"default\\\":false})])\" http.span=151 role=server\n--- stream tail ---\n2T21:11:45.790Z level=INFO run=ab6de2ed message=\"watcher stopped\" path=/tmp/verify-wi8oxx/u type=entries http.span=841 role=server\ntimestamp=2026-12-12T21:11:45.791Z level=INFO run=ab6de2ed message=\"watcher stopped\" path=/tmp/verify-wi8oxx/u/.config/opencode type=directory http.span=842 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-12T21:23:39.623Z level=WARN run=fc833fc2 message=\"failed to load plugin\" target=opencode-tokenmeter-tui@1.1.1 ref=err_20de96ea cause=\"Cause([Die(Error: Environment variable \\\"OPENTUI_FORCE_WCWIDTH\\\" is already registered with different configuration. Existing: {\\\"name\\\":\\\"OPENTUI_FORCE_WCWIDTH\\\",\\\"description\\\":\\\"Use wcwidth for character width calculations when the variable is present\\\",\\\"type\\\":\\\"string\\\",\\\"required\\\":false}, New: {\\\"name\\\":\\\"OPENTUI_FORCE_WCWIDTH\\\",\\\"description\\\":\\\"Use wcwidth for character width calculations\\\",\\\"type\\\":\\\"boolean\\\",\\\"default\\\":false})])\" http.span=118 role=server\n--- stream tail ---\n2T21:23:40.237Z level=INFO run=fc833fc2 message=\"watcher stopped\" path=/tmp/verify-7S3ajl/u type=entries http.span=732 role=server\ntimestamp=2026-12-12T21:23:40.240Z level=INFO run=fc833fc2 message=\"watcher stopped\" path=/tmp/verify-7S3ajl/u/.config/opencode type=directory http.span=735 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-TN81/Wx9xYJJuurllSqVPHXyLmXqfLltv0T1f0mG0zAWE91QZUOo/hCRJZvHYQGxMQQVTk2RrPn3x/lkfyBq9w==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -235803,7 +235803,7 @@
         "engines": "node >=18; bun >=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-wait-a-minute",
@@ -265868,7 +265868,7 @@
         "peer": "@opencode-ai/plugin@>=1.14.41, @opencode/plugin@>=2.3.2, @opentui/core@>=0.4.5, @opentui/solid@>=0.4.5, solid-js@>=1.9.10"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "marcusrbrown/systematic",
@@ -294912,7 +294912,7 @@
         "engines": "node >=24.14.0"
       },
       "approval": "pending",
-      "approvalReason": "via label verdict:concern by terry2010 (issue #8563)"
+      "approvalReason": "同版本换包（该键曾有人工裁决，re-tag 自动重审）——红旗在案，AI 判 concern：packages/extensions/xuangene/service/installer.ts 第44行将网络来源的 URL 拼接到 shell `-c` 字符串并 pipe 给 bash（仅转义单引号），存在命令注入。"
     },
     {
       "name": "neoscaler/opencode-ai-usagebar",
@@ -416698,7 +416698,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "terravic/embl-ebi-ols-skill",
@@ -458681,7 +458681,7 @@
         "peer": "@opencode/theme@>=2.5.1, @opentui/core@>=0.9.13, @opentui/solid@>=0.9.13, effect@^4.0.0, solid-js@>=1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-codex-websearch",
