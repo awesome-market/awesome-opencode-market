@@ -1,0 +1,59 @@
+spec: @heidi-dang/flowdeck@2.1.0
+apiNames: @heidi-dang/flowdeck, flowdeck
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-voYffo/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35187
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-12T23:27:42.456Z level=INFO run=b7a93650 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@heidi-dang/flowdeck@2.1.0\"]" role=cli
+timestamp=2026-12-12T23:27:47.100Z level=INFO run=1f88bb5a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35187\"]" role=cli
+timestamp=2026-12-12T23:27:47.240Z level=INFO run=1f88bb5a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-12T23:27:47.260Z level=INFO run=1f88bb5a message="database schema bootstrap completed" migrations=75 durationMs=20 role=server
+timestamp=2026-12-12T23:27:47.386Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/.config/opencode type=directory ignores=6 http.span=70 role=server
+timestamp=2026-12-12T23:27:47.388Z level=INFO run=1f88bb5a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-12T23:27:47.389Z level=INFO run=1f88bb5a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-12T23:27:47.389Z level=INFO run=1f88bb5a message="watcher subscribe" path=/ type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-12T23:27:47.390Z level=INFO run=1f88bb5a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-12T23:27:47.390Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-12T23:27:47.390Z level=INFO run=1f88bb5a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-12T23:27:47.390Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-12T23:27:47.391Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-12T23:27:47.391Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-12T23:27:47.391Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-12T23:27:47.409Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/.config/opencode type=directory backend=inotify ignores=6 http.span=93 role=server
+timestamp=2026-12-12T23:27:47.419Z level=INFO run=1f88bb5a message="location services booted" directory=/tmp/verify-voYffo/u workspaceID=undefined durationMs=57 http.span=103 role=server
+timestamp=2026-12-12T23:27:47.428Z level=INFO run=1f88bb5a msg="loading plugin" id=@heidi-dang/flowdeck@2.1.0 entrypoint=file:///tmp/verify-voYffo/u/cache/opencode/npm/@heidi-dang/flowdeck@2.1.0/1797118066913/node_modules/@heidi-dang/flowdeck/dist/index.js http.span=112 role=server
+timestamp=2026-12-12T23:27:47.599Z level=WARN run=1f88bb5a message="failed to load plugin" target=@heidi-dang/flowdeck@2.1.0 ref=err_eed780f3 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=283 role=server
+timestamp=2026-12-12T23:27:48.002Z level=ERROR run=1f88bb5a message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=686 role=server
+timestamp=2026-12-12T23:27:48.008Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T23:27:48.008Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T23:27:48.008Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T23:27:48.009Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-12T23:27:48.009Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T23:27:48.009Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-12T23:27:48.010Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T23:27:48.037Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-12T23:27:48.037Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T23:27:48.038Z level=INFO run=1f88bb5a message="watcher subscribe" path=/tmp/verify-voYffo/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-12T23:27:48.038Z level=INFO run=1f88bb5a message="watcher started" path=/tmp/verify-voYffo/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-12T23:27:48.059Z level=INFO run=1f88bb5a message=event event.id=evt_26c95855b0017072u5ZgTeh6gi event.created=1797118068059 event.type=provider.updated event.location.directory=/tmp/verify-voYffo/u event.location.workspaceID=undefined event.data={} http.span=743 role=server
+timestamp=2026-12-12T23:27:48.072Z level=INFO run=1f88bb5a message=event event.id=evt_26c958568001DYuuTjjtxGaH0F event.created=1797118068072 event.type=model.updated event.location.directory=/tmp/verify-voYffo/u event.location.workspaceID=undefined event.data={} http.span=756 role=server
+timestamp=2026-12-12T23:27:48.079Z level=INFO run=1f88bb5a message=event event.id=evt_26c95856e001XeTyoE3NVKlmWt event.created=1797118068078 event.type=agent.updated event.location.directory=/tmp/verify-voYffo/u event.location.workspaceID=undefined event.data={} http.span=763 role=server
+timestamp=2026-12-12T23:27:48.079Z level=INFO run=1f88bb5a message=event event.id=evt_26c95856f001pX9MBri16ihKaN event.created=1797118068079 event.type=command.updated event.location.directory=/tmp/verify-voYffo/u event.location.workspaceID=undefined event.data={} http.span=763 role=server
+timestamp=2026-12-12T23:27:48.253Z level=INFO run=1f88bb5a message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-12T23:27:48.253Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-12T23:27:48.253Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-12T23:27:48.257Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/CLAUDE.md type=file role=server
+timestamp=2026-12-12T23:27:48.258Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/AGENTS.md type=file role=server
+timestamp=2026-12-12T23:27:48.258Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/etc type=entries http.span=960 role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/ type=entries http.span=960 role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp type=entries http.span=960 role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo type=entries http.span=960 role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u type=entries http.span=960 role=server
+timestamp=2026-12-12T23:27:48.276Z level=INFO run=1f88bb5a message="watcher stopped" path=/tmp/verify-voYffo/u/.config/opencode type=directory http.span=960 role=server
