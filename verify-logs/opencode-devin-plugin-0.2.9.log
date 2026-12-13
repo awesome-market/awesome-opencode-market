@@ -1,0 +1,58 @@
+spec: opencode-devin-plugin@0.2.9
+apiNames: opencode-devin-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-0KgZYI/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40625
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T13:19:34.315Z level=INFO run=48a5b89b message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-devin-plugin@0.2.9\"]" role=cli
+timestamp=2026-12-13T13:19:38.625Z level=INFO run=60df2bd1 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40625\"]" role=cli
+timestamp=2026-12-13T13:19:38.739Z level=INFO run=60df2bd1 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T13:19:38.750Z level=INFO run=60df2bd1 message="database schema bootstrap completed" migrations=75 durationMs=11 role=server
+timestamp=2026-12-13T13:19:38.856Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/.config/opencode type=directory ignores=6 http.span=54 role=server
+timestamp=2026-12-13T13:19:38.859Z level=INFO run=60df2bd1 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-13T13:19:38.859Z level=INFO run=60df2bd1 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-13T13:19:38.859Z level=INFO run=60df2bd1 message="watcher subscribe" path=/ type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.860Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-13T13:19:38.861Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-13T13:19:38.875Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/.config/opencode type=directory backend=inotify ignores=6 http.span=73 role=server
+timestamp=2026-12-13T13:19:38.885Z level=INFO run=60df2bd1 message="location services booted" directory=/tmp/verify-0KgZYI/u workspaceID=undefined durationMs=58 http.span=83 role=server
+timestamp=2026-12-13T13:19:38.890Z level=INFO run=60df2bd1 msg="loading plugin" id=opencode-devin-plugin@0.2.9 entrypoint=file:///tmp/verify-0KgZYI/u/cache/opencode/npm/opencode-devin-plugin@0.2.9/1797167978490/node_modules/opencode-devin-plugin/src/index.ts http.span=88 role=server
+timestamp=2026-12-13T13:19:38.899Z level=WARN run=60df2bd1 message="failed to load plugin" target=opencode-devin-plugin@0.2.9 ref=err_903cd023 cause="Cause([Die(SyntaxError: Export named 'tool' not found in module '/tmp/verify-0KgZYI/u/cache/opencode/npm/opencode-devin-plugin@0.2.9/1797167978490/node_modules/@opencode-ai/plugin/dist/promise/index.js'.)])" http.span=97 role=server
+timestamp=2026-12-13T13:19:39.208Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T13:19:39.209Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T13:19:39.209Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T13:19:39.209Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T13:19:39.209Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T13:19:39.209Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T13:19:39.210Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T13:19:39.221Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-13T13:19:39.222Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T13:19:39.222Z level=INFO run=60df2bd1 message="watcher subscribe" path=/tmp/verify-0KgZYI/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-13T13:19:39.223Z level=INFO run=60df2bd1 message="watcher started" path=/tmp/verify-0KgZYI/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T13:19:39.242Z level=INFO run=60df2bd1 message=event event.id=evt_26f8f1ae9001P245GnBjZW4C1d event.created=1797167979242 event.type=provider.updated event.location.directory=/tmp/verify-0KgZYI/u event.location.workspaceID=undefined event.data={} http.span=440 role=server
+timestamp=2026-12-13T13:19:39.250Z level=INFO run=60df2bd1 message=event event.id=evt_26f8f1af2001uMG16mtMmUPfrv event.created=1797167979250 event.type=model.updated event.location.directory=/tmp/verify-0KgZYI/u event.location.workspaceID=undefined event.data={} http.span=448 role=server
+timestamp=2026-12-13T13:19:39.255Z level=INFO run=60df2bd1 message=event event.id=evt_26f8f1af7001yZTunk31fkh1f4 event.created=1797167979255 event.type=agent.updated event.location.directory=/tmp/verify-0KgZYI/u event.location.workspaceID=undefined event.data={} http.span=453 role=server
+timestamp=2026-12-13T13:19:39.255Z level=INFO run=60df2bd1 message=event event.id=evt_26f8f1af7002F8PbdlerdJMsyw event.created=1797167979255 event.type=command.updated event.location.directory=/tmp/verify-0KgZYI/u event.location.workspaceID=undefined event.data={} http.span=453 role=server
+timestamp=2026-12-13T13:19:39.502Z level=INFO run=60df2bd1 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-13T13:19:39.502Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-13T13:19:39.503Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-13T13:19:39.506Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/CLAUDE.md type=file role=server
+timestamp=2026-12-13T13:19:39.506Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/AGENTS.md type=file role=server
+timestamp=2026-12-13T13:19:39.506Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/etc type=entries http.span=718 role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/ type=entries http.span=718 role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp type=entries http.span=718 role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI type=entries http.span=718 role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u type=entries http.span=718 role=server
+timestamp=2026-12-13T13:19:39.520Z level=INFO run=60df2bd1 message="watcher stopped" path=/tmp/verify-0KgZYI/u/.config/opencode type=directory http.span=718 role=server
