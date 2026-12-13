@@ -1,0 +1,58 @@
+spec: @lesquel/opencode-pilot@1.22.0
+apiNames: @lesquel/opencode-pilot, opencode-pilot
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-iPJufk/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46679
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T19:57:49.371Z level=INFO run=fbf95fbd message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@lesquel/opencode-pilot@1.22.0\"]" role=cli
+timestamp=2026-12-13T19:57:52.693Z level=INFO run=cfbc0393 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"46679\"]" role=cli
+timestamp=2026-12-13T19:57:52.816Z level=INFO run=cfbc0393 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T19:57:52.828Z level=INFO run=cfbc0393 message="database schema bootstrap completed" migrations=75 durationMs=12 role=server
+timestamp=2026-12-13T19:57:52.931Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/.config/opencode type=directory ignores=6 http.span=59 role=server
+timestamp=2026-12-13T19:57:52.933Z level=INFO run=cfbc0393 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-13T19:57:52.934Z level=INFO run=cfbc0393 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-13T19:57:52.934Z level=INFO run=cfbc0393 message="watcher subscribe" path=/ type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-13T19:57:52.934Z level=INFO run=cfbc0393 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-13T19:57:52.934Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-13T19:57:52.935Z level=INFO run=cfbc0393 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-13T19:57:52.935Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-13T19:57:52.935Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-13T19:57:52.935Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-13T19:57:52.935Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-13T19:57:52.948Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/.config/opencode type=directory backend=inotify ignores=6 http.span=76 role=server
+timestamp=2026-12-13T19:57:52.960Z level=INFO run=cfbc0393 message="location services booted" directory=/tmp/verify-iPJufk/u workspaceID=undefined durationMs=48 http.span=88 role=server
+timestamp=2026-12-13T19:57:52.964Z level=INFO run=cfbc0393 msg="loading plugin" id=@lesquel/opencode-pilot@1.22.0 entrypoint=file:///tmp/verify-iPJufk/u/cache/opencode/npm/@lesquel/opencode-pilot@1.22.0/1797191872475/node_modules/@lesquel/opencode-pilot/src/server/index.ts http.span=92 role=server
+timestamp=2026-12-13T19:57:52.993Z level=WARN run=cfbc0393 message="failed to load plugin" target=@lesquel/opencode-pilot@1.22.0 ref=err_8261b94f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=121 role=server
+timestamp=2026-12-13T19:57:53.427Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T19:57:53.427Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T19:57:53.427Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T19:57:53.428Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T19:57:53.428Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T19:57:53.428Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T19:57:53.428Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T19:57:53.445Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-13T19:57:53.445Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T19:57:53.446Z level=INFO run=cfbc0393 message="watcher subscribe" path=/tmp/verify-iPJufk/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-13T19:57:53.446Z level=INFO run=cfbc0393 message="watcher started" path=/tmp/verify-iPJufk/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T19:57:53.469Z level=INFO run=cfbc0393 message=event event.id=evt_270fbb3bd001o7LwGs6QC3ovYc event.created=1797191873469 event.type=provider.updated event.location.directory=/tmp/verify-iPJufk/u event.location.workspaceID=undefined event.data={} http.span=597 role=server
+timestamp=2026-12-13T19:57:53.480Z level=INFO run=cfbc0393 message=event event.id=evt_270fbb3c8001uTZUBskYLOAcMm event.created=1797191873480 event.type=model.updated event.location.directory=/tmp/verify-iPJufk/u event.location.workspaceID=undefined event.data={} http.span=608 role=server
+timestamp=2026-12-13T19:57:53.487Z level=INFO run=cfbc0393 message=event event.id=evt_270fbb3cf001RnCY1ihQJVbvxy event.created=1797191873487 event.type=agent.updated event.location.directory=/tmp/verify-iPJufk/u event.location.workspaceID=undefined event.data={} http.span=615 role=server
+timestamp=2026-12-13T19:57:53.488Z level=INFO run=cfbc0393 message=event event.id=evt_270fbb3d0001JbXvxINWjv3PGy event.created=1797191873488 event.type=command.updated event.location.directory=/tmp/verify-iPJufk/u event.location.workspaceID=undefined event.data={} http.span=616 role=server
+timestamp=2026-12-13T19:57:53.601Z level=INFO run=cfbc0393 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-13T19:57:53.601Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-13T19:57:53.602Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-13T19:57:53.604Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/CLAUDE.md type=file role=server
+timestamp=2026-12-13T19:57:53.604Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/AGENTS.md type=file role=server
+timestamp=2026-12-13T19:57:53.604Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-13T19:57:53.615Z level=INFO run=cfbc0393 message="watcher stopped" path=/etc type=entries http.span=743 role=server
+timestamp=2026-12-13T19:57:53.615Z level=INFO run=cfbc0393 message="watcher stopped" path=/ type=entries http.span=743 role=server
+timestamp=2026-12-13T19:57:53.615Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp type=entries http.span=743 role=server
+timestamp=2026-12-13T19:57:53.615Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk type=entries http.span=743 role=server
+timestamp=2026-12-13T19:57:53.615Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u type=entries http.span=743 role=server
+timestamp=2026-12-13T19:57:53.619Z level=INFO run=cfbc0393 message="watcher stopped" path=/tmp/verify-iPJufk/u/.config/opencode type=directory http.span=747 role=server
