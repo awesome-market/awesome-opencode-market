@@ -1,0 +1,30 @@
+spec: @kujolang/kujo-opencode@0.2.0
+apiNames: @kujolang/kujo-opencode, kujo-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-jn6tI9/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40365
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T04:07:32.903Z level=INFO run=5a507430 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@kujolang/kujo-opencode@0.2.0\"]" role=cli
+timestamp=2026-12-13T04:07:34.951Z level=INFO run=092aa490 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40365\"]" role=cli
+timestamp=2026-12-13T04:07:35.496Z level=INFO run=092aa490 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T04:07:35.521Z level=INFO run=092aa490 message="database schema bootstrap completed" migrations=75 durationMs=25 role=server
+timestamp=2026-12-13T04:07:35.609Z level=INFO run=092aa490 message="watcher subscribe" path=/tmp/verify-jn6tI9/u/.config/opencode type=directory ignores=6 http.span=48 role=server
+timestamp=2026-12-13T04:07:35.612Z level=INFO run=092aa490 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=51 role=server
+timestamp=2026-12-13T04:07:35.612Z level=INFO run=092aa490 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=51 role=server
+timestamp=2026-12-13T04:07:35.613Z level=INFO run=092aa490 message="watcher subscribe" path=/ type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-13T04:07:35.613Z level=INFO run=092aa490 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-13T04:07:35.613Z level=INFO run=092aa490 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-13T04:07:35.613Z level=INFO run=092aa490 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-13T04:07:35.613Z level=INFO run=092aa490 message="watcher subscribe" path=/tmp/verify-jn6tI9 type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-13T04:07:35.614Z level=INFO run=092aa490 message="watcher started" path=/tmp/verify-jn6tI9 type=entries backend=node ignores=0 http.span=53 role=server
+timestamp=2026-12-13T04:07:35.614Z level=INFO run=092aa490 message="watcher subscribe" path=/tmp/verify-jn6tI9/u type=entries ignores=0 http.span=53 role=server
+timestamp=2026-12-13T04:07:35.614Z level=INFO run=092aa490 message="watcher started" path=/tmp/verify-jn6tI9/u type=entries backend=node ignores=0 http.span=53 role=server
+timestamp=2026-12-13T04:07:35.629Z level=INFO run=092aa490 message="watcher started" path=/tmp/verify-jn6tI9/u/.config/opencode type=directory backend=inotify ignores=6 http.span=68 role=server
+timestamp=2026-12-13T04:07:35.642Z level=INFO run=092aa490 message="location services booted" directory=/tmp/verify-jn6tI9/u workspaceID=undefined durationMs=52 http.span=81 role=server
+timestamp=2026-12-13T04:07:35.647Z level=INFO run=092aa490 msg="loading plugin" id=@kujolang/kujo-opencode@0.2.0 entrypoint=file:///tmp/verify-jn6tI9/u/cache/opencode/npm/@kujolang/kujo-opencode@0.2.0/1797134854640/node_modules/@kujolang/kujo-opencode/lib/plugin.mjs http.span=86 role=server
