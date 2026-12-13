@@ -1,54 +1,61 @@
-# 装测失败日报 — 2026-12-12
+# 装测失败日报 — 2026-12-13
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
 
 ## 汇总
-- 当前装测失败条目：**1**
-- 按阶段：**install** 1
-- AI 判过但装不上：**147**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- 当前装测失败条目：**0**
+- 按阶段：无
+- AI 判过但装不上：**149**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
 |---|---|---|---|
-| bastian-seifert/armin | — | install | 依赖安装失败（npm/git 拉取或包准备阶段报错） — NpmInstallFailedError: Failed to install bastian-seifert/armin#ecb3b61fb3124ea238fd0e6d8558a18a528eecbf: Could not read package.jso |
+| _暂无_ | | | |
 
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @sigmasd/acp-chat | 0.6.2 |
+| @pixelqubed/opencode-status-bar | 1.2.1 |
+| @sandlada/opencode-teamwork | 0.0.1-20261001.a |
+| 10wnekomikoreimu/opencode-idle-poke | — |
 | 199084/opencode-relay-pool | — |
 | 1cyberlangke1/my-opencode-toolkit | — |
 | 4nkitd/opencode-workspace-sidebar | — |
 | 4nuva/opencode-terminal-notify | — |
+| 521ox/OpenCode-V2-zh-CN | — |
 | 6yte96/freebuffet | — |
 | 81ueman/relay | — |
 | 897243839/dream-RSI-memory | — |
 | a-saeedia/bource-mcp | — |
 | aahljhljhlj-ux/opencode-session-analyzer | — |
-| aburkard/opencode-thought-pet | — |
 | Adamkadaban/opencode-package-managers-hook | — |
+| Adamkadaban/opencode-poke | — |
 | adamtrepka/token-fence | — |
 | adyoi/mcp-rag-memory | — |
 | afifsohaili/opencode-artifact-publish | — |
 | afwlehmann/opencode-worktree-plugin | — |
 | agentjoey/opencode-remote-control | — |
+| agentsyaml/opencode-chat-room | — |
 | ai4nucleome/BioMaster | — |
-| ailucius/praex-cli | — |
+| aiev/opencode-cut | — |
 | aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
+| alirezach/opencode-plugin-market | — |
 | alv67/ocsync | — |
-| alvarolorentedev/opencode-mobile | — |
+| alvarolorentedev/opencode-taskfeed | — |
 | alvmarrod/omarchy-opencode-usage | — |
 | ameshkov/opencode-sdd | — |
 | anaskhan96/opencode-plugin-codex-usage | — |
 | AndresArzamendia/Pastoral | — |
+| andresnator/opencode-agent-model-configurator | — |
+| andresnator/opencode-skill-registry | — |
 | AndyYJF/magpie-google-ai-ultra-pi | — |
+| angeloper86/opencode-context-usage | — |
 | anggaralabshq/tempa | — |
-| antoinedc/MantaUI | — |
 | Apeironics/prompt-refine-skill | — |
 | APLaS-Plus/opencode-autoguard | — |
 | ar27111994/agent-harness | — |
@@ -66,9 +73,9 @@
 | bitIO/opencode-provider-balance | — |
 | BlackPearl-AI/BlackPearl-CodingAgent | — |
 | br4zz4/opencode-smart-session-picker | — |
+| buffsystems/buff-code | — |
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | CanArslanDev/opencode-invalid-request-fix | — |
-| carlos-flow | 3.9.1 |
 | ccsert/opencode-review-gitea | — |
 | chncaesar/opencode-plugin-memory | — |
 | crisesarmiento/opencode-context-usage | — |
@@ -79,20 +86,16 @@
 | dengkaile22/clustercode | — |
 | dluc/opencode-conversation-wallpaper | — |
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
-| easydev991/opencode-memory-991 | — |
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
 | ERETLY/opencode-flash-1047 | — |
-| esafak/muninn | — |
-| Fish-under-sea/opencode-meoo-auth | — |
-| forcedotcom/salesforcedx-vscode | — |
 | garikipatisai-code/sdlc-lean | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
-| IgorGanapolsky/ThumbGate | — |
 | ilahomesick/opencode-true-mem-v2 | — |
+| itsmeadarsh2008/opencode-senses | — |
 | Jerit3787/opencode-go-usage | — |
 | jn-s3s/opencode-tui-quota-usage | — |
 | joe-broadhead/opencode-affinity | — |
@@ -113,11 +116,11 @@
 | joe-broadhead/opencode-x | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
+| Khip01/opencode-rich-presence | — |
 | kriss-spy/opencode-latex | — |
-| Looted/kibi | — |
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
-| major/opencode-mythos-plugin | — |
+| marcusrbrown/systematic | — |
 | maxgfr/unmark | — |
 | MeanLesss/opencode-file-browser | — |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
@@ -132,7 +135,6 @@
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
 | oxdingzg/miao | — |
-| P-Core-System/pcore-orchestra | — |
 | Parsifa1/magpie-zen | — |
 | pasei-dev/opencode-profile-switcher | — |
 | Pavior0/opencode-deepseek-search | — |
@@ -158,9 +160,9 @@
 | Vatsim-Scandinavia/controlcenter | — |
 | Verbiflow/mako | — |
 | YonCZ/OpenCode-Presence | — |
+| yriveiro/spectre | — |
 | zademy/opencode-context-mode | — |
 | ZaxbyHub/opencode-swarm | — |
-| zhitongblog/unterm | — |
 | Zproger/ConceptLoom | — |
 | zylc369/OpenSecurity | — |
 
