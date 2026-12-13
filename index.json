@@ -59859,7 +59859,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -76447,7 +76447,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "failedVerifyVersions": [
         "0.8.0",
         "0.7.4",
@@ -82063,8 +82063,16 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-13T17:49:00.971Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49142643216/job/151171181964",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/antoinedc_MantaUI-c4ad51f6de5b.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install antoinedc/MantaUI#c4ad51f6de5b0eeb9ae69718003b7c4996e50ade: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/postinstall makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "c4ad51f6de5b0eeb9ae69718003b7c4996e50ade",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -96228,7 +96236,7 @@
         "engines": "node >=22.18.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install AVIDS2/memorix#fa456c8ee3d0c2d2e665f0a20dfd5905476427aa: git dep preparation failed"
     },
     {
       "name": "avilliai/magpie-spiritt",
@@ -222057,12 +222065,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-13T17:36:47.013Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49141382191/job/151167101577",
+        "verifiedAt": "2026-12-13T17:49:04.809Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49142643216/job/151171181964",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/joe-broadhead_opencode-boxd-4791143f9c16.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-13T17:36:49.437Z level=WARN run=6f69736f message=\"failed to load plugin\" plugin.id=boxd cause=\"Cause([Die(Error: HOST_UNTESTED: boxd supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])\" http.span=610 role=server\n--- stream tail ---\n3T17:36:49.715Z level=INFO run=6f69736f message=\"watcher stopped\" path=/tmp/verify-dzK28k/u type=entries http.span=888 role=server\ntimestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message=\"watcher stopped\" path=/tmp/verify-dzK28k/u/.config/opencode type=directory http.span=888 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-13T17:49:06.731Z level=WARN run=3970bc19 message=\"failed to load plugin\" plugin.id=boxd cause=\"Cause([Die(Error: HOST_UNTESTED: boxd supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])\" http.span=439 role=server\n--- stream tail ---\n3T17:49:07.079Z level=INFO run=3970bc19 message=\"watcher stopped\" path=/tmp/verify-c8dSaX/u type=entries http.span=787 role=server\ntimestamp=2026-12-13T17:49:07.079Z level=INFO run=3970bc19 message=\"watcher stopped\" path=/tmp/verify-c8dSaX/u/.config/opencode type=directory http.span=787 role=server\n\nserve reports the plugin failed to load",
         "integrity": "4791143f9c16454706b626a0eddb63344bfe0f02",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -223181,12 +223189,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-13T17:37:03.195Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49141382191/job/151167101593",
+        "verifiedAt": "2026-12-13T17:49:07.154Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49142643216/job/151171181964",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/joe-broadhead_opencode-notion-2516935a43d1.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-13T17:37:06.559Z level=WARN run=0aa3bc65 message=\"failed to load plugin\" plugin.id=notion cause=\"Cause([Die(Error: HOST_UNTESTED: notion supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])\" http.span=1255 role=server\n--- stream tail ---\n17:37:07.132Z level=INFO run=0aa3bc65 message=\"watcher stopped\" path=/tmp/verify-AJNQgJ/u type=entries http.span=1828 role=server\ntimestamp=2026-12-13T17:37:07.135Z level=INFO run=0aa3bc65 message=\"watcher stopped\" path=/tmp/verify-AJNQgJ/u/.config/opencode type=directory http.span=1831 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-13T17:49:08.757Z level=WARN run=33dd85c1 message=\"failed to load plugin\" plugin.id=notion cause=\"Cause([Die(Error: HOST_UNTESTED: notion supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])\" http.span=435 role=server\n--- stream tail ---\n3T17:49:09.067Z level=INFO run=33dd85c1 message=\"watcher stopped\" path=/tmp/verify-TxX45m/u type=entries http.span=745 role=server\ntimestamp=2026-12-13T17:49:09.071Z level=INFO run=33dd85c1 message=\"watcher stopped\" path=/tmp/verify-TxX45m/u/.config/opencode type=directory http.span=749 role=server\n\nserve reports the plugin failed to load",
         "integrity": "2516935a43d1b664550dc0c67f2f7afde9e29117",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -223599,7 +223607,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Die(Error: HOST_UNTESTED: utilities supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])"
     },
     {
       "name": "joe-broadhead/opencode-voice",
@@ -442770,11 +442778,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-13T17:36:50.038Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49141382191/job/151167101557",
+        "verifiedAt": "2026-12-13T17:48:58.682Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49142643216/job/151171181964",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/wangyufengsky_agent-workflow-fee641ae8db4.log",
         "integrity": "fee641ae8db49e38825b9928462bc4cb03abee40",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -465098,7 +465106,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "zhiwenC125/Cybertron-agents",
