@@ -1,0 +1,59 @@
+spec: @life-ai-tools/opencode-claude@0.6.2
+apiNames: @life-ai-tools/opencode-claude, opencode-claude
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-MhMRem/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41983
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T15:30:19.550Z level=INFO run=631ade2c message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@life-ai-tools/opencode-claude@0.6.2\"]" role=cli
+timestamp=2026-12-13T15:30:21.929Z level=INFO run=caf7c0de message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41983\"]" role=cli
+timestamp=2026-12-13T15:30:22.080Z level=INFO run=caf7c0de message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T15:30:22.092Z level=INFO run=caf7c0de message="database schema bootstrap completed" migrations=75 durationMs=12 role=server
+timestamp=2026-12-13T15:30:22.190Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/.config/opencode type=directory ignores=6 http.span=57 role=server
+timestamp=2026-12-13T15:30:22.192Z level=INFO run=caf7c0de message="watcher subscribe" path=/etc type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher subscribe" path=/ type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.193Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-13T15:30:22.194Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-13T15:30:22.194Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-13T15:30:22.207Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/.config/opencode type=directory backend=inotify ignores=6 http.span=74 role=server
+timestamp=2026-12-13T15:30:22.219Z level=INFO run=caf7c0de message="location services booted" directory=/tmp/verify-MhMRem/u workspaceID=undefined durationMs=47 http.span=86 role=server
+timestamp=2026-12-13T15:30:22.223Z level=INFO run=caf7c0de msg="loading plugin" id=@life-ai-tools/opencode-claude@0.6.2 entrypoint=file:///tmp/verify-MhMRem/u/cache/opencode/npm/@life-ai-tools/opencode-claude@0.6.2/1797175821779/node_modules/@life-ai-tools/opencode-claude/index.ts http.span=90 role=server
+timestamp=2026-12-13T15:30:22.234Z level=WARN run=caf7c0de message="failed to load plugin" target=@life-ai-tools/opencode-claude@0.6.2 ref=err_8e5a4b4a cause="Cause([Die(BuildMessage: Unexpected })])" http.span=101 role=server
+timestamp=2026-12-13T15:30:22.558Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T15:30:22.559Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T15:30:22.559Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T15:30:22.560Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T15:30:22.560Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T15:30:22.560Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T15:30:22.560Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T15:30:22.573Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-13T15:30:22.573Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T15:30:22.574Z level=INFO run=caf7c0de message="watcher subscribe" path=/tmp/verify-MhMRem/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-13T15:30:22.574Z level=INFO run=caf7c0de message="watcher started" path=/tmp/verify-MhMRem/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T15:30:22.591Z level=INFO run=caf7c0de message=event event.id=evt_27006c8ff001okRNQD7yY6kcjV event.created=1797175822591 event.type=provider.updated event.location.directory=/tmp/verify-MhMRem/u event.location.workspaceID=undefined event.data={} http.span=458 role=server
+timestamp=2026-12-13T15:30:22.602Z level=INFO run=caf7c0de message=event event.id=evt_27006c90a001gfQiaiuCnpP1mI event.created=1797175822602 event.type=model.updated event.location.directory=/tmp/verify-MhMRem/u event.location.workspaceID=undefined event.data={} http.span=469 role=server
+timestamp=2026-12-13T15:30:22.609Z level=INFO run=caf7c0de message=event event.id=evt_27006c911001bUsk9vslYNY5Pa event.created=1797175822609 event.type=agent.updated event.location.directory=/tmp/verify-MhMRem/u event.location.workspaceID=undefined event.data={} http.span=476 role=server
+timestamp=2026-12-13T15:30:22.609Z level=INFO run=caf7c0de message=event event.id=evt_27006c9110026MfYA6qHx7cbtJ event.created=1797175822609 event.type=command.updated event.location.directory=/tmp/verify-MhMRem/u event.location.workspaceID=undefined event.data={} http.span=476 role=server
+timestamp=2026-12-13T15:30:22.792Z level=ERROR run=caf7c0de message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=659 role=server
+timestamp=2026-12-13T15:30:22.963Z level=INFO run=caf7c0de message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-13T15:30:22.963Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-13T15:30:22.964Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-13T15:30:22.967Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/CLAUDE.md type=file role=server
+timestamp=2026-12-13T15:30:22.967Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/AGENTS.md type=file role=server
+timestamp=2026-12-13T15:30:22.967Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-13T15:30:22.981Z level=INFO run=caf7c0de message="watcher stopped" path=/etc type=entries http.span=848 role=server
+timestamp=2026-12-13T15:30:22.981Z level=INFO run=caf7c0de message="watcher stopped" path=/ type=entries http.span=848 role=server
+timestamp=2026-12-13T15:30:22.981Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp type=entries http.span=848 role=server
+timestamp=2026-12-13T15:30:22.981Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem type=entries http.span=848 role=server
+timestamp=2026-12-13T15:30:22.981Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u type=entries http.span=848 role=server
+timestamp=2026-12-13T15:30:22.985Z level=INFO run=caf7c0de message="watcher stopped" path=/tmp/verify-MhMRem/u/.config/opencode type=directory http.span=852 role=server

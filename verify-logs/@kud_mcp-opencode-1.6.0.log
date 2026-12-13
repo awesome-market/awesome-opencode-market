@@ -1,0 +1,33 @@
+spec: @kud/mcp-opencode@1.6.0
+apiNames: @kud/mcp-opencode, mcp-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Ggx4zW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38667
+mcp-opencode running
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T15:30:05.560Z level=INFO run=51a5c587 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@kud/mcp-opencode@1.6.0\"]" role=cli
+timestamp=2026-12-13T15:30:08.873Z level=INFO run=9ad6fb7e message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"38667\"]" role=cli
+timestamp=2026-12-13T15:30:09.125Z level=INFO run=9ad6fb7e message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T15:30:09.146Z level=INFO run=9ad6fb7e message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-13T15:30:09.251Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/tmp/verify-Ggx4zW/u/.config/opencode type=directory ignores=6 http.span=61 role=server
+timestamp=2026-12-13T15:30:09.253Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/etc type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-13T15:30:09.254Z level=INFO run=9ad6fb7e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-13T15:30:09.254Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/ type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-13T15:30:09.254Z level=INFO run=9ad6fb7e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-13T15:30:09.254Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-13T15:30:09.255Z level=INFO run=9ad6fb7e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-13T15:30:09.255Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/tmp/verify-Ggx4zW type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-13T15:30:09.255Z level=INFO run=9ad6fb7e message="watcher started" path=/tmp/verify-Ggx4zW type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-13T15:30:09.255Z level=INFO run=9ad6fb7e message="watcher subscribe" path=/tmp/verify-Ggx4zW/u type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-13T15:30:09.255Z level=INFO run=9ad6fb7e message="watcher started" path=/tmp/verify-Ggx4zW/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-13T15:30:09.276Z level=INFO run=9ad6fb7e message="watcher started" path=/tmp/verify-Ggx4zW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=86 role=server
+timestamp=2026-12-13T15:30:09.294Z level=INFO run=9ad6fb7e message="location services booted" directory=/tmp/verify-Ggx4zW/u workspaceID=undefined durationMs=72 http.span=104 role=server
+timestamp=2026-12-13T15:30:09.297Z level=INFO run=9ad6fb7e msg="loading plugin" id=@kud/mcp-opencode@1.6.0 entrypoint=file:///tmp/verify-Ggx4zW/u/cache/opencode/npm/@kud/mcp-opencode@1.6.0/1797175808671/node_modules/@kud/mcp-opencode/dist/index.js http.span=107 role=server
+timestamp=2026-12-13T15:30:09.463Z level=WARN run=9ad6fb7e message="failed to load plugin" target=@kud/mcp-opencode@1.6.0 ref=err_b6914c26 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=273 role=server
+timestamp=2026-12-13T15:30:09.896Z level=ERROR run=9ad6fb7e message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=706 role=server
