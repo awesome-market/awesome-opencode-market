@@ -1,0 +1,31 @@
+spec: @jmtrin/opencode-kevin@1.0.0
+apiNames: @jmtrin/opencode-kevin, opencode-kevin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Fl414a/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45665
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T08:46:23.249Z level=INFO run=f424e465 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@jmtrin/opencode-kevin@1.0.0\"]" role=cli
+timestamp=2026-12-13T08:46:28.588Z level=INFO run=df1df495 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"45665\"]" role=cli
+timestamp=2026-12-13T08:46:28.935Z level=INFO run=df1df495 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T08:46:29.063Z level=INFO run=df1df495 message="database schema bootstrap completed" migrations=75 durationMs=128 role=server
+timestamp=2026-12-13T08:46:29.295Z level=INFO run=df1df495 message="watcher subscribe" path=/tmp/verify-Fl414a/u/.config/opencode type=directory ignores=6 http.span=103 role=server
+timestamp=2026-12-13T08:46:29.299Z level=INFO run=df1df495 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=107 role=server
+timestamp=2026-12-13T08:46:29.300Z level=INFO run=df1df495 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=108 role=server
+timestamp=2026-12-13T08:46:29.300Z level=INFO run=df1df495 message="watcher subscribe" path=/ type=entries ignores=0 http.span=108 role=server
+timestamp=2026-12-13T08:46:29.301Z level=INFO run=df1df495 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=109 role=server
+timestamp=2026-12-13T08:46:29.302Z level=INFO run=df1df495 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=110 role=server
+timestamp=2026-12-13T08:46:29.303Z level=INFO run=df1df495 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=111 role=server
+timestamp=2026-12-13T08:46:29.303Z level=INFO run=df1df495 message="watcher subscribe" path=/tmp/verify-Fl414a type=entries ignores=0 http.span=111 role=server
+timestamp=2026-12-13T08:46:29.304Z level=INFO run=df1df495 message="watcher started" path=/tmp/verify-Fl414a type=entries backend=node ignores=0 http.span=112 role=server
+timestamp=2026-12-13T08:46:29.304Z level=INFO run=df1df495 message="watcher subscribe" path=/tmp/verify-Fl414a/u type=entries ignores=0 http.span=112 role=server
+timestamp=2026-12-13T08:46:29.304Z level=INFO run=df1df495 message="watcher started" path=/tmp/verify-Fl414a/u type=entries backend=node ignores=0 http.span=112 role=server
+timestamp=2026-12-13T08:46:29.331Z level=INFO run=df1df495 message="watcher started" path=/tmp/verify-Fl414a/u/.config/opencode type=directory backend=inotify ignores=6 http.span=139 role=server
+timestamp=2026-12-13T08:46:29.350Z level=INFO run=df1df495 message="location services booted" directory=/tmp/verify-Fl414a/u workspaceID=undefined durationMs=102 http.span=158 role=server
+timestamp=2026-12-13T08:46:29.362Z level=INFO run=df1df495 msg="loading plugin" id=@jmtrin/opencode-kevin@1.0.0 entrypoint=file:///tmp/verify-Fl414a/u/cache/opencode/npm/@jmtrin/opencode-kevin@1.0.0/1797151588227/node_modules/@jmtrin/opencode-kevin/dist/plugin/index.js http.span=170 role=server
+timestamp=2026-12-13T08:46:29.438Z level=WARN run=df1df495 message="failed to load plugin" target=@jmtrin/opencode-kevin@1.0.0 ref=err_1d48ebfa cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=246 role=server
