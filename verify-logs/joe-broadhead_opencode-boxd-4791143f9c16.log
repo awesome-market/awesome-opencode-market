@@ -1,0 +1,59 @@
+spec: joe-broadhead/opencode-boxd#4791143f9c16454706b626a0eddb63344bfe0f02
+apiNames: joe-broadhead/opencode-boxd, opencode-boxd
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-dzK28k/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35085
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T17:36:47.155Z level=INFO run=45d0a642 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"joe-broadhead/opencode-boxd#4791143f9c16454706b626a0eddb63344bfe0f02\"]" role=cli
+timestamp=2026-12-13T17:36:48.464Z level=INFO run=6f69736f message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35085\"]" role=cli
+timestamp=2026-12-13T17:36:48.608Z level=INFO run=6f69736f message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T17:36:48.640Z level=INFO run=6f69736f message="database schema bootstrap completed" migrations=75 durationMs=32 role=server
+timestamp=2026-12-13T17:36:48.884Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/.config/opencode type=directory ignores=6 http.span=57 role=server
+timestamp=2026-12-13T17:36:48.887Z level=INFO run=6f69736f message="watcher subscribe" path=/etc type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-13T17:36:48.887Z level=INFO run=6f69736f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-13T17:36:48.887Z level=INFO run=6f69736f message="watcher subscribe" path=/ type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-13T17:36:48.888Z level=INFO run=6f69736f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-13T17:36:48.888Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-13T17:36:48.888Z level=INFO run=6f69736f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-13T17:36:48.888Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-13T17:36:48.889Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-13T17:36:48.889Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-13T17:36:48.889Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-13T17:36:48.907Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/.config/opencode type=directory backend=inotify ignores=6 http.span=80 role=server
+timestamp=2026-12-13T17:36:48.922Z level=INFO run=6f69736f message="location services booted" directory=/tmp/verify-dzK28k/u workspaceID=undefined durationMs=61 http.span=95 role=server
+timestamp=2026-12-13T17:36:48.926Z level=INFO run=6f69736f msg="loading plugin" id=joe-broadhead/opencode-boxd#4791143f9c16454706b626a0eddb63344bfe0f02 entrypoint=file:///tmp/verify-dzK28k/u/cache/opencode/npm/git-opencode-boxd-659cec07170e/1797183408195/node_modules/@we-the-rebel-alliance/boxd-plugin/dist/index.js http.span=99 role=server
+timestamp=2026-12-13T17:36:49.437Z level=WARN run=6f69736f message="failed to load plugin" plugin.id=boxd cause="Cause([Die(Error: HOST_UNTESTED: boxd supports >=2.4.1 <2.5.0, and OpenCode 2.5.1 is outside it. Next step: install OpenCode 2.4.5, or set allowUntestedHost.)])" http.span=610 role=server
+timestamp=2026-12-13T17:36:49.438Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T17:36:49.439Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T17:36:49.439Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T17:36:49.439Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T17:36:49.439Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T17:36:49.440Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T17:36:49.440Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T17:36:49.456Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-13T17:36:49.456Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T17:36:49.457Z level=INFO run=6f69736f message="watcher subscribe" path=/tmp/verify-dzK28k/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-13T17:36:49.457Z level=INFO run=6f69736f message="watcher started" path=/tmp/verify-dzK28k/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T17:36:49.474Z level=INFO run=6f69736f message=event event.id=evt_2707a8d42001JmtAHhtGKy4K59 event.created=1797183409474 event.type=provider.updated event.location.directory=/tmp/verify-dzK28k/u event.location.workspaceID=undefined event.data={} http.span=647 role=server
+timestamp=2026-12-13T17:36:49.485Z level=INFO run=6f69736f message=event event.id=evt_2707a8d4d00144VWjRxEGgT3pi event.created=1797183409485 event.type=model.updated event.location.directory=/tmp/verify-dzK28k/u event.location.workspaceID=undefined event.data={} http.span=658 role=server
+timestamp=2026-12-13T17:36:49.491Z level=INFO run=6f69736f message=event event.id=evt_2707a8d53001UAVaAQlC7qzhPT event.created=1797183409491 event.type=agent.updated event.location.directory=/tmp/verify-dzK28k/u event.location.workspaceID=undefined event.data={} http.span=664 role=server
+timestamp=2026-12-13T17:36:49.491Z level=INFO run=6f69736f message=event event.id=evt_2707a8d53002sZ9y2I5a2Z6jYR event.created=1797183409491 event.type=command.updated event.location.directory=/tmp/verify-dzK28k/u event.location.workspaceID=undefined event.data={} http.span=664 role=server
+timestamp=2026-12-13T17:36:49.566Z level=ERROR run=6f69736f message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=739 role=server
+timestamp=2026-12-13T17:36:49.692Z level=INFO run=6f69736f message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-13T17:36:49.692Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-13T17:36:49.692Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-13T17:36:49.696Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/CLAUDE.md type=file role=server
+timestamp=2026-12-13T17:36:49.696Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/AGENTS.md type=file role=server
+timestamp=2026-12-13T17:36:49.697Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/etc type=entries http.span=888 role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/ type=entries http.span=888 role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/tmp type=entries http.span=888 role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k type=entries http.span=888 role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u type=entries http.span=888 role=server
+timestamp=2026-12-13T17:36:49.715Z level=INFO run=6f69736f message="watcher stopped" path=/tmp/verify-dzK28k/u/.config/opencode type=directory http.span=888 role=server
