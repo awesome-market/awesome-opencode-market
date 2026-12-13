@@ -1,0 +1,58 @@
+spec: opencode-muse@1.2.0
+apiNames: opencode-muse
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-MHm181/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41647
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-13T22:12:21.568Z level=INFO run=1f6b3528 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-muse@1.2.0\"]" role=cli
+timestamp=2026-12-13T22:12:23.319Z level=INFO run=80df6f6f message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41647\"]" role=cli
+timestamp=2026-12-13T22:12:23.469Z level=INFO run=80df6f6f message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-13T22:12:23.479Z level=INFO run=80df6f6f message="database schema bootstrap completed" migrations=75 durationMs=10 role=server
+timestamp=2026-12-13T22:12:23.585Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/.config/opencode type=directory ignores=6 http.span=64 role=server
+timestamp=2026-12-13T22:12:23.588Z level=INFO run=80df6f6f message="watcher subscribe" path=/etc type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-13T22:12:23.589Z level=INFO run=80df6f6f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-13T22:12:23.589Z level=INFO run=80df6f6f message="watcher subscribe" path=/ type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-13T22:12:23.589Z level=INFO run=80df6f6f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181 type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181 type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.590Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-13T22:12:23.610Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/.config/opencode type=directory backend=inotify ignores=6 http.span=89 role=server
+timestamp=2026-12-13T22:12:23.617Z level=INFO run=80df6f6f message="location services booted" directory=/tmp/verify-MHm181/u workspaceID=undefined durationMs=52 http.span=96 role=server
+timestamp=2026-12-13T22:12:23.626Z level=INFO run=80df6f6f msg="loading plugin" id=opencode-muse@1.2.0 entrypoint=file:///tmp/verify-MHm181/u/cache/opencode/npm/opencode-muse@1.2.0/1797199943179/node_modules/opencode-muse/dist/index.js http.span=105 role=server
+timestamp=2026-12-13T22:12:24.108Z level=WARN run=80df6f6f message="failed to load plugin" plugin.id=opencode-muse cause="Cause([Die(MuseInvalidConfigError: Cannot confirm muse supports --contributor-mode (\"serve --help\" did not run); refusing to bill without proof of the requested lane.)])" http.span=587 role=server
+timestamp=2026-12-13T22:12:24.110Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T22:12:24.110Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T22:12:24.110Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T22:12:24.111Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-13T22:12:24.111Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T22:12:24.111Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-13T22:12:24.112Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T22:12:24.135Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-13T22:12:24.135Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T22:12:24.136Z level=INFO run=80df6f6f message="watcher subscribe" path=/tmp/verify-MHm181/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-13T22:12:24.136Z level=INFO run=80df6f6f message="watcher started" path=/tmp/verify-MHm181/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-13T22:12:24.152Z level=INFO run=80df6f6f message=event event.id=evt_27176d9d800173MOaldJB8PRZC event.created=1797199944152 event.type=provider.updated event.location.directory=/tmp/verify-MHm181/u event.location.workspaceID=undefined event.data={} http.span=631 role=server
+timestamp=2026-12-13T22:12:24.163Z level=INFO run=80df6f6f message=event event.id=evt_27176d9e3001RjlWmWGL3RGAeU event.created=1797199944163 event.type=model.updated event.location.directory=/tmp/verify-MHm181/u event.location.workspaceID=undefined event.data={} http.span=642 role=server
+timestamp=2026-12-13T22:12:24.168Z level=INFO run=80df6f6f message=event event.id=evt_27176d9e8001ZAZ5mIv0fBKlnG event.created=1797199944168 event.type=agent.updated event.location.directory=/tmp/verify-MHm181/u event.location.workspaceID=undefined event.data={} http.span=647 role=server
+timestamp=2026-12-13T22:12:24.169Z level=INFO run=80df6f6f message=event event.id=evt_27176d9e9001ow0bRQvnn7kfuJ event.created=1797199944169 event.type=command.updated event.location.directory=/tmp/verify-MHm181/u event.location.workspaceID=undefined event.data={} http.span=648 role=server
+timestamp=2026-12-13T22:12:24.368Z level=INFO run=80df6f6f message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-13T22:12:24.368Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-13T22:12:24.368Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-13T22:12:24.371Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/CLAUDE.md type=file role=server
+timestamp=2026-12-13T22:12:24.372Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/AGENTS.md type=file role=server
+timestamp=2026-12-13T22:12:24.372Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/etc type=entries http.span=864 role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/ type=entries http.span=864 role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp type=entries http.span=864 role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181 type=entries http.span=864 role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u type=entries http.span=864 role=server
+timestamp=2026-12-13T22:12:24.385Z level=INFO run=80df6f6f message="watcher stopped" path=/tmp/verify-MHm181/u/.config/opencode type=directory http.span=864 role=server
