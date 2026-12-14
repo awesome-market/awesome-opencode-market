@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-13
+# 装测失败日报 — 2026-12-14
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**0**
 - 按阶段：无
-- AI 判过但装不上：**149**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**139**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,9 +17,10 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
+| @kungfusaini/opencode-projects | 0.2.4 |
+| @loyslow/opencode-voice-groq | 0.1.2 |
+| @mirrowel/opencode-souk | 0.1.0 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @pixelqubed/opencode-status-bar | 1.2.1 |
-| @sandlada/opencode-teamwork | 0.0.1-20261001.a |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 199084/opencode-relay-pool | — |
 | 1cyberlangke1/my-opencode-toolkit | — |
@@ -46,11 +47,12 @@
 | alexandru/opencode-session-todo | — |
 | alirezach/opencode-plugin-market | — |
 | alv67/ocsync | — |
-| alvarolorentedev/opencode-taskfeed | — |
-| alvmarrod/omarchy-opencode-usage | — |
+| alvarolorentedev/opencode-mobile | — |
+| alvin-reyes/better-agentic-ide | — |
 | ameshkov/opencode-sdd | — |
 | anaskhan96/opencode-plugin-codex-usage | — |
 | AndresArzamendia/Pastoral | — |
+| andresmoschini/monospace-studio | — |
 | andresnator/opencode-agent-model-configurator | — |
 | andresnator/opencode-skill-registry | — |
 | AndyYJF/magpie-google-ai-ultra-pi | — |
@@ -68,6 +70,7 @@
 | baixianger/snowball-cli | — |
 | BaoziCDR/Agent2agent | — |
 | belambert/opencode-trip-meter | — |
+| berenddeboer/ready-for-agent | — |
 | best-radar/bradar-ECC | — |
 | best-radar/bradar-ponytail | — |
 | bitIO/opencode-provider-balance | — |
@@ -86,6 +89,7 @@
 | dengkaile22/clustercode | — |
 | dluc/opencode-conversation-wallpaper | — |
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
+| easydev991/opencode-memory-991 | — |
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
 | ERETLY/opencode-flash-1047 | — |
@@ -98,28 +102,13 @@
 | itsmeadarsh2008/opencode-senses | — |
 | Jerit3787/opencode-go-usage | — |
 | jn-s3s/opencode-tui-quota-usage | — |
-| joe-broadhead/opencode-affinity | — |
-| joe-broadhead/opencode-ashby | — |
-| joe-broadhead/opencode-browse | — |
-| joe-broadhead/opencode-elevenlabs | — |
-| joe-broadhead/opencode-github | — |
-| joe-broadhead/opencode-granola | — |
-| joe-broadhead/opencode-gws | — |
-| joe-broadhead/opencode-inference | — |
-| joe-broadhead/opencode-jira | — |
-| joe-broadhead/opencode-linear | — |
-| joe-broadhead/opencode-notion | — |
-| joe-broadhead/opencode-openrouter | — |
-| joe-broadhead/opencode-plaud | — |
-| joe-broadhead/opencode-tavily | — |
-| joe-broadhead/opencode-voice | — |
-| joe-broadhead/opencode-x | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
 | Khip01/opencode-rich-presence | — |
 | kriss-spy/opencode-latex | — |
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
+| marcusrbrown/opencode-copilot-delegate | — |
 | marcusrbrown/systematic | — |
 | maxgfr/unmark | — |
 | MeanLesss/opencode-file-browser | — |
@@ -128,13 +117,12 @@
 | netanelavr/clalit-mcp | — |
 | NulledNah/DeepSeekPanel | — |
 | NulledNah/FreelancerSync | — |
-| open-autopm | 3.6.11 |
 | opencode-cn | 1.2.27 |
 | opencode-gemini-proxy | 1.1.0 |
 | opencode-telegram-bot | 1.1.2 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
-| oxdingzg/miao | — |
+| P-Core-System/pcore-orchestra | — |
 | Parsifa1/magpie-zen | — |
 | pasei-dev/opencode-profile-switcher | — |
 | Pavior0/opencode-deepseek-search | — |
@@ -145,24 +133,26 @@
 | rogerchappel/skill-manifest-audit-skill | — |
 | rogerchappel/skill-portability-audit | — |
 | SaberOnGo/public-domain-books-translation | — |
+| sblattj/agentic-coding-harness | — |
 | sib-swiss/glittr | — |
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
+| slkiser/opencode-quota | — |
 | solomemory-ai/opencode-solomemory | — |
 | sortie-ai/sortie | — |
 | sthsmall/opencode-usage-desktop | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
 | terry2010/opencode-loop-recover | — |
+| texugo7badger/OLYMPUS | — |
 | tickernelz/opencode-mem | — |
 | ulises-jeremias/agent-toolkit | — |
 | uncscode/particula | — |
 | Vatsim-Scandinavia/controlcenter | — |
-| Verbiflow/mako | — |
 | YonCZ/OpenCode-Presence | — |
 | yriveiro/spectre | — |
+| yuhp/opencode-models-discovery | — |
 | zademy/opencode-context-mode | — |
-| ZaxbyHub/opencode-swarm | — |
 | Zproger/ConceptLoom | — |
 | zylc369/OpenSecurity | — |
 
