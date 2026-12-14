@@ -1,0 +1,59 @@
+spec: P-Core-System/pcore-orchestra#6fb35ccdb0f273e2c085b0bb7ee1ece6aa29b4d2
+apiNames: P-Core-System/pcore-orchestra, pcore-orchestra, p-core-system/pcore-orchestra
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-EPrxq7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45259
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-14T23:51:01.127Z level=INFO run=bc62e77f message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"P-Core-System/pcore-orchestra#6fb35ccdb0f273e2c085b0bb7ee1ece6aa29b4d2\"]" role=cli
+timestamp=2026-12-14T23:51:19.671Z level=INFO run=dbafe4f3 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"45259\"]" role=cli
+timestamp=2026-12-14T23:51:20.167Z level=INFO run=dbafe4f3 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-14T23:51:20.182Z level=INFO run=dbafe4f3 message="database schema bootstrap completed" migrations=75 durationMs=15 role=server
+timestamp=2026-12-14T23:51:20.272Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/.config/opencode type=directory ignores=6 http.span=48 role=server
+timestamp=2026-12-14T23:51:20.274Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=50 role=server
+timestamp=2026-12-14T23:51:20.275Z level=INFO run=dbafe4f3 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=51 role=server
+timestamp=2026-12-14T23:51:20.275Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/ type=entries ignores=0 http.span=51 role=server
+timestamp=2026-12-14T23:51:20.275Z level=INFO run=dbafe4f3 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=51 role=server
+timestamp=2026-12-14T23:51:20.276Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-14T23:51:20.276Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-14T23:51:20.276Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7 type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-14T23:51:20.276Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7 type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-14T23:51:20.276Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-14T23:51:20.277Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u type=entries backend=node ignores=0 http.span=53 role=server
+timestamp=2026-12-14T23:51:20.292Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=68 role=server
+timestamp=2026-12-14T23:51:20.302Z level=INFO run=dbafe4f3 message="location services booted" directory=/tmp/verify-EPrxq7/u workspaceID=undefined durationMs=48 http.span=78 role=server
+timestamp=2026-12-14T23:51:20.311Z level=INFO run=dbafe4f3 msg="loading plugin" id=P-Core-System/pcore-orchestra#6fb35ccdb0f273e2c085b0bb7ee1ece6aa29b4d2 entrypoint=file:///tmp/verify-EPrxq7/u/cache/opencode/npm/git-pcore-orchestra-69d8dacca5fe/1797292279510/node_modules/pcore-orchestra/server/studio-api.js http.span=87 role=server
+timestamp=2026-12-14T23:51:20.363Z level=WARN run=dbafe4f3 message="failed to load plugin" target=P-Core-System/pcore-orchestra#6fb35ccdb0f273e2c085b0bb7ee1ece6aa29b4d2 ref=err_9d41c0a8 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=139 role=server
+timestamp=2026-12-14T23:51:20.719Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-14T23:51:20.719Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-14T23:51:20.720Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-14T23:51:20.720Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-14T23:51:20.721Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-14T23:51:20.721Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-14T23:51:20.721Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-14T23:51:20.735Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-14T23:51:20.735Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-14T23:51:20.735Z level=INFO run=dbafe4f3 message="watcher subscribe" path=/tmp/verify-EPrxq7/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-14T23:51:20.736Z level=INFO run=dbafe4f3 message="watcher started" path=/tmp/verify-EPrxq7/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-14T23:51:20.753Z level=INFO run=dbafe4f3 message=event event.id=evt_276f7cbb10018FuSLy0uOW12x0 event.created=1797292280753 event.type=provider.updated event.location.directory=/tmp/verify-EPrxq7/u event.location.workspaceID=undefined event.data={} http.span=529 role=server
+timestamp=2026-12-14T23:51:20.762Z level=INFO run=dbafe4f3 message=event event.id=evt_276f7cbba001C1OLFsFJ2CSqJQ event.created=1797292280762 event.type=model.updated event.location.directory=/tmp/verify-EPrxq7/u event.location.workspaceID=undefined event.data={} http.span=538 role=server
+timestamp=2026-12-14T23:51:20.769Z level=INFO run=dbafe4f3 message=event event.id=evt_276f7cbc1001G0235fKhUgM1eY event.created=1797292280769 event.type=agent.updated event.location.directory=/tmp/verify-EPrxq7/u event.location.workspaceID=undefined event.data={} http.span=545 role=server
+timestamp=2026-12-14T23:51:20.769Z level=INFO run=dbafe4f3 message=event event.id=evt_276f7cbc1002Rh9yPbcNiOVFFS event.created=1797292280769 event.type=command.updated event.location.directory=/tmp/verify-EPrxq7/u event.location.workspaceID=undefined event.data={} http.span=545 role=server
+timestamp=2026-12-14T23:51:20.931Z level=ERROR run=dbafe4f3 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=707 role=server
+timestamp=2026-12-14T23:51:21.142Z level=INFO run=dbafe4f3 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-14T23:51:21.142Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-14T23:51:21.142Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-14T23:51:21.145Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/CLAUDE.md type=file role=server
+timestamp=2026-12-14T23:51:21.146Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/AGENTS.md type=file role=server
+timestamp=2026-12-14T23:51:21.146Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-14T23:51:21.158Z level=INFO run=dbafe4f3 message="watcher stopped" path=/etc type=entries http.span=934 role=server
+timestamp=2026-12-14T23:51:21.159Z level=INFO run=dbafe4f3 message="watcher stopped" path=/ type=entries http.span=935 role=server
+timestamp=2026-12-14T23:51:21.159Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp type=entries http.span=935 role=server
+timestamp=2026-12-14T23:51:21.159Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7 type=entries http.span=935 role=server
+timestamp=2026-12-14T23:51:21.159Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u type=entries http.span=935 role=server
+timestamp=2026-12-14T23:51:21.159Z level=INFO run=dbafe4f3 message="watcher stopped" path=/tmp/verify-EPrxq7/u/.config/opencode type=directory http.span=935 role=server
