@@ -495,6 +495,10 @@ const capabilityDeliveryClaim = (v: { reason?: string | undefined; reasonEn?: st
 
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
 const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json\.template|ya?ml\.template|toml\.template|json|md|markdown|rst|adoc|txt|sh|bash|zsh|py|rb|ya?ml|toml|csv|tsv|jsonl|xml|html?|css|svg))(?![A-Za-z0-9_])/gi
+// L0.5 evidence references are structured (`content:<path>` / `flagctx:<path>`),
+// not ordinary prose — trust the marker even when the artifact is extensionless
+// or uses an extension outside the generic filename vocabulary.
+const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-]+)/gi
 
 /** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
  *  separated so claim-shape classifiers can ask "does the claim point at a
@@ -505,18 +509,19 @@ export function explicitClaimFiles(
   const text = `${v.reason ?? ''}
 ${v.reasonEn ?? ''}`
   const explicit: string[] = []
+  const add = (raw: string): void => {
+    const p = normPkgPath(raw).replace(/[/.]+$/g, '')
+    if (p && p.toLowerCase() !== 'node.js' && !p.includes('..') && !explicit.includes(p)) explicit.push(p)
+  }
+  for (const m of text.matchAll(CLAIM_MARKED_FILE_RE)) add(m[1]!)
   for (const m of text.matchAll(CLAIM_FILE_RE)) {
-    const p = normPkgPath(m[1]!)
     // Endpoint URLs often end in .js; they are network destinations, not
     // package files. Requiring them would make the evidence gate retry a
     // guaranteed 404 forever.
     const captureAt = m.index + m[0].indexOf(m[1]!)
     const prefix = text.slice(Math.max(0, captureAt - 8), captureAt)
     if (m[1]!.startsWith('//') || /https?:\/\/$/.test(prefix) || prefix.endsWith('//') || prefix.endsWith(':/')) continue
-    // "Node.js" in prose is the runtime, not a package file; treating it
-    // as required evidence would make the gate retry a guaranteed miss.
-    if (p.toLowerCase() === 'node.js') continue
-    if (!p.includes('..') && !explicit.includes(p)) explicit.push(p)
+    add(m[1]!)
   }
   return explicit
 }

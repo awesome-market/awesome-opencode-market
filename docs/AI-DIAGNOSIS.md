@@ -533,7 +533,9 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     claim+物料+`unpkg ?meta` 文件清单点名 ≤7 个文件；与此同时
     管线确定性提取 claim 点名文件/scanner 命中文件并强制加入抓取
     集合，模型 planner 不能跳过关键文件。required 集合面向 claim：
-    claim 已点名时该 artifact 是 decisive；scanner 的代码命中与 redFlag
+    claim 已点名时该 artifact 是 decisive；L0.5 的 `content:`/`flagctx:`
+    结构化路径不受扩展名白名单限制（`.txt`、模板扩展甚至无扩展名都算）；
+    scanner 的代码命中与 redFlag
     文档仍补齐，低 severity 的无关文档 finding 只作上下文，不再吃掉
     硬证据名额；manifest/能力/契约类 claim 没有 scanner fallback，证据
     交给入口/config/实现文件。抓取时普通文件 ≤16KB、共 ≤48KB：小文件

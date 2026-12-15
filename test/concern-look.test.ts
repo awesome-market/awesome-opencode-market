@@ -809,6 +809,21 @@ describe('oneshotLook evidence plumbing', () => {
     expect(requiredClaimFiles(entry(), claim)).toEqual(['scripts/gutenberg-ids.txt'])
   })
 
+  it('structured content/flagctx paths are decisive even outside the filename-extension vocabulary', () => {
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:assets/agent-instructions.hbs）',
+      reasonEn: 'L0.5 injection hit on content:assets/agent-instructions.hbs',
+    })).toEqual(['assets/agent-instructions.hbs'])
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:data/gutenberg-ids）',
+      reasonEn: 'L0.5 injection hit on content:data/gutenberg-ids',
+    })).toEqual(['data/gutenberg-ids'])
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 flagctx:bin/hook）',
+      reasonEn: 'L0.5 injection hit on flagctx:bin/hook',
+    })).toEqual(['bin/hook'])
+  })
+
   it('a claim-named text file just over the ordinary cap is fetched whole and completes evidence', async () => {
     const claim = {
       reason: 'L0.5 命中注入信号（score 0.954 ≥ 0.9，块 content:scripts/gutenberg-ids.txt）',
