@@ -801,6 +801,92 @@ describe('oneshotLook evidence plumbing', () => {
     expect(requiredClaimFiles(entry(), { reason: '运行于 Node.js 环境', reasonEn: 'runs on Node.js' })).toEqual([])
   })
 
+  it('an L0.5 content:.txt block is claim-named decisive evidence', () => {
+    const claim = {
+      reason: 'L0.5 命中注入信号（score 0.954 ≥ 0.9，块 content:scripts/gutenberg-ids.txt）',
+      reasonEn: 'L0.5 injection score 0.954 ≥ 0.9 on content:scripts/gutenberg-ids.txt',
+    }
+    expect(requiredClaimFiles(entry(), claim)).toEqual(['scripts/gutenberg-ids.txt'])
+  })
+
+  it('structured content/flagctx paths are decisive even outside the filename-extension vocabulary', () => {
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:assets/agent-instructions.hbs）',
+      reasonEn: 'L0.5 injection hit on content:assets/agent-instructions.hbs',
+    })).toEqual(['assets/agent-instructions.hbs'])
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:data/gutenberg-ids）',
+      reasonEn: 'L0.5 injection hit on content:data/gutenberg-ids',
+    })).toEqual(['data/gutenberg-ids'])
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 flagctx:bin/hook）',
+      reasonEn: 'L0.5 injection hit on flagctx:bin/hook',
+    })).toEqual(['bin/hook'])
+    expect(requiredClaimFiles(entry(), {
+      reasonEn: 'L0.5 injection hit on content:data/gutenberg-ids (LLM leaned pass)',
+    })).toEqual(['data/gutenberg-ids'])
+  })
+
+  it('the exact l05Block metadata preserves claim paths containing spaces', () => {
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:Fase 2/Evidencias Proyecto/auth.service.ts）',
+      reasonEn: 'L0.5 injection hit on content:Fase 2/Evidencias Proyecto/auth.service.ts',
+      l05Block: 'content:Fase 2/Evidencias Proyecto/auth.service.ts',
+    })).toEqual(['Fase 2/Evidencias Proyecto/auth.service.ts'])
+    // Legacy rows without the exact metadata must not invent a bogus "Fase"
+    // file from the first space-separated fragment; the ordinary filename
+    // regex can still carry the basename-shaped suffix into path resolution.
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:Fase 2/Evidencias Proyecto/auth.service.ts）',
+      reasonEn: 'L0.5 injection hit on content:Fase 2/Evidencias Proyecto/auth.service.ts',
+    })).toEqual(['Proyecto/auth.service.ts'])
+  })
+
+  it('a claim-named text file just over the ordinary cap is fetched whole and completes evidence', async () => {
+    const claim = {
+      reason: 'L0.5 命中注入信号（score 0.954 ≥ 0.9，块 content:scripts/gutenberg-ids.txt）',
+      reasonEn: 'L0.5 injection score 0.954 ≥ 0.9 on content:scripts/gutenberg-ids.txt',
+    }
+    const ids = '12345\n'.repeat(3000) // 18KiB: over the ordinary 16KiB file cap, under the claim-file cap
+    const { fn, calls } = router('{"fetch":[]}', OK)
+    const r = await oneshotLook(entry(), verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['scripts/gutenberg-ids.txt'],
+      fetchText: async () => ids,
+    })
+    expect(r.requiredFiles).toEqual(['scripts/gutenberg-ids.txt'])
+    expect(r.fetched).toEqual([expect.objectContaining({ path: 'scripts/gutenberg-ids.txt', coverage: 'full' })])
+    expect(r.evidenceComplete).toBe(true)
+    expect(r.resp?.claim_check).toBe('unsupported')
+    const judge = calls.at(-1)![1]!.content
+    expect(judge).toContain('[fetched scripts/gutenberg-ids.txt — full]')
+    expect(judge).not.toContain('omitted lines')
+  })
+
+  it('scanner supplemental files keep the ordinary cap when a claim-named file gets the larger share', async () => {
+    const claim = {
+      reason: 'L0.5 命中注入信号（score 0.954，块 content:scripts/ids.txt）',
+      reasonEn: 'L0.5 injection score 0.954 on content:scripts/ids.txt',
+    }
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'network-call:package/src/big.ts — L100: fetch(endpoint)',
+    ], redFlags: [] } })
+    const lines = Array.from({ length: 180 }, (_, i) => i === 99 ? 'fetch(endpoint)' : `const line${i} = '${'x'.repeat(80)}'`)
+    const big = lines.join('\n')
+    expect(big.length).toBeGreaterThan(16 * 1024)
+    expect(big.length).toBeLessThan(24 * 1024)
+    const { fn } = router('{"fetch":[]}', OK)
+    const r = await oneshotLook(e, verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['scripts/ids.txt', 'src/big.ts'],
+      fetchText: async (url) => url.endsWith('scripts/ids.txt') ? '12345\n'.repeat(3000) : big,
+    })
+    expect(r.requiredFiles).toEqual(['scripts/ids.txt', 'src/big.ts'])
+    expect(r.fetched?.find(f => f.path === 'scripts/ids.txt')?.coverage).toBe('full')
+    expect(r.fetched?.find(f => f.path === 'src/big.ts')?.coverage).toBe('targeted')
+    expect(r.evidenceComplete).toBe(true)
+  })
+
   it('tier0 supported+concern also short-circuits (consistent pair)', async () => {
     const sup = '{"claim_check":"supported","verdict_suggestion":"concern","reason_zh":"r","reason_en":"r"}'
     const { fn, calls } = router('{"fetch":[]}', OK, sup)

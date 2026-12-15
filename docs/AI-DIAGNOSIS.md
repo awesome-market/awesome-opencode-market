@@ -507,7 +507,9 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     `depth:'fetched'` + 模型显式
     `confidence:'high'` + 管线侧 `evidenceComplete:true`：claim 点名
     或 scanner 指向的 decisive 文件必须真的进入 judge 证据，小文件全量、
-    大文件用 scanner 行号驱动的证据窗口；没抓到关键文件的
+    大文件用 scanner 行号驱动的证据窗口；claim 亲自点名的文本/数据文件
+    可用较大的单文件份额，避免 16KiB 出头的内容退化成无意义的纯文件头；
+    没抓到关键文件的
     unsupported+pass 不作为结论落地，而记 `evidence-incomplete` 下轮
     重试。满足门槛的行为类高置信二审跳过 digest 异议窗口直接走
     release gate（装测、扫描、sha 等硬闸仍照常）；能力兑现类使用同样的
@@ -531,15 +533,21 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     claim+物料+`unpkg ?meta` 文件清单点名 ≤7 个文件；与此同时
     管线确定性提取 claim 点名文件/scanner 命中文件并强制加入抓取
     集合，模型 planner 不能跳过关键文件。required 集合面向 claim：
-    claim 已点名时该 artifact 是 decisive；scanner 的代码命中与 redFlag
+    claim 已点名时该 artifact 是 decisive；L0.5 的 `content:`/`flagctx:`
+    结构化路径不受扩展名白名单限制（`.txt`、模板扩展甚至无扩展名都算）；
+    scanner 的代码命中与 redFlag
     文档仍补齐，低 severity 的无关文档 finding 只作上下文，不再吃掉
     硬证据名额；manifest/能力/契约类 claim 没有 scanner fallback，证据
-    交给入口/config/实现文件。抓取时每文件 ≤16KB、共 ≤48KB：小文件
+    交给入口/config/实现文件。抓取时普通文件 ≤16KB、共 ≤48KB：小文件
     全量进入证据，大文件截取文件头 + scanner 行号附近窗口并显式标注
-    omitted range；字节完全相同的多份 vendored 文件只消耗一次正文预算，
-    其余路径留审计链接。传输失败按文件记录 `fetchFailures`（HTTP 状态/
-    超时/代理错误），重复 missing 若是传输失败仍走普通重试预算，只有
-    预算形态性缺口或不可解析 pin 才会标 `evidence-unattainable`。GitHub
+    omitted range；claim 亲自点名的文件可用 ≤24KB 全量份额（仍受 48KB
+    总预算约束；超过 24KB 的大文件仍按普通 16KB 窗口），scanner
+    supplemental/caller 文件也按普通 16KB 窗口，避免
+    佐证上下文把决定性文本块挤出去。字节完全相同的多份 vendored 文件
+    只消耗一次正文预算，其余路径留审计链接。传输失败按文件记录
+    `fetchFailures`（HTTP 状态/超时/代理错误），重复 missing 若是传输失败
+    仍走普通重试预算；只有预算形态性缺口或不可解析 pin 才会标
+    `evidence-unattainable`。GitHub
     tree 枚举优先使用 `GITHUB_TOKEN`/`GH_TOKEN`（只进请求头，不进日志）；
     未认证 401/403/429 或本地 undici/proxy 失败时 fallback 到本机
     `gh api` keyring。大树的 planner 清单按证据价值排序——manifest/config、
