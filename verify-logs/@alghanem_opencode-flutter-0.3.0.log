@@ -1,0 +1,31 @@
+spec: @alghanem/opencode-flutter@0.3.0
+apiNames: @alghanem/opencode-flutter, opencode-flutter
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-EDtr0q/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41625
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-15T14:15:28.641Z level=INFO run=67123b23 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@alghanem/opencode-flutter@0.3.0\"]" role=cli
+timestamp=2026-12-15T14:15:32.643Z level=INFO run=ee614b80 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41625\"]" role=cli
+timestamp=2026-12-15T14:15:32.911Z level=INFO run=ee614b80 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-15T14:15:33.136Z level=INFO run=ee614b80 message="database schema bootstrap completed" migrations=75 durationMs=225 role=server
+timestamp=2026-12-15T14:15:33.265Z level=INFO run=ee614b80 message="watcher subscribe" path=/tmp/verify-EDtr0q/u/.config/opencode type=directory ignores=6 http.span=72 role=server
+timestamp=2026-12-15T14:15:33.268Z level=INFO run=ee614b80 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-15T14:15:33.269Z level=INFO run=ee614b80 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-15T14:15:33.270Z level=INFO run=ee614b80 message="watcher subscribe" path=/ type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-15T14:15:33.270Z level=INFO run=ee614b80 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-15T14:15:33.270Z level=INFO run=ee614b80 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-15T14:15:33.270Z level=INFO run=ee614b80 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-15T14:15:33.270Z level=INFO run=ee614b80 message="watcher subscribe" path=/tmp/verify-EDtr0q type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-15T14:15:33.271Z level=INFO run=ee614b80 message="watcher started" path=/tmp/verify-EDtr0q type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-15T14:15:33.271Z level=INFO run=ee614b80 message="watcher subscribe" path=/tmp/verify-EDtr0q/u type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-15T14:15:33.271Z level=INFO run=ee614b80 message="watcher started" path=/tmp/verify-EDtr0q/u type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-15T14:15:33.290Z level=INFO run=ee614b80 message="watcher started" path=/tmp/verify-EDtr0q/u/.config/opencode type=directory backend=inotify ignores=6 http.span=97 role=server
+timestamp=2026-12-15T14:15:33.303Z level=INFO run=ee614b80 message="location services booted" directory=/tmp/verify-EDtr0q/u workspaceID=undefined durationMs=60 http.span=110 role=server
+timestamp=2026-12-15T14:15:33.306Z level=INFO run=ee614b80 msg="loading plugin" id=@alghanem/opencode-flutter@0.3.0 entrypoint=file:///tmp/verify-EDtr0q/u/cache/opencode/npm/@alghanem/opencode-flutter@0.3.0/1797344132412/node_modules/@alghanem/opencode-flutter/dist/index.js http.span=113 role=server
+timestamp=2026-12-15T14:15:33.323Z level=WARN run=ee614b80 message="failed to load plugin" target=@alghanem/opencode-flutter@0.3.0 ref=err_58512ce3 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=130 role=server

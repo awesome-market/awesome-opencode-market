@@ -1,0 +1,33 @@
+spec: @vasilvestre/opencode-plugin-kit@0.1.1
+apiNames: @vasilvestre/opencode-plugin-kit, opencode-plugin-kit
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-fvIALm/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39159
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-15T14:15:38.384Z level=INFO run=2ca3af64 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@vasilvestre/opencode-plugin-kit@0.1.1\"]" role=cli
+timestamp=2026-12-15T14:15:38.866Z level=INFO run=ceea4f9a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39159\"]" role=cli
+timestamp=2026-12-15T14:15:39.043Z level=INFO run=ceea4f9a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-15T14:15:39.089Z level=INFO run=ceea4f9a message="database schema bootstrap completed" migrations=75 durationMs=46 role=server
+timestamp=2026-12-15T14:15:39.321Z level=INFO run=ceea4f9a message="watcher subscribe" path=/tmp/verify-fvIALm/u/.config/opencode type=directory ignores=6 http.span=91 role=server
+timestamp=2026-12-15T14:15:39.324Z level=INFO run=ceea4f9a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=94 role=server
+timestamp=2026-12-15T14:15:39.325Z level=INFO run=ceea4f9a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=95 role=server
+timestamp=2026-12-15T14:15:39.325Z level=INFO run=ceea4f9a message="watcher subscribe" path=/ type=entries ignores=0 http.span=95 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher subscribe" path=/tmp/verify-fvIALm type=entries ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher started" path=/tmp/verify-fvIALm type=entries backend=node ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.326Z level=INFO run=ceea4f9a message="watcher subscribe" path=/tmp/verify-fvIALm/u type=entries ignores=0 http.span=96 role=server
+timestamp=2026-12-15T14:15:39.327Z level=INFO run=ceea4f9a message="watcher started" path=/tmp/verify-fvIALm/u type=entries backend=node ignores=0 http.span=97 role=server
+timestamp=2026-12-15T14:15:39.345Z level=INFO run=ceea4f9a message="watcher started" path=/tmp/verify-fvIALm/u/.config/opencode type=directory backend=inotify ignores=6 http.span=115 role=server
+timestamp=2026-12-15T14:15:39.358Z level=INFO run=ceea4f9a message="location services booted" directory=/tmp/verify-fvIALm/u workspaceID=undefined durationMs=66 http.span=128 role=server
+timestamp=2026-12-15T14:15:39.363Z level=INFO run=ceea4f9a msg="loading plugin" id=@vasilvestre/opencode-plugin-kit@0.1.1 entrypoint=file:///tmp/verify-fvIALm/u/cache/opencode/npm/@vasilvestre/opencode-plugin-kit@0.1.1/1797344138551/node_modules/@vasilvestre/opencode-plugin-kit/index.js http.span=133 role=server
+timestamp=2026-12-15T14:15:39.365Z level=WARN run=ceea4f9a message="failed to load plugin" target=@vasilvestre/opencode-plugin-kit@0.1.1 ref=err_5cdf932b cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=135 role=server
