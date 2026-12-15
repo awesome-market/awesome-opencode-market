@@ -1,0 +1,58 @@
+spec: @magpie-community/opencode-minimax-auth@0.2.22
+apiNames: @magpie-community/opencode-minimax-auth, opencode-minimax-auth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-KoeAtM/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40327
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-15T07:15:23.553Z level=INFO run=49b4059a message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@magpie-community/opencode-minimax-auth@0.2.22\"]" role=cli
+timestamp=2026-12-15T07:15:23.878Z level=INFO run=e8ee06ad message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40327\"]" role=cli
+timestamp=2026-12-15T07:15:24.001Z level=INFO run=e8ee06ad message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-15T07:15:24.013Z level=INFO run=e8ee06ad message="database schema bootstrap completed" migrations=75 durationMs=12 role=server
+timestamp=2026-12-15T07:15:24.126Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/.config/opencode type=directory ignores=6 http.span=70 role=server
+timestamp=2026-12-15T07:15:24.131Z level=INFO run=e8ee06ad message="watcher subscribe" path=/etc type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-15T07:15:24.132Z level=INFO run=e8ee06ad message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-15T07:15:24.132Z level=INFO run=e8ee06ad message="watcher subscribe" path=/ type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-15T07:15:24.133Z level=INFO run=e8ee06ad message="watcher started" path=/ type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-15T07:15:24.133Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-15T07:15:24.134Z level=INFO run=e8ee06ad message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-15T07:15:24.134Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-15T07:15:24.134Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-15T07:15:24.135Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-15T07:15:24.135Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-15T07:15:24.152Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/.config/opencode type=directory backend=inotify ignores=6 http.span=96 role=server
+timestamp=2026-12-15T07:15:24.163Z level=INFO run=e8ee06ad message="location services booted" directory=/tmp/verify-KoeAtM/u workspaceID=undefined durationMs=63 http.span=107 role=server
+timestamp=2026-12-15T07:15:24.174Z level=INFO run=e8ee06ad msg="loading plugin" id=@magpie-community/opencode-minimax-auth@0.2.22 entrypoint=file:///tmp/verify-KoeAtM/u/cache/opencode/npm/@magpie-community/opencode-minimax-auth@0.2.22/1797318923678/node_modules/@magpie-community/opencode-minimax-auth/magpie.mjs http.span=118 role=server
+timestamp=2026-12-15T07:15:24.185Z level=WARN run=e8ee06ad message="failed to load plugin" target=@magpie-community/opencode-minimax-auth@0.2.22 ref=err_d63c4d89 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=129 role=server
+timestamp=2026-12-15T07:15:24.540Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-15T07:15:24.540Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T07:15:24.540Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-15T07:15:24.541Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-15T07:15:24.541Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T07:15:24.541Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-15T07:15:24.541Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T07:15:24.553Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-15T07:15:24.553Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T07:15:24.554Z level=INFO run=e8ee06ad message="watcher subscribe" path=/tmp/verify-KoeAtM/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-15T07:15:24.554Z level=INFO run=e8ee06ad message="watcher started" path=/tmp/verify-KoeAtM/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T07:15:24.570Z level=INFO run=e8ee06ad message=event event.id=evt_2788e591a001ljSzodnHV6lc1e event.created=1797318924570 event.type=provider.updated event.location.directory=/tmp/verify-KoeAtM/u event.location.workspaceID=undefined event.data={} http.span=514 role=server
+timestamp=2026-12-15T07:15:24.578Z level=INFO run=e8ee06ad message=event event.id=evt_2788e5922001jyn1upTt7cVJ1B event.created=1797318924578 event.type=model.updated event.location.directory=/tmp/verify-KoeAtM/u event.location.workspaceID=undefined event.data={} http.span=522 role=server
+timestamp=2026-12-15T07:15:24.582Z level=INFO run=e8ee06ad message=event event.id=evt_2788e5926001plOBuV65YlgBWQ event.created=1797318924582 event.type=agent.updated event.location.directory=/tmp/verify-KoeAtM/u event.location.workspaceID=undefined event.data={} http.span=526 role=server
+timestamp=2026-12-15T07:15:24.583Z level=INFO run=e8ee06ad message=event event.id=evt_2788e59260026totSJCRTa4Y1m event.created=1797318924583 event.type=command.updated event.location.directory=/tmp/verify-KoeAtM/u event.location.workspaceID=undefined event.data={} http.span=527 role=server
+timestamp=2026-12-15T07:15:24.812Z level=INFO run=e8ee06ad message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-15T07:15:24.812Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-15T07:15:24.812Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-15T07:15:24.816Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/CLAUDE.md type=file role=server
+timestamp=2026-12-15T07:15:24.816Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/AGENTS.md type=file role=server
+timestamp=2026-12-15T07:15:24.816Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/etc type=entries http.span=774 role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/ type=entries http.span=774 role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp type=entries http.span=774 role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM type=entries http.span=774 role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u type=entries http.span=774 role=server
+timestamp=2026-12-15T07:15:24.830Z level=INFO run=e8ee06ad message="watcher stopped" path=/tmp/verify-KoeAtM/u/.config/opencode type=directory http.span=774 role=server

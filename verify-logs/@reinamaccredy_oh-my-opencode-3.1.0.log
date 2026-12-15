@@ -1,0 +1,33 @@
+spec: @reinamaccredy/oh-my-opencode@3.1.0
+apiNames: @reinamaccredy/oh-my-opencode, oh-my-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-9IAEZB/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36793
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-15T07:15:50.420Z level=INFO run=85a64e64 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@reinamaccredy/oh-my-opencode@3.1.0\"]" role=cli
+timestamp=2026-12-15T07:15:57.356Z level=INFO run=9baba74c message="cli starting" version=2.5.1 channel=latest local=false args="[\"--version\"]" role=cli
+timestamp=2026-12-15T07:15:56.599Z level=INFO run=c443520f message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"36793\"]" role=cli
+timestamp=2026-12-15T07:15:56.778Z level=INFO run=c443520f message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-15T07:15:56.793Z level=INFO run=c443520f message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-15T07:15:56.803Z level=INFO run=c443520f message="database schema bootstrap completed" migrations=75 durationMs=25 role=server
+timestamp=2026-12-15T07:15:57.124Z level=INFO run=c443520f message="watcher subscribe" path=/tmp/verify-9IAEZB/u/.config/opencode type=directory ignores=6 http.span=65 role=server
+timestamp=2026-12-15T07:15:57.128Z level=INFO run=c443520f message="watcher subscribe" path=/etc type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-15T07:15:57.129Z level=INFO run=c443520f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-15T07:15:57.129Z level=INFO run=c443520f message="watcher subscribe" path=/ type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-15T07:15:57.129Z level=INFO run=c443520f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-15T07:15:57.129Z level=INFO run=c443520f message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-15T07:15:57.130Z level=INFO run=c443520f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-15T07:15:57.130Z level=INFO run=c443520f message="watcher subscribe" path=/tmp/verify-9IAEZB type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-15T07:15:57.130Z level=INFO run=c443520f message="watcher started" path=/tmp/verify-9IAEZB type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-15T07:15:57.130Z level=INFO run=c443520f message="watcher subscribe" path=/tmp/verify-9IAEZB/u type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-15T07:15:57.131Z level=INFO run=c443520f message="watcher started" path=/tmp/verify-9IAEZB/u type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-15T07:15:57.153Z level=INFO run=c443520f message="watcher started" path=/tmp/verify-9IAEZB/u/.config/opencode type=directory backend=inotify ignores=6 http.span=94 role=server
+timestamp=2026-12-15T07:15:57.162Z level=INFO run=c443520f message="location services booted" directory=/tmp/verify-9IAEZB/u workspaceID=undefined durationMs=63 http.span=103 role=server
+timestamp=2026-12-15T07:15:57.176Z level=INFO run=c443520f msg="loading plugin" id=@reinamaccredy/oh-my-opencode@3.1.0 entrypoint=file:///tmp/verify-9IAEZB/u/cache/opencode/npm/@reinamaccredy/oh-my-opencode@3.1.0/1797318956377/node_modules/@reinamaccredy/oh-my-opencode/dist/index.js http.span=117 role=server
+timestamp=2026-12-15T07:15:57.373Z level=WARN run=c443520f message="failed to load plugin" target=@reinamaccredy/oh-my-opencode@3.1.0 ref=err_ec6f38b1 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=314 role=server
