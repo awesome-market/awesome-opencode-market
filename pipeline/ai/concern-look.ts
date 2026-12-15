@@ -500,7 +500,7 @@ const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|ts
 // or uses an extension outside the generic filename vocabulary. The closing
 // delimiter is mandatory: without it a space-containing path would be split
 // into a bogus first word instead of falling back to basename resolution.
-const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-]+)(?=\s*[（)；;，,。)]|$)/gi
+const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-]+)(?=\s*[（(）);；，,。]|$)/gi
 
 /** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
  *  separated so claim-shape classifiers can ask "does the claim point at a

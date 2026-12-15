@@ -822,6 +822,9 @@ describe('oneshotLook evidence plumbing', () => {
       reason: 'L0.5 命中注入信号（块 flagctx:bin/hook）',
       reasonEn: 'L0.5 injection hit on flagctx:bin/hook',
     })).toEqual(['bin/hook'])
+    expect(requiredClaimFiles(entry(), {
+      reasonEn: 'L0.5 injection hit on content:data/gutenberg-ids (LLM leaned pass)',
+    })).toEqual(['data/gutenberg-ids'])
   })
 
   it('the exact l05Block metadata preserves claim paths containing spaces', () => {
