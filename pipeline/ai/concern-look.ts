@@ -504,16 +504,23 @@ const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-
  *  separated so claim-shape classifiers can ask "does the claim point at a
  *  specific artifact" without inheriting the scanner-fallback additions. */
 export function explicitClaimFiles(
-  v: { reason?: string | undefined; reasonEn?: string | undefined },
+  v: { reason?: string | undefined; reasonEn?: string | undefined; l05Block?: string | undefined },
 ): string[] {
   const text = `${v.reason ?? ''}
 ${v.reasonEn ?? ''}`
   const explicit: string[] = []
   const add = (raw: string): void => {
-    const p = normPkgPath(raw).replace(/[/.]+$/g, '')
-    if (p && p.toLowerCase() !== 'node.js' && !p.includes('..') && !explicit.includes(p)) explicit.push(p)
+    const p = normPkgPath(raw.trim()).replace(/[/.]+$/g, '')
+    const duplicate = explicit.some(x => x === p || x.endsWith(`/${p}`) || x.endsWith(` ${p}`))
+    if (p && p.toLowerCase() !== 'node.js' && !p.includes('..') && !duplicate) explicit.push(p)
   }
-  for (const m of text.matchAll(CLAIM_MARKED_FILE_RE)) add(m[1]!)
+  // Current L0.5 verdicts carry the exact machine-generated block key. Prefer
+  // it over regexing prose: package paths may themselves contain spaces, and a
+  // prose regex cannot tell those spaces from ordinary sentence boundaries.
+  const block = v.l05Block?.trim()
+  const marked = block?.match(/^(?:content|flagctx):(.+)$/i)?.[1]
+  if (marked) add(marked)
+  else for (const m of text.matchAll(CLAIM_MARKED_FILE_RE)) add(m[1]!)
   for (const m of text.matchAll(CLAIM_FILE_RE)) {
     // Endpoint URLs often end in .js; they are network destinations, not
     // package files. Requiring them would make the evidence gate retry a
@@ -575,7 +582,7 @@ function claimMentionedScannerFiles(flagged: string[], v: { reason?: string | un
  *  install-pipe documentation noise. */
 export function requiredClaimFiles(
   e: CatalogIndex['plugins'][number],
-  v: { reason?: string | undefined; reasonEn?: string | undefined },
+  v: { reason?: string | undefined; reasonEn?: string | undefined; l05Block?: string | undefined },
 ): string[] {
   const explicit = explicitClaimFiles(v)
   const scanPaths = (rows: string[] | undefined): string[] => (rows ?? [])

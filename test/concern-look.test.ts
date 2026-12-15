@@ -824,6 +824,14 @@ describe('oneshotLook evidence plumbing', () => {
     })).toEqual(['bin/hook'])
   })
 
+  it('the exact l05Block metadata preserves claim paths containing spaces', () => {
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:Fase 2/Evidencias Proyecto/auth.service.ts）',
+      reasonEn: 'L0.5 injection hit on content:Fase 2/Evidencias Proyecto/auth.service.ts',
+      l05Block: 'content:Fase 2/Evidencias Proyecto/auth.service.ts',
+    })).toEqual(['Fase 2/Evidencias Proyecto/auth.service.ts'])
+  })
+
   it('a claim-named text file just over the ordinary cap is fetched whole and completes evidence', async () => {
     const claim = {
       reason: 'L0.5 命中注入信号（score 0.954 ≥ 0.9，块 content:scripts/gutenberg-ids.txt）',
