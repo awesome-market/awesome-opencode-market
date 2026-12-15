@@ -395,6 +395,7 @@ export async function opencodeLook(
 
 const ONESHOT_FETCH_CAP = 7          // required files plus planner-selected caller/callee context
 const ONESHOT_FILE_CAP = 16 * 1024   // per fetched file — small evidence files ship whole
+const ONESHOT_CLAIM_FILE_CAP = 24 * 1024 // claim-named files may use half the round before degrading to windows
 const ONESHOT_TOTAL_CAP = 48 * 1024  // initial fetch round, across all required/planner files
 const ONESHOT_RESOLUTION_CAP = 16 * 1024 // one follow-up round for a named residual fact
 const CALLER_SCAN_FILE_CAP = 128 * 1024
@@ -493,7 +494,7 @@ const capabilityDeliveryClaim = (v: { reason?: string | undefined; reasonEn?: st
 }
 
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
-const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json\.template|ya?ml\.template|toml\.template|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))(?![A-Za-z0-9_])/gi
+const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json\.template|ya?ml\.template|toml\.template|json|md|markdown|rst|adoc|txt|sh|bash|zsh|py|rb|ya?ml|toml|csv|tsv|jsonl|xml|html?|css|svg))(?![A-Za-z0-9_])/gi
 
 /** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
  *  separated so claim-shape classifiers can ask "does the claim point at a
@@ -648,8 +649,8 @@ function mergeRanges(ranges: [number, number][]): [number, number][] {
  *  judge whole; large files contribute the head (imports/intent comments)
  *  plus windows around every scanner line reference. Omission markers make
  *  partial coverage visible instead of letting the model pretend it saw all. */
-function evidenceSlice(text: string, lineRefs: number[]): { text: string; coverage: 'full' | 'targeted'; truncated: boolean } {
-  if (text.length <= ONESHOT_FILE_CAP) return { text, coverage: 'full', truncated: false }
+function evidenceSlice(text: string, lineRefs: number[], fileCap = ONESHOT_FILE_CAP): { text: string; coverage: 'full' | 'targeted'; truncated: boolean } {
+  if (text.length <= fileCap) return { text, coverage: 'full', truncated: false }
   // Long minified/generated lines can otherwise consume the entire budget
   // before the referenced line appears. Preserve enough shape to judge the
   // call while keeping every window within budget.
@@ -677,11 +678,11 @@ function evidenceSlice(text: string, lineRefs: number[]): { text: string; covera
   // claim actually hinges on and must survive the budget.
   for (const [head, window] of [[80, 80], [60, 40], [40, 20], [10, 5], [0, 20], [0, 5]] as const) {
     const out = build(head, window)
-    if (out.length <= ONESHOT_FILE_CAP) return { text: out, coverage: 'targeted', truncated: true }
+    if (out.length <= fileCap) return { text: out, coverage: 'targeted', truncated: true }
   }
   const out = build(0, 2)
   return {
-    text: out.length > ONESHOT_FILE_CAP ? `${out.slice(0, ONESHOT_FILE_CAP)}\n…[evidence truncated]` : out,
+    text: out.length > fileCap ? `${out.slice(0, fileCap)}\n…[evidence truncated]` : out,
     coverage: 'targeted', truncated: true,
   }
 }
@@ -943,6 +944,10 @@ export async function oneshotLook(
       .map(normPkgPath)
       .filter(p => !p.includes('..')),
   )]
+  const claimNamedSet = new Set(resolveRequiredFiles(
+    [...new Set([...explicitClaimFiles(v), ...claimMentionedScannerFiles(flagged, v)])],
+    files,
+  ))
   const allowed = new Set(files.length ? files : flagged)
   const listing = files.length
     ? files.slice(0, 200).join('\n')
@@ -1130,8 +1135,16 @@ export async function oneshotLook(
       }
       contentOwner.set(hash, p)
       const refs = [...new Set([...lineRefsForPath(ee, p, v), ...identifierLineRefs(text, identifiers)])]
-      const ev = evidenceSlice(scrubDataUris(text), refs)
-      const budget = Math.min(ONESHOT_FILE_CAP, totalCap - total)
+      // A file the claim itself names is the fact under test. Let it use a
+      // larger share of the fixed round before degrading to head/window
+      // evidence: a 17KiB text block otherwise becomes a meaningless head-only
+      // slice even though the 48KiB round could have carried it whole. Scanner
+      // supplemental/caller files stay at the ordinary cap — they corroborate
+      // the claim but must not consume the whole round merely because they are
+      // required coverage.
+      const fileCap = claimNamedSet.has(p) ? ONESHOT_CLAIM_FILE_CAP : ONESHOT_FILE_CAP
+      const ev = evidenceSlice(scrubDataUris(text), refs, fileCap)
+      const budget = Math.min(fileCap, totalCap - total)
       const slice = ev.text.length > budget ? `${ev.text.slice(0, budget)}\n…[evidence truncated]` : ev.text
       blocks.push(`[fetched ${p} — ${ev.coverage}]\n${slice}`)
       total += Math.min(slice.length, budget)
