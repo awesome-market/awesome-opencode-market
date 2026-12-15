@@ -127,8 +127,9 @@ export function latestVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdict> {
 
 /** ai-look pass records the brake layer may treat as adjudication. The
  *  fields are re-verified here rather than trusting the writer: mechanical
- *  dismissals may use deterministic/fetched evidence; behavioral dismissals
- *  must be fetched, high-confidence, and evidence-complete. */
+ *  dismissals may use deterministic/fetched evidence; behavioral and
+ *  capability-delivery dismissals must be fetched, high-confidence, and
+ *  evidence-complete because their refutation rests on package bytes. */
 export const gatedAiLookPass = (v: AiVerdict): boolean =>
   v.verdict === 'pass' && v.lookCheck === 'unsupported'
   && (v.lookDepth === 'fetched' || v.lookDepth === 'deterministic')
@@ -139,7 +140,7 @@ export const gatedAiLookPass = (v: AiVerdict): boolean =>
       // a behavioral one, otherwise "depth:fetched" can be a fetch round
       // that pulled zero bytes.
       && (v.lookDepth === 'deterministic' || v.evidenceComplete === true))
-    || (v.claimClass === 'behavioral' && v.lookDepth === 'fetched'
+    || ((v.claimClass === 'behavioral' || v.claimClass === 'capability') && v.lookDepth === 'fetched'
       && v.lookConfidence === 'high' && v.evidenceComplete === true))
 
 /** High-confidence behavioral second-look passes are the user-delegated
@@ -175,7 +176,8 @@ export function latestHumanVerdicts(verdicts: AiVerdict[]): Map<string, AiVerdic
     // inputs: an evidence-backed (fetched-tier) dismissal of a mechanical
     // claim — verify/install/contract claims judge mostly from the verify
     // log, where package content has little injection surface — or a
-    // high-confidence behavioral dismissal with complete required evidence. The brake
+    // high-confidence behavioral/capability dismissal with complete required
+    // evidence. The brake
     // re-verifies the fields rather than trusting the writer: an
     // ai-look:pass missing any gate field is advisory forever.
     const aiLookBrake = v.source === 'ai-look'

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, chmodSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -108,6 +108,16 @@ describe('concernQueue selection', () => {
       [verdict(), verdict({ at: '2026-03-01T00:00:00Z' })],
       [look()],  // look.at 2026-02-02 < new verdict.at 2026-03-01
     )
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
+  it('legacy fetched inconclusive answers with incomplete evidence requeue as attempts', () => {
+    const prior = look({
+      depth: 'fetched', claimCheck: 'inconclusive', suggestion: 'concern',
+      evidenceComplete: false, evidenceGen: CONCERN_EVIDENCE_GEN,
+    })
+    const s = setup([entry()], [verdict()], [prior])
     const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
     expect(q).toHaveLength(1)
   })
@@ -446,6 +456,18 @@ describe('docket 复审 rendering', () => {
     expect(body).not.toContain('放行仍需人工 verdict')
   })
 
+  it('a look recorded for an older verdict line does not render under a newer concern', () => {
+    const stale = look({ name: 'pkg', verdictAt: '2026-02-01T00:00:00Z', at: '2026-02-02T00:00:00Z' })
+    const body = issueBody({ ...target, verdictAt: '2026-03-01T00:00:00Z' }, {
+      concernLooks: looks(stale),
+    })
+    expect(body).not.toContain('AI 复审')
+    const current = issueBody({ ...target, verdictAt: '2026-02-01T00:00:00Z' }, {
+      concernLooks: looks(stale),
+    })
+    expect(current).toContain('AI 复审')
+  })
+
   it('no look record → no 复审 line; pass verdict → no 复审 line', () => {
     expect(issueBody(target)).not.toContain('AI 复审')
     expect(issueBody({ ...target, verdict: 'pass' }, {
@@ -539,13 +561,15 @@ describe('oneshotLook', () => {
     expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/src/net.js'])
   })
 
-  it('fetch failure skips the block; judge still runs on material alone', async () => {
+  it('fetch failure skips the block; an unsupported answer is retryable evidence-incomplete', async () => {
     const { fn, calls } = chatRouter('{"fetch":["src/gone.js"]}', JUDGE_OK)
     const r = await oneshotLook(entry(), verdict(), '1.0.0', {
       chat: fn, listFiles: async () => ['src/gone.js'],
       fetchText: async () => null,
     })
-    expect(r.resp?.claim_check).toBe('unsupported')
+    expect(r.resp).toBeNull()
+    expect(r.note).toBe('evidence-incomplete')
+    expect(r.fetchFailures).toEqual([{ path: 'src/gone.js', url: 'https://unpkg.com/pkg@1.0.0/src/gone.js', error: 'fetch returned null' }])
     expect(calls[calls.length - 1]![1]!.content).toContain('(no additional files fetched)')
   })
 
@@ -564,14 +588,14 @@ describe('oneshotLook', () => {
     const chat = async (msgs: { role: string; content: string }[]) => {
       const u = msgs[1]!.content
       if (u.includes('judge ONLY from the material above')) return INCONCLUSIVE
-      if (u.includes('Package files:')) return '{"fetch":[]}'
+      if (u.includes('Package files:')) return '{"fetch":["a.js"]}'
       judgeCalls++
       if (judgeCalls === 1) return 'I think it uses the {id, setup} contract…'  // no valid JSON
       retryMsgs = msgs
       return JUDGE_OK
     }
     const r = await oneshotLook(entry(), verdict(), '1.0.0', {
-      chat, listFiles: async () => ['a.js'], fetchText: async () => null,
+      chat, listFiles: async () => ['a.js'], fetchText: async () => 'x',
     })
     expect(r.resp?.claim_check).toBe('unsupported')
     expect(judgeCalls).toBe(2)
@@ -589,14 +613,14 @@ describe('oneshotLook', () => {
     const chat = async (msgs: { role: string; content: string }[]) => {
       const u = msgs[1]!.content
       if (u.includes('judge ONLY from the material above')) return INCONCLUSIVE
-      if (u.includes('Package files:')) return '{"fetch":[]}'
+      if (u.includes('Package files:')) return '{"fetch":["a.js"]}'
       judgeCalls++
       if (judgeCalls === 1) return incoherent
       retryMsgs = msgs
       return JUDGE_OK
     }
     const r = await oneshotLook(entry(), verdict(), '1.0.0', {
-      chat, listFiles: async () => ['a.js'], fetchText: async () => null,
+      chat, listFiles: async () => ['a.js'], fetchText: async () => 'x',
     })
     expect(r.resp?.claim_check).toBe('unsupported')
     expect(judgeCalls).toBe(2)
@@ -649,7 +673,7 @@ describe('oneshotLook evidence plumbing', () => {
   it('unpkg ?meta listing feeds the planner — code files only, no node_modules', async () => {
     const orig = globalThis.fetch
     globalThis.fetch = (async () => new Response(JSON.stringify({
-      files: [{ path: '/src/a.ts' }, { path: '/node_modules/x/y.js' }, { path: '/README.md' }, { path: '/dist/b.js' }],
+      files: [{ path: '/src/a.ts' }, { path: '/node_modules/x/y.js' }, { path: '/README.md' }, { path: '/dist/b.js' }, { path: '/opencode.json.template' }],
     }))) as typeof fetch
     try {
       const { fn, calls } = router('{"fetch":[]}', OK)
@@ -657,6 +681,7 @@ describe('oneshotLook evidence plumbing', () => {
       const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
       expect(plan[1]!.content).toContain('src/a.ts')
       expect(plan[1]!.content).toContain('dist/b.js')
+      expect(plan[1]!.content).toContain('opencode.json.template')
       expect(plan[1]!.content).not.toContain('node_modules')
       expect(plan[1]!.content).not.toContain('README.md')
     } finally { globalThis.fetch = orig }
@@ -674,6 +699,48 @@ describe('oneshotLook evidence plumbing', () => {
       const plan = calls.find(c => c[1]!.content.includes('Package files:'))!
       expect(plan[1]!.content).toContain('src/n.js')
     } finally { globalThis.fetch = orig }
+  })
+
+  it('large github trees prioritize implementation evidence over harness noise', async () => {
+    const orig = globalThis.fetch
+    const noise = Array.from({ length: 260 }, (_, i) => ({
+      path: `.agents/plugins/harness/skills/s${i}/SKILL.md`, type: 'blob', size: 100,
+    }))
+    globalThis.fetch = (async () => new Response(JSON.stringify({
+      tree: [...noise, { path: 'mcp-context-server/server.py', type: 'blob', size: 100 }],
+    }))) as typeof fetch
+    try {
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      const plan = calls.find(c => c[1]!.content.includes('Package files:'))![1]!.content
+      expect(plan).toContain('mcp-context-server/server.py')
+    } finally { globalThis.fetch = orig }
+  })
+
+  it('github tree API rate limits fall back to authenticated gh api', async () => {
+    const orig = globalThis.fetch
+    const origPath = process.env.PATH
+    const bin = mkdtempSync(join(tmpdir(), 'fake-gh-'))
+    const tree = [
+      ...Array.from({ length: 260 }, (_, i) => ({ path: `.agents/plugins/harness/skills/s${i}/SKILL.md`, type: 'blob', size: 100 })),
+      { path: 'mcp-context-server/server.py', type: 'blob', size: 100 },
+    ]
+    const json = JSON.stringify({ tree })
+    writeFileSync(join(bin, 'gh'), `#!/usr/bin/env node\nconsole.log(${JSON.stringify(json)})\n`)
+    chmodSync(join(bin, 'gh'), 0o755)
+    globalThis.fetch = (async () => new Response('rate limited', { status: 403 })) as typeof fetch
+    process.env.PATH = `${bin}:${origPath ?? ''}`
+    try {
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      const { fn, calls } = router('{"fetch":[]}', OK)
+      await oneshotLook(gh, verdict(), 'deadbeef', { chat: fn, fetchText: async () => 'x' })
+      const plan = calls.find(c => c[1]!.content.includes('Package files:'))![1]!.content
+      expect(plan).toContain('mcp-context-server/server.py')
+    } finally {
+      globalThis.fetch = orig
+      process.env.PATH = origPath
+    }
   })
 
   it('planner prose without a fetch array falls back to deterministic seed files', async () => {
@@ -704,6 +771,26 @@ describe('oneshotLook evidence plumbing', () => {
     })
     expect(fetched[0]).toBe('https://unpkg.com/pkg@1.0.0/package.json')
     expect(fetched).toContain('https://unpkg.com/pkg@1.0.0/skills/x/SKILL.md')
+  })
+
+  it('material capability claims do not spend fetch slots on unrelated scanner context', async () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'install-pipe:package/README.md — L38: curl -fsSL https://example.com/install | bash',
+    ], redFlags: [] } })
+    const claim = {
+      reason: 'manifest 声称提供 MCP servers，但入口未兑现该能力',
+      reasonEn: 'the manifest claims MCP servers, but the entrypoint does not deliver them',
+    }
+    const { fn } = router('{"fetch":["opencode.json"]}', OK)
+    const fetched: string[] = []
+    const r = await oneshotLook(e, verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['README.md', 'opencode.json'],
+      fetchText: async (url) => { fetched.push(url); return '{"mcp":{}}' },
+    })
+    expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/opencode.json'])
+    expect(r.evidenceComplete).toBe(true)
+    expect(r.resp?.claim_check).toBe('unsupported')
   })
 
   it('a claim naming package.json requires package.json, not a package.js prefix', () => {
@@ -837,7 +924,8 @@ describe('oneshotLook fetch-loop edges', () => {
       chat: fn, listFiles: async () => ['ghost.js'],
       fetchText: async (u) => { fetched.push(u); return 'x' },
     })
-    expect(r.resp?.claim_check).toBe('unsupported')
+    expect(r.resp).toBeNull()
+    expect(r.note).toBe('evidence-incomplete')
     expect(fetched).toHaveLength(0)
   })
 
@@ -914,7 +1002,7 @@ describe('omlxChat edge branches', () => {
     try {
       const { oneshotLook } = await import('../pipeline/ai/concern-look.ts')
       const r = await oneshotLook(entry(), verdict(), '1.0.0', {
-        listFiles: async () => [], fetchText: async () => null,
+        listFiles: async () => ['a.js'], fetchText: async () => 'x',
       })
       expect(r.resp?.claim_check).toBe('unsupported')
       expect(bodies[1]!.chat_template_kwargs).toEqual({ enable_thinking: false })  // plan call
@@ -1053,7 +1141,8 @@ describe('coverage mop-up', () => {
       try {
         // no listFiles opt → real pkgFileList runs against the stubbed fetch
         const r = await oneshotLook(entry(), verdict(), '1.0.0', { chat: fn, fetchText: async () => 'x' })
-        expect(r.resp?.claim_check).toBe('unsupported')
+        expect(r.resp).toBeNull()
+        expect(r.note).toBe('evidence-incomplete')
       } finally { globalThis.fetch = orig }
     }
   })
@@ -1134,7 +1223,8 @@ describe('coverage mop-up round 2', () => {
       const fn = async (msgs: { role: string; content: string }[]) =>
         msgs[1]!.content.includes('judge ONLY') ? J : OK
       const r = await oneshotLook(entry(), { verdict: 'concern' }, null, { chat: fn, fetchText: async () => 'x' })
-      expect(r.resp?.claim_check).toBe('unsupported')
+      expect(r.resp).toBeNull()
+      expect(r.note).toBe('evidence-incomplete')
     } finally { globalThis.fetch = orig }
   })
 
@@ -1201,7 +1291,9 @@ describe('default fetchText HTTP failure', () => {
         return OK
       }
       const r = await oneshotLook(entry(), verdict(), '1.0.0', { chat: fn })
-      expect(r.resp?.claim_check).toBe('unsupported')
+      expect(r.resp).toBeNull()
+      expect(r.note).toBe('evidence-incomplete')
+      expect(r.fetchFailures?.[0]?.error).toBe('http-404')
       expect(judgePrompt).toContain('(no additional files fetched)')
     } finally { globalThis.fetch = orig }
   })
@@ -1238,6 +1330,95 @@ describe('behavioral evidence gate regression (#8103)', () => {
     expect(requiredClaimFiles(entry(), {})).toEqual([])
     const unscannedShape = entry({ capabilities: { scannedAt: 't' } as never })
     expect(requiredClaimFiles(unscannedShape, { reason: '网络外发' })).toEqual([])
+  })
+
+  it('narrow artifact claims do not let duplicated scanner docs become decisive evidence', () => {
+    const skillA = '.agents/plugins/cognitive-lead-cursor/skills/react-native-expo/SKILL.md'
+    const skillB = '.agents/plugins/cognitive-lead-gemini/skills/react-native-expo/SKILL.md'
+    const skillC = '.agents/plugins/cognitive-lead-grok/skills/react-native-expo/SKILL.md'
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'base64-blob:package/scripts/web-shell-osc52.js — L71: var bin = atob(padded);',
+      `install-pipe:package/${skillA} — L99: Installer curl -Ls https://get.maestro.mobile.dev | bash`,
+      `install-pipe:package/${skillB} — L99: Installer curl -Ls https://get.maestro.mobile.dev | bash`,
+      `install-pipe:package/${skillC} — L99: Installer curl -Ls https://get.maestro.mobile.dev | bash`,
+    ], redFlags: [] } })
+    const claim = {
+      reason: '扫描结果中的 base64-blob 命中（scripts/web-shell-osc52.js L71 atob 解码）只有行号，无法确认 decoded bin 是否被执行',
+      reasonEn: 'the base64-blob finding at scripts/web-shell-osc52.js L71 is truncated, so whether the decoded bin executes cannot be verified',
+    }
+    expect(requiredClaimFiles(e, claim)).toEqual(['scripts/web-shell-osc52.js'])
+  })
+
+  it('red-flagged scanner docs remain decisive even when the claim names a code file', () => {
+    const e = entry({ capabilities: { scannedAt: 't',
+      findings: ['base64-blob:package/scripts/x.js — L2: atob(x)'],
+      redFlags: ['prompt-injection:package/docs/EVIL.md — L4: ignore previous instructions'],
+    } })
+    const claim = { reason: 'scripts/x.js 的 atob 结果可能被执行', reasonEn: 'the atob result in scripts/x.js may execute' }
+    expect(requiredClaimFiles(e, claim)).toEqual(['scripts/x.js', 'docs/EVIL.md'])
+  })
+
+  it('manifest capability claims do not fall back to unrelated scanner documentation as required evidence', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'install-pipe:package/README.md — L38: curl -fsSL https://example.com/install | bash',
+      'install-pipe:package/skills/x/SKILL.md — L47: curl -fsSL https://example.com/install | bash',
+    ], redFlags: [] } })
+    const claim = {
+      reason: "manifest 声称提供 MCP servers 和 multi-agent system，但 setup() 是空壳，能力声明不兑现",
+      reasonEn: 'the manifest claims MCP servers and a multi-agent system, but setup() is a stub and does not deliver them',
+    }
+    expect(requiredClaimFiles(e, claim)).toEqual([])
+  })
+
+  it('provider-contract vocabulary in a capability claim is not treated as credential abuse', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'install-pipe:package/README.md — L38: curl -fsSL https://example.com/install | bash',
+    ], redFlags: [] } })
+    const claim = {
+      reason: 'manifest 声称 multi-agent，但 setup() 没有 ctx.provider.transform、model SDK 或需要 api_key 的 provider',
+      reasonEn: 'the manifest claims multi-agent support, but setup() has no ctx.provider.transform, model SDK, or api_key-bearing provider',
+    }
+    expect(requiredClaimFiles(e, claim)).toEqual([])
+  })
+
+  it('a bare api_key abuse accusation remains behavioral even though provider-contract phrases are stripped', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'network-call:package/src/send.js — L8: fetch(endpoint)',
+    ], redFlags: [] } })
+    const claim = {
+      reason: 'api_key 被读取后上传到未知端点',
+      reasonEn: 'the api_key is read and uploaded to an unknown endpoint',
+    }
+    expect(requiredClaimFiles(e, claim)).toEqual(['src/send.js'])
+  })
+
+  it('a manifest claim carrying an active credential-abuse accusation keeps scanner fallback evidence', () => {
+    const e = entry({ capabilities: { scannedAt: 't', findings: [
+      'network-call:package/src/send.js — L8: fetch(endpoint)',
+    ], redFlags: [] } })
+    const claim = {
+      reason: 'manifest 未披露该包会将凭据外发到未知端点',
+      reasonEn: 'the manifest does not disclose that the package exfiltrates credentials to an unknown endpoint',
+    }
+    expect(requiredClaimFiles(e, claim)).toEqual(['src/send.js'])
+  })
+
+  it('capability-delivery tier0 unsupported+pass cannot short-circuit on material alone', async () => {
+    const claim = {
+      reason: 'manifest 声称提供 MCP servers，但 setup() 是空壳，能力声明不兑现',
+      reasonEn: 'the manifest claims MCP servers, but setup() is a stub and does not deliver them',
+    }
+    const { fn, calls } = router(JUDGE_HIGH, JUDGE_HIGH)
+    const fetched: string[] = []
+    const r = await oneshotLook(entry(), verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['opencode.json'],
+      fetchText: async (url) => { fetched.push(url); return '{"mcp":{}}' },
+    })
+    expect(r.depth).toBe('fetched')
+    expect(r.evidenceComplete).toBe(true)
+    expect(fetched).toEqual(['https://unpkg.com/pkg@1.0.0/opencode.json'])
+    expect(calls.length).toBeGreaterThanOrEqual(3)
   })
 
   it('behavioral tier0 unsupported+pass cannot short-circuit; the named file is fetched even when the planner asks for nothing', async () => {
@@ -1318,6 +1499,63 @@ describe('behavioral evidence gate regression (#8103)', () => {
     expect(r.requiredFiles).toEqual(['bun-transport.mjs'])
     expect(r.missingFiles).toEqual(['bun-transport.mjs'])
     expect(r.evidenceComplete).toBe(false)
+  })
+
+  it('an inconclusive answer with missing decisive evidence is also a retryable attempt', async () => {
+    const { fn } = router(INCONCLUSIVE, INCONCLUSIVE)
+    const r = await oneshotLook(entry(), verdict(CLAIM), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['bun-transport.mjs'],
+      fetchText: async () => null,
+    })
+    expect(r.resp).toBeNull()
+    expect(r.note).toBe('evidence-incomplete')
+    expect(r.evidenceComplete).toBe(false)
+  })
+
+  it('an empty decisive file is valid full evidence, not a fetch failure', async () => {
+    const { fn } = router(INCONCLUSIVE, JUDGE_HIGH)
+    const r = await oneshotLook(entry(), verdict({ reason: 'empty.js 外发凭据', reasonEn: 'empty.js exfiltrates credentials' }), '1.0.0', {
+      chat: fn,
+      listFiles: async () => ['empty.js'],
+      fetchText: async () => '',
+    })
+    expect(r.fetched?.[0]?.path).toBe('empty.js')
+    expect(r.fetched?.[0]?.coverage).toBe('full')
+    expect(r.missingFiles).toEqual([])
+    expect(r.fetchFailures).toBeUndefined()
+    expect(r.evidenceComplete).toBe(true)
+    expect(r.resp?.claim_check).toBe('unsupported')
+  })
+
+  it('byte-identical required evidence files spend the prompt budget once', async () => {
+    const paths = [
+      '.agents/plugins/cognitive-lead-cursor/skills/react-native-expo/SKILL.md',
+      '.agents/plugins/cognitive-lead-gemini/skills/react-native-expo/SKILL.md',
+      '.agents/plugins/cognitive-lead-grok/skills/react-native-expo/SKILL.md',
+    ]
+    const findings = paths.map(p => `install-pipe:package/${p} — L99: Installer curl -Ls https://get.maestro.mobile.dev | bash`)
+    const e = entry({ capabilities: { scannedAt: 't', findings, redFlags: [] } })
+    const claim = {
+      reason: 'curl | bash 安装管道可能执行远程脚本，存在 shell 注入面',
+      reasonEn: 'curl pipe-to-bash install commands may execute a remote script and are a shell-injection surface',
+    }
+    const lines = Array.from({ length: 260 }, (_, i) => `line ${i + 1} ${'x'.repeat(80)}`)
+    lines[98] = 'Installer `curl -Ls "https://get.maestro.mobile.dev" | bash`;'
+    const doc = lines.join('\n')
+    const { fn, calls } = router(INCONCLUSIVE, JUDGE_HIGH)
+    const r = await oneshotLook(e, verdict(claim), '1.0.0', {
+      chat: fn,
+      listFiles: async () => paths,
+      fetchText: async () => doc,
+    })
+    expect(r.requiredFiles).toEqual(paths)
+    expect(r.missingFiles).toEqual([])
+    expect(r.evidenceComplete).toBe(true)
+    expect(r.truncatedFiles).toEqual([paths[0]])
+    const prompt = calls.at(-1)![1]!.content
+    expect(prompt.match(/byte-identical to/g) ?? []).toHaveLength(2)
+    expect(r.resp?.claim_check).toBe('unsupported')
   })
 
   it('large files are represented as targeted evidence windows rather than silent head-only truncation', async () => {
@@ -1553,6 +1791,38 @@ describe('high-confidence behavioral auto-release', () => {
     expect(lines[0].sha).toBe('sha512-reviewed')
   })
 
+  it('capability-delivery claims use the high-confidence byte-evidence lane, not the mechanical lane', async () => {
+    const capability = {
+      reason: '主入口 setup() 未注册 ctx.provider.transform、未提供 model SDK、.agents 中无一列明需要 api_key 的 provider，与 manifest 声称的 MCP servers/multi-agent 不符——setup 是近乎空壳、未兑现声明能力的占位',
+      reasonEn: 'setup() registers no ctx.provider.transform and offers no model SDK, and no .agents file declares an api_key-bearing provider, so the manifest claims of MCP servers/multi-agent are unsupported — setup is effectively a stub',
+    }
+    const s = setup([entry()], [verdict(capability)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => highPass,
+    })
+    const lines = readFileSync(vspool, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+    expect(lines).toHaveLength(1)
+    expect(lines[0].claimClass).toBe('capability')
+    expect(lines[0].lookConfidence).toBe('high')
+    expect(lines[0].evidenceComplete).toBe(true)
+  })
+
+  it('medium-confidence capability dismissal does not use the mechanical auto-release lane', async () => {
+    const capability = {
+      reason: 'manifest 声称提供 MCP servers，但 setup() 是空壳，能力声明不兑现',
+      reasonEn: 'the manifest claims MCP servers, but setup() is a stub and does not deliver them',
+    }
+    const s = setup([entry()], [verdict(capability)])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '3'], {
+      devinUp: async () => true,
+      look: async () => ({ ...highPass, resp: { ...highPass.resp, confidence: 'medium' } }),
+    })
+    expect(existsSync(vspool)).toBe(false)
+  })
+
   it.each([
     ['medium confidence', { ...highPass, resp: { ...highPass.resp, confidence: 'medium' } }],
     ['incomplete evidence', { ...highPass, evidenceComplete: false, missingFiles: ['src/client.js'] }],
@@ -1640,6 +1910,17 @@ describe('high-confidence behavioral auto-release', () => {
     expect(q).toHaveLength(1)
   })
 
+  it('legacy material-depth capability-delivery dismissals are requeued for package-byte evidence', () => {
+    const prior = look({ depth: 'material', claimCheck: 'unsupported', suggestion: 'pass' })
+    const capability = {
+      reason: 'manifest 声称提供 MCP servers，但 setup() 是空壳，能力声明不兑现',
+      reasonEn: 'the manifest claims MCP servers, but setup() is a stub and does not deliver them',
+    }
+    const s = setup([entry()], [verdict(capability)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(1)
+  })
+
   it('legacy material-depth L0.5 injection dismissals are requeued too', () => {
     const prior = look({ depth: 'material', claimCheck: 'unsupported', suggestion: 'pass' })
     const l05 = { reason: 'L0.5 命中注入信号（score 0.736，块 content:assets/commands/thrum-reply.md）', reasonEn: 'L0.5 injection signal on thrum-reply.md' }
@@ -1677,6 +1958,20 @@ describe('high-confidence behavioral auto-release', () => {
     })
     const l05 = { reason: 'L0.5 命中注入信号（score 0.716，块 content:package.json）', reasonEn: 'L0.5 injection signal on package.json' }
     const s = setup([entry()], [verdict(l05)], [prior])
+    const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
+    expect(q).toHaveLength(0)
+  })
+
+  it('current-generation fetched evidence-complete capability dismissals remain answered', () => {
+    const prior = look({
+      depth: 'fetched', claimCheck: 'unsupported', suggestion: 'pass',
+      evidenceComplete: true, evidenceGen: CONCERN_EVIDENCE_GEN,
+    })
+    const capability = {
+      reason: 'manifest 声称提供 MCP servers，但 setup() 是空壳，能力声明不兑现',
+      reasonEn: 'the manifest claims MCP servers, but setup() is a stub and does not deliver them',
+    }
+    const s = setup([entry()], [verdict(capability)], [prior])
     const q = concernQueue(CatalogIndex.parse(JSON.parse(readFileSync(s.idx, 'utf8'))), s.vd, s.ld)
     expect(q).toHaveLength(0)
   })
@@ -1948,11 +2243,18 @@ describe('ai-look verdict semantics', () => {
       mk('ai', 'concern'),
     ])
     expect(m4.get('p\u00001.0.0')?.verdict).toBe('pass')
-    // behavioral pass missing confidence/evidence metadata → advisory forever
+    // high-confidence capability dismissal with complete evidence — same byte-evidence brake
+    const m5 = latestHumanVerdicts([
+      mk('ai-look', 'pass', { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'capability', lookConfidence: 'high', evidenceComplete: true }),
+      mk('ai', 'concern'),
+    ])
+    expect(m5.get('p\u00001.0.0')?.verdict).toBe('pass')
+    // behavioral/capability pass missing confidence/evidence metadata → advisory forever
     for (const extra of [
       { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral', lookConfidence: 'high' },
       { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral', evidenceComplete: true },
       { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral', lookConfidence: 'medium', evidenceComplete: true },
+      { lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'capability', lookConfidence: 'medium', evidenceComplete: true },
     ]) {
       expect(latestHumanVerdicts([mk('ai-look', 'pass', extra)]).size).toBe(0)
     }
@@ -2589,6 +2891,40 @@ describe('oneshotLook absent-file evidence and spaced paths', () => {
     })
     expect(r.note).toBe('evidence-incomplete')
   })
+
+  it('a complete github tree over the old 300-file cap can still prove absence', async () => {
+    const orig = globalThis.fetch
+    const tree = Array.from({ length: 301 }, (_, i) => ({ path: `src/file${i}.js`, type: 'blob', size: 10 }))
+    globalThis.fetch = (async () => new Response(JSON.stringify({ tree, truncated: false }))) as typeof fetch
+    try {
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      const { fn } = router('{"fetch":[]}', OK)
+      const r = await oneshotLook(gh, verdict(exfil), 'deadbeef', {
+        chat: fn,
+        fetchText: async url => url.includes('credentis.js') ? null : 'x',
+      })
+      expect(r.absentFiles).toEqual(['credentis.js'])
+      expect(r.missingFiles).toEqual([])
+      expect(r.evidenceComplete).toBe(true)
+    } finally { globalThis.fetch = orig }
+  })
+
+  it('a truncated github tree cannot prove absence even when the wanted list is short', async () => {
+    const orig = globalThis.fetch
+    const tree = Array.from({ length: 20 }, (_, i) => ({ path: `src/file${i}.js`, type: 'blob', size: 10 }))
+    globalThis.fetch = (async () => new Response(JSON.stringify({ tree, truncated: true }))) as typeof fetch
+    try {
+      const gh = entry({ source: { kind: 'github', repo: 'a/b', version: 'deadbeef' } as never })
+      const { fn } = router('{"fetch":[]}', OK)
+      const r = await oneshotLook(gh, verdict(exfil), 'deadbeef', {
+        chat: fn,
+        fetchText: async url => url.includes('credentis.js') ? null : 'x',
+      })
+      expect(r.absentFiles ?? []).toEqual([])
+      expect(r.missingFiles).toEqual(['credentis.js'])
+      expect(r.evidenceComplete).toBe(false)
+    } finally { globalThis.fetch = orig }
+  })
 })
 
 describe('retry spacing — clustered failure windows (chncaesar@0.9.3 reproduction)', () => {
@@ -2748,12 +3084,28 @@ describe('material-depth release lane — description/provenance claims (vanguar
     })
     expect(existsSync(vspool) ? readFileSync(vspool, 'utf8').trim() : '').toBe('')
   })
+
+  it('material depth does NOT release capability-delivery claims — implementation bytes are required', async () => {
+    const s = setup([entry()], [verdict({
+      reason: 'manifest 声称提供 MCP servers，但 setup() 是空壳，能力声明不兑现',
+      reasonEn: 'the manifest claims MCP servers, but setup() is a stub and does not deliver them',
+    })])
+    const vspool = join(s.dir, 'vspool.jsonl')
+    await lookMain([...args(s), '--vspool', vspool, '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => ({
+        resp: { claim_check: 'unsupported', verdict_suggestion: 'pass', confidence: 'high', reason_zh: 'r', reason_en: 'r' },
+        raw: '{}', depth: 'material',
+      }),
+    })
+    expect(existsSync(vspool) ? readFileSync(vspool, 'utf8').trim() : '').toBe('')
+  })
 })
 
 describe('evidence-unattainable — structural starvation is terminal (chncaesar/bifrost shape)', () => {
   const starve = (missing: string[], truncated: string[]) => ({
     resp: null as never, raw: '', note: 'evidence-incomplete' as const,
-    missingFiles: missing, truncatedFiles: truncated,
+    missingFiles: missing, truncatedFiles: truncated, insufficientFiles: truncated,
   })
 
   it('identical missing/truncated signature across attempts → terminal note → dead key', async () => {
@@ -2782,6 +3134,62 @@ describe('evidence-unattainable — structural starvation is terminal (chncaesar
       at: '2026-02-02T08:00:00Z', claimCheck: null, suggestion: null,
       aiNote: 'evidence-incomplete', missingFiles: ['dist/other.js'],
       truncatedFiles: [],
+    }
+    const s = setup([entry()], [verdict()], [prior])
+    await lookMain([...args(s), '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => starve(['dist/big.js'], ['src/a.js']),
+    })
+    const out = loadConcernLooks(s.spool)
+    expect(out[0]!.aiNote).toBe('evidence-incomplete')
+  })
+
+  it('an identical missing signature caused by transport failure stays retryable, never evidence-unattainable', async () => {
+    const prior = {
+      name: 'pkg', version: '1.0.0', verdictAt: '2026-02-01T00:00:00Z',
+      at: '2026-02-02T08:00:00Z', claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete', missingFiles: ['dist/big.js'],
+      truncatedFiles: [],
+    }
+    const s = setup([entry()], [verdict()], [prior])
+    await lookMain([...args(s), '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => ({
+        resp: null as never, raw: '', note: 'evidence-incomplete' as const,
+        missingFiles: ['dist/big.js'], truncatedFiles: [],
+        fetchFailures: [{ path: 'dist/big.js', error: 'http-403' }],
+      }),
+    })
+    const out = loadConcernLooks(s.spool)
+    expect(out[0]!.aiNote).toBe('evidence-incomplete')
+  })
+
+  it('unrelated truncated context does not terminal a transport-failed decisive file', async () => {
+    const prior = {
+      name: 'pkg', version: '1.0.0', verdictAt: '2026-02-01T00:00:00Z',
+      at: '2026-02-02T08:00:00Z', claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete', missingFiles: ['dist/big.js'],
+      truncatedFiles: ['docs/noise.md'], insufficientFiles: [],
+    }
+    const s = setup([entry()], [verdict()], [prior])
+    await lookMain([...args(s), '--limit', '5'], {
+      devinUp: async () => true,
+      look: async () => ({
+        resp: null as never, raw: '', note: 'evidence-incomplete' as const,
+        missingFiles: ['dist/big.js'], truncatedFiles: ['docs/noise.md'], insufficientFiles: [],
+        fetchFailures: [{ path: 'dist/big.js', error: 'http-403' }],
+      }),
+    })
+    const out = loadConcernLooks(s.spool)
+    expect(out[0]!.aiNote).toBe('evidence-incomplete')
+  })
+
+  it('an identical gap on an older verdict line does not terminal the newer claim', async () => {
+    const prior = {
+      name: 'pkg', version: '1.0.0', verdictAt: '2026-01-01T00:00:00Z',
+      at: '2026-01-02T08:00:00Z', claimCheck: null, suggestion: null,
+      aiNote: 'evidence-incomplete', missingFiles: ['dist/big.js'],
+      truncatedFiles: ['src/a.js'],
     }
     const s = setup([entry()], [verdict()], [prior])
     await lookMain([...args(s), '--limit', '5'], {
