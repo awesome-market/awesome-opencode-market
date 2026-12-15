@@ -806,6 +806,30 @@ describe('docket main', () => {
     expect(calls.some(c => c.includes('close') && c.includes('9'))).toBe(true)
   })
 
+  it('ignores a closed issue leaked into the open listing by a stale GitHub index', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const { join } = await import('node:path')
+    const { main } = await import('../pipeline/docket.ts')
+    const dir = mkdtempSync(join(tmpdir(), 'dk-stale-index-'))
+    const idxPath = join(dir, 'index.json')
+    const vPath = join(dir, 'v.jsonl')
+    writeFileSync(idxPath, JSON.stringify(idx([])))
+    writeFileSync(vPath, '')
+    const calls: string[][] = []
+    const ghFn = (args: string[]) => {
+      calls.push(args)
+      if (args.includes('list')) return JSON.stringify([{ number: 2484, state: 'CLOSED', title: '[review] stale/x' }])
+      return ''
+    }
+    const saved = process.env.GH_REPO
+    process.env.GH_REPO = 'o/r'
+    try {
+      await main(['x', 'y', '--index', idxPath, '--verdicts', vPath], ghFn)
+    } finally { process.env.GH_REPO = saved }
+    expect(calls.some(c => c.includes('close') || c.includes('comment') || c.includes('edit') || c.includes('create'))).toBe(false)
+  })
+
   it('re-syncs a stale ai:* label and body when the verdict flipped (K-2)', async () => {
     const { mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')

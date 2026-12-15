@@ -603,6 +603,7 @@ type GhFn = (args: string[]) => string | Promise<string>
 interface OpenIssue {
   number: number
   title: string
+  state?: string
   labels?: { name: string }[]
   body?: string
   assignees?: { login: string }[]
@@ -1504,21 +1505,26 @@ export async function main(
     }
   }
 
-  // Enumerate open issues with REST pagination (strongly consistent — the
-  // search API is eventually-consistent and could double-create within an
-  // index-lag window). title-prefix filter, not label filter: an issue whose
-  // review:pending label was stripped by hand still converges (K-5). The cap
-  // covers EVERY open issue, not just review ones — warn loudly at the bound
-  // so truncation is visible instead of silently dropping tails.
+  // Enumerate open issues without --search/--label so gh uses the repository
+  // issue connection rather than search — search is eventually-consistent and
+  // could double-create within an index-lag window. Keep the returned state as
+  // a defensive filter too: GitHub list/search surfaces have contradicted the
+  // issue record before (#2484). title-prefix filter, not label filter: an
+  // issue whose review:pending label was stripped by hand still converges
+  // (K-5). The cap covers EVERY open issue, not just review ones — warn loudly
+  // at the bound so truncation is visible instead of silently dropping tails.
   const LIST_LIMIT = 4000
   const listed = (JSON.parse(await ghFn(['issue', 'list', '-R', repo,
-    '--state', 'open', '--json', 'number,title,labels,body,assignees',
+    '--state', 'open', '--json', 'number,state,title,labels,body,assignees',
     '--limit', String(LIST_LIMIT)])) as OpenIssue[])
   const listCapped = listed.length >= LIST_LIMIT
   if (listCapped) {
     console.warn(`[docket] open-issue listing hit limit ${LIST_LIMIT} — issues past the bound are not synced this tick`)
   }
-  const open = listed.filter(i => i.title.startsWith('[review]'))
+  const openListed = listed.filter(i => !i.state || i.state.toUpperCase() === 'OPEN')
+  if (openListed.length !== listed.length)
+    console.warn(`[docket] ignored ${listed.length - openListed.length} non-open issue(s) returned by the open-issue listing`)
+  const open = openListed.filter(i => i.title.startsWith('[review]'))
   const openByTitle = new Map<string, OpenIssue[]>()
   for (const i of open) {
     const l = openByTitle.get(i.title)
