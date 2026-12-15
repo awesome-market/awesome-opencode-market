@@ -497,8 +497,10 @@ const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/
 const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json\.template|ya?ml\.template|toml\.template|json|md|markdown|rst|adoc|txt|sh|bash|zsh|py|rb|ya?ml|toml|csv|tsv|jsonl|xml|html?|css|svg))(?![A-Za-z0-9_])/gi
 // L0.5 evidence references are structured (`content:<path>` / `flagctx:<path>`),
 // not ordinary prose — trust the marker even when the artifact is extensionless
-// or uses an extension outside the generic filename vocabulary.
-const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-]+)/gi
+// or uses an extension outside the generic filename vocabulary. The closing
+// delimiter is mandatory: without it a space-containing path would be split
+// into a bogus first word instead of falling back to basename resolution.
+const CLAIM_MARKED_FILE_RE = /(?:content|flagctx):((?:package\/)?[A-Za-z0-9_@./-]+)(?=\s*[（)；;，,。)]|$)/gi
 
 /** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
  *  separated so claim-shape classifiers can ask "does the claim point at a

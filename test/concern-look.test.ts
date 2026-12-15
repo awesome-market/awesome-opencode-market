@@ -830,6 +830,13 @@ describe('oneshotLook evidence plumbing', () => {
       reasonEn: 'L0.5 injection hit on content:Fase 2/Evidencias Proyecto/auth.service.ts',
       l05Block: 'content:Fase 2/Evidencias Proyecto/auth.service.ts',
     })).toEqual(['Fase 2/Evidencias Proyecto/auth.service.ts'])
+    // Legacy rows without the exact metadata must not invent a bogus "Fase"
+    // file from the first space-separated fragment; the ordinary filename
+    // regex can still carry the basename-shaped suffix into path resolution.
+    expect(requiredClaimFiles(entry(), {
+      reason: 'L0.5 命中注入信号（块 content:Fase 2/Evidencias Proyecto/auth.service.ts）',
+      reasonEn: 'L0.5 injection hit on content:Fase 2/Evidencias Proyecto/auth.service.ts',
+    })).toEqual(['Proyecto/auth.service.ts'])
   })
 
   it('a claim-named text file just over the ordinary cap is fetched whole and completes evidence', async () => {
