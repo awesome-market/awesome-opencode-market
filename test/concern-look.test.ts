@@ -1655,8 +1655,8 @@ describe('behavioral evidence gate regression (#8103)', () => {
     })
     const prompt = calls.at(-1)![1]!.content
     expect(prompt).toContain('[fetched big.js — targeted]')
-    expect(prompt).toContain('[lines 1-80]')
-    expect(prompt).toContain('[lines 100-260]')
+    expect(prompt).toContain('[lines 1-60]')
+    expect(prompt).toContain('[lines 140-220]')
     expect(prompt).toContain('line 180')
     expect(prompt).toContain('[omitted lines')
   })

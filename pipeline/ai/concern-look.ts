@@ -689,14 +689,18 @@ function evidenceSlice(text: string, lineRefs: number[], fileCap = ONESHOT_FILE_
   }
   // Prefer generous context, then shrink deterministically. Dropping the
   // head is the last resort — scanner-line windows are the evidence the
-  // claim actually hinges on and must survive the budget.
+  // claim actually hinges on and must survive the budget. The elevated
+  // claim-file cap exists to ship slightly-larger decisive files whole;
+  // once a file still exceeds that threshold, its windows stay at the
+  // ordinary cap so one large artifact cannot crowd out the rest of the round.
+  const windowCap = Math.min(fileCap, ONESHOT_FILE_CAP)
   for (const [head, window] of [[80, 80], [60, 40], [40, 20], [10, 5], [0, 20], [0, 5]] as const) {
     const out = build(head, window)
-    if (out.length <= fileCap) return { text: out, coverage: 'targeted', truncated: true }
+    if (out.length <= windowCap) return { text: out, coverage: 'targeted', truncated: true }
   }
   const out = build(0, 2)
   return {
-    text: out.length > fileCap ? `${out.slice(0, fileCap)}\n…[evidence truncated]` : out,
+    text: out.length > windowCap ? `${out.slice(0, windowCap)}\n…[evidence truncated]` : out,
     coverage: 'targeted', truncated: true,
   }
 }

@@ -540,8 +540,9 @@ skill 走 `installSkillTar` 独立路径，同步钉。
     硬证据名额；manifest/能力/契约类 claim 没有 scanner fallback，证据
     交给入口/config/实现文件。抓取时普通文件 ≤16KB、共 ≤48KB：小文件
     全量进入证据，大文件截取文件头 + scanner 行号附近窗口并显式标注
-    omitted range；claim 亲自点名的文件可用 ≤24KB（仍受 48KB 总预算
-    约束），scanner supplemental/caller 文件仍按普通 16KB 窗口，避免
+    omitted range；claim 亲自点名的文件可用 ≤24KB 全量份额（仍受 48KB
+    总预算约束；超过 24KB 的大文件仍按普通 16KB 窗口），scanner
+    supplemental/caller 文件也按普通 16KB 窗口，避免
     佐证上下文把决定性文本块挤出去。字节完全相同的多份 vendored 文件
     只消耗一次正文预算，其余路径留审计链接。传输失败按文件记录
     `fetchFailures`（HTTP 状态/超时/代理错误），重复 missing 若是传输失败
