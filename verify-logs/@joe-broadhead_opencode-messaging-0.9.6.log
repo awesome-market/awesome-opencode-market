@@ -1,0 +1,46 @@
+spec: @joe-broadhead/opencode-messaging@0.9.6
+apiNames: @joe-broadhead/opencode-messaging, opencode-messaging
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-GMK7Ou/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34545
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-15T11:53:30.795Z level=INFO run=c6a50c99 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@joe-broadhead/opencode-messaging@0.9.6\"]" role=cli
+timestamp=2026-12-15T11:53:37.334Z level=INFO run=2d637de8 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34545\"]" role=cli
+timestamp=2026-12-15T11:53:37.469Z level=INFO run=2d637de8 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-15T11:53:37.491Z level=INFO run=2d637de8 message="database schema bootstrap completed" migrations=75 durationMs=22 role=server
+timestamp=2026-12-15T11:53:37.610Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/.config/opencode type=directory ignores=6 http.span=69 role=server
+timestamp=2026-12-15T11:53:37.613Z level=INFO run=2d637de8 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-15T11:53:37.614Z level=INFO run=2d637de8 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-15T11:53:37.614Z level=INFO run=2d637de8 message="watcher subscribe" path=/ type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-15T11:53:37.614Z level=INFO run=2d637de8 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-15T11:53:37.614Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-15T11:53:37.615Z level=INFO run=2d637de8 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-15T11:53:37.615Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-15T11:53:37.615Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-15T11:53:37.615Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-15T11:53:37.616Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-15T11:53:37.633Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/.config/opencode type=directory backend=inotify ignores=6 http.span=92 role=server
+timestamp=2026-12-15T11:53:37.643Z level=INFO run=2d637de8 message="location services booted" directory=/tmp/verify-GMK7Ou/u workspaceID=undefined durationMs=56 http.span=102 role=server
+timestamp=2026-12-15T11:53:37.653Z level=INFO run=2d637de8 msg="loading plugin" id=@joe-broadhead/opencode-messaging@0.9.6 entrypoint=file:///tmp/verify-GMK7Ou/u/cache/opencode/npm/@joe-broadhead/opencode-messaging@0.9.6/1797335617124/node_modules/@joe-broadhead/opencode-messaging/dist/index.js http.span=112 role=server
+timestamp=2026-12-15T11:53:38.184Z level=WARN run=2d637de8 message="failed to load plugin" plugin.id=messaging.opencode cause="Cause([Die(Error: opencode-messaging needs OpenCode 2.2.5 or later, before 2.4.0 (>=2.2.5 <2.4.0); this is OpenCode 2.5.1. Update OpenCode, or use the opencode-messaging release made for your OpenCode.)])" http.span=643 role=server
+timestamp=2026-12-15T11:53:38.190Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-15T11:53:38.191Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T11:53:38.191Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-15T11:53:38.192Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-15T11:53:38.192Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T11:53:38.192Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-15T11:53:38.192Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T11:53:38.212Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-15T11:53:38.212Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T11:53:38.213Z level=INFO run=2d637de8 message="watcher subscribe" path=/tmp/verify-GMK7Ou/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-15T11:53:38.213Z level=INFO run=2d637de8 message="watcher started" path=/tmp/verify-GMK7Ou/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-15T11:53:38.234Z level=INFO run=2d637de8 message=event event.id=evt_2798d12ba001j5DzPzyQbMoRwF event.created=1797335618234 event.type=provider.updated event.location.directory=/tmp/verify-GMK7Ou/u event.location.workspaceID=undefined event.data={} http.span=693 role=server
+timestamp=2026-12-15T11:53:38.248Z level=INFO run=2d637de8 message=event event.id=evt_2798d12c8001mMzNkL08mXqvSJ event.created=1797335618248 event.type=model.updated event.location.directory=/tmp/verify-GMK7Ou/u event.location.workspaceID=undefined event.data={} http.span=707 role=server
+timestamp=2026-12-15T11:53:38.254Z level=INFO run=2d637de8 message=event event.id=evt_2798d12ce0014UyYNpBSLXzGfr event.created=1797335618254 event.type=agent.updated event.location.directory=/tmp/verify-GMK7Ou/u event.location.workspaceID=undefined event.data={} http.span=713 role=server
+timestamp=2026-12-15T11:53:38.254Z level=INFO run=2d637de8 message=event event.id=evt_2798d12ce0024vMlbAl6RtvXlw event.created=1797335618254 event.type=command.updated event.location.directory=/tmp/verify-GMK7Ou/u event.location.workspaceID=undefined event.data={} http.span=713 role=server
