@@ -39,9 +39,12 @@ const candSha = p => {
   return p.source?.kind === 'github' ? p.source.version : (slot.integrity ?? null)
 }
 
-const issues = JSON.parse(execFileSync('gh', ['issue', 'list', '-R', 'awesome-market/awesome-opencode-market',
-  '--state', 'open', '--search', '[review] in:title', '--limit', '2000',
-  '--json', 'number,title,labels,body'], { maxBuffer: 64 << 20 }).toString())
+const listed = JSON.parse(execFileSync('gh', ['issue', 'list', '-R', 'awesome-market/awesome-opencode-market',
+  '--state', 'open', '--limit', '2000',
+  '--json', 'number,state,title,labels,body'], { maxBuffer: 64 << 20 }).toString())
+const nonOpen = listed.filter(i => i.state && i.state.toUpperCase() !== 'OPEN')
+if (nonOpen.length) console.error(`ignored ${nonOpen.length} non-open issue(s) returned by the open-issue listing`)
+const issues = listed.filter(i => (!i.state || i.state.toUpperCase() === 'OPEN') && i.title.includes('[review]'))
 
 const plan = []
 for (const i of issues) {
