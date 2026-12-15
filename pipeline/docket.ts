@@ -54,6 +54,10 @@ export interface DocketTarget {
    *  'none' = no verdict yet — repo-only pending or a hold that out-aged
    *  the diagnose queue */
   verdict: 'pass' | 'concern' | 'none' | 'flag'
+  /** `at` of the governing AI verdict — concern-look records carry the
+   *  verdictAt they answer, and stale second-look evidence from an older
+   *  claim must not render under a newer one on the same slot */
+  verdictAt?: string
   reason?: string
   reasonEn?: string
   verification?: string
@@ -487,6 +491,7 @@ export function docketTargets(
           const hv = epochGoverning(human.get(vkey(e.name, null)), e.name, tomb)
           out.push({
             name: e.name, version: null, verdict: rec.verdict,
+            verdictAt: rec.at,
             ...(rec.reason ? { reason: rec.reason } : {}),
             ...(rec.reasonEn ? { reasonEn: rec.reasonEn } : {}),
             ...(hv ? { humanVerdict: hv } : {}),
@@ -526,6 +531,7 @@ export function docketTargets(
     const hv = epochGoverning(human.get(vkey(e.name, ver)), e.name, tomb)
     out.push({
       name: e.name, version: ver, verdict: rec.verdict,
+      verdictAt: rec.at,
       ...(rec.reason ? { reason: rec.reason } : {}),
       ...(rec.reasonEn ? { reasonEn: rec.reasonEn } : {}),
       ...(hv ? { humanVerdict: hv } : {}),
@@ -931,7 +937,15 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
     // verdict or a pass verdict retires the question). Rendered as advisory
     // evidence with its own honesty labels: 复审未成 ≠ 复审通过.
     if (t.verdict === 'concern') {
-      const look = opts.concernLooks?.get(`${t.name.toLowerCase()}\0${t.version ?? ''}`)
+      const candidateLook = opts.concernLooks?.get(`${t.name.toLowerCase()}\0${t.version ?? ''}`)
+      // Looks are indexed by slot, but they answer a specific verdict line.
+      // A same-slot re-review (repo drift → newer concern) must not inherit
+      // the previous claim's second-look evidence — otherwise an old
+      // "insufficient" or even "unsupported" note is rendered as if it
+      // adjudicated the new accusation.
+      const look = candidateLook && (!t.verdictAt || !candidateLook.verdictAt || candidateLook.verdictAt === t.verdictAt)
+        ? candidateLook
+        : undefined
       if (look?.aiNote) {
         L.push(`- 🔍 AI 复审 second-look：**未完成 incomplete**（${look.aiNote}，${(look.at ?? '').slice(0, 10)}）——沙箱审查未产出结论，concern 维持原判 / the sandboxed review produced no conclusion; the concern stands`)
       } else if (look?.claimCheck) {
@@ -1000,7 +1014,14 @@ export function issueBody(t: DocketTarget, opts: IssueBodyOpts = {}): string {
   // flag targets render their own pre-signal context line above — the
   // generic "最新人工判词" phrasing would read as decided there
   if (t.humanVerdict && t.verdict !== 'flag') {
-    L.push(`- 最新人工判词 latest human verdict：**${t.humanVerdict.verdict}**${t.humanVerdict.reason ? ` — ${clean(t.humanVerdict.reason)}` : ''}` +
+    // latestHumanVerdicts deliberately admits gated ai-look lines into the
+    // brake layer. Calling those "human" on the issue is actively misleading:
+    // the reader needs to know whether a person clicked a verdict or the
+    // evidence-gated second look wrote it automatically.
+    const verdictLabel = t.humanVerdict.source === 'ai-look'
+      ? '最新自动二审判词 latest gated AI second-look verdict'
+      : '最新人工判词 latest human verdict'
+    L.push(`- ${verdictLabel}：**${t.humanVerdict.verdict}**${t.humanVerdict.reason ? ` — ${clean(t.humanVerdict.reason)}` : ''}` +
       (t.humanVerdict.verdict === 'concern' && t.verdict === 'pass'
         ? '（在押刹车——AI 新判 pass 不会自动放行，本单为复审 / held brake — a fresh AI pass does not auto-release; this issue is the re-review）' : ''))
   }

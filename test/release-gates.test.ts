@@ -261,6 +261,17 @@ describe('direct ai-look release: high-confidence behavioral dismissal skips onl
     }
   })
 
+  it('capability ai-look:pass keeps the digest window, then releases through the gated lane', () => {
+    const v = gated({ claimClass: 'capability' })
+    const e = mkEntry('p', { approval: 'pending', approvalReason: 'manifest capability mismatch' })
+    const immature = applyMatureVerdicts(mkIndex([e]), [v], null)
+    expect(immature.index.plugins[0]!.approval).toBe('pending')
+    expect(immature.releases).toEqual([])
+    const mature = applyMatureVerdicts(mkIndex([e]), [v], digestStateOf(DIGEST, [v]))
+    expect(mature.index.plugins[0]!.approval).toBe('approved')
+    expect(mature.releases).toEqual(['p@1.0.0'])
+  })
+
   it('ungated ai-look:pass stays advisory even when digest-mature', () => {
     const e = mkEntry('p', { approval: 'pending', approvalReason: 'credential exfiltration suspected' })
     const ungated = mkVerdict('p', '1.0.0', 'pass', AFTER, 'ai-look')

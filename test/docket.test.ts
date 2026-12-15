@@ -26,7 +26,7 @@ describe('docketTargets', () => {
   it('pending entry + ai pass → open decision', () => {
     const t = docketTargets(idx([e()]), [v()])
     // 't' fixtures are unparseable → heldAt is OMITTED, never rendered as garbage
-    expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'pass', verification: 'verified', maturity: 'pending-announce',
+    expect(t).toEqual([{ name: 'pkg', version: '1.0.0', verdict: 'pass', verdictAt: '2026-01-01T00:00:00Z', verification: 'verified', maturity: 'pending-announce',
       slug: 'o/pkg', findings: 0, redFlags: 0, scannedAt: 't', parts: ['plugin'], src: { kind: 'npm', id: 'pkg' }, description: 'a pkg' }])
   })
   it('ai pass maturity phase follows digest-state membership', () => {
@@ -284,6 +284,14 @@ describe('issueBody', () => {
     })
     expect(body).toContain('在押刹车')
     expect(body).toContain('人工判词 latest human verdict：**concern**')
+  })
+  it('a gated ai-look verdict is labeled as automatic second-look, not as a human verdict', () => {
+    const body = issueBody({
+      name: 'pkg', version: '1.0.0', verdict: 'concern',
+      humanVerdict: v({ verdict: 'pass', source: 'ai-look', reason: 'evidence-backed auto pass' }),
+    })
+    expect(body).toContain('最新自动二审判词 latest gated AI second-look verdict：**pass**')
+    expect(body).not.toContain('最新人工判词 latest human verdict')
   })
   it('no human verdict → no human line; body is deterministic', () => {
     const t = { name: 'pkg', version: '1.0.0', verdict: 'pass' as const, verification: 'verified' }
@@ -2091,6 +2099,7 @@ describe('issue evidence enrichment', () => {
       verification: { status: 'unverified' },
     })
     const t = docketTargets(idx([gh]), [v({ name: 'o/r', version: null, verdict: 'concern', sha: 'cafebabe5678' })])[0]!
+    expect(t.verdictAt).toBe('2026-01-01T00:00:00Z')
     const body = issueBody(t)
     expect(body).toContain('[GitHub 仓库 repo](https://github.com/o/r)')
     // first finding line anchors the blob link and labels the path :L<n>

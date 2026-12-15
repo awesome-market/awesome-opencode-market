@@ -19,13 +19,14 @@
  *
  *  Usage: tsx pipeline/ai/concern-look.ts --index i.json --verdicts v.jsonl
  *    --looks l.jsonl --spool out.jsonl [--limit N] [--dry] [--model M]
- *  Env: CONCERN_LOOK_BACKEND=opencode|devin (default opencode — local
- *  Ornith via the machine's opencode install; devin costs credits).
+ *  Env: CONCERN_LOOK_BACKEND=oneshot|opencode|devin (default oneshot —
+ *  local deterministic fetch + chat; devin costs credits).
  *  CONCERN_LOOK_MODEL / DEVIN_CONCERN_MODEL override the model. */
 import { readFileSync, appendFileSync, existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { exit, env } from 'node:process'
 import { isMain } from '../main-guard.ts'
@@ -81,6 +82,11 @@ export interface ConcernLook {
   absentFiles?: string[]
   /** files represented by targeted windows rather than complete bytes */
   truncatedFiles?: string[]
+  /** decisive files that reached the judge but not with sufficient coverage */
+  insufficientFiles?: string[]
+  /** per-file fetch failures — status/timeout/proxy detail when the transport
+   *  knows it. Diagnostics only; missingFiles remains the gate. */
+  fetchFailures?: { path: string; url?: string; error: string }[]
   /** deterministic gate: every required file reached the judge with usable evidence */
   evidenceComplete?: boolean
   /** evidence-selection generation — missing/older generations answer under
@@ -103,6 +109,8 @@ export type LookResult = {
   missingFiles?: string[]
   absentFiles?: string[]
   truncatedFiles?: string[]
+  insufficientFiles?: string[]
+  fetchFailures?: { path: string; url?: string; error: string }[]
   evidenceComplete?: boolean
   evidenceGen?: number
 }
@@ -395,7 +403,7 @@ const CALLER_SCAN_COUNT_CAP = 80
 /** Bump when evidence targeting changes in a way that can alter the answer
  *  to a behavioral claim. Legacy looks are re-queued once; a look carrying
  *  the current generation is answered even when it stays medium-confidence. */
-export const CONCERN_EVIDENCE_GEN = 2
+export const CONCERN_EVIDENCE_GEN = 3
 
 /** claim-class gate for auto-release: mechanical claims (verify/install
  *  failures, contract shapes, host-CLI issues) judge mostly from the
@@ -455,9 +463,37 @@ const coverageOnlyClaim = (v: { reason?: string | undefined; reasonEn?: string |
   if (!COVERAGE_STATE.test(t) || !COVERAGE_OBJECT.test(t)) return false
   return explicitClaimFiles(v).length === 0
 }
+/** Claims whose truth lives in manifest/config/entrypoint/implementation
+ *  shape rather than scanner excerpts. Scanner hits may still be useful
+ *  review material, but they are neither required evidence nor worth fetch
+ *  budget for this claim family. "Scanner-independent" does NOT mean the
+ *  claim is material-only answerable — capability-delivery claims still
+ *  require package bytes. Provider-contract vocabulary is stripped before
+ *  the behavioral test: a capability complaint about
+ *  `api_key provider`/`ctx.provider.transform` is not a credential-abuse
+ *  claim merely because it names the contract. */
+const PROVIDER_CONTRACT_NOISE = /ctx\.provider\.transform|provider\s+transform|api[_-]?key(?:\s+的|-bearing)?\s+provider|provider\s+api[_-]?key|model\s+sdk/gi
+const scannerIndependentClaim = (v: { reason?: string | undefined; reasonEn?: string | undefined }): boolean => {
+  const t = claimOnly(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
+  const activeBehavioral = BEHAVIORAL_CLAIM.test(t.replace(PROVIDER_CONTRACT_NOISE, ''))
+  return (POSITIVE_CLAIM.test(t) && !activeBehavioral) || mechanicalClaim(v)
+}
+
+/** Capability-delivery claims ("the manifest advertises X, but the
+ *  entrypoint is a stub / does not deliver it") are not answerable from the
+ *  manifest alone: the refutation must inspect implementation/config bytes.
+ *  They remain non-behavioral for scanner-fallback purposes, but they are
+ *  evidence-hungry like behavioral claims and may not short-circuit at
+ *  material depth. */
+const CAPABILITY_GAP_STATE = /空壳|不兑现|未兑现|未实现|没有实现|stub|does not deliver|doesn't deliver|not deliver|not implemented|no implementation|missing implementation/i
+const CAPABILITY_GAP_OBJECT = /manifest|清单|声称|claims?|advertis|capabilit|能力|setup\s*\(|entrypoint|mcp|multi-agent/i
+const capabilityDeliveryClaim = (v: { reason?: string | undefined; reasonEn?: string | undefined }): boolean => {
+  const t = claimOnly(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
+  return CAPABILITY_GAP_STATE.test(t) && CAPABILITY_GAP_OBJECT.test(t)
+}
 
 const normPkgPath = (p: string): string => p.replace(/^package\//, '').replace(/^\/+/, '')
-const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))(?![A-Za-z0-9_])/gi
+const CLAIM_FILE_RE = /(?:package\/)?([A-Za-z0-9_@./-]+\.(?:mjs|cjs|js|jsx|ts|tsx|json\.template|ya?ml\.template|toml\.template|json|md|markdown|sh|bash|zsh|py|rb|ya?ml|toml))(?![A-Za-z0-9_])/gi
 
 /** Files the claim ITSELF names — the explicit half of requiredClaimFiles,
  *  separated so claim-shape classifiers can ask "does the claim point at a
@@ -517,30 +553,43 @@ function claimMentionedScannerFiles(flagged: string[], v: { reason?: string | un
   })
 }
 
-/** Files a behavioral dismissal is not allowed to ignore. Explicit paths in
- *  the claim win; scanner-hit paths fill the rest, but code evidence outranks
- *  doc-like hits. Without that ordering a claim about both docs and code can
- *  have its four required slots consumed by README/INSTALL variants while the
- *  executable file the claim hinges on never reaches the judge (#8435). */
+/** Files a dismissal is not allowed to ignore. The second look is a
+ *  claim-check, not a fresh whole-package audit: once the claim names its
+ *  artifact, THAT artifact is the decisive evidence. Other scanner-hit code
+ *  stays required because the judge sees those excerpts in the material and
+ *  may reasonably treat them as part of a behavioral claim; scanner-hit
+ *  docs do not get that unconditional veto — copied install instructions and
+ *  duplicated SKILL.md files otherwise consume the whole evidence budget
+ *  without bearing on the claim under test (mokhtarabadi/cognitive-lead-hq:
+ *  one 14KB atob parser plus three byte-identical 38KB SKILL.md copies).
+ *  When the claim names nothing, scanner paths remain the fallback targets
+ *  for security claims. Manifest/capability/verify-shaped claims have no
+ *  scanner-file fallback at all: their evidence is the package entrypoint,
+ *  config and implementation files the planner selects, not unrelated
+ *  install-pipe documentation noise. */
 export function requiredClaimFiles(
   e: CatalogIndex['plugins'][number],
   v: { reason?: string | undefined; reasonEn?: string | undefined },
 ): string[] {
   const explicit = explicitClaimFiles(v)
-  // Scanner-flagged paths are ALWAYS part of the required evidence: the
-  // judge sees the scan excerpts in the claim material and will treat them
-  // as the coverage bar — extracting only the claim's explicit mentions
-  // (e.g. an L0.5 hit on package.json) while findings point at index.mjs
-  // makes evidenceComplete lie about what the judge actually needs (#8034).
-  const flagged = [...new Set(
-    [...(e.capabilities.findings ?? []), ...(e.capabilities.redFlags ?? [])]
-      .map(f => SCAN_FLAG_RE.exec(f)?.[2])
-      .filter((p): p is string => !!p)
-      .map(normPkgPath)
-      .filter(p => !p.includes('..')),
-  )]
+  const scanPaths = (rows: string[] | undefined): string[] => (rows ?? [])
+    .map(f => SCAN_FLAG_RE.exec(f)?.[2])
+    .filter((p): p is string => !!p)
+    .map(normPkgPath)
+    .filter(p => !p.includes('..'))
+  const flagged = [...new Set([...scanPaths(e.capabilities.findings), ...scanPaths(e.capabilities.redFlags)])]
+  const redFlagged = new Set(scanPaths(e.capabilities.redFlags))
   const named = [...new Set([...explicit, ...claimMentionedScannerFiles(flagged, v)])]
-  return [...new Set([...codeFirstStable(named), ...codeFirstStable(flagged)])].slice(0, 4)
+  if (named.length) {
+    // Once the claim names its artifact, low-severity doc findings are
+    // context rather than a hard coverage requirement. Red-flagged docs are
+    // different: they may themselves be malicious instructions, so they keep
+    // the same veto as code evidence.
+    const supplemental = flagged.filter(p => !DOCISH_PATH.test(p) || redFlagged.has(p))
+    return [...new Set([...codeFirstStable(named), ...codeFirstStable(supplemental)])].slice(0, 4)
+  }
+  if (scannerIndependentClaim(v)) return []
+  return codeFirstStable(flagged).slice(0, 4)
 }
 
 const LINE_REF_STOP = new Set([
@@ -670,38 +719,94 @@ const omlxChat: ChatFn = async (messages, think) => {
  *  unauthenticated, but one call per second-look is far below the budget and
  *  is the difference between evidence-based review and guessing blindly. */
 type PkgFileInfo = { path: string; size: number | null }
-async function pkgFileInfo(e: CatalogIndex['plugins'][number]): Promise<PkgFileInfo[]> {
+type PkgFileList = { files: PkgFileInfo[]; complete: boolean }
+const PKG_FILE_LIST_CAP = 1000
+const baseName = (p: string) => (p.split('/').pop() ?? p).toLowerCase()
+
+/** Planner-listing order for large package trees. Raw git trees are
+ *  alphabetical-ish, so harness dotdirectories and vendored skill copies can
+ *  consume the whole listing before the actual server/entrypoint files ever
+ *  become visible (cognitive-lead-hq: mcp-context-server/server.py sat at
+ *  raw index 201 while the planner prompt shows only 200). Rank executable
+ *  implementation and manifest/config evidence ahead of docs, examples and
+ *  generated/vendor noise; the numeric score includes depth so shallow
+ *  package entrypoints beat deeply nested copies. */
+const PKG_CODE_PATH = /\.(?:m?[jt]sx?|cjs|sh|bash|zsh|py|rb)$/i
+const PKG_CONFIG_PATH = /\.(?:json|ya?ml|toml)$|\.(?:json|ya?ml|toml)\.template$/i
+const PKG_NOISY_PATH = /(^|\/)(?:tests?|__tests__|examples?|fixtures?|templates?|vendor|dist|docs?)(?:\/|$)|\.(?:test|spec)\.[cm]?[jt]sx?$/i
+const pkgEvidencePriority = (p: string): number => {
+  const lower = p.toLowerCase()
+  const b = baseName(p)
+  const depth = p.split('/').length
+  if (['package.json', 'opencode.json', 'plugin.json', 'mcp.json'].includes(b)
+      || /^(?:opencode|plugin|mcp)\.json\.template$/.test(b)) return depth
+  if (PKG_NOISY_PATH.test(lower)) return 80 + depth
+  if (PKG_CODE_PATH.test(lower) && /^(?:server|main|index|plugin|cli|mcp)\./.test(b)) return 5 + depth
+  if (PKG_CODE_PATH.test(lower) && /(^|\/)(?:mcp(?:-[^/]+)?|servers?|src|lib|bin|scripts?|plugins?)(?:\/|$)/.test(lower)) return 10 + depth
+  if (PKG_CODE_PATH.test(lower)) return 20 + depth
+  if (/^(?:skill|readme)\.md$/.test(b)) return 30 + depth
+  if (PKG_CONFIG_PATH.test(lower)) return 40 + depth
+  if (/\.(?:md|markdown)$/i.test(lower)) return 50 + depth
+  return 60 + depth
+}
+const comparePkgEvidencePaths = (a: string, b: string): number =>
+  pkgEvidencePriority(a) - pkgEvidencePriority(b) || a.split('/').length - b.split('/').length || a.localeCompare(b)
+
+async function pkgFileInfo(e: CatalogIndex['plugins'][number]): Promise<PkgFileList> {
   const s = e.source
-  const wanted = (p: string) => /\.(m?[jt]sx?|cjs|json|sh|bash|zsh|py|rb|ya?ml|toml)$|(^|\/)SKILL\.md$/i.test(p) && !p.includes('node_modules')
+  const empty: PkgFileList = { files: [], complete: false }
+  const wanted = (p: string) => (/\.(m?[jt]sx?|cjs|json|sh|bash|zsh|py|rb|ya?ml|toml)$|\.(?:json|ya?ml|toml)\.template$|(^|\/)SKILL\.md$/i.test(p)) && !p.includes('node_modules')
   if (s.kind === 'github') {
     const repo = s.repo ?? e.name
     const sha = s.version
-    if (!repo || !sha) return []
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/git/trees/${sha}?recursive=1`, {
-        headers: { accept: 'application/vnd.github+json', 'user-agent': 'opencode-market-concern-look' },
-        signal: AbortSignal.timeout(20_000),
-      })
-      if (!res.ok) return []
-      const data = (await res.json()) as { tree?: { path?: string; type?: string; size?: number }[] }
-      return (data.tree ?? [])
+    if (!repo || !sha) return empty
+    const shape = (data: { tree?: { path?: string; type?: string; size?: number }[]; truncated?: boolean }): PkgFileList => {
+      const matches = (data.tree ?? [])
         .filter(f => f.type === 'blob' && (f.size ?? 0) < 1_000_000)
         .map(f => ({ path: (f.path ?? '').replace(/^\//, ''), size: f.size ?? null }))
         .filter(f => wanted(f.path))
-        .slice(0, 300)
-    } catch { return [] }
+        .sort((a, b) => comparePkgEvidencePaths(a.path, b.path))
+      return {
+        files: matches.slice(0, PKG_FILE_LIST_CAP),
+        complete: data.truncated !== true && matches.length <= PKG_FILE_LIST_CAP,
+      }
+    }
+    try {
+      const token = env.GITHUB_TOKEN ?? env.GH_TOKEN
+      const res = await fetch(`https://api.github.com/repos/${repo}/git/trees/${encodeURIComponent(sha)}?recursive=1`, {
+        headers: {
+          accept: 'application/vnd.github+json',
+          'user-agent': 'opencode-market-concern-look',
+          ...(token ? { authorization: `Bearer ${token}` } : {}),
+        },
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (res.ok) return shape(await res.json() as { tree?: { path?: string; type?: string; size?: number }[]; truncated?: boolean })
+      // Unauthenticated tree enumeration is rate-limited by shared egress IP;
+      // a 403 there must not blind the evidence planner forever. The local
+      // reviewer host already uses gh for catalog writes, so use its keyring
+      // auth as a fallback without printing or persisting the token.
+      if (![401, 403, 429].includes(res.status)) return empty
+    } catch { /* fall through to gh — undici/proxy failure may be local-only */ }
+    try {
+      const { stdout } = await execFileP('gh', ['api', `repos/${repo}/git/trees/${encodeURIComponent(sha)}?recursive=1`], {
+        timeout: 20_000, maxBuffer: 16 * 1024 * 1024,
+      })
+      return shape(JSON.parse(stdout) as { tree?: { path?: string; type?: string; size?: number }[]; truncated?: boolean })
+    } catch { return empty }
   }
   const v = e.latestVersion ?? s.version
-  if (!v) return []
+  if (!v) return empty
   try {
     const res = await fetch(`https://unpkg.com/${s.id}@${v}/?meta`, { signal: AbortSignal.timeout(20_000) })
-    if (!res.ok) return []
+    if (!res.ok) return empty
     const data = (await res.json()) as { files?: { path?: string; size?: number }[] }
-    return (data.files ?? [])
+    const matches = (data.files ?? [])
       .map(f => ({ path: (f.path ?? '').replace(/^\//, ''), size: f.size ?? null }))
       .filter(f => wanted(f.path))
-      .slice(0, 300)
-  } catch { return [] }
+      .sort((a, b) => comparePkgEvidencePaths(a.path, b.path))
+    return { files: matches.slice(0, PKG_FILE_LIST_CAP), complete: matches.length <= PKG_FILE_LIST_CAP }
+  } catch { return empty }
 }
 const FETCH_RE = /"fetch"\s*:\s*\[([^\]]*)\]/
 const parseFetchPlan = (text: string, allowed: Set<string>, max = ONESHOT_FETCH_CAP): string[] => {
@@ -719,7 +824,6 @@ const parseFetchPlan = (text: string, allowed: Set<string>, max = ONESHOT_FETCH_
  *  the real location "bin/install.mjs". Resolve a required path against the
  *  real tree only when the match is unique; ambiguity stays unresolved and
  *  therefore fail-closed. */
-const baseName = (p: string) => (p.split('/').pop() ?? p).toLowerCase()
 const resolvePkgPath = (p: string, files: string[]): string => {
   const clean = normPkgPath(p)
   if (!files.length || files.includes(clean)) return clean
@@ -806,18 +910,29 @@ export async function oneshotLook(
   const behavioral = behavioralClaim(v)
   const ee = evidenceEntry(e, ver)
   const requiredFiles0 = requiredClaimFiles(ee, v)
-  // supported+concern is fail-safe and may short-circuit. A behavioral
-  // unsupported+pass never may: disproving behavior requires the package
-  // bytes, so force the deterministic fetch round even when tier-0 sounds
-  // confident. Mechanical/material dismissals keep the old cheap path.
+  // supported+concern is fail-safe and may short-circuit. A behavioral or
+  // capability-delivery unsupported+pass never may: disproving those claims
+  // requires the package bytes, so force the deterministic fetch round even
+  // when tier-0 sounds confident. Mechanical/material dismissals keep the
+  // old cheap path.
+  const byteEvidenceHungry = behavioral || capabilityDeliveryClaim(v)
   const consistent = tier0 &&
-    (((tier0.claim_check === 'unsupported' && tier0.verdict_suggestion === 'pass') && !behavioral) ||
+    (((tier0.claim_check === 'unsupported' && tier0.verdict_suggestion === 'pass') && !byteEvidenceHungry) ||
      (tier0.claim_check === 'supported' && tier0.verdict_suggestion === 'concern'))
   if (consistent) {
     return { resp: tier0, raw: tier0Raw, depth: 'material' }
   }
-  const fileInfos = opts.listFileInfos ? await opts.listFileInfos() : opts.listFiles ? null : await pkgFileInfo(ee)
-  const files = opts.listFiles ? await opts.listFiles() : (fileInfos ?? []).map(f => f.path)
+  const listed = opts.listFileInfos
+    ? { files: await opts.listFileInfos(), complete: true }
+    : opts.listFiles ? null : await pkgFileInfo(ee)
+  const fileInfos = listed?.files ?? null
+  const unsortedFiles = opts.listFiles ? await opts.listFiles() : (fileInfos ?? []).map(f => f.path)
+  const files = [...unsortedFiles].sort(comparePkgEvidencePaths)
+  // Test/custom injections are authoritative when non-empty; a real package
+  // listing is authoritative only when the API response was not truncated.
+  const listingComplete = (opts.listFiles || opts.listFileInfos)
+    ? files.length > 0
+    : listed?.complete === true
   const requiredFiles = resolveRequiredFiles(requiredFiles0, files)
   // planner candidates: real tree when we have it, else flagged paths from
   // the material (github entries / meta failure degrade gracefully)
@@ -825,20 +940,31 @@ export async function oneshotLook(
     [...(ee.capabilities.findings ?? []), ...(ee.capabilities.redFlags ?? [])]
       .map(f => SCAN_FLAG_RE.exec(f)?.[2])
       .filter((p): p is string => !!p)
-      .map(p => p.replace(/^package\//, '')),
+      .map(normPkgPath)
+      .filter(p => !p.includes('..')),
   )]
   const allowed = new Set(files.length ? files : flagged)
   const listing = files.length
     ? files.slice(0, 200).join('\n')
     : flagged.join('\n') || '(no file list available — judge from the material alone)'
-  // mechanical fetch — the model never touches the network itself
-  const fetchText = opts.fetchText ?? (async (url: string) => {
+  // mechanical fetch — the model never touches the network itself. Transport
+  // failures are kept per URL: a zero-byte evidence round must be diagnosable
+  // as 403/timeout/proxy failure, not just an unexplained "insufficient".
+  const transportErrors = new Map<string, string>()
+  const defaultFetchText = async (url: string) => {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(20_000) })
-      if (!res.ok) return null
+      if (!res.ok) {
+        transportErrors.set(url, `http-${res.status}`)
+        return null
+      }
       return await res.text()
-    } catch { return null }
-  })
+    } catch (err) {
+      transportErrors.set(url, err instanceof Error ? err.message.slice(0, 160) : 'fetch-error')
+      return null
+    }
+  }
+  const fetchText = opts.fetchText ?? defaultFetchText
   const planUser = `Claim under test: ${v.reason ?? ''} / ${v.reasonEn ?? ''}\n\nPackage: ${e.name}@${ver ?? '?'}\n\nRequired files already fetched deterministically — do not spend slots repeating them: ${requiredFiles.join(', ') || '(none)'}\n\nReview material summary (first 6000 chars):\n${lookUser(e, v, ver).slice(0, 6000)}\n\nPackage files:\n${listing}`
   const planRaw = await chat([{ role: 'system', content: PLAN_SYSTEM }, { role: 'user', content: planUser }], false)
   const plannerPicks = codeFirstStable(parseFetchPlan(planRaw, allowed))
@@ -885,7 +1011,7 @@ export async function oneshotLook(
         const url = contextUrl(ee, path)
         if (!url) continue
         const text = await fetchText(url)
-        if (!text) continue
+        if (text == null) continue
         scanCache.set(path, text)
         scanned[i] = { path, text }
       }
@@ -905,10 +1031,24 @@ export async function oneshotLook(
   }
 
   const picks: string[] = []
-  for (const p of [...requiredFiles, ...callerPicks, ...plannerPicks]) {
+  // Scanner-hit paths that did not make the decisive set still ride along as
+  // CONTEXT after the claim-targeted and planner files. They can inform the
+  // judge when budget remains, but they do not decide evidenceComplete and,
+  // when there are no decisive targets, cannot by themselves constitute the
+  // evidence base — an unrelated install-pipe README must not "prove" a
+  // capability claim was reviewed.
+  const evidenceBasePicks = new Set<string>()
+  const addPick = (p: string, evidenceBase: boolean): void => {
     const clean = normPkgPath(p)
-    if (!clean.includes('..') && picks.length < ONESHOT_FETCH_CAP && !picks.includes(clean)) picks.push(clean)
+    if (!clean.includes('..') && picks.length < ONESHOT_FETCH_CAP && !picks.includes(clean)) {
+      picks.push(clean)
+      if (evidenceBase) evidenceBasePicks.add(clean)
+    }
   }
+  for (const p of [...requiredFiles, ...callerPicks, ...plannerPicks]) addPick(p, true)
+  const scannerContext = scannerIndependentClaim(v)
+    ? []
+    : codeFirstStable(flagged).filter(p => !requiredFiles.includes(p))
   // Decisive evidence (required + caller picks) must never be starved by
   // size — the fetch budget is consumed in pick order, so a big required
   // file ahead of a tiny decisive one (a 1KB types.d.ts caller hit behind a
@@ -936,30 +1076,59 @@ export async function oneshotLook(
     const priority = (p: string): number => {
       const b = baseName(p).toLowerCase()
       if (b === 'package.json') return 0
-      if (b === 'skill.md') return 1
-      if (b === 'readme.md') return 2
-      if (/^(install|setup)\.(?:sh|[cm]?[jt]s)$/.test(b)) return 3
+      if (b === 'opencode.json' || b === 'plugin.json' || b === 'mcp.json') return 1
+      if (b === 'skill.md') return 2
+      if (b === 'readme.md') return 3
+      if (/^(install|setup)\.(?:sh|[cm]?[jt]s)$/.test(b)) return 4
       return 9
     }
     const seeds = [...files].sort((a, b) =>
       priority(a) - priority(b) || a.split('/').length - b.split('/').length || a.localeCompare(b))
     for (const p of seeds) {
       if (picks.length >= Math.min(3, ONESHOT_FETCH_CAP)) break
-      picks.push(p)
+      addPick(p, true)
     }
   }
+  for (const p of scannerContext) addPick(p, false)
   const blocks: string[] = callerScanNote ? [callerScanNote] : []
   const fetched: { path: string; url: string; coverage?: 'full' | 'targeted' }[] = []
   const truncatedFiles: string[] = []
+  const fetchFailures: { path: string; url?: string; error: string }[] = []
   const sufficientlyCovered = new Set<string>()
+  const contentOwner = new Map<string, string>()
   let total = 0
   const fetchEvidence = async (paths: string[], totalCap: number): Promise<void> => {
     for (const p of paths) {
       if (fetched.some(f => f.path === p)) continue
       const url = contextUrl(ee, p)
       if (!url || total >= totalCap) continue
-      const text = scanCache.get(p) ?? await fetchText(url)
-      if (!text) continue
+      const cached = scanCache.get(p)
+      const text = cached ?? await fetchText(url)
+      if (text == null) {
+        if (!cached && !fetchFailures.some(f => f.path === p))
+          fetchFailures.push({ path: p, url, error: transportErrors.get(url) ?? 'fetch returned null' })
+        continue
+      }
+      // Skill/agent bundles often vendor the SAME SKILL.md into several
+      // harness-specific plugin directories. Those copies are independent
+      // package paths but not independent evidence: once the bytes are known
+      // identical, repeating their targeted windows only burns the 48KB
+      // prompt budget and can starve the decisive file. Fetch enough to prove
+      // identity, link every path for audit, but spend evidence bytes once.
+      const hash = createHash('sha256').update(text).digest('hex')
+      const duplicateOf = contentOwner.get(hash)
+      if (duplicateOf) {
+        const owner = fetched.find(f => f.path === duplicateOf)
+        const note = `[fetched ${p} — byte-identical to ${duplicateOf}; evidence not repeated]`
+        const budget = Math.max(0, totalCap - total)
+        const line = note.length > budget ? note.slice(0, budget) : note
+        if (line) blocks.push(line)
+        total += line.length
+        fetched.push({ path: p, url, ...(owner?.coverage ? { coverage: owner.coverage } : {}) })
+        if (sufficientlyCovered.has(duplicateOf)) sufficientlyCovered.add(p)
+        continue
+      }
+      contentOwner.set(hash, p)
       const refs = [...new Set([...lineRefsForPath(ee, p, v), ...identifierLineRefs(text, identifiers)])]
       const ev = evidenceSlice(scrubDataUris(text), refs)
       const budget = Math.min(ONESHOT_FILE_CAP, totalCap - total)
@@ -982,9 +1151,9 @@ export async function oneshotLook(
   // a fetch failure — its absence is itself decisive evidence about a claim
   // that names it (typo'd or hallucinated paths are common in first-pass
   // verdicts). Surface the absence to the judge instead of retrying a
-  // guaranteed miss forever. Only trust absence when the listing is complete
-  // (under the slice cap); a truncated or failed listing can't prove it.
-  const treeComplete = files.length > 0 && files.length < 300
+  // guaranteed miss forever. Only trust absence when the listing is complete;
+  // a truncated or failed listing can't prove it.
+  const treeComplete = files.length > 0 && listingComplete
   const absentFiles = treeComplete
     ? requiredFiles.filter(p => !fetchedPaths.has(p) && !files.includes(p))
     : []
@@ -1003,7 +1172,19 @@ export async function oneshotLook(
   // deterministic metadata — never inferred from the model's prose.
   const evidenceComplete = decisiveFiles.length
     ? missingFiles.length === 0 && insufficientFiles.length === 0
-    : fetched.some(f => sufficientlyCovered.has(f.path))
+    : fetched.some(f => sufficientlyCovered.has(f.path) && evidenceBasePicks.has(f.path))
+  const evidenceMeta = () => ({
+    depth: 'fetched' as const,
+    fetched,
+    requiredFiles,
+    missingFiles,
+    absentFiles,
+    truncatedFiles,
+    insufficientFiles,
+    ...(fetchFailures.length ? { fetchFailures } : {}),
+    evidenceComplete,
+    evidenceGen: CONCERN_EVIDENCE_GEN,
+  })
   const l05Focus = /L0\.5|注入信号/.test(`${v.reason ?? ''} ${v.reasonEn ?? ''}`)
     ? '\n\nNOTE: the claim under test is an L0.5 injection-signal hit on a TEXT BLOCK. Your question is narrow: does the flagged text itself constitute prompt injection or instructions aimed at a model/agent? Judge the text as text — do not generalize this into a full behavioral audit of the package.'
     : ''
@@ -1033,15 +1214,19 @@ export async function oneshotLook(
   let resp = firstJudge.resp
   let raw = `${tier0Raw}\n---\n${planRaw}\n---\n${firstJudge.raw}`
   if (!resp) {
-    const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, absentFiles, truncatedFiles, evidenceComplete, evidenceGen: CONCERN_EVIDENCE_GEN }
-    return { resp: null, raw, note: 'parse-failed', ...meta }
+    return { resp: null, raw, note: 'parse-failed', ...evidenceMeta() }
   }
-  // A behavioral dismissal without the required evidence is not a bad
-  // answer to annotate — it is no answer at all. Mark it retryable so the
-  // next sweep fetches again instead of laundering a guess into advice.
-  if (behavioral && resp.claim_check === 'unsupported' && resp.verdict_suggestion === 'pass' && !evidenceComplete) {
-    const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, absentFiles, truncatedFiles, evidenceComplete, evidenceGen: CONCERN_EVIDENCE_GEN }
-    return { resp: null, raw, note: 'evidence-incomplete', ...meta }
+  // A negative-or-uncertain answer without complete decisive evidence is not
+  // an answer at all. This now includes the honest `inconclusive`: recording
+  // it as final made one transient CDN/proxy failure suppress every later
+  // retry forever (cognitive-lead-hq pulled zero bytes once and then read
+  // "evidence insufficient" as if that were a reviewed fact). Positive
+  // supported+concern evidence may stand on what was seen; uncertainty and
+  // dismissals must earn another fetch round.
+  const inconclusiveWithoutEvidence = resp.claim_check === 'inconclusive' && !evidenceComplete
+  const dismissalWithoutEvidence = resp.claim_check === 'unsupported' && resp.verdict_suggestion === 'pass' && !evidenceComplete
+  if (inconclusiveWithoutEvidence || dismissalWithoutEvidence) {
+    return { resp: null, raw, note: 'evidence-incomplete', ...evidenceMeta() }
   }
   // Residual-fact resolution (#8435): when coverage is complete but the
   // reviewer still names one missing fact ("is the harness validated at the
@@ -1068,7 +1253,7 @@ export async function oneshotLook(
       }
     }
   }
-  const meta = { depth: 'fetched' as const, fetched, requiredFiles, missingFiles, absentFiles, truncatedFiles, evidenceComplete, evidenceGen: CONCERN_EVIDENCE_GEN }
+  const meta = evidenceMeta()
   // Hedge challenge (#8081): a refutation at medium/low confidence despite
   // deterministically COMPLETE evidence coverage is usually model hedging,
   // not genuine uncertainty. Force the model to separate the two: either it
@@ -1202,17 +1387,19 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     const lk = `${e.name.toLowerCase()}\0${ver ?? ''}`
     if (dead.has(lk)) continue
     const look = prior.get(lk)
-    // Legacy dismissals of behavioral claims were allowed before the evidence
-    // gate existed — first as material-only looks, then as fetched looks whose
-    // truncated/missing evidence still produced an unsupported+pass answer.
-    // A missing/retired evidenceGen likewise answers under obsolete targeting
-    // rules. None of those shapes is an answer under the current gate: requeue
-    // once so the fixed pipeline either covers the files or honestly records
-    // the retryable evidence-incomplete attempt.
+    // Legacy dismissals of byte-evidence claims were allowed before the
+    // evidence gate existed — first as material-only looks, then as fetched
+    // looks whose truncated/missing evidence still produced an unsupported+pass
+    // answer. Capability-delivery claims are included even when they contain
+    // no credential/network vocabulary: their material-only refutation is just
+    // as unproven as a behavioral one. A missing/retired evidenceGen likewise
+    // answers under obsolete targeting rules. None of those shapes is an answer
+    // under the current gate: requeue once so the fixed pipeline either covers
+    // the files or honestly records the retryable evidence-incomplete attempt.
     const currentEvidenceAnswer = look?.depth === 'fetched'
       && look.evidenceComplete === true && look.evidenceGen === CONCERN_EVIDENCE_GEN
-    const unprovenBehavioralDismissal = look?.claimCheck === 'unsupported'
-      && look.suggestion === 'pass' && behavioralClaim(v)
+    const unprovenByteEvidenceDismissal = look?.claimCheck === 'unsupported'
+      && look.suggestion === 'pass' && (behavioralClaim(v) || capabilityDeliveryClaim(v))
       && !currentEvidenceAnswer
     // A null-answer record is an ATTEMPT, not an answer: judge-error,
     // backend-unavailable notes, parse-failed and evidence-incomplete all
@@ -1223,8 +1410,18 @@ export function concernQueue(idx: CatalogIndex, verdictsPath: string, looksPath?
     // (oficina@3.4.3: one judge-error:fetch-failed held a verified update
     // for 18 days). The dead-key budget still caps total attempts, so a
     // genuinely poisonous slot stops burning compute after RETRY_BUDGET.
+    // Migration for the pre-retryable-inconclusive rule: an older fetched
+    // look may carry a coherent inconclusive/dismissal pair yet lack complete
+    // evidence. Those rows were once treated as final answers; under the
+    // current gate they are attempts and must requeue once so a transient
+    // zero-fetch does not become a permanent human-lane fact.
+    const incompleteFetchedAnswer = look?.depth === 'fetched'
+      && look.evidenceComplete !== true
+      && (look.claimCheck === 'inconclusive'
+        || (look.claimCheck === 'unsupported' && look.suggestion === 'pass'))
     const answered = look?.claimCheck != null && coherentLookPair(look.claimCheck, look.suggestion)
-    if (look && look.verdictAt && look.at >= v.at && answered && !unprovenBehavioralDismissal) continue
+      && !incompleteFetchedAnswer
+    if (look && look.verdictAt && look.at >= v.at && answered && !unprovenByteEvidenceDismissal) continue
     // a null-answer attempt earns its retry only after RETRY_SPACING_MS —
     // the transient cause needs time to clear; re-burning compute every
     // sweep inside one failure window is what clustered budgets dead-keyed
@@ -1355,9 +1552,9 @@ export async function main(
       wrote++
     }
   }
-  // backend: opencode (default — local Ornith, free) or devin (swe-2-flash,
-  // costs credits). CONCERN_LOOK_BACKEND overrides; the sweep passes the
-  // env through. deps.look/devinUp stay injectable for tests.
+  // backend: oneshot (default — deterministic fetch + local chat), opencode,
+  // or devin (swe-2-flash, costs credits). CONCERN_LOOK_BACKEND overrides;
+  // the sweep passes the env through. deps.look/devinUp stay injectable for tests.
   const backend = env.CONCERN_LOOK_BACKEND ?? 'oneshot'
   const look = deps.look ?? (backend === 'devin' ? devinLook : backend === 'opencode' ? opencodeLook : oneshotLook)
   const backendName = backend === 'devin' ? 'devin' : backend === 'opencode' ? 'opencode' : 'oneshot'
@@ -1394,6 +1591,8 @@ export async function main(
     let missingFiles: LookResult['missingFiles']
     let absentFiles: LookResult['absentFiles']
     let truncatedFiles: LookResult['truncatedFiles']
+    let insufficientFiles: LookResult['insufficientFiles']
+    let fetchFailures: LookResult['fetchFailures']
     let evidenceComplete: LookResult['evidenceComplete']
     let evidenceGen: LookResult['evidenceGen']
     let rawTail: string | undefined
@@ -1407,6 +1606,8 @@ export async function main(
       missingFiles = r.missingFiles
       absentFiles = r.absentFiles
       truncatedFiles = r.truncatedFiles
+      insufficientFiles = r.insufficientFiles
+      fetchFailures = r.fetchFailures
       evidenceComplete = r.evidenceComplete
       evidenceGen = r.evidenceGen
       if (note === 'parse-failed' && r.raw) rawTail = r.raw.slice(-600)
@@ -1432,6 +1633,11 @@ export async function main(
       ...(missingFiles?.length ? { missingFiles } : {}),
       ...(absentFiles?.length ? { absentFiles } : {}),
       ...(truncatedFiles?.length ? { truncatedFiles } : {}),
+      // Keep even an empty insufficientFiles array: unlike truncatedFiles
+      // (which includes context), it is the decisive-coverage signature used
+      // by the evidence-unattainable gate on later attempts.
+      ...(insufficientFiles ? { insufficientFiles } : {}),
+      ...(fetchFailures?.length ? { fetchFailures } : {}),
       ...(typeof evidenceComplete === 'boolean' ? { evidenceComplete } : {}),
       ...(typeof evidenceGen === 'number' ? { evidenceGen } : {}),
       ...(resp?.confidence === 'high' || resp?.confidence === 'medium' || resp?.confidence === 'low' ? { confidence: resp.confidence } : {}),
@@ -1448,13 +1654,37 @@ export async function main(
     // slot immediately and the human lane gets an honest 'cannot automate'
     // signal instead of an endless 'awaiting second look'.
     if (note === 'evidence-incomplete') {
-      const sig = JSON.stringify([...(rec.missingFiles ?? []), ...(rec.truncatedFiles ?? [])].sort())
+      // Only decisive coverage gaps belong in the repeat signature. A large
+      // scanner-context document can be truncated on every attempt without
+      // being evidence the claim needs; treating that as structural would
+      // terminal a slot whose real missing file is just a retryable 403.
+      // Legacy rows lack insufficientFiles, so their truncatedFiles are the
+      // best available approximation.
+      const gapOf = (x: ConcernLook): string[] => [
+        ...(x.missingFiles ?? []),
+        ...(x.insufficientFiles ?? x.truncatedFiles ?? []),
+      ]
+      const sig = JSON.stringify([
+        ...(rec.missingFiles ?? []),
+        ...(insufficientFiles ?? []),
+      ].sort())
       const repeated = allLooks.some(a =>
         a.name.toLowerCase() === w.e.name.toLowerCase()
         && (a.version ?? '') === (w.ver ?? '')
+        && a.verdictAt === w.v.at
         && (a.aiNote === 'evidence-incomplete' || a.aiNote === 'evidence-unattainable')
-        && JSON.stringify([...(a.missingFiles ?? []), ...(a.truncatedFiles ?? [])].sort()) === sig)
-      if (repeated) rec.aiNote = 'evidence-unattainable'
+        && JSON.stringify(gapOf(a).sort()) === sig)
+      // A missing file with a transport failure is a retryable network fact,
+      // not structural starvation — two spaced proxy outages must not terminal
+      // a slot whose third attempt would succeed. Structural means either a
+      // repeated insufficient decisive window (the budget cannot represent
+      // the bytes) or a missing decisive file that was never even fetched
+      // (budget starvation or an unresolvable package pin), not an
+      // HTTP/timeout failure.
+      const transportFailed = new Set((rec.fetchFailures ?? []).map(f => f.path))
+      const structuralGap = (insufficientFiles ?? []).length > 0
+        || (rec.missingFiles ?? []).some(p => !transportFailed.has(p))
+      if (repeated && structuralGap) rec.aiNote = 'evidence-unattainable'
     }
     appendFileSync(spoolPath!, `${JSON.stringify(rec)}\n`)
     // auto-resolve: a supported claim is terminal HOLD evidence — write an
@@ -1476,10 +1706,12 @@ export async function main(
     // not on attacker-writable package prose) is strong enough to close
     // the slot itself. The verdict carries the gate inputs so the brake
     // layer re-verifies them independently — a pass missing any field
-    // stays advisory. Behavioral claims do not use this mechanical lane;
-    // their separate high-confidence evidence-complete gate is below.
+    // stays advisory. Behavioral and capability-delivery claims do not use
+    // this mechanical lane; their separate high-confidence evidence-complete
+    // gate is below.
     if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
-        && rec.depth === 'fetched' && mechanicalClaim(w.v) && rec.evidenceComplete === true) {
+        && rec.depth === 'fetched' && mechanicalClaim(w.v) && !capabilityDeliveryClaim(w.v)
+        && rec.evidenceComplete === true) {
       const verdict = {
         name: w.e.name, version: w.ver, verdict: 'pass',
         reason: `AI 二审推翻机械类指控，自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
@@ -1492,26 +1724,33 @@ export async function main(
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}\n`)
       console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, mechanical)`)
     }
-    // High-confidence behavioral release: the model must explicitly report
-    // high confidence AND the deterministic evidence gate must agree that
-    // every required file (or, absent named targets, at least one planner-
-    // selected file) reached the judge. Confidence without evidence coverage
+    // High-confidence byte-evidence release: the model must explicitly
+    // report high confidence AND the deterministic evidence gate must agree
+    // that every required file (or, absent named targets, at least one
+    // planner-selected file) reached the judge. Capability-delivery claims
+    // use this lane even when they also match mechanical vocabulary: their
+    // refutation rests on attacker-controlled implementation bytes, not on
+    // the install/verify ground truth. Confidence without evidence coverage
     // is still just a guess and stays advisory/retryable.
+    const capabilityClaim = capabilityDeliveryClaim(w.v)
     if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
-        && rec.depth === 'fetched' && !mechanicalClaim(w.v)
+        && rec.depth === 'fetched' && (capabilityClaim || !mechanicalClaim(w.v))
         && rec.confidence === 'high' && rec.evidenceComplete === true) {
+      const claimClass = capabilityClaim ? 'capability' : 'behavioral'
+      const claimLabel = capabilityClaim ? '能力兑现' : '行为类'
+      const claimLabelEn = capabilityClaim ? 'a capability-delivery' : 'a behavioral'
       const verdict = {
         name: w.e.name, version: w.ver, verdict: 'pass',
-        reason: `AI 二审高置信推翻行为类指控，自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
-        ...(rec.reasonEn ? { reasonEn: `AI second-look refuted a behavioral claim with high confidence — auto-released (${backendName}): ${rec.reasonEn}` } : {}),
+        reason: `AI 二审高置信推翻${claimLabel}指控，自动结案放行（concern-look ${backendName}）：${rec.reasonZh ?? rec.reasonEn ?? 'claim unsupported'}`,
+        ...(rec.reasonEn ? { reasonEn: `AI second-look refuted ${claimLabelEn} claim with high confidence — auto-released (${backendName}): ${rec.reasonEn}` } : {}),
         at: rec.at, source: 'ai-look',
-        lookCheck: 'unsupported', lookDepth: 'fetched', claimClass: 'behavioral',
+        lookCheck: 'unsupported', lookDepth: 'fetched', claimClass,
         lookConfidence: 'high', evidenceComplete: true,
         ...(shaOf(w.e) ? { sha: shaOf(w.e) } : {}),
       }
       appendFileSync(vspoolPath, `${JSON.stringify(verdict)}
 `)
-      console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, behavioral/high-confidence)`)
+      console.log(`[concern-look] ${w.e.name}@${w.ver ?? '?'} → auto-released (ai-look:pass, ${claimClass}/high-confidence)`)
     }
     // Absence-refuted behavioral release: when EVERY artifact the claim
     // names is deterministically absent from the complete package tree,
@@ -1548,11 +1787,14 @@ export async function main(
     // human queue forever (vanguard-frontier-agentic: tier-0 answered
     // high-confidence from material, every release gate demanded fetched,
     // the answered record suppressed re-queue, the issue read "awaiting
-    // human" with no automation left). Behavioral/mechanical claims keep
-    // their fetched-depth requirement — code evidence is their substance.
+    // human" with no automation left). Behavioral and capability-delivery
+    // claims keep their fetched-depth requirement — code evidence is their
+    // substance. Mechanical vocabulary alone does not block THIS lane when
+    // the positive claim's subject is still the material itself ("manifest"
+    // appears in both families); non-positive mechanical claims never reach it.
     if (vspoolPath && rec.claimCheck === 'unsupported' && rec.suggestion === 'pass'
         && rec.depth === 'material' && rec.confidence === 'high'
-        && !behavioralClaim(w.v)
+        && !behavioralClaim(w.v) && !capabilityDeliveryClaim(w.v)
         && POSITIVE_CLAIM.test(claimOnly(`${w.v.reason ?? ''} ${w.v.reasonEn ?? ''}`))) {
       const verdict = {
         name: w.e.name, version: w.ver, verdict: 'pass',
