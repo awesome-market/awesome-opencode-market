@@ -1,0 +1,59 @@
+spec: @sigmasd/acp-chat@0.7.0
+apiNames: @sigmasd/acp-chat, acp-chat
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-KvDprc/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36441
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-16T13:07:19.671Z level=INFO run=44421933 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@sigmasd/acp-chat@0.7.0\"]" role=cli
+timestamp=2026-12-16T13:07:20.385Z level=INFO run=bced5093 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"36441\"]" role=cli
+timestamp=2026-12-16T13:07:20.633Z level=INFO run=bced5093 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T13:07:20.655Z level=INFO run=bced5093 message="database schema bootstrap completed" migrations=75 durationMs=22 role=server
+timestamp=2026-12-16T13:07:20.863Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/.config/opencode type=directory ignores=6 http.span=63 role=server
+timestamp=2026-12-16T13:07:20.867Z level=INFO run=bced5093 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-16T13:07:20.868Z level=INFO run=bced5093 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-16T13:07:20.868Z level=INFO run=bced5093 message="watcher subscribe" path=/ type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-16T13:07:20.868Z level=INFO run=bced5093 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-16T13:07:20.868Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-16T13:07:20.869Z level=INFO run=bced5093 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-16T13:07:20.869Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-16T13:07:20.869Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-16T13:07:20.870Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-16T13:07:20.870Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-16T13:07:20.888Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-16T13:07:20.903Z level=INFO run=bced5093 message="location services booted" directory=/tmp/verify-KvDprc/u workspaceID=undefined durationMs=67 http.span=103 role=server
+timestamp=2026-12-16T13:07:20.906Z level=INFO run=bced5093 msg="loading plugin" id=@sigmasd/acp-chat@0.7.0 entrypoint=file:///tmp/verify-KvDprc/u/cache/opencode/npm/@sigmasd/acp-chat@0.7.0/1797426440177/node_modules/@sigmasd/acp-chat/dist/index.mjs http.span=106 role=server
+timestamp=2026-12-16T13:07:20.931Z level=WARN run=bced5093 message="failed to load plugin" target=@sigmasd/acp-chat@0.7.0 ref=err_5947cc55 cause="Cause([Die(SyntaxError: Export named 'stripTypeScriptTypes' not found in module 'node:module'.)])" http.span=131 role=server
+timestamp=2026-12-16T13:07:21.504Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T13:07:21.504Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T13:07:21.504Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T13:07:21.508Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T13:07:21.508Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T13:07:21.508Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T13:07:21.509Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T13:07:21.558Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T13:07:21.558Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T13:07:21.560Z level=INFO run=bced5093 message="watcher subscribe" path=/tmp/verify-KvDprc/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T13:07:21.560Z level=INFO run=bced5093 message="watcher started" path=/tmp/verify-KvDprc/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T13:07:21.594Z level=INFO run=bced5093 message=event event.id=evt_27ef6ed7a001dF2D73WKF7t2o6 event.created=1797426441594 event.type=provider.updated event.location.directory=/tmp/verify-KvDprc/u event.location.workspaceID=undefined event.data={} http.span=794 role=server
+timestamp=2026-12-16T13:07:21.606Z level=INFO run=bced5093 message=event event.id=evt_27ef6ed85001oskh12Q4xDDrct event.created=1797426441606 event.type=model.updated event.location.directory=/tmp/verify-KvDprc/u event.location.workspaceID=undefined event.data={} http.span=806 role=server
+timestamp=2026-12-16T13:07:21.614Z level=INFO run=bced5093 message=event event.id=evt_27ef6ed8e0013TOsKHpJfQg1s8 event.created=1797426441614 event.type=agent.updated event.location.directory=/tmp/verify-KvDprc/u event.location.workspaceID=undefined event.data={} http.span=814 role=server
+timestamp=2026-12-16T13:07:21.615Z level=INFO run=bced5093 message=event event.id=evt_27ef6ed8f001E4jq8G5k0zpFwK event.created=1797426441615 event.type=command.updated event.location.directory=/tmp/verify-KvDprc/u event.location.workspaceID=undefined event.data={} http.span=815 role=server
+timestamp=2026-12-16T13:07:21.672Z level=ERROR run=bced5093 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=872 role=server
+timestamp=2026-12-16T13:07:21.993Z level=INFO run=bced5093 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-16T13:07:21.993Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-16T13:07:21.995Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-16T13:07:21.998Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/CLAUDE.md type=file role=server
+timestamp=2026-12-16T13:07:21.998Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/AGENTS.md type=file role=server
+timestamp=2026-12-16T13:07:22.003Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-16T13:07:22.023Z level=INFO run=bced5093 message="watcher stopped" path=/etc type=entries http.span=1223 role=server
+timestamp=2026-12-16T13:07:22.023Z level=INFO run=bced5093 message="watcher stopped" path=/ type=entries http.span=1223 role=server
+timestamp=2026-12-16T13:07:22.024Z level=INFO run=bced5093 message="watcher stopped" path=/tmp type=entries http.span=1224 role=server
+timestamp=2026-12-16T13:07:22.024Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc type=entries http.span=1224 role=server
+timestamp=2026-12-16T13:07:22.024Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u type=entries http.span=1224 role=server
+timestamp=2026-12-16T13:07:22.025Z level=INFO run=bced5093 message="watcher stopped" path=/tmp/verify-KvDprc/u/.config/opencode type=directory http.span=1225 role=server
