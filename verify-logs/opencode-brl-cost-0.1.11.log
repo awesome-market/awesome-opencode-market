@@ -1,0 +1,58 @@
+spec: opencode-brl-cost@0.1.11
+apiNames: opencode-brl-cost
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ojs2f7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44475
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-16T10:47:36.042Z level=INFO run=78c97aba message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-brl-cost@0.1.11\"]" role=cli
+timestamp=2026-12-16T10:47:36.564Z level=INFO run=a587feab message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"44475\"]" role=cli
+timestamp=2026-12-16T10:47:36.677Z level=INFO run=a587feab message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T10:47:36.704Z level=INFO run=a587feab message="database schema bootstrap completed" migrations=75 durationMs=27 role=server
+timestamp=2026-12-16T10:47:36.819Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/.config/opencode type=directory ignores=6 http.span=69 role=server
+timestamp=2026-12-16T10:47:36.822Z level=INFO run=a587feab message="watcher subscribe" path=/etc type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher subscribe" path=/ type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher started" path=/ type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.823Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7 type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-16T10:47:36.824Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7 type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-16T10:47:36.824Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u type=entries ignores=0 http.span=74 role=server
+timestamp=2026-12-16T10:47:36.824Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-16T10:47:36.840Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=90 role=server
+timestamp=2026-12-16T10:47:36.853Z level=INFO run=a587feab message="location services booted" directory=/tmp/verify-ojs2f7/u workspaceID=undefined durationMs=55 http.span=103 role=server
+timestamp=2026-12-16T10:47:36.858Z level=INFO run=a587feab msg="loading plugin" id=opencode-brl-cost@0.1.11 entrypoint=file:///tmp/verify-ojs2f7/u/cache/opencode/npm/opencode-brl-cost@0.1.11/1797418056261/node_modules/opencode-brl-cost/dist/index.js http.span=108 role=server
+timestamp=2026-12-16T10:47:36.861Z level=WARN run=a587feab message="failed to load plugin" target=opencode-brl-cost@0.1.11 ref=err_fb1ba243 cause="Cause([Die(ResolveMessage: Cannot find package 'solid-js' imported from /tmp/verify-ojs2f7/u/cache/opencode/npm/opencode-brl-cost@0.1.11/1797418056261/node_modules/opencode-brl-cost/dist/index.js)])" http.span=111 role=server
+timestamp=2026-12-16T10:47:37.232Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T10:47:37.232Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:47:37.232Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T10:47:37.233Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T10:47:37.233Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:47:37.234Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T10:47:37.234Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:47:37.249Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T10:47:37.249Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:47:37.250Z level=INFO run=a587feab message="watcher subscribe" path=/tmp/verify-ojs2f7/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T10:47:37.250Z level=INFO run=a587feab message="watcher started" path=/tmp/verify-ojs2f7/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:47:37.267Z level=INFO run=a587feab message=event event.id=evt_27e76fe33001cbOFeUdSF6PxH2 event.created=1797418057267 event.type=provider.updated event.location.directory=/tmp/verify-ojs2f7/u event.location.workspaceID=undefined event.data={} http.span=517 role=server
+timestamp=2026-12-16T10:47:37.276Z level=INFO run=a587feab message=event event.id=evt_27e76fe3c0013GxaFLGP5OhyeW event.created=1797418057276 event.type=model.updated event.location.directory=/tmp/verify-ojs2f7/u event.location.workspaceID=undefined event.data={} http.span=526 role=server
+timestamp=2026-12-16T10:47:37.281Z level=INFO run=a587feab message=event event.id=evt_27e76fe41001Q7OVhFH4wpVqF4 event.created=1797418057281 event.type=agent.updated event.location.directory=/tmp/verify-ojs2f7/u event.location.workspaceID=undefined event.data={} http.span=531 role=server
+timestamp=2026-12-16T10:47:37.281Z level=INFO run=a587feab message=event event.id=evt_27e76fe41002QOERb4377TidIS event.created=1797418057281 event.type=command.updated event.location.directory=/tmp/verify-ojs2f7/u event.location.workspaceID=undefined event.data={} http.span=531 role=server
+timestamp=2026-12-16T10:47:37.491Z level=INFO run=a587feab message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-16T10:47:37.492Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-16T10:47:37.492Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-16T10:47:37.495Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/CLAUDE.md type=file role=server
+timestamp=2026-12-16T10:47:37.495Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/AGENTS.md type=file role=server
+timestamp=2026-12-16T10:47:37.496Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-16T10:47:37.514Z level=INFO run=a587feab message="watcher stopped" path=/etc type=entries http.span=764 role=server
+timestamp=2026-12-16T10:47:37.514Z level=INFO run=a587feab message="watcher stopped" path=/ type=entries http.span=764 role=server
+timestamp=2026-12-16T10:47:37.514Z level=INFO run=a587feab message="watcher stopped" path=/tmp type=entries http.span=764 role=server
+timestamp=2026-12-16T10:47:37.515Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7 type=entries http.span=765 role=server
+timestamp=2026-12-16T10:47:37.515Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u type=entries http.span=765 role=server
+timestamp=2026-12-16T10:47:37.515Z level=INFO run=a587feab message="watcher stopped" path=/tmp/verify-ojs2f7/u/.config/opencode type=directory http.span=765 role=server
