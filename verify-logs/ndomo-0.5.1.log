@@ -3,15 +3,15 @@ apiNames: ndomo
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-4RAS4i/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-KagkAS/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:39355
+server listening on http://127.0.0.1:33941
 
-✓ Created config template: /tmp/verify-4RAS4i/u/.config/opencode/opencode-mem.jsonc
+✓ Created config template: /tmp/verify-KagkAS/u/.config/opencode/opencode-mem.jsonc
   Edit this file to customize opencode-mem settings.
 
-[ndomo] config not found at /tmp/verify-4RAS4i/u/.config/opencode/ndomo.json — using built-in defaults
+[ndomo] config not found at /tmp/verify-KagkAS/u/.config/opencode/ndomo.json — using built-in defaults
 [ndomo] HTTP server enabled: port=4097 auth=true cors_origins=1
 [ndomo] JEV routing enabled: model=jev-latest timeoutMs=3000
 received SIGTERM again during shutdown; exiting. Still pending:
@@ -19,50 +19,37 @@ received SIGTERM again during shutdown; exiting. Still pending:
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-16T17:53:17.973Z level=INFO run=cf767b24 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"ndomo@0.5.1\"]" role=cli
-timestamp=2026-12-16T17:53:35.736Z level=INFO run=7b23e441 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39355\"]" role=cli
-timestamp=2026-12-16T17:53:36.199Z level=INFO run=7b23e441 message="database schema bootstrap started" migrations=75 role=server
-timestamp=2026-12-16T17:53:36.220Z level=INFO run=7b23e441 message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
-timestamp=2026-12-16T17:53:36.293Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/.config/opencode type=directory ignores=6 http.span=39 role=server
-timestamp=2026-12-16T17:53:36.296Z level=INFO run=7b23e441 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=42 role=server
-timestamp=2026-12-16T17:53:36.296Z level=INFO run=7b23e441 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=42 role=server
-timestamp=2026-12-16T17:53:36.296Z level=INFO run=7b23e441 message="watcher subscribe" path=/ type=entries ignores=0 http.span=42 role=server
-timestamp=2026-12-16T17:53:36.296Z level=INFO run=7b23e441 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=42 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i type=entries ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i type=entries backend=node ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u type=entries ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.297Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u type=entries backend=node ignores=0 http.span=43 role=server
-timestamp=2026-12-16T17:53:36.310Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/.config/opencode type=directory backend=inotify ignores=6 http.span=56 role=server
-timestamp=2026-12-16T17:53:36.321Z level=INFO run=7b23e441 message="location services booted" directory=/tmp/verify-4RAS4i/u workspaceID=undefined durationMs=42 http.span=67 role=server
-timestamp=2026-12-16T17:53:36.325Z level=INFO run=7b23e441 msg="loading plugin" id=ndomo@0.5.1 entrypoint=file:///tmp/verify-4RAS4i/u/cache/opencode/npm/ndomo@0.5.1/1797443615520/node_modules/ndomo/src/index.ts http.span=71 role=server
-timestamp=2026-12-16T17:53:36.745Z level=WARN run=7b23e441 message="failed to load plugin" plugin.id=ndomo cause="Cause([Die(SQLiteError: 'rebuild' may not be used with a contentless fts5 table)])" http.span=491 role=server
-timestamp=2026-12-16T17:53:36.746Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/.config/opencode/AGENTS.md type=file ignores=0
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/.claude/CLAUDE.md type=file ignores=0
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/AGENTS.md type=file ignores=0
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/CLAUDE.md type=file ignores=0
-timestamp=2026-12-16T17:53:36.747Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-16T17:53:36.765Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/.config/opencode/skill type=file ignores=0
-timestamp=2026-12-16T17:53:36.765Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-16T17:53:36.766Z level=INFO run=7b23e441 message="watcher subscribe" path=/tmp/verify-4RAS4i/u/.config/opencode/skills type=file ignores=0
-timestamp=2026-12-16T17:53:36.766Z level=INFO run=7b23e441 message="watcher started" path=/tmp/verify-4RAS4i/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-16T17:53:36.787Z level=INFO run=7b23e441 message=event event.id=evt_27ffd0013001R5303nAi0s7OA0 event.created=1797443616787 event.type=provider.updated event.location.directory=/tmp/verify-4RAS4i/u event.location.workspaceID=undefined event.data={} http.span=533 role=server
-timestamp=2026-12-16T17:53:36.798Z level=INFO run=7b23e441 message=event event.id=evt_27ffd001e001fj27rSY9YVXB1R event.created=1797443616798 event.type=model.updated event.location.directory=/tmp/verify-4RAS4i/u event.location.workspaceID=undefined event.data={} http.span=544 role=server
-timestamp=2026-12-16T17:53:36.804Z level=INFO run=7b23e441 message=event event.id=evt_27ffd0024001YRCrtbQ50H6tV8 event.created=1797443616804 event.type=agent.updated event.location.directory=/tmp/verify-4RAS4i/u event.location.workspaceID=undefined event.data={} http.span=550 role=server
-timestamp=2026-12-16T17:53:36.804Z level=INFO run=7b23e441 message=event event.id=evt_27ffd0024002GdFkl7VQRiQnM0 event.created=1797443616804 event.type=command.updated event.location.directory=/tmp/verify-4RAS4i/u event.location.workspaceID=undefined event.data={} http.span=550 role=server
-timestamp=2026-12-16T17:53:36.967Z level=ERROR run=7b23e441 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=713 role=server
-timestamp=2026-12-16T17:53:37.133Z level=INFO run=7b23e441 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-16T17:53:37.133Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-16T17:53:37.133Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-16T17:53:37.135Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/CLAUDE.md type=file role=server
-timestamp=2026-12-16T17:53:37.135Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/AGENTS.md type=file role=server
-timestamp=2026-12-16T17:53:37.136Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-16T17:53:37.144Z level=INFO run=7b23e441 message="watcher stopped" path=/etc type=entries http.span=890 role=server
-timestamp=2026-12-16T17:53:37.144Z level=INFO run=7b23e441 message="watcher stopped" path=/ type=entries http.span=890 role=server
-timestamp=2026-12-16T17:53:37.145Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp type=entries http.span=891 role=server
-timestamp=2026-12-16T17:53:37.145Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i type=entries http.span=891 role=server
-timestamp=2026-12-16T17:53:37.145Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u type=entries http.span=891 role=server
-timestamp=2026-12-16T17:53:37.149Z level=INFO run=7b23e441 message="watcher stopped" path=/tmp/verify-4RAS4i/u/.config/opencode type=directory http.span=895 role=server
+timestamp=2026-12-16T18:00:24.957Z level=INFO run=a1699f73 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"ndomo@0.5.1\"]" role=cli
+timestamp=2026-12-16T18:00:41.364Z level=INFO run=39d2a93a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"33941\"]" role=cli
+timestamp=2026-12-16T18:00:41.599Z level=INFO run=39d2a93a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T18:00:41.619Z level=INFO run=39d2a93a message="database schema bootstrap completed" migrations=75 durationMs=20 role=server
+timestamp=2026-12-16T18:00:41.688Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/.config/opencode type=directory ignores=6 http.span=38 role=server
+timestamp=2026-12-16T18:00:41.690Z level=INFO run=39d2a93a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=40 role=server
+timestamp=2026-12-16T18:00:41.690Z level=INFO run=39d2a93a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=40 role=server
+timestamp=2026-12-16T18:00:41.690Z level=INFO run=39d2a93a message="watcher subscribe" path=/ type=entries ignores=0 http.span=40 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.691Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-16T18:00:41.702Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/.config/opencode type=directory backend=inotify ignores=6 http.span=52 role=server
+timestamp=2026-12-16T18:00:41.710Z level=INFO run=39d2a93a message="location services booted" directory=/tmp/verify-KagkAS/u workspaceID=undefined durationMs=38 http.span=60 role=server
+timestamp=2026-12-16T18:00:41.716Z level=INFO run=39d2a93a msg="loading plugin" id=ndomo@0.5.1 entrypoint=file:///tmp/verify-KagkAS/u/cache/opencode/npm/ndomo@0.5.1/1797444041165/node_modules/ndomo/src/index.ts http.span=66 role=server
+timestamp=2026-12-16T18:00:42.313Z level=WARN run=39d2a93a message="failed to load plugin" plugin.id=ndomo cause="Cause([Die(SQLiteError: 'rebuild' may not be used with a contentless fts5 table)])" http.span=663 role=server
+timestamp=2026-12-16T18:00:42.326Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T18:00:42.326Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T18:00:42.326Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T18:00:42.327Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T18:00:42.327Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T18:00:42.327Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T18:00:42.327Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T18:00:42.337Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T18:00:42.337Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T18:00:42.337Z level=INFO run=39d2a93a message="watcher subscribe" path=/tmp/verify-KagkAS/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T18:00:42.338Z level=INFO run=39d2a93a message="watcher started" path=/tmp/verify-KagkAS/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T18:00:42.352Z level=INFO run=39d2a93a message=event event.id=evt_280037e70001Krbyrtvxe5DWTC event.created=1797444042352 event.type=provider.updated event.location.directory=/tmp/verify-KagkAS/u event.location.workspaceID=undefined event.data={} http.span=702 role=server
+timestamp=2026-12-16T18:00:42.361Z level=INFO run=39d2a93a message=event event.id=evt_280037e79001jmp0kyp3b0qCAS event.created=1797444042361 event.type=model.updated event.location.directory=/tmp/verify-KagkAS/u event.location.workspaceID=undefined event.data={} http.span=711 role=server
+timestamp=2026-12-16T18:00:42.365Z level=INFO run=39d2a93a message=event event.id=evt_280037e7d001jB2udjB2EbNfUh event.created=1797444042365 event.type=agent.updated event.location.directory=/tmp/verify-KagkAS/u event.location.workspaceID=undefined event.data={} http.span=715 role=server
+timestamp=2026-12-16T18:00:42.366Z level=INFO run=39d2a93a message=event event.id=evt_280037e7d002l6uwOg9Xt3Fyht event.created=1797444042366 event.type=command.updated event.location.directory=/tmp/verify-KagkAS/u event.location.workspaceID=undefined event.data={} http.span=716 role=server
