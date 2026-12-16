@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-15
+# 装测失败日报 — 2026-12-16
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**1**
 - 按阶段：**render** 1
-- AI 判过但装不上：**137**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**136**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,14 +17,11 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
-| @magpie-community/opencode-minimax-auth | 0.2.23 |
-| @melivo/opencode-model-fallback | 0.1.9 |
+| @martsallan/goal-opencode | 0.3.1 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @nxxxsooo/open-annotate | 0.31.5 |
-| @vasilvestre/opencode-plugin-kit | 0.1.1 |
+| @npv12/opencode-cmd-provider | 2.0.0 |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 199084/opencode-relay-pool | — |
-| 1cyberlangke1/my-opencode-toolkit | — |
 | 4nkitd/opencode-workspace-sidebar | — |
 | 4nuva/opencode-terminal-notify | — |
 | 521ox/OpenCode-V2-zh-CN | — |
@@ -33,6 +30,7 @@
 | 897243839/dream-RSI-memory | — |
 | a-saeedia/bource-mcp | — |
 | aahljhljhlj-ux/opencode-session-analyzer | — |
+| achekulaev/opencode-desktop-session-groups | — |
 | Adamkadaban/opencode-package-managers-hook | — |
 | Adamkadaban/opencode-poke | — |
 | adamtrepka/token-fence | — |
@@ -81,21 +79,24 @@
 | CanArslanDev/opencode-invalid-request-fix | — |
 | ccsert/opencode-review-gitea | — |
 | chncaesar/opencode-plugin-memory | — |
+| code-yeongyu/oh-my-openagent | — |
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
 | Datum-Collective/RIFT-coding-agent | — |
-| dceoy/opencode-action | — |
 | denggui-ai/shy-cameo-skill | — |
 | dengkaile22/clustercode | — |
+| dibstern/conduit | — |
 | dluc/opencode-conversation-wallpaper | — |
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
 | easydev991/opencode-memory-991 | — |
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
 | ERETLY/opencode-flash-1047 | — |
-| fworks-tech/agenthood | — |
-| garikipatisai-code/sdlc-lean | — |
+| esafak/muninn | — |
+| forcedotcom/salesforcedx-vscode | — |
+| GamingNowEdward/opencode-usage-limits | — |
+| gonzalezpazmonica/savia | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
 | hueyexe/opencode-auto-permissions | — |
@@ -111,7 +112,6 @@
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
 | major/opencode-mythos-plugin | — |
-| marcusrbrown/systematic | — |
 | maxgfr/unmark | — |
 | MeanLesss/opencode-file-browser | — |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
@@ -125,7 +125,6 @@
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
 | oxdingzg/miao | — |
-| P-Core-System/pcore-orchestra | — |
 | Parsifa1/magpie-zen | — |
 | pasei-dev/opencode-profile-switcher | — |
 | Pavior0/opencode-deepseek-search | — |
@@ -144,11 +143,11 @@
 | sthsmall/opencode-usage-desktop | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
+| terry2010/opencode-loop-recover | — |
 | ulises-jeremias/agent-toolkit | — |
 | uncscode/particula | — |
 | Vatsim-Scandinavia/controlcenter | — |
 | YonCZ/OpenCode-Presence | — |
-| yriveiro/spectre | — |
 | yuhp/opencode-models-discovery | — |
 | zademy/opencode-context-mode | — |
 | Zproger/ConceptLoom | — |
