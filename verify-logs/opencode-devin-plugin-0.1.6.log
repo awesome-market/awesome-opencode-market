@@ -1,0 +1,58 @@
+spec: opencode-devin-plugin@0.1.6
+apiNames: opencode-devin-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-O26Rvd/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41413
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-16T10:11:35.864Z level=INFO run=b5ecebee message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-devin-plugin@0.1.6\"]" role=cli
+timestamp=2026-12-16T10:11:42.383Z level=INFO run=bbe19877 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41413\"]" role=cli
+timestamp=2026-12-16T10:11:42.543Z level=INFO run=bbe19877 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T10:11:42.572Z level=INFO run=bbe19877 message="database schema bootstrap completed" migrations=75 durationMs=29 role=server
+timestamp=2026-12-16T10:11:42.827Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/.config/opencode type=directory ignores=6 http.span=56 role=server
+timestamp=2026-12-16T10:11:42.830Z level=INFO run=bbe19877 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-16T10:11:42.830Z level=INFO run=bbe19877 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-16T10:11:42.831Z level=INFO run=bbe19877 message="watcher subscribe" path=/ type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-16T10:11:42.831Z level=INFO run=bbe19877 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-16T10:11:42.831Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-16T10:11:42.831Z level=INFO run=bbe19877 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-16T10:11:42.831Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-16T10:11:42.832Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-16T10:11:42.832Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-16T10:11:42.832Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-16T10:11:42.849Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/.config/opencode type=directory backend=inotify ignores=6 http.span=78 role=server
+timestamp=2026-12-16T10:11:42.858Z level=INFO run=bbe19877 message="location services booted" directory=/tmp/verify-O26Rvd/u workspaceID=undefined durationMs=54 http.span=87 role=server
+timestamp=2026-12-16T10:11:42.869Z level=INFO run=bbe19877 msg="loading plugin" id=opencode-devin-plugin@0.1.6 entrypoint=file:///tmp/verify-O26Rvd/u/cache/opencode/npm/opencode-devin-plugin@0.1.6/1797415902172/node_modules/opencode-devin-plugin/src/legacy.ts http.span=98 role=server
+timestamp=2026-12-16T10:11:42.877Z level=WARN run=bbe19877 message="failed to load plugin" target=opencode-devin-plugin@0.1.6 ref=err_ed6fec3a cause="Cause([Die(SyntaxError: Export named 'tool' not found in module '/tmp/verify-O26Rvd/u/cache/opencode/npm/opencode-devin-plugin@0.1.6/1797415902172/node_modules/@opencode-ai/plugin/dist/promise/index.js'.)])" http.span=106 role=server
+timestamp=2026-12-16T10:11:43.317Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T10:11:43.318Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:11:43.318Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T10:11:43.319Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T10:11:43.319Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:11:43.319Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T10:11:43.320Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:11:43.340Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T10:11:43.340Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:11:43.341Z level=INFO run=bbe19877 message="watcher subscribe" path=/tmp/verify-O26Rvd/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T10:11:43.341Z level=INFO run=bbe19877 message="watcher started" path=/tmp/verify-O26Rvd/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T10:11:43.364Z level=INFO run=bbe19877 message=event event.id=evt_27e562084001g83zaDwuqFRESe event.created=1797415903364 event.type=provider.updated event.location.directory=/tmp/verify-O26Rvd/u event.location.workspaceID=undefined event.data={} http.span=593 role=server
+timestamp=2026-12-16T10:11:43.374Z level=INFO run=bbe19877 message=event event.id=evt_27e56208e001hdu6pFnUkpQwTH event.created=1797415903374 event.type=model.updated event.location.directory=/tmp/verify-O26Rvd/u event.location.workspaceID=undefined event.data={} http.span=603 role=server
+timestamp=2026-12-16T10:11:43.380Z level=INFO run=bbe19877 message=event event.id=evt_27e5620940013FzktBzqW22a0Q event.created=1797415903380 event.type=agent.updated event.location.directory=/tmp/verify-O26Rvd/u event.location.workspaceID=undefined event.data={} http.span=609 role=server
+timestamp=2026-12-16T10:11:43.381Z level=INFO run=bbe19877 message=event event.id=evt_27e562095001LKQSAS241b40fk event.created=1797415903381 event.type=command.updated event.location.directory=/tmp/verify-O26Rvd/u event.location.workspaceID=undefined event.data={} http.span=610 role=server
+timestamp=2026-12-16T10:11:43.522Z level=INFO run=bbe19877 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-16T10:11:43.522Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-16T10:11:43.522Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-16T10:11:43.526Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/CLAUDE.md type=file role=server
+timestamp=2026-12-16T10:11:43.526Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/AGENTS.md type=file role=server
+timestamp=2026-12-16T10:11:43.527Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-16T10:11:43.542Z level=INFO run=bbe19877 message="watcher stopped" path=/etc type=entries http.span=771 role=server
+timestamp=2026-12-16T10:11:43.542Z level=INFO run=bbe19877 message="watcher stopped" path=/ type=entries http.span=771 role=server
+timestamp=2026-12-16T10:11:43.542Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp type=entries http.span=771 role=server
+timestamp=2026-12-16T10:11:43.542Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd type=entries http.span=771 role=server
+timestamp=2026-12-16T10:11:43.542Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u type=entries http.span=771 role=server
+timestamp=2026-12-16T10:11:43.543Z level=INFO run=bbe19877 message="watcher stopped" path=/tmp/verify-O26Rvd/u/.config/opencode type=directory http.span=772 role=server
