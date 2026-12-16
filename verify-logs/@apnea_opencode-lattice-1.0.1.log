@@ -1,0 +1,59 @@
+spec: @apnea/opencode-lattice@1.0.1
+apiNames: @apnea/opencode-lattice, opencode-lattice
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-cFAdOD/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34191
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-16T17:46:32.228Z level=INFO run=9f05300f message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@apnea/opencode-lattice@1.0.1\"]" role=cli
+timestamp=2026-12-16T17:46:33.250Z level=INFO run=64fbddab message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34191\"]" role=cli
+timestamp=2026-12-16T17:46:33.668Z level=INFO run=64fbddab message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T17:46:33.750Z level=INFO run=64fbddab message="database schema bootstrap completed" migrations=75 durationMs=82 role=server
+timestamp=2026-12-16T17:46:34.089Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/.config/opencode type=directory ignores=6 http.span=195 role=server
+timestamp=2026-12-16T17:46:34.094Z level=INFO run=64fbddab message="watcher subscribe" path=/etc type=entries ignores=0 http.span=200 role=server
+timestamp=2026-12-16T17:46:34.096Z level=INFO run=64fbddab message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=202 role=server
+timestamp=2026-12-16T17:46:34.097Z level=INFO run=64fbddab message="watcher subscribe" path=/ type=entries ignores=0 http.span=203 role=server
+timestamp=2026-12-16T17:46:34.099Z level=INFO run=64fbddab message="watcher started" path=/ type=entries backend=node ignores=0 http.span=205 role=server
+timestamp=2026-12-16T17:46:34.100Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=206 role=server
+timestamp=2026-12-16T17:46:34.100Z level=INFO run=64fbddab message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=206 role=server
+timestamp=2026-12-16T17:46:34.100Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD type=entries ignores=0 http.span=206 role=server
+timestamp=2026-12-16T17:46:34.101Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD type=entries backend=node ignores=0 http.span=207 role=server
+timestamp=2026-12-16T17:46:34.101Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u type=entries ignores=0 http.span=207 role=server
+timestamp=2026-12-16T17:46:34.101Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u type=entries backend=node ignores=0 http.span=207 role=server
+timestamp=2026-12-16T17:46:34.149Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/.config/opencode type=directory backend=inotify ignores=6 http.span=255 role=server
+timestamp=2026-12-16T17:46:34.185Z level=INFO run=64fbddab message="location services booted" directory=/tmp/verify-cFAdOD/u workspaceID=undefined durationMs=176 http.span=291 role=server
+timestamp=2026-12-16T17:46:34.198Z level=INFO run=64fbddab msg="loading plugin" id=@apnea/opencode-lattice@1.0.1 entrypoint=file:///tmp/verify-cFAdOD/u/cache/opencode/npm/@apnea/opencode-lattice@1.0.1/1797443192522/node_modules/@apnea/opencode-lattice/dist/index.js http.span=304 role=server
+timestamp=2026-12-16T17:46:34.203Z level=WARN run=64fbddab message="failed to load plugin" target=@apnea/opencode-lattice@1.0.1 ref=err_c5cfd69e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=309 role=server
+timestamp=2026-12-16T17:46:35.076Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T17:46:35.076Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T17:46:35.077Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T17:46:35.077Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T17:46:35.077Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T17:46:35.078Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T17:46:35.078Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T17:46:35.112Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T17:46:35.113Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T17:46:35.114Z level=INFO run=64fbddab message="watcher subscribe" path=/tmp/verify-cFAdOD/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T17:46:35.115Z level=INFO run=64fbddab message="watcher started" path=/tmp/verify-cFAdOD/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T17:46:35.154Z level=INFO run=64fbddab message=event event.id=evt_27ff69112001U0smRf6drP7t5O event.created=1797443195154 event.type=provider.updated event.location.directory=/tmp/verify-cFAdOD/u event.location.workspaceID=undefined event.data={} http.span=1260 role=server
+timestamp=2026-12-16T17:46:35.176Z level=INFO run=64fbddab message=event event.id=evt_27ff69128001CA9nDPMkf6NxUo event.created=1797443195176 event.type=model.updated event.location.directory=/tmp/verify-cFAdOD/u event.location.workspaceID=undefined event.data={} http.span=1282 role=server
+timestamp=2026-12-16T17:46:35.189Z level=INFO run=64fbddab message=event event.id=evt_27ff69135001ScWE1l72QnZFsP event.created=1797443195189 event.type=agent.updated event.location.directory=/tmp/verify-cFAdOD/u event.location.workspaceID=undefined event.data={} http.span=1295 role=server
+timestamp=2026-12-16T17:46:35.196Z level=INFO run=64fbddab message=event event.id=evt_27ff6913c001yAGo37acATGAVd event.created=1797443195196 event.type=command.updated event.location.directory=/tmp/verify-cFAdOD/u event.location.workspaceID=undefined event.data={} http.span=1302 role=server
+timestamp=2026-12-16T17:46:35.334Z level=ERROR run=64fbddab message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1440 role=server
+timestamp=2026-12-16T17:46:36.211Z level=INFO run=64fbddab message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-16T17:46:36.211Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-16T17:46:36.217Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-16T17:46:36.232Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/CLAUDE.md type=file role=server
+timestamp=2026-12-16T17:46:36.234Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/AGENTS.md type=file role=server
+timestamp=2026-12-16T17:46:36.235Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-16T17:46:36.286Z level=INFO run=64fbddab message="watcher stopped" path=/etc type=entries http.span=2392 role=server
+timestamp=2026-12-16T17:46:36.286Z level=INFO run=64fbddab message="watcher stopped" path=/ type=entries http.span=2392 role=server
+timestamp=2026-12-16T17:46:36.287Z level=INFO run=64fbddab message="watcher stopped" path=/tmp type=entries http.span=2393 role=server
+timestamp=2026-12-16T17:46:36.287Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD type=entries http.span=2393 role=server
+timestamp=2026-12-16T17:46:36.287Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u type=entries http.span=2393 role=server
+timestamp=2026-12-16T17:46:36.288Z level=INFO run=64fbddab message="watcher stopped" path=/tmp/verify-cFAdOD/u/.config/opencode type=directory http.span=2394 role=server
