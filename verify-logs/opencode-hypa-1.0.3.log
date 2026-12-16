@@ -1,0 +1,58 @@
+spec: opencode-hypa@1.0.3
+apiNames: opencode-hypa
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Li2aK7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33741
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-16T23:50:03.301Z level=INFO run=cae0e895 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-hypa@1.0.3\"]" role=cli
+timestamp=2026-12-16T23:50:07.101Z level=INFO run=ad94b10e message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"33741\"]" role=cli
+timestamp=2026-12-16T23:50:07.244Z level=INFO run=ad94b10e message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-16T23:50:07.263Z level=INFO run=ad94b10e message="database schema bootstrap completed" migrations=75 durationMs=19 role=server
+timestamp=2026-12-16T23:50:07.350Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/.config/opencode type=directory ignores=6 http.span=40 role=server
+timestamp=2026-12-16T23:50:07.352Z level=INFO run=ad94b10e message="watcher subscribe" path=/etc type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-16T23:50:07.352Z level=INFO run=ad94b10e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher subscribe" path=/ type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7 type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7 type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.353Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-16T23:50:07.354Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-16T23:50:07.367Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=57 role=server
+timestamp=2026-12-16T23:50:07.374Z level=INFO run=ad94b10e message="location services booted" directory=/tmp/verify-Li2aK7/u workspaceID=undefined durationMs=39 http.span=64 role=server
+timestamp=2026-12-16T23:50:07.381Z level=INFO run=ad94b10e msg="loading plugin" id=opencode-hypa@1.0.3 entrypoint=file:///tmp/verify-Li2aK7/u/cache/opencode/npm/opencode-hypa@1.0.3/1797465006956/node_modules/opencode-hypa/dist/index.js http.span=71 role=server
+timestamp=2026-12-16T23:50:07.384Z level=WARN run=ad94b10e message="failed to load plugin" target=opencode-hypa@1.0.3 ref=err_1473ffb9 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=74 role=server
+timestamp=2026-12-16T23:50:07.661Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T23:50:07.661Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T23:50:07.661Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T23:50:07.662Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-16T23:50:07.662Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T23:50:07.662Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-16T23:50:07.662Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T23:50:07.673Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-16T23:50:07.673Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T23:50:07.673Z level=INFO run=ad94b10e message="watcher subscribe" path=/tmp/verify-Li2aK7/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-16T23:50:07.673Z level=INFO run=ad94b10e message="watcher started" path=/tmp/verify-Li2aK7/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-16T23:50:07.687Z level=INFO run=ad94b10e message=event event.id=evt_281436647001H2JQi3VMbLU4qT event.created=1797465007687 event.type=provider.updated event.location.directory=/tmp/verify-Li2aK7/u event.location.workspaceID=undefined event.data={} http.span=377 role=server
+timestamp=2026-12-16T23:50:07.696Z level=INFO run=ad94b10e message=event event.id=evt_281436650001uVPVGAHb6cNrtg event.created=1797465007696 event.type=model.updated event.location.directory=/tmp/verify-Li2aK7/u event.location.workspaceID=undefined event.data={} http.span=386 role=server
+timestamp=2026-12-16T23:50:07.702Z level=INFO run=ad94b10e message=event event.id=evt_281436656001L0L1QjcsDIJEgn event.created=1797465007702 event.type=agent.updated event.location.directory=/tmp/verify-Li2aK7/u event.location.workspaceID=undefined event.data={} http.span=392 role=server
+timestamp=2026-12-16T23:50:07.702Z level=INFO run=ad94b10e message=event event.id=evt_281436656002YCWIQLoXG3RCIb event.created=1797465007702 event.type=command.updated event.location.directory=/tmp/verify-Li2aK7/u event.location.workspaceID=undefined event.data={} http.span=392 role=server
+timestamp=2026-12-16T23:50:07.996Z level=INFO run=ad94b10e message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-16T23:50:07.996Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-16T23:50:07.996Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-16T23:50:07.999Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/CLAUDE.md type=file role=server
+timestamp=2026-12-16T23:50:07.999Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/AGENTS.md type=file role=server
+timestamp=2026-12-16T23:50:07.999Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/etc type=entries http.span=699 role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/ type=entries http.span=699 role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp type=entries http.span=699 role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7 type=entries http.span=699 role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u type=entries http.span=699 role=server
+timestamp=2026-12-16T23:50:08.009Z level=INFO run=ad94b10e message="watcher stopped" path=/tmp/verify-Li2aK7/u/.config/opencode type=directory http.span=699 role=server
