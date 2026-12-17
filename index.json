@@ -63257,12 +63257,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-17T01:23:07.530Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49949900358/job/153959312146",
+        "verifiedAt": "2026-12-17T01:26:00.811Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49950338351/job/153960752496",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/ailucius_praex-cli-a9b37ea854a4.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install ailucius/praex-cli#a9b37ea854a4cbfe840d4afcf76839708d5e5865: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring postinstall/prepare/workspaces makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "a9b37ea854a4cbfe840d4afcf76839708d5e5865",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -73947,7 +73947,7 @@
         "engines": "node ^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install alvarolorentedev/opencode-mobile#62c74106724d2816207ec6ccd959912cad526903: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "alvarolorentedev/opencode-mobile-website",
@@ -133716,7 +133716,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：manifest行是无关的复制粘贴套话（“mass ulw”关键词、“图工程大师”），与代码实际功能（macOS 钥匙串/代码签名工具）不符，属于令人担忧的误导性描述。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：注册表 manifest 确实使用 'mass ulw'/'master of graph engineering' 这类营销占位文案，而 shipped 代码是 oh-my-opencode 的薄包装器（packages/oh-my-openagent-wrapper/index.js 回退 oh-my-opencode）加上 plugin.json 中的技术性描述 'One Codex plugin namespace'，二者明显不一致，直接支持'描述未准确说明实际功能'；credential-store 读取属于上游行为，仅部分覆盖。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -151714,7 +151714,7 @@
         "engines": "node >=26.10.0 <27"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容整体提取失败（超时），完全无法审查插件的实际行为与凭证流向，且 README 中出现 `curl ... | bash` 的远程脚本执行模式。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "dic-workflow-kit",
@@ -161957,7 +161957,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单把整个桌面应用的功能（语音输入、本地LLM、智能路由、账号配额管理）写进一个应为单provider注册的opencode插件，且package.json含postinstall生命周期脚本执行patch-package --error-on-fail，会在安装时运行任意代码并打补丁，而内容提取失败导致其补丁内容无法核验。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：已确认package.json中postinstall脚本为patch-package --error-on-fail，会在安装时执行patch-package并可能对依赖打补丁；且扫描器报告包内容提取失败导致补丁内容无法核验，这构成已证实的安装时任意代码执行风险。"
     },
     {
       "name": "EDMUND-RUSSELL/sidebranch",
@@ -162578,7 +162578,13 @@
           "skillPayload": true
         },
         "verification": {
-          "status": "unverified"
+          "status": "verified",
+          "level": "load",
+          "opencodeVersion": "2.5.1",
+          "verifiedAt": "2026-12-17T01:26:09.490Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49950338351/job/153960752496",
+          "integrity": "sha512-1W5LVDRi9XV9Wk+z+Ma3QRXgSKs9XBT3AjSwVZJMSJ3zZzyvI4eZ/gv3lqZJf+TfWMA4g401hbXPff4sikaxpQ==",
+          "harnessGen": 6
         },
         "features": [
           "server"
@@ -293390,7 +293396,13 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified"
+        "status": "verified",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-17T01:26:12.223Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49950338351/job/153960752496",
+        "integrity": "sha512-OxoJ22rWb/gpsopBxSTlIFSV0AtF9z/uVIZN5MkkDyqTduq9WnApTrtoIyB3KoF2okxjEQzVngty1NoQz9+7QQ==",
+        "harnessGen": 6
       },
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.14.0"
@@ -312034,7 +312046,16 @@
         "skillPayload": false
       },
       "verification": {
-        "status": "unverified"
+        "status": "failed",
+        "level": "install",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-17T01:26:13.278Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49950338351/job/153960752496",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-subagent-view-0.7.0.log",
+        "logExcerpt": "NpmInstallFailedError: Failed to install opencode-subagent-view@0.7.0: unable to resolve dependency tree\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: unable to resolve dependency tree\n      at #E (/$bunfs/root/chunk-nrpnay5x.js:107:6794)\n      at #j (/$bunfs/root/chunk-nrpnay5x.js:107:6727)\n}\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
+        "integrity": "sha512-rTF31WZGd9mIn6tK/hcOr2ZB922VcnHGFsrKlS+S0l97osUXHn0sclk4ED7MNwxxHO3YWs9M2LHDEX7y1YS2Hw==",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {
         "engines": "node >=22.13",
@@ -330593,12 +330614,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-17T01:20:28.329Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49949500528/job/153957756389",
+        "verifiedAt": "2026-12-17T01:26:05.090Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49950338351/job/153960752496",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-peak-scheduler-0.1.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-17T01:20:31.194Z level=WARN run=10a48ce7 message=\"failed to load plugin\" target=opencode-peak-scheduler@0.1.2 ref=err_3699dfe7 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=93 role=server\n--- stream tail ---\n7T01:20:31.817Z level=INFO run=10a48ce7 message=\"watcher stopped\" path=/tmp/verify-K5GjT2/u type=entries http.span=716 role=server\ntimestamp=2026-12-17T01:20:31.817Z level=INFO run=10a48ce7 message=\"watcher stopped\" path=/tmp/verify-K5GjT2/u/.config/opencode type=directory http.span=716 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-17T01:26:08.319Z level=WARN run=75079414 message=\"failed to load plugin\" target=opencode-peak-scheduler@0.1.2 ref=err_632aa027 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])\" http.span=110 role=server\n--- stream tail ---\n7T01:26:08.938Z level=INFO run=75079414 message=\"watcher stopped\" path=/tmp/verify-yAdKDN/u type=entries http.span=729 role=server\ntimestamp=2026-12-17T01:26:08.938Z level=INFO run=75079414 message=\"watcher stopped\" path=/tmp/verify-yAdKDN/u/.config/opencode type=directory http.span=729 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-NAT3j6QKsKZGDrmLGecwvq45qU1aHNg79k1vnK4Geg4y9y9q6VajETK5mcnXYq/DDv7q7B69juckuJW/cSgV3w==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -352348,7 +352369,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "包内容提取失败（tarball超过33MB，未见到任何包内源码），而manifest仅给出空泛的“plugins monorepo”描述、未见准确实现说明，无法凭现有元数据/扫描证据确认其实际行为，需人工留意。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "iron-horse-opencode",
@@ -418094,7 +418115,7 @@
         "peer": "@opencode/plugin@^2.2.5"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install terry2010/opencode-loop-recover#38ccc613af5c1f28aa0f56982dbeb476e5eb39aa: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-fetch-proxy",
@@ -427814,8 +427835,7 @@
       "compat": {
         "engines": "node >=22.13.0"
       },
-      "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该包从同一文件读取 SSH 凭证（id_rsa、.ssh/）并发起网络调用，同时含 install pipe（curl | bash）与子进程执行，但包内容提取失败，无法确认凭证是否发往无关目的地址，存在凭证处理与网络外发的组合风险。"
+      "approval": "approved"
     },
     {
       "name": "tractorjuice/arckit-opencode",
@@ -431384,7 +431404,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@ultramode/install",
@@ -460315,7 +460335,7 @@
         "peer": "@opencode/theme@>=2.5.1, @opentui/core@>=0.9.13, @opentui/solid@>=0.9.13, effect@^4.0.0, solid-js@>=1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "manifest用无意义的占位词「Software Planning, Engineering, Coding, Testing, Reasoning & Execution」描述插件，未说明实际功能（88个skills/工具的plugin），且与提供的代码上下文（skill/tool/eval/child-process）不一致；多项spawn使用argv数组无注入，network-call仅为npm registry/nodesource/Canvas.fetch等本地或注册表调用，未见凭据外泄。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-codex-websearch",
