@@ -1,0 +1,58 @@
+spec: opencode-rehydra-core@0.14.2
+apiNames: opencode-rehydra-core
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-aRIIrf/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41115
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-17T03:47:53.087Z level=INFO run=09168881 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-rehydra-core@0.14.2\"]" role=cli
+timestamp=2026-12-17T03:47:55.528Z level=INFO run=b9d69d6a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41115\"]" role=cli
+timestamp=2026-12-17T03:47:55.628Z level=INFO run=b9d69d6a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-17T03:47:55.636Z level=INFO run=b9d69d6a message="database schema bootstrap completed" migrations=75 durationMs=8 role=server
+timestamp=2026-12-17T03:47:55.764Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/.config/opencode type=directory ignores=6 http.span=39 role=server
+timestamp=2026-12-17T03:47:55.766Z level=INFO run=b9d69d6a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-17T03:47:55.766Z level=INFO run=b9d69d6a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-17T03:47:55.766Z level=INFO run=b9d69d6a message="watcher subscribe" path=/ type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-17T03:47:55.766Z level=INFO run=b9d69d6a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-17T03:47:55.766Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=41 role=server
+timestamp=2026-12-17T03:47:55.767Z level=INFO run=b9d69d6a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-17T03:47:55.767Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-17T03:47:55.767Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-17T03:47:55.767Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-17T03:47:55.767Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-17T03:47:55.778Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/.config/opencode type=directory backend=inotify ignores=6 http.span=53 role=server
+timestamp=2026-12-17T03:47:55.784Z level=INFO run=b9d69d6a message="location services booted" directory=/tmp/verify-aRIIrf/u workspaceID=undefined durationMs=36 http.span=59 role=server
+timestamp=2026-12-17T03:47:55.790Z level=INFO run=b9d69d6a msg="loading plugin" id=opencode-rehydra-core@0.14.2 entrypoint=file:///tmp/verify-aRIIrf/u/cache/opencode/npm/opencode-rehydra-core@0.14.2/1797479275372/node_modules/opencode-rehydra-core/dist/index.js http.span=65 role=server
+timestamp=2026-12-17T03:47:55.808Z level=WARN run=b9d69d6a message="failed to load plugin" target=opencode-rehydra-core@0.14.2 ref=err_d9e62d58 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=83 role=server
+timestamp=2026-12-17T03:47:56.111Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T03:47:56.111Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T03:47:56.111Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T03:47:56.112Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T03:47:56.112Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T03:47:56.112Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T03:47:56.112Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T03:47:56.121Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-17T03:47:56.121Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T03:47:56.122Z level=INFO run=b9d69d6a message="watcher subscribe" path=/tmp/verify-aRIIrf/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-17T03:47:56.122Z level=INFO run=b9d69d6a message="watcher started" path=/tmp/verify-aRIIrf/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T03:47:56.133Z level=INFO run=b9d69d6a message=event event.id=evt_2821d1e65001lkkj4VPOYXwzP4 event.created=1797479276133 event.type=provider.updated event.location.directory=/tmp/verify-aRIIrf/u event.location.workspaceID=undefined event.data={} http.span=408 role=server
+timestamp=2026-12-17T03:47:56.142Z level=INFO run=b9d69d6a message=event event.id=evt_2821d1e6e001sXshuiWWcOEcIB event.created=1797479276142 event.type=model.updated event.location.directory=/tmp/verify-aRIIrf/u event.location.workspaceID=undefined event.data={} http.span=417 role=server
+timestamp=2026-12-17T03:47:56.146Z level=INFO run=b9d69d6a message=event event.id=evt_2821d1e72001oJ43ek9RGiD33E event.created=1797479276146 event.type=agent.updated event.location.directory=/tmp/verify-aRIIrf/u event.location.workspaceID=undefined event.data={} http.span=421 role=server
+timestamp=2026-12-17T03:47:56.147Z level=INFO run=b9d69d6a message=event event.id=evt_2821d1e73001965ycFGS3olq1M event.created=1797479276147 event.type=command.updated event.location.directory=/tmp/verify-aRIIrf/u event.location.workspaceID=undefined event.data={} http.span=422 role=server
+timestamp=2026-12-17T03:47:56.405Z level=INFO run=b9d69d6a message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-17T03:47:56.405Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-17T03:47:56.405Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-17T03:47:56.408Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/CLAUDE.md type=file role=server
+timestamp=2026-12-17T03:47:56.408Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/AGENTS.md type=file role=server
+timestamp=2026-12-17T03:47:56.408Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/etc type=entries http.span=693 role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/ type=entries http.span=693 role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp type=entries http.span=693 role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf type=entries http.span=693 role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u type=entries http.span=693 role=server
+timestamp=2026-12-17T03:47:56.418Z level=INFO run=b9d69d6a message="watcher stopped" path=/tmp/verify-aRIIrf/u/.config/opencode type=directory http.span=693 role=server
