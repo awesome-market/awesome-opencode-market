@@ -1,0 +1,59 @@
+spec: nim-sync@1.0.8
+apiNames: nim-sync
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-CQZikG/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34315
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-17T05:58:27.122Z level=INFO run=1bc94eee message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"nim-sync@1.0.8\"]" role=cli
+timestamp=2026-12-17T05:58:28.702Z level=INFO run=900fe745 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34315\"]" role=cli
+timestamp=2026-12-17T05:58:28.875Z level=INFO run=900fe745 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-17T05:58:28.895Z level=INFO run=900fe745 message="database schema bootstrap completed" migrations=75 durationMs=20 role=server
+timestamp=2026-12-17T05:58:29.080Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/.config/opencode type=directory ignores=6 http.span=57 role=server
+timestamp=2026-12-17T05:58:29.083Z level=INFO run=900fe745 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-17T05:58:29.083Z level=INFO run=900fe745 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-17T05:58:29.084Z level=INFO run=900fe745 message="watcher subscribe" path=/ type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-17T05:58:29.084Z level=INFO run=900fe745 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-17T05:58:29.084Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-17T05:58:29.084Z level=INFO run=900fe745 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-17T05:58:29.085Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-17T05:58:29.085Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-17T05:58:29.085Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-17T05:58:29.085Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-17T05:58:29.104Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-17T05:58:29.121Z level=INFO run=900fe745 message="location services booted" directory=/tmp/verify-CQZikG/u workspaceID=undefined durationMs=65 http.span=98 role=server
+timestamp=2026-12-17T05:58:29.127Z level=INFO run=900fe745 msg="loading plugin" id=nim-sync@1.0.8 entrypoint=file:///tmp/verify-CQZikG/u/cache/opencode/npm/nim-sync@1.0.8/1797487108397/node_modules/nim-sync/dist/server.mjs http.span=104 role=server
+timestamp=2026-12-17T05:58:29.136Z level=WARN run=900fe745 message="failed to load plugin" target=nim-sync@1.0.8 ref=err_10d48f80 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=113 role=server
+timestamp=2026-12-17T05:58:29.736Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T05:58:29.736Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T05:58:29.736Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T05:58:29.737Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T05:58:29.737Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T05:58:29.737Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T05:58:29.738Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T05:58:29.767Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-17T05:58:29.768Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T05:58:29.769Z level=INFO run=900fe745 message="watcher subscribe" path=/tmp/verify-CQZikG/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-17T05:58:29.770Z level=INFO run=900fe745 message="watcher started" path=/tmp/verify-CQZikG/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T05:58:29.815Z level=INFO run=900fe745 message=event event.id=evt_28294a6b7001SeM5NqsoiOioUc event.created=1797487109815 event.type=provider.updated event.location.directory=/tmp/verify-CQZikG/u event.location.workspaceID=undefined event.data={} http.span=792 role=server
+timestamp=2026-12-17T05:58:29.839Z level=INFO run=900fe745 message=event event.id=evt_28294a6ce001tapLqmRk7z6mU5 event.created=1797487109839 event.type=model.updated event.location.directory=/tmp/verify-CQZikG/u event.location.workspaceID=undefined event.data={} http.span=816 role=server
+timestamp=2026-12-17T05:58:29.849Z level=INFO run=900fe745 message=event event.id=evt_28294a6d9001AP1DD3gaSawf2K event.created=1797487109849 event.type=agent.updated event.location.directory=/tmp/verify-CQZikG/u event.location.workspaceID=undefined event.data={} http.span=826 role=server
+timestamp=2026-12-17T05:58:29.849Z level=INFO run=900fe745 message=event event.id=evt_28294a6d9002BvQunXyRjIFskG event.created=1797487109849 event.type=command.updated event.location.directory=/tmp/verify-CQZikG/u event.location.workspaceID=undefined event.data={} http.span=826 role=server
+timestamp=2026-12-17T05:58:29.925Z level=ERROR run=900fe745 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=902 role=server
+timestamp=2026-12-17T05:58:29.964Z level=INFO run=900fe745 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-17T05:58:29.964Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-17T05:58:29.964Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-17T05:58:29.972Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/CLAUDE.md type=file role=server
+timestamp=2026-12-17T05:58:29.972Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/AGENTS.md type=file role=server
+timestamp=2026-12-17T05:58:29.973Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-17T05:58:29.993Z level=INFO run=900fe745 message="watcher stopped" path=/etc type=entries http.span=970 role=server
+timestamp=2026-12-17T05:58:29.994Z level=INFO run=900fe745 message="watcher stopped" path=/ type=entries http.span=971 role=server
+timestamp=2026-12-17T05:58:29.994Z level=INFO run=900fe745 message="watcher stopped" path=/tmp type=entries http.span=971 role=server
+timestamp=2026-12-17T05:58:29.994Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG type=entries http.span=971 role=server
+timestamp=2026-12-17T05:58:29.994Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u type=entries http.span=971 role=server
+timestamp=2026-12-17T05:58:29.994Z level=INFO run=900fe745 message="watcher stopped" path=/tmp/verify-CQZikG/u/.config/opencode type=directory http.span=971 role=server
