@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-16
+# 装测失败日报 — 2026-12-17
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**1**
 - 按阶段：**render** 1
-- AI 判过但装不上：**136**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**137**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,9 +17,9 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
-| @martsallan/goal-opencode | 0.3.1 |
+| @gloomybrain/opencode-trino | 0.1.0 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @npv12/opencode-cmd-provider | 2.0.0 |
+| @sigmasd/acp-chat | 0.7.2 |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 199084/opencode-relay-pool | — |
 | 4nkitd/opencode-workspace-sidebar | — |
@@ -40,13 +40,13 @@
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
 | aiev/opencode-cut | — |
+| ailucius/praex-cli | — |
 | aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
 | alirezach/opencode-plugin-market | — |
 | alv67/ocsync | — |
 | alvarolorentedev/opencode-taskfeed | — |
-| alvin-reyes/better-agentic-ide | — |
 | ameshkov/opencode-sdd | — |
 | anaskhan96/opencode-plugin-codex-usage | — |
 | AndresArzamendia/Pastoral | — |
@@ -75,30 +75,29 @@
 | bitIO/opencode-provider-balance | — |
 | BlackPearl-AI/BlackPearl-CodingAgent | — |
 | br4zz4/opencode-smart-session-picker | — |
+| buffsystems/buff-code | — |
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | CanArslanDev/opencode-invalid-request-fix | — |
 | ccsert/opencode-review-gitea | — |
 | chncaesar/opencode-plugin-memory | — |
-| code-yeongyu/oh-my-openagent | — |
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
 | Datum-Collective/RIFT-coding-agent | — |
 | denggui-ai/shy-cameo-skill | — |
 | dengkaile22/clustercode | — |
-| dibstern/conduit | — |
 | dluc/opencode-conversation-wallpaper | — |
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
-| easydev991/opencode-memory-991 | — |
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
-| ERETLY/opencode-flash-1047 | — |
 | esafak/muninn | — |
 | forcedotcom/salesforcedx-vscode | — |
+| fworks-tech/agenthood | — |
 | GamingNowEdward/opencode-usage-limits | — |
 | gonzalezpazmonica/savia | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
+| HolobiomicsLab/Magnolia-AI | — |
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
 | ilahomesick/opencode-true-mem-v2 | — |
@@ -112,6 +111,8 @@
 | loremipson/dotfiles | — |
 | m3j4i/opencode-mejai-hub | — |
 | major/opencode-mythos-plugin | — |
+| marcusrbrown/opencode-copilot-delegate | — |
+| marcusrbrown/systematic | — |
 | maxgfr/unmark | — |
 | MeanLesss/opencode-file-browser | — |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
@@ -139,12 +140,12 @@
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
 | smc2315/harness-memory | — |
+| Snakeblack/ospec-workflow | — |
 | solomemory-ai/opencode-solomemory | — |
 | sthsmall/opencode-usage-desktop | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
-| terry2010/opencode-loop-recover | — |
-| ulises-jeremias/agent-toolkit | — |
+| UiPath/coder_eval | — |
 | uncscode/particula | — |
 | Vatsim-Scandinavia/controlcenter | — |
 | YonCZ/OpenCode-Presence | — |
