@@ -1,0 +1,61 @@
+spec: opencode-devin-plugin@0.1.0
+apiNames: opencode-devin-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ROkP3k/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38347
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-17T01:32:47.794Z level=INFO run=08c276dd message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-devin-plugin@0.1.0\"]" role=cli
+timestamp=2026-12-17T01:32:52.431Z level=INFO run=94af11a4 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"38347\"]" role=cli
+timestamp=2026-12-17T01:32:52.633Z level=INFO run=94af11a4 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-17T01:32:52.838Z level=INFO run=94af11a4 message="database schema bootstrap completed" migrations=75 durationMs=206 role=server
+timestamp=2026-12-17T01:32:52.941Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/.config/opencode type=directory ignores=6 http.span=56 role=server
+timestamp=2026-12-17T01:32:52.944Z level=INFO run=94af11a4 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-17T01:32:52.945Z level=INFO run=94af11a4 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-17T01:32:52.945Z level=INFO run=94af11a4 message="watcher subscribe" path=/ type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-17T01:32:52.945Z level=INFO run=94af11a4 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-17T01:32:52.945Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-17T01:32:52.946Z level=INFO run=94af11a4 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-17T01:32:52.946Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-17T01:32:52.946Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-17T01:32:52.946Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-17T01:32:52.946Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-17T01:32:52.961Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/.config/opencode type=directory backend=inotify ignores=6 http.span=76 role=server
+timestamp=2026-12-17T01:32:52.969Z level=INFO run=94af11a4 message="location services booted" directory=/tmp/verify-ROkP3k/u workspaceID=undefined durationMs=54 http.span=84 role=server
+timestamp=2026-12-17T01:32:52.977Z level=INFO run=94af11a4 msg="loading plugin" id=opencode-devin-plugin@0.1.0 entrypoint=file:///tmp/verify-ROkP3k/u/cache/opencode/npm/opencode-devin-plugin@0.1.0/1797471172249/node_modules/opencode-devin-plugin/src/index.ts http.span=92 role=server
+timestamp=2026-12-17T01:32:52.978Z level=WARN run=94af11a4 message="failed to load plugin" target=opencode-devin-plugin@0.1.0 ref=err_5b8d2f49 cause="Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/plugin' imported from /tmp/verify-ROkP3k/u/cache/opencode/npm/opencode-devin-plugin@0.1.0/1797471172249/node_modules/opencode-devin-plugin/src/index.ts)])" http.span=93 role=server
+timestamp=2026-12-17T01:32:53.368Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T01:32:53.368Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T01:32:53.368Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T01:32:53.369Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T01:32:53.369Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T01:32:53.369Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T01:32:53.369Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T01:32:53.384Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-17T01:32:53.384Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T01:32:53.385Z level=INFO run=94af11a4 message="watcher subscribe" path=/tmp/verify-ROkP3k/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-17T01:32:53.385Z level=INFO run=94af11a4 message="watcher started" path=/tmp/verify-ROkP3k/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T01:32:53.408Z level=INFO run=94af11a4 message=event event.id=evt_281a17b20001a59D44efAbZV5r event.created=1797471173408 event.type=provider.updated event.location.directory=/tmp/verify-ROkP3k/u event.location.workspaceID=undefined event.data={} http.span=523 role=server
+timestamp=2026-12-17T01:32:53.419Z level=INFO run=94af11a4 message=event event.id=evt_281a17b2b001DyItzWwRTYPYu2 event.created=1797471173419 event.type=model.updated event.location.directory=/tmp/verify-ROkP3k/u event.location.workspaceID=undefined event.data={} http.span=534 role=server
+timestamp=2026-12-17T01:32:53.424Z level=INFO run=94af11a4 message=event event.id=evt_281a17b30001S9kwwBWGWUdiy1 event.created=1797471173424 event.type=agent.updated event.location.directory=/tmp/verify-ROkP3k/u event.location.workspaceID=undefined event.data={} http.span=539 role=server
+timestamp=2026-12-17T01:32:53.424Z level=INFO run=94af11a4 message=event event.id=evt_281a17b30002wMDivTx1klEMcN event.created=1797471173424 event.type=command.updated event.location.directory=/tmp/verify-ROkP3k/u event.location.workspaceID=undefined event.data={} http.span=539 role=server
+timestamp=2026-12-17T01:32:53.583Z level=ERROR run=94af11a4 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=698 role=server
+timestamp=2026-12-17T01:32:53.650Z level=INFO run=94af11a4 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-17T01:32:53.650Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-17T01:32:53.651Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-17T01:32:53.654Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/CLAUDE.md type=file role=server
+timestamp=2026-12-17T01:32:53.654Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/AGENTS.md type=file role=server
+timestamp=2026-12-17T01:32:53.654Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-17T01:32:53.666Z level=INFO run=94af11a4 message="watcher stopped" path=/etc type=entries http.span=781 role=server
+timestamp=2026-12-17T01:32:53.666Z level=INFO run=94af11a4 message="watcher stopped" path=/ type=entries http.span=781 role=server
+timestamp=2026-12-17T01:32:53.666Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp type=entries http.span=781 role=server
+timestamp=2026-12-17T01:32:53.666Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k type=entries http.span=781 role=server
+timestamp=2026-12-17T01:32:53.666Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u type=entries http.span=781 role=server
+timestamp=2026-12-17T01:32:53.667Z level=INFO run=94af11a4 message="watcher stopped" path=/tmp/verify-ROkP3k/u/.config/opencode type=directory http.span=782 role=server
