@@ -1,0 +1,58 @@
+spec: opencode-anthropic-oauth@0.4.3
+apiNames: opencode-anthropic-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-oqGArp/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46207
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-17T06:01:03.536Z level=INFO run=2818de48 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-anthropic-oauth@0.4.3\"]" role=cli
+timestamp=2026-12-17T06:01:06.479Z level=INFO run=1100f51d message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"46207\"]" role=cli
+timestamp=2026-12-17T06:01:06.619Z level=INFO run=1100f51d message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-17T06:01:06.637Z level=INFO run=1100f51d message="database schema bootstrap completed" migrations=75 durationMs=18 role=server
+timestamp=2026-12-17T06:01:06.755Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/.config/opencode type=directory ignores=6 http.span=68 role=server
+timestamp=2026-12-17T06:01:06.758Z level=INFO run=1100f51d message="watcher subscribe" path=/etc type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-17T06:01:06.758Z level=INFO run=1100f51d message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-17T06:01:06.759Z level=INFO run=1100f51d message="watcher subscribe" path=/ type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-17T06:01:06.759Z level=INFO run=1100f51d message="watcher started" path=/ type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-17T06:01:06.759Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-17T06:01:06.759Z level=INFO run=1100f51d message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-17T06:01:06.759Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-17T06:01:06.760Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-17T06:01:06.760Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-17T06:01:06.760Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-17T06:01:06.776Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/.config/opencode type=directory backend=inotify ignores=6 http.span=89 role=server
+timestamp=2026-12-17T06:01:06.790Z level=INFO run=1100f51d message="location services booted" directory=/tmp/verify-oqGArp/u workspaceID=undefined durationMs=56 http.span=103 role=server
+timestamp=2026-12-17T06:01:06.794Z level=INFO run=1100f51d msg="loading plugin" id=opencode-anthropic-oauth@0.4.3 entrypoint=file:///tmp/verify-oqGArp/u/cache/opencode/npm/opencode-anthropic-oauth@0.4.3/1797487266300/node_modules/opencode-anthropic-oauth/dist/index.js http.span=107 role=server
+timestamp=2026-12-17T06:01:06.797Z level=WARN run=1100f51d message="failed to load plugin" target=opencode-anthropic-oauth@0.4.3 ref=err_d2c6c0f1 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=110 role=server
+timestamp=2026-12-17T06:01:07.192Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T06:01:07.193Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T06:01:07.193Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T06:01:07.193Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-17T06:01:07.194Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T06:01:07.194Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-17T06:01:07.194Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T06:01:07.210Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-17T06:01:07.210Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T06:01:07.210Z level=INFO run=1100f51d message="watcher subscribe" path=/tmp/verify-oqGArp/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-17T06:01:07.211Z level=INFO run=1100f51d message="watcher started" path=/tmp/verify-oqGArp/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-17T06:01:07.229Z level=INFO run=1100f51d message=event event.id=evt_282970d9d001JvFhxzWclTZyik event.created=1797487267229 event.type=provider.updated event.location.directory=/tmp/verify-oqGArp/u event.location.workspaceID=undefined event.data={} http.span=542 role=server
+timestamp=2026-12-17T06:01:07.243Z level=INFO run=1100f51d message=event event.id=evt_282970daa001OYOs5NOhEn5dH3 event.created=1797487267243 event.type=model.updated event.location.directory=/tmp/verify-oqGArp/u event.location.workspaceID=undefined event.data={} http.span=556 role=server
+timestamp=2026-12-17T06:01:07.250Z level=INFO run=1100f51d message=event event.id=evt_282970db2001GAfeAoWTGZHrNZ event.created=1797487267250 event.type=agent.updated event.location.directory=/tmp/verify-oqGArp/u event.location.workspaceID=undefined event.data={} http.span=563 role=server
+timestamp=2026-12-17T06:01:07.250Z level=INFO run=1100f51d message=event event.id=evt_282970db2002Q4y6DsdC1Nxp7i event.created=1797487267250 event.type=command.updated event.location.directory=/tmp/verify-oqGArp/u event.location.workspaceID=undefined event.data={} http.span=563 role=server
+timestamp=2026-12-17T06:01:07.412Z level=INFO run=1100f51d message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-17T06:01:07.412Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-17T06:01:07.412Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-17T06:01:07.417Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/CLAUDE.md type=file role=server
+timestamp=2026-12-17T06:01:07.417Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/AGENTS.md type=file role=server
+timestamp=2026-12-17T06:01:07.417Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-17T06:01:07.436Z level=INFO run=1100f51d message="watcher stopped" path=/etc type=entries http.span=749 role=server
+timestamp=2026-12-17T06:01:07.436Z level=INFO run=1100f51d message="watcher stopped" path=/ type=entries http.span=749 role=server
+timestamp=2026-12-17T06:01:07.436Z level=INFO run=1100f51d message="watcher stopped" path=/tmp type=entries http.span=749 role=server
+timestamp=2026-12-17T06:01:07.436Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp type=entries http.span=749 role=server
+timestamp=2026-12-17T06:01:07.437Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u type=entries http.span=750 role=server
+timestamp=2026-12-17T06:01:07.440Z level=INFO run=1100f51d message="watcher stopped" path=/tmp/verify-oqGArp/u/.config/opencode type=directory http.span=753 role=server
