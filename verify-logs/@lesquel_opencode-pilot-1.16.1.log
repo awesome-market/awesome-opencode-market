@@ -1,0 +1,31 @@
+spec: @lesquel/opencode-pilot@1.16.1
+apiNames: @lesquel/opencode-pilot, opencode-pilot
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-RHHpN8/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41853
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-18T13:36:00.656Z level=INFO run=34f10e22 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@lesquel/opencode-pilot@1.16.1\"]" role=cli
+timestamp=2026-12-18T13:36:04.738Z level=INFO run=e677e2e9 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41853\"]" role=cli
+timestamp=2026-12-18T13:36:05.045Z level=INFO run=e677e2e9 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-18T13:36:05.206Z level=INFO run=e677e2e9 message="database schema bootstrap completed" migrations=75 durationMs=161 role=server
+timestamp=2026-12-18T13:36:05.371Z level=INFO run=e677e2e9 message="watcher subscribe" path=/tmp/verify-RHHpN8/u/.config/opencode type=directory ignores=6 http.span=73 role=server
+timestamp=2026-12-18T13:36:05.373Z level=INFO run=e677e2e9 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher subscribe" path=/ type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.374Z level=INFO run=e677e2e9 message="watcher subscribe" path=/tmp/verify-RHHpN8 type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-18T13:36:05.375Z level=INFO run=e677e2e9 message="watcher started" path=/tmp/verify-RHHpN8 type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-18T13:36:05.375Z level=INFO run=e677e2e9 message="watcher subscribe" path=/tmp/verify-RHHpN8/u type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-18T13:36:05.375Z level=INFO run=e677e2e9 message="watcher started" path=/tmp/verify-RHHpN8/u type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-18T13:36:05.390Z level=INFO run=e677e2e9 message="watcher started" path=/tmp/verify-RHHpN8/u/.config/opencode type=directory backend=inotify ignores=6 http.span=92 role=server
+timestamp=2026-12-18T13:36:05.401Z level=INFO run=e677e2e9 message="location services booted" directory=/tmp/verify-RHHpN8/u workspaceID=undefined durationMs=55 http.span=103 role=server
+timestamp=2026-12-18T13:36:05.410Z level=INFO run=e677e2e9 msg="loading plugin" id=@lesquel/opencode-pilot@1.16.1 entrypoint=file:///tmp/verify-RHHpN8/u/cache/opencode/npm/@lesquel/opencode-pilot@1.16.1/1797600964460/node_modules/@lesquel/opencode-pilot/src/server/index.ts http.span=112 role=server
+timestamp=2026-12-18T13:36:05.425Z level=WARN run=e677e2e9 message="failed to load plugin" target=@lesquel/opencode-pilot@1.16.1 ref=err_661c5c7e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=127 role=server
