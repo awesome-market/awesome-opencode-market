@@ -1,0 +1,43 @@
+spec: 932633145/magpie-maas#b1e78f8f8413584a363461b8b6c673a599bff46f
+apiNames: 932633145/magpie-maas, magpie-maas
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-icXT41/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44831
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-18T04:49:49.885Z level=INFO run=cdb6f678 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"932633145/magpie-maas#b1e78f8f8413584a363461b8b6c673a599bff46f\"]" role=cli
+timestamp=2026-12-18T04:49:50.419Z level=INFO run=9ad1f3eb message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"44831\"]" role=cli
+timestamp=2026-12-18T04:49:50.579Z level=INFO run=9ad1f3eb message="Sent HTTP response" http.span=12 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-18T04:49:50.599Z level=INFO run=9ad1f3eb message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-18T04:49:50.636Z level=INFO run=9ad1f3eb message="database schema bootstrap completed" migrations=75 durationMs=37 role=server
+timestamp=2026-12-18T04:49:50.893Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/.config/opencode type=directory ignores=6 http.span=58 role=server
+timestamp=2026-12-18T04:49:50.896Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/etc type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-18T04:49:50.896Z level=INFO run=9ad1f3eb message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-18T04:49:50.896Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/ type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-18T04:49:50.897Z level=INFO run=9ad1f3eb message="watcher started" path=/ type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-18T04:49:50.897Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-18T04:49:50.898Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-18T04:49:50.898Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41 type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-18T04:49:50.899Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41 type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-18T04:49:50.899Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-18T04:49:50.899Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-18T04:49:50.913Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/.config/opencode type=directory backend=inotify ignores=6 http.span=78 role=server
+timestamp=2026-12-18T04:49:50.921Z level=INFO run=9ad1f3eb message="location services booted" directory=/tmp/verify-icXT41/u workspaceID=undefined durationMs=55 http.span=86 role=server
+timestamp=2026-12-18T04:49:50.928Z level=INFO run=9ad1f3eb msg="loading plugin" id=932633145/magpie-maas#b1e78f8f8413584a363461b8b6c673a599bff46f entrypoint=file:///tmp/verify-icXT41/u/cache/opencode/npm/git-magpie-maas-ce814d2fa1bf/1797569390189/node_modules/magpie-maas/index.mjs http.span=93 role=server
+timestamp=2026-12-18T04:49:50.932Z level=WARN run=9ad1f3eb message="failed to load plugin" target=932633145/magpie-maas#b1e78f8f8413584a363461b8b6c673a599bff46f ref=err_10aca03d cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=97 role=server
+timestamp=2026-12-18T04:49:51.386Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-18T04:49:51.386Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T04:49:51.386Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-18T04:49:51.387Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-18T04:49:51.388Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T04:49:51.388Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-18T04:49:51.388Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T04:49:51.410Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-18T04:49:51.411Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T04:49:51.411Z level=INFO run=9ad1f3eb message="watcher subscribe" path=/tmp/verify-icXT41/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-18T04:49:51.412Z level=INFO run=9ad1f3eb message="watcher started" path=/tmp/verify-icXT41/u/.config/opencode/skills type=file backend=node ignores=0 role=server
