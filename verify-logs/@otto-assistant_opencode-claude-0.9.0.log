@@ -1,0 +1,33 @@
+spec: @otto-assistant/opencode-claude@0.9.0
+apiNames: @otto-assistant/opencode-claude, opencode-claude
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-KmIqFI/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34651
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-18T10:53:24.415Z level=INFO run=5c9e41fa message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@otto-assistant/opencode-claude@0.9.0\"]" role=cli
+timestamp=2026-12-18T10:53:35.161Z level=INFO run=0f143865 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34651\"]" role=cli
+timestamp=2026-12-18T10:53:35.665Z level=INFO run=0f143865 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-18T10:53:35.853Z level=INFO run=0f143865 message="database schema bootstrap completed" migrations=75 durationMs=188 role=server
+timestamp=2026-12-18T10:53:35.967Z level=INFO run=0f143865 message="watcher subscribe" path=/tmp/verify-KmIqFI/u/.config/opencode type=directory ignores=6 http.span=64 role=server
+timestamp=2026-12-18T10:53:35.971Z level=INFO run=0f143865 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-18T10:53:35.971Z level=INFO run=0f143865 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-18T10:53:35.972Z level=INFO run=0f143865 message="watcher subscribe" path=/ type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-18T10:53:35.972Z level=INFO run=0f143865 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-18T10:53:35.973Z level=INFO run=0f143865 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-18T10:53:35.973Z level=INFO run=0f143865 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-18T10:53:35.973Z level=INFO run=0f143865 message="watcher subscribe" path=/tmp/verify-KmIqFI type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-18T10:53:35.973Z level=INFO run=0f143865 message="watcher started" path=/tmp/verify-KmIqFI type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-18T10:53:35.973Z level=INFO run=0f143865 message="watcher subscribe" path=/tmp/verify-KmIqFI/u type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-18T10:53:35.974Z level=INFO run=0f143865 message="watcher started" path=/tmp/verify-KmIqFI/u type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-18T10:53:35.990Z level=INFO run=0f143865 message="watcher started" path=/tmp/verify-KmIqFI/u/.config/opencode type=directory backend=inotify ignores=6 http.span=87 role=server
+timestamp=2026-12-18T10:53:36.003Z level=INFO run=0f143865 message="location services booted" directory=/tmp/verify-KmIqFI/u workspaceID=undefined durationMs=62 http.span=100 role=server
+timestamp=2026-12-18T10:53:36.009Z level=INFO run=0f143865 msg="loading plugin" id=@otto-assistant/opencode-claude@0.9.0 entrypoint=file:///tmp/verify-KmIqFI/u/cache/opencode/npm/@otto-assistant/opencode-claude@0.9.0/1797591214919/node_modules/@otto-assistant/opencode-claude/opencode-claude.js http.span=106 role=server
+timestamp=2026-12-18T10:53:36.025Z level=WARN run=0f143865 message="failed to load plugin" target=@otto-assistant/opencode-claude@0.9.0 ref=err_0e6d1b02 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=122 role=server
