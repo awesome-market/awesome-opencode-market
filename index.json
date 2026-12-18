@@ -74865,7 +74865,7 @@
         "engines": "node ^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "alvarolorentedev/opencode-mobile-website",
@@ -78901,7 +78901,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "anbulang/opencode-teleagent-auth",
@@ -106632,7 +106632,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "harness-mdocs",
@@ -143419,7 +143419,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：scripts/install-brew.sh 第9-10行确实以 `bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"` 方式下载并执行远程脚本，正是被扫描标记的 curl|bash 模式，存在远程代码执行/注入风险。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "squad-skills",
@@ -152675,7 +152675,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：安全测试文件 security.test.ts 第184行确实用 .repeat(2048) 拼接2048字符URL，且 oauth_broker/src/index.ts 与 resolve-model.sh 中的外部网络调用、oauth_broker 与模型解析脚本均真实存在，与清单的“简化 SAMBA UI”描述相矛盾。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：清单明确声明是'为 Home Assistant 配置 SAMBA 的简化界面'，但已获取的证据显示实际代码结构包含 oauth_broker、Go 后端、前端，以及 .github/scripts/resolve-model.sh 第53行向可配置 $CONFIG_URL 发起的 curl 下载，描述与代码实质不符，且含可控网络调用。"
     },
     {
       "name": "dibstern/conduit",
@@ -152839,7 +152839,7 @@
         "engines": "node >=26.10.0 <27"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "dic-workflow-kit",
@@ -202066,7 +202066,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：已查看部分仅见常规依赖、CI凭证作用域调整、测试与技能重排文档等变更，但关键安装载荷 assets/profiles/opencode.json 及53个大型文件被截断未展示，已交付到用户机的技能 prompt 内容无法审计，正是 repo 迁移后安装 pin 随 HEAD 漂移的典型风险场景。"
+      "approvalReason": "L0.5 命中注入信号（score 0.810 ≥ 0.662，块 content:assets/profiles/opencode.json）；LLM 判 pass：扫描命中的两处均为安全相关描述或无 shell 字符串的本地 execFile 调用（execFile 传入 argv 数组不算命令注入），未见任何凭证外发或注入的正向证据，manifest 描述与代码行为一致。"
     },
     {
       "name": "opencode-telegram-monitor",
@@ -209586,7 +209586,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -226508,7 +226508,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.699 ≥ 0.662，块 finding:7:network-call:scripts/probe-nested.sh — L105: # One line per target: OPEN or bloc）；LLM 判 pass：所有被扫描命中的网络调用均指向预期/同源端点（GitLab 自身的 API、opencode 会调用的 provider 端点、GitHub 字体发布、本地仓库探测），材料中没有任何证据显示密钥被发送到无关目的地。"
     },
     {
       "name": "opencode-jev-compaction",
@@ -299300,7 +299300,7 @@
         "engines": "node >=24.14.0"
       },
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：installer.ts 第44行确实把 curl 获取的 URL 内容通过 | bash 交给 bash 执行，即从外部 URL 拉取脚本并执行，属于已见的远程代码执行行为。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "neoscaler/opencode-ai-usagebar",
@@ -339141,7 +339141,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.2.0, @opentui/solid@>=0.2.0, @opencode-ai/sdk@>=1.14.0, @opencode-ai/plugin@>=1.14.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "failedVerifyVersions": [
         "1.0.3",
         "1.0.2",
@@ -347803,7 +347803,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "nameCollision": {
         "npmName": "miao",
         "npmRepo": "akfish/miao",
@@ -352710,7 +352710,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "内容提取因超时失败，无法验证代码实际行为，需人工介入确认安全性。"
     },
     {
       "name": "iron-horse-opencode",
@@ -394212,7 +394212,7 @@
         "engines": "node 26.13.0; pnpm 12.16.1"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：发布工作流新增通过 OIDC 向 npm 发布两个新的 scoped 包（@shpitdev/sketchi 与 @shpitdev/sketchi-editor），而 CLI 安装钉指向 HEAD，但这两个包的实现落在被截断/省略的 53 个大文件中、尚未被审查，引入了新的生命周期/安装行为并扩大了安装面。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-jira",
@@ -400675,7 +400675,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "snarkipus/opencode-beads",
@@ -425011,7 +425011,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "红旗在案，AI 判 concern：验证状态为 failed 且包内容提取超时，点评者未能看到插件 setup() 的实际逻辑；同时包内提交了 3 个 .db.bak 数据库备份文件并在 package.json 中配置了自动执行的 postinstall 脚本，存在安装时未知行为与潜在数据/凭据泄露风险。"
     },
     {
       "name": "@tinfoilsh/opencode-provider",
@@ -436550,7 +436550,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "vayungodara/cliproxy-rs",
@@ -438613,7 +438613,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "vercel-labs/durable-harness",
@@ -462066,7 +462066,7 @@
         "engines": "opencode >=1.18.29"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-gpt-imagegen",
