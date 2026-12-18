@@ -1,0 +1,59 @@
+spec: @playwo/opencode-cursor-oauth@0.3.2
+apiNames: @playwo/opencode-cursor-oauth, opencode-cursor-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-MpAWIb/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:43313
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-18T21:39:38.332Z level=INFO run=a8d994bf message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@playwo/opencode-cursor-oauth@0.3.2\"]" role=cli
+timestamp=2026-12-18T21:39:42.093Z level=INFO run=fd72e97a message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"43313\"]" role=cli
+timestamp=2026-12-18T21:39:42.249Z level=INFO run=fd72e97a message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-18T21:39:42.263Z level=INFO run=fd72e97a message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-18T21:39:42.269Z level=INFO run=fd72e97a message="database schema bootstrap completed" migrations=75 durationMs=20 role=server
+timestamp=2026-12-18T21:39:42.584Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/.config/opencode type=directory ignores=6 http.span=59 role=server
+timestamp=2026-12-18T21:39:42.588Z level=INFO run=fd72e97a message="watcher subscribe" path=/etc type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-18T21:39:42.588Z level=INFO run=fd72e97a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-18T21:39:42.588Z level=INFO run=fd72e97a message="watcher subscribe" path=/ type=entries ignores=0 http.span=63 role=server
+timestamp=2026-12-18T21:39:42.589Z level=INFO run=fd72e97a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-18T21:39:42.589Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-18T21:39:42.589Z level=INFO run=fd72e97a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-18T21:39:42.589Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb type=entries ignores=0 http.span=64 role=server
+timestamp=2026-12-18T21:39:42.590Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-18T21:39:42.590Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u type=entries ignores=0 http.span=65 role=server
+timestamp=2026-12-18T21:39:42.590Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-18T21:39:42.606Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-18T21:39:42.619Z level=INFO run=fd72e97a message="location services booted" directory=/tmp/verify-MpAWIb/u workspaceID=undefined durationMs=57 http.span=94 role=server
+timestamp=2026-12-18T21:39:42.623Z level=INFO run=fd72e97a msg="loading plugin" id=@playwo/opencode-cursor-oauth@0.3.2 entrypoint=file:///tmp/verify-MpAWIb/u/cache/opencode/npm/@playwo/opencode-cursor-oauth@0.3.2/1797629981870/node_modules/@playwo/opencode-cursor-oauth/dist/index.js http.span=98 role=server
+timestamp=2026-12-18T21:39:42.706Z level=WARN run=fd72e97a message="failed to load plugin" target=@playwo/opencode-cursor-oauth@0.3.2 ref=err_33c7cec0 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=181 role=server
+timestamp=2026-12-18T21:39:43.127Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-18T21:39:43.127Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T21:39:43.127Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-18T21:39:43.128Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-18T21:39:43.128Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T21:39:43.128Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-18T21:39:43.128Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T21:39:43.148Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-18T21:39:43.148Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T21:39:43.149Z level=INFO run=fd72e97a message="watcher subscribe" path=/tmp/verify-MpAWIb/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-18T21:39:43.149Z level=INFO run=fd72e97a message="watcher started" path=/tmp/verify-MpAWIb/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-18T21:39:43.169Z level=INFO run=fd72e97a message=event event.id=evt_28b18b9c1001PZJntU8Tt3ofF2 event.created=1797629983169 event.type=provider.updated event.location.directory=/tmp/verify-MpAWIb/u event.location.workspaceID=undefined event.data={} http.span=644 role=server
+timestamp=2026-12-18T21:39:43.182Z level=INFO run=fd72e97a message=event event.id=evt_28b18b9cd001YwPibgN0iJTOF2 event.created=1797629983182 event.type=model.updated event.location.directory=/tmp/verify-MpAWIb/u event.location.workspaceID=undefined event.data={} http.span=657 role=server
+timestamp=2026-12-18T21:39:43.189Z level=INFO run=fd72e97a message=event event.id=evt_28b18b9d50014hEj6aIkZ0Fgnq event.created=1797629983189 event.type=agent.updated event.location.directory=/tmp/verify-MpAWIb/u event.location.workspaceID=undefined event.data={} http.span=664 role=server
+timestamp=2026-12-18T21:39:43.190Z level=INFO run=fd72e97a message=event event.id=evt_28b18b9d6001bR2SHpBUCs0sKV event.created=1797629983190 event.type=command.updated event.location.directory=/tmp/verify-MpAWIb/u event.location.workspaceID=undefined event.data={} http.span=665 role=server
+timestamp=2026-12-18T21:39:43.369Z level=INFO run=fd72e97a message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-18T21:39:43.370Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-18T21:39:43.370Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-18T21:39:43.374Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/CLAUDE.md type=file role=server
+timestamp=2026-12-18T21:39:43.374Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/AGENTS.md type=file role=server
+timestamp=2026-12-18T21:39:43.375Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-18T21:39:43.405Z level=INFO run=fd72e97a message="watcher stopped" path=/etc type=entries http.span=880 role=server
+timestamp=2026-12-18T21:39:43.406Z level=INFO run=fd72e97a message="watcher stopped" path=/ type=entries http.span=881 role=server
+timestamp=2026-12-18T21:39:43.406Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp type=entries http.span=881 role=server
+timestamp=2026-12-18T21:39:43.406Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb type=entries http.span=881 role=server
+timestamp=2026-12-18T21:39:43.406Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u type=entries http.span=881 role=server
+timestamp=2026-12-18T21:39:43.407Z level=INFO run=fd72e97a message="watcher stopped" path=/tmp/verify-MpAWIb/u/.config/opencode type=directory http.span=882 role=server
