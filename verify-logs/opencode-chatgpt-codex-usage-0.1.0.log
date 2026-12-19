@@ -1,0 +1,31 @@
+spec: opencode-chatgpt-codex-usage@0.1.0
+apiNames: opencode-chatgpt-codex-usage
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-4W8nC8/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44587
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-19T09:03:13.218Z level=INFO run=2072d107 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-chatgpt-codex-usage@0.1.0\"]" role=cli
+timestamp=2026-12-19T09:03:18.795Z level=INFO run=00446897 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"44587\"]" role=cli
+timestamp=2026-12-19T09:03:19.242Z level=INFO run=00446897 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-19T09:03:19.388Z level=INFO run=00446897 message="database schema bootstrap completed" migrations=75 durationMs=146 role=server
+timestamp=2026-12-19T09:03:19.473Z level=INFO run=00446897 message="watcher subscribe" path=/tmp/verify-4W8nC8/u/.config/opencode type=directory ignores=6 http.span=45 role=server
+timestamp=2026-12-19T09:03:19.475Z level=INFO run=00446897 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=47 role=server
+timestamp=2026-12-19T09:03:19.476Z level=INFO run=00446897 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-19T09:03:19.476Z level=INFO run=00446897 message="watcher subscribe" path=/ type=entries ignores=0 http.span=48 role=server
+timestamp=2026-12-19T09:03:19.476Z level=INFO run=00446897 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-19T09:03:19.476Z level=INFO run=00446897 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=48 role=server
+timestamp=2026-12-19T09:03:19.476Z level=INFO run=00446897 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-19T09:03:19.477Z level=INFO run=00446897 message="watcher subscribe" path=/tmp/verify-4W8nC8 type=entries ignores=0 http.span=49 role=server
+timestamp=2026-12-19T09:03:19.477Z level=INFO run=00446897 message="watcher started" path=/tmp/verify-4W8nC8 type=entries backend=node ignores=0 http.span=49 role=server
+timestamp=2026-12-19T09:03:19.477Z level=INFO run=00446897 message="watcher subscribe" path=/tmp/verify-4W8nC8/u type=entries ignores=0 http.span=49 role=server
+timestamp=2026-12-19T09:03:19.477Z level=INFO run=00446897 message="watcher started" path=/tmp/verify-4W8nC8/u type=entries backend=node ignores=0 http.span=49 role=server
+timestamp=2026-12-19T09:03:19.491Z level=INFO run=00446897 message="watcher started" path=/tmp/verify-4W8nC8/u/.config/opencode type=directory backend=inotify ignores=6 http.span=63 role=server
+timestamp=2026-12-19T09:03:19.499Z level=INFO run=00446897 message="location services booted" directory=/tmp/verify-4W8nC8/u workspaceID=undefined durationMs=44 http.span=71 role=server
+timestamp=2026-12-19T09:03:19.507Z level=INFO run=00446897 msg="loading plugin" id=opencode-chatgpt-codex-usage@0.1.0 entrypoint=file:///tmp/verify-4W8nC8/u/cache/opencode/npm/opencode-chatgpt-codex-usage@0.1.0/1797670998581/node_modules/opencode-chatgpt-codex-usage/dist/tui.js http.span=79 role=server
+timestamp=2026-12-19T09:03:19.553Z level=WARN run=00446897 message="failed to load plugin" target=opencode-chatgpt-codex-usage@0.1.0 ref=err_ba4259dd cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=125 role=server
