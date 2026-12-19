@@ -52557,7 +52557,7 @@
         ],
         "integrity": "sha512-o792DyR0riHKaXgUaoK6R7qLv97A+/rKQRrmBfZSeYQg3LLz/lP5Jwv9NMnLmynO/N34eo6B5syqBtgY0xJV9A==",
         "publishedAt": "2026-12-19T20:15:01.424Z",
-        "reason": "awaiting-review",
+        "reason": "L0.5 命中注入信号（score 0.724 ≥ 0.662，块 finding:7:child-process:package/src/recall/verify.ts — L44: import { spawnSync } from \"nod）；LLM 判 pass：所有扫描发现仅显示注释或子进程/网络API的导入语句，未展示任何密钥流向、攻击者可控输入到达shell、或与包功能无关的传输目标，缺乏exfiltration/injection的正向证据。",
         "heldAt": "2026-12-19T21:00:41.886Z"
       }
     },
@@ -63862,8 +63862,8 @@
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：此为标记 repo-moved-since-release 的漂移，compare payload 被截断、43 个文件因大型文件省略未展示，且新增了安装/生命周期行为（/ea 原生命令、多条斜杠命令、install.sh 增加 --uninstall 等）与新提示注入内容（sprint-pacing.md 等），新增代码无法完整审核。"
     },
     {
       "name": "opencode-dir-tree-tui",
@@ -88738,7 +88738,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：扫描结果明确标记 resolve-versions.sh L31 存在通过 curl 抓取 token 的网络调用且其去向不明，叠加“仓库发布后已迁移”标志与包内容提取失败，来源链与凭据安全存在未解疑虑。"
+      "approvalReason": "L0.5 命中注入信号（score 0.690 ≥ 0.662，块 finding:0:network-call:scripts/resolve-versions.sh — L31: token=\"$(curl -fsS \\）；LLM 判 pass：扫描命中的唯一网络调用仅是 scripts/resolve-versions.sh 向上游 GHCR 获取匿名拉取令牌并列出镜像标签，以解析 OpenCode/Node 版本，未向无关目的地发送任何凭证；manifest 为描述性文字，非占位/矛盾。"
     },
     {
       "name": "apsquared/promotion-agent",
@@ -229703,7 +229703,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.712 ≥ 0.662，块 finding:10:sec-delta:credential-read）；LLM 判 pass：扫描结果0个红色标记，所有网络调用均以常量MODELS_ORIGIN拼接到OpenRouter的/v1/models、extractions、decisions端点，.npmrc断言测试是防御性检查而非外泄，base64解码与child-process导入均与插件声明的OpenRouter提取/决策功能一致，未见凭证发往无关目的地的证据。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：需要查看 src/provider/http.ts 与 docs.test.ts 的实际代码，确认 finding:10:sec-delta:credential-read 是否真的只是防御性检查、还是有读取凭证后发往非声明目的地的行为。"
     },
     {
       "name": "joe-broadhead/opencode-jira",
@@ -287480,7 +287480,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：仓库在发布后发生迁移（flag: repo-moved-since-release）且包内容提取因 fetch 失败而失败（content-error），构成来源/完整性 mismatch，需人工核实；而可见的扫描结果（SKILL.md 安装说明、普通 fetch、base64 解码）本身未见明显凭证外泄或命令注入。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：扫描报告本身已标记 repo-moved-since-release 与 content-error：发布后仓库发生迁移，且关键文件提取因 fetch 失败而丢失，导致已审查的包内容无法被独立追溯到对应发布源，构成来源/完整性 mismatch，需人工核实；可见的 install/fetch/base64 代码本身未见凭证外泄或命令注入。"
     },
     {
       "name": "mokhtarabadi/opencode-smart-compact",
@@ -365409,7 +365409,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
       "failedVerifyVersions": [
         "0.1.6",
         "0.1.5",
@@ -385070,7 +385070,7 @@
         "peer": "solid-js@>=1.9.0, @opentui/core@>=0.4.5, @opentui/solid@>=0.4.5, @opentui/keymap@>=0.4.5, @opencode-ai/plugin@>=1.18.0"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
       "failedVerifyVersions": [
         "0.2.0",
         "0.1.1"
@@ -387554,7 +387554,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：plugin half passed (load); skill payload failed:",
       "failedVerifyVersions": [
         "1.0.3",
         "1.0.2",
