@@ -1,0 +1,32 @@
+spec: @renjfk/opencode-voice@0.2.0
+apiNames: @renjfk/opencode-voice, opencode-voice
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-FtZPCN/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45539
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-19T21:35:09.480Z level=INFO run=2f9c1deb message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@renjfk/opencode-voice@0.2.0\"]" role=cli
+timestamp=2026-12-19T21:35:13.381Z level=INFO run=22ad9591 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"45539\"]" role=cli
+timestamp=2026-12-19T21:35:13.559Z level=INFO run=22ad9591 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-19T21:35:13.571Z level=INFO run=22ad9591 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-19T21:35:13.587Z level=INFO run=22ad9591 message="database schema bootstrap completed" migrations=75 durationMs=28 role=server
+timestamp=2026-12-19T21:35:13.889Z level=INFO run=22ad9591 message="watcher subscribe" path=/tmp/verify-FtZPCN/u/.config/opencode type=directory ignores=6 http.span=55 role=server
+timestamp=2026-12-19T21:35:13.892Z level=INFO run=22ad9591 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-19T21:35:13.893Z level=INFO run=22ad9591 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-19T21:35:13.893Z level=INFO run=22ad9591 message="watcher subscribe" path=/ type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-19T21:35:13.894Z level=INFO run=22ad9591 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-19T21:35:13.894Z level=INFO run=22ad9591 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-19T21:35:13.894Z level=INFO run=22ad9591 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-19T21:35:13.895Z level=INFO run=22ad9591 message="watcher subscribe" path=/tmp/verify-FtZPCN type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-19T21:35:13.896Z level=INFO run=22ad9591 message="watcher started" path=/tmp/verify-FtZPCN type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-19T21:35:13.896Z level=INFO run=22ad9591 message="watcher subscribe" path=/tmp/verify-FtZPCN/u type=entries ignores=0 http.span=62 role=server
+timestamp=2026-12-19T21:35:13.896Z level=INFO run=22ad9591 message="watcher started" path=/tmp/verify-FtZPCN/u type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-19T21:35:13.918Z level=INFO run=22ad9591 message="watcher started" path=/tmp/verify-FtZPCN/u/.config/opencode type=directory backend=inotify ignores=6 http.span=84 role=server
+timestamp=2026-12-19T21:35:13.932Z level=INFO run=22ad9591 message="location services booted" directory=/tmp/verify-FtZPCN/u workspaceID=undefined durationMs=69 http.span=98 role=server
+timestamp=2026-12-19T21:35:13.936Z level=INFO run=22ad9591 msg="loading plugin" id=@renjfk/opencode-voice@0.2.0 entrypoint=file:///tmp/verify-FtZPCN/u/cache/opencode/npm/@renjfk/opencode-voice@0.2.0/1797716113180/node_modules/@renjfk/opencode-voice/index.js http.span=102 role=server
+timestamp=2026-12-19T21:35:13.939Z level=WARN run=22ad9591 message="failed to load plugin" target=@renjfk/opencode-voice@0.2.0 ref=err_951a853a cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=105 role=server
