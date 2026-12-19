@@ -123,7 +123,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：tool-adapter.ts 用模板字符串拼接出含 ${NODE_B64}/${b64} 的 'node -e eval(...)' 与 'python3 ...exec(base64...)...' shell 命令串（非 argv 数组 execFile/spawn），攻击者可控制的 b64 能注入 shell 或执行解码内容，且 vendor-cl100k.js 存在网络 fetch，构成任意代码执行/注入风险。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：tool-adapter.ts/js 第279/268行用模板字符串把 ${NODE_B64}/${b64}、以及第284/272行的 ${PY_B64}/${b64} 直接拼进 node -e eval 和 python3 -c exec 的 shell 命令串里（非 argv 数组 execFile/spawn），b64 若由用户/插件控制即可注入 shell 并执行解码后的代码；vendor-cl100k.js 还有网络 fetch。"
     },
     {
       "name": "@0xuwui/opencode-btw-plus",
@@ -300090,7 +300090,7 @@
         "engines": "node >=24.14.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "neoscaler/opencode-ai-usagebar",
