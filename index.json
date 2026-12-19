@@ -81204,7 +81204,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install andresmoschini/monospace-studio#ba39891a5b1d8d43218e4d6e055fb9f66b4d07d4: git dep preparation failed"
     },
     {
       "name": "andresnator/opencode-agent-model-configurator",
@@ -251734,7 +251734,7 @@
         ],
         "integrity": "sha512-kP0kI5ms2W2EAjFGfjUFPBtN45vjdqDq4HRFAMgh26imRejvrHGCl5Nux95izkd9wMmecDA4TrQGfjC+sxQNbg==",
         "publishedAt": "2026-12-19T21:17:53.584Z",
-        "reason": "红旗在案，AI 判 concern：该包在多个 README/SKILL 文档中提供 `curl https://get.omo.dev/install.sh | bash` 的管道式安装指令（按行可引用），会执行远程 shell，同时读取 ~/.ssh/config、存在仓库元数据不符（sec:repo-mismatch）以及 `new Function` 代码混淆——均为可指认的具体风险证据，尽管未展示明确的密钥外传。",
+        "reason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：安装管道（README 中的静态 curl|bash 文档指令，指向 get.omo.dev 且非生命周期执行）与 ~/.ssh/config 读取均属 git 常规行为、无密钥外传，但仓库元数据不符（sec:repo-mismatch:oh-my-opencode）与现存 new Function 动态求值确为可指认的存疑证据。",
         "heldAt": "2026-12-19T21:59:34.492Z"
       }
     },
@@ -368687,7 +368687,7 @@
         "engines": "bun >=1.3.0; node >=18"
       },
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）",
       "failedVerifyVersions": [
         "0.1.6",
         "0.1.5",
