@@ -123,7 +123,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：safety.ts 用正则扫描/匹配 id_rsa/id_ed25519/id_ecdsa 等 SSH 私钥文件路径，且 tool-adapter.ts 用模板字符串拼出 base64 解码后 eval/exec 的 shell 命令，二者均超出其声明的'零模型推理的 diff→工具调用'功能；同时未见密钥最终去向与相关输入是否受攻击者控制的证据。"
     },
     {
       "name": "@0xuwui/opencode-btw-plus",
@@ -75646,7 +75646,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "README L52 的 curl | bash 安装管道把 untrusted 来源脚本直接注入 shell 执行，属于可被利用的输入到 shell 注入风险；其余 18 条扫描项均为无关的文档/锁文件/原生函数与测试引用，manifest 描述准确。"
     },
     {
       "name": "@nghyane/oh-my-opencode-slim",
@@ -313317,7 +313317,7 @@
         ],
         "integrity": "sha512-7J+efujAQzWEeLAoMYQJSwjt+Fk/g6wZVLs+DnFC+h8QW5HjAqacgn6jgVWvukde+oRgHdNQF/Bbi8oF/4An2g==",
         "publishedAt": "2026-12-19T07:19:56.178Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：lifecycle-script:package/package.json — L158: \"postinstall\": \"node postinstall.mjs\",; credential-read:package/packages/omo-codex/plugin/skills/github/scripts/src/env.ts — L110: …or no scheme), an scp-style remote (any host alias, since ~/.ssh/config can map one; credential-read:package/packages/shar",
         "heldAt": "2026-12-19T08:28:52.058Z"
       }
     },
@@ -371008,7 +371008,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\\n  at [\\\"default\\\"][\\\"effect\\\"]\\nMissing key\\n  at [\\\"default\\\"][\\\"setup\\\"])))])",
       "failedVerifyVersions": [
         "0.0.3",
         "0.0.2"
@@ -399420,7 +399420,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install Snakeblack/ospec-workflow#443947ad5047157500ab1adb31b01b7d21582cc7: git dep preparation failed"
     },
     {
       "name": "snarkipus/opencode-beads",
