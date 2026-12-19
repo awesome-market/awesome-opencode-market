@@ -1,0 +1,59 @@
+spec: @renai-labs/ren-tui-plugin@0.0.1
+apiNames: @renai-labs/ren-tui-plugin, ren-tui-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-NpvrYF/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:37969
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-19T05:25:28.776Z level=INFO run=4569d170 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@renai-labs/ren-tui-plugin@0.0.1\"]" role=cli
+timestamp=2026-12-19T05:25:29.380Z level=INFO run=1bfc1093 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"37969\"]" role=cli
+timestamp=2026-12-19T05:25:29.582Z level=INFO run=1bfc1093 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-19T05:25:29.596Z level=INFO run=1bfc1093 message="database schema bootstrap completed" migrations=75 durationMs=14 role=server
+timestamp=2026-12-19T05:25:29.712Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/.config/opencode type=directory ignores=6 http.span=72 role=server
+timestamp=2026-12-19T05:25:29.715Z level=INFO run=1bfc1093 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=75 role=server
+timestamp=2026-12-19T05:25:29.715Z level=INFO run=1bfc1093 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-19T05:25:29.716Z level=INFO run=1bfc1093 message="watcher subscribe" path=/ type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-19T05:25:29.716Z level=INFO run=1bfc1093 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-19T05:25:29.716Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=76 role=server
+timestamp=2026-12-19T05:25:29.716Z level=INFO run=1bfc1093 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-19T05:25:29.717Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-19T05:25:29.717Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-19T05:25:29.717Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u type=entries ignores=0 http.span=77 role=server
+timestamp=2026-12-19T05:25:29.717Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-19T05:25:29.735Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/.config/opencode type=directory backend=inotify ignores=6 http.span=95 role=server
+timestamp=2026-12-19T05:25:29.744Z level=INFO run=1bfc1093 message="location services booted" directory=/tmp/verify-NpvrYF/u workspaceID=undefined durationMs=68 http.span=104 role=server
+timestamp=2026-12-19T05:25:29.753Z level=INFO run=1bfc1093 msg="loading plugin" id=@renai-labs/ren-tui-plugin@0.0.1 entrypoint=file:///tmp/verify-NpvrYF/u/cache/opencode/npm/@renai-labs/ren-tui-plugin@0.0.1/1797657929217/node_modules/@renai-labs/ren-tui-plugin/dist/index.js http.span=113 role=server
+timestamp=2026-12-19T05:25:29.788Z level=WARN run=1bfc1093 message="failed to load plugin" target=@renai-labs/ren-tui-plugin@0.0.1 ref=err_5c5876e5 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=148 role=server
+timestamp=2026-12-19T05:25:30.228Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-19T05:25:30.228Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-19T05:25:30.228Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-19T05:25:30.229Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-19T05:25:30.229Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-19T05:25:30.229Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-19T05:25:30.230Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-19T05:25:30.248Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-19T05:25:30.249Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-19T05:25:30.249Z level=INFO run=1bfc1093 message="watcher subscribe" path=/tmp/verify-NpvrYF/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-19T05:25:30.250Z level=INFO run=1bfc1093 message="watcher started" path=/tmp/verify-NpvrYF/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-19T05:25:30.272Z level=INFO run=1bfc1093 message=event event.id=evt_28cc32a20001jl4zZpugv4lOhf event.created=1797657930272 event.type=provider.updated event.location.directory=/tmp/verify-NpvrYF/u event.location.workspaceID=undefined event.data={} http.span=632 role=server
+timestamp=2026-12-19T05:25:30.284Z level=INFO run=1bfc1093 message=event event.id=evt_28cc32a2b001EDldUbXdHQ38Yv event.created=1797657930284 event.type=model.updated event.location.directory=/tmp/verify-NpvrYF/u event.location.workspaceID=undefined event.data={} http.span=644 role=server
+timestamp=2026-12-19T05:25:30.290Z level=INFO run=1bfc1093 message=event event.id=evt_28cc32a320013tOQ8pXkiPaFhN event.created=1797657930290 event.type=agent.updated event.location.directory=/tmp/verify-NpvrYF/u event.location.workspaceID=undefined event.data={} http.span=650 role=server
+timestamp=2026-12-19T05:25:30.291Z level=INFO run=1bfc1093 message=event event.id=evt_28cc32a33001sAr4Kdfl251c6k event.created=1797657930291 event.type=command.updated event.location.directory=/tmp/verify-NpvrYF/u event.location.workspaceID=undefined event.data={} http.span=651 role=server
+timestamp=2026-12-19T05:25:30.480Z level=INFO run=1bfc1093 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-19T05:25:30.480Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-19T05:25:30.480Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-19T05:25:30.483Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/CLAUDE.md type=file role=server
+timestamp=2026-12-19T05:25:30.483Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/AGENTS.md type=file role=server
+timestamp=2026-12-19T05:25:30.484Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-19T05:25:30.492Z level=ERROR run=1bfc1093 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=852 role=server
+timestamp=2026-12-19T05:25:30.503Z level=INFO run=1bfc1093 message="watcher stopped" path=/etc type=entries http.span=863 role=server
+timestamp=2026-12-19T05:25:30.503Z level=INFO run=1bfc1093 message="watcher stopped" path=/ type=entries http.span=863 role=server
+timestamp=2026-12-19T05:25:30.503Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp type=entries http.span=863 role=server
+timestamp=2026-12-19T05:25:30.503Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF type=entries http.span=863 role=server
+timestamp=2026-12-19T05:25:30.503Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u type=entries http.span=863 role=server
+timestamp=2026-12-19T05:25:30.510Z level=INFO run=1bfc1093 message="watcher stopped" path=/tmp/verify-NpvrYF/u/.config/opencode type=directory http.span=870 role=server
