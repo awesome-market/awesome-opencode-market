@@ -1,0 +1,85 @@
+spec: spec-first@1.15.1
+apiNames: spec-first
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-dyDeT5/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40395
+Unknown command: serve
+Run `spec-first --help` to list available package CLI commands.
+🚀 spec-first — Manage spec-first workflow assets for Claude Code, Codex, Kiro, Qoder, Cursor preview, and OpenCode preview
+
+📘 Usage:
+  spec-first <command> [options]
+
+🧩 Commands:
+  doctor                 Check environment, runtime asset manifest, and managed runtime assets
+  quickstart [-y|--yes]  Detect Node/Git/host CLIs, then hand off to `init` (auto-selects host when exactly one is detected)
+  init [--claude] [--codex] [--cursor] [--kiro] [--qoder] [--opencode] [-y] [--all-repos|--repo <path>] Interactively install workflows, skills, agents, and developer profile
+  update                 Upgrade the spec-first CLI package and refresh runtime assets with `spec-first init`
+  clean (--claude|--codex|--cursor|--kiro|--qoder|--opencode) Remove host runtime managed assets; or clean --workspace-graph for per-requirement graph assets
+  repair-worktree        Preview broken worktree pointer repair guidance
+  tasks <subcommand>      Hash and validate derived task packs
+  plans <subcommand>      Read-only plan lifecycle audit (`plans audit`)
+  session <subcommand>    Opt-in multi-actor session advisory (register|list|heartbeat|unregister)
+
+🪝 Installed workflow entrypoints are provided by the host after `spec-first init`.
+
+⚙️  Global options:
+  -h, --help             Show help
+  -v, --version          Show version
+
+🔗 Repository:
+  https://github.com/sunrain520/spec-first
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-20T17:44:28.375Z level=INFO run=4d540b1d message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"spec-first@1.15.1\"]" role=cli
+timestamp=2026-12-20T17:44:29.661Z level=INFO run=5cc4e60e message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40395\"]" role=cli
+timestamp=2026-12-20T17:44:30.101Z level=INFO run=5cc4e60e message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-20T17:44:30.148Z level=INFO run=5cc4e60e message="database schema bootstrap completed" migrations=75 durationMs=47 role=server
+timestamp=2026-12-20T17:44:30.427Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/.config/opencode type=directory ignores=6 http.span=118 role=server
+timestamp=2026-12-20T17:44:30.431Z level=INFO run=5cc4e60e message="watcher subscribe" path=/etc type=entries ignores=0 http.span=122 role=server
+timestamp=2026-12-20T17:44:30.431Z level=INFO run=5cc4e60e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-20T17:44:30.432Z level=INFO run=5cc4e60e message="watcher subscribe" path=/ type=entries ignores=0 http.span=123 role=server
+timestamp=2026-12-20T17:44:30.432Z level=INFO run=5cc4e60e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=123 role=server
+timestamp=2026-12-20T17:44:30.432Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=123 role=server
+timestamp=2026-12-20T17:44:30.432Z level=INFO run=5cc4e60e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=123 role=server
+timestamp=2026-12-20T17:44:30.433Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5 type=entries ignores=0 http.span=124 role=server
+timestamp=2026-12-20T17:44:30.433Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5 type=entries backend=node ignores=0 http.span=124 role=server
+timestamp=2026-12-20T17:44:30.433Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u type=entries ignores=0 http.span=124 role=server
+timestamp=2026-12-20T17:44:30.433Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u type=entries backend=node ignores=0 http.span=124 role=server
+timestamp=2026-12-20T17:44:30.465Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/.config/opencode type=directory backend=inotify ignores=6 http.span=156 role=server
+timestamp=2026-12-20T17:44:30.491Z level=INFO run=5cc4e60e message="location services booted" directory=/tmp/verify-dyDeT5/u workspaceID=undefined durationMs=120 http.span=182 role=server
+timestamp=2026-12-20T17:44:30.511Z level=INFO run=5cc4e60e msg="loading plugin" id=spec-first@1.15.1 entrypoint=file:///tmp/verify-dyDeT5/u/cache/opencode/npm/spec-first@1.15.1/1797788669329/node_modules/spec-first/bin/spec-first.js http.span=202 role=server
+timestamp=2026-12-20T17:44:30.653Z level=WARN run=5cc4e60e message="failed to load plugin" target=spec-first@1.15.1 ref=err_60ada05a cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=344 role=server
+timestamp=2026-12-20T17:44:31.381Z level=ERROR run=5cc4e60e message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1072 role=server
+timestamp=2026-12-20T17:44:31.539Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T17:44:31.539Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T17:44:31.544Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T17:44:31.545Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T17:44:31.545Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T17:44:31.546Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T17:44:31.553Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T17:44:31.612Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-20T17:44:31.613Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T17:44:31.616Z level=INFO run=5cc4e60e message="watcher subscribe" path=/tmp/verify-dyDeT5/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-20T17:44:31.616Z level=INFO run=5cc4e60e message="watcher started" path=/tmp/verify-dyDeT5/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T17:44:31.671Z level=INFO run=5cc4e60e message=event event.id=evt_2948e1eb70013bXBB03VJLmZfD event.created=1797788671671 event.type=provider.updated event.location.directory=/tmp/verify-dyDeT5/u event.location.workspaceID=undefined event.data={} http.span=1362 role=server
+timestamp=2026-12-20T17:44:31.696Z level=INFO run=5cc4e60e message=event event.id=evt_2948e1ed00014rsOq4MOoGvdcp event.created=1797788671696 event.type=model.updated event.location.directory=/tmp/verify-dyDeT5/u event.location.workspaceID=undefined event.data={} http.span=1387 role=server
+timestamp=2026-12-20T17:44:31.713Z level=INFO run=5cc4e60e message=event event.id=evt_2948e1ee10011mI0S7VLCWNDl9 event.created=1797788671713 event.type=agent.updated event.location.directory=/tmp/verify-dyDeT5/u event.location.workspaceID=undefined event.data={} http.span=1404 role=server
+timestamp=2026-12-20T17:44:31.713Z level=INFO run=5cc4e60e message=event event.id=evt_2948e1ee1002sXfTatPerG0wxN event.created=1797788671713 event.type=command.updated event.location.directory=/tmp/verify-dyDeT5/u event.location.workspaceID=undefined event.data={} http.span=1404 role=server
+timestamp=2026-12-20T17:44:32.050Z level=INFO run=5cc4e60e message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-20T17:44:32.050Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-20T17:44:32.050Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-20T17:44:32.058Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/CLAUDE.md type=file role=server
+timestamp=2026-12-20T17:44:32.060Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/AGENTS.md type=file role=server
+timestamp=2026-12-20T17:44:32.060Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-20T17:44:32.100Z level=INFO run=5cc4e60e message="watcher stopped" path=/etc type=entries http.span=1791 role=server
+timestamp=2026-12-20T17:44:32.104Z level=INFO run=5cc4e60e message="watcher stopped" path=/ type=entries http.span=1795 role=server
+timestamp=2026-12-20T17:44:32.104Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp type=entries http.span=1795 role=server
+timestamp=2026-12-20T17:44:32.104Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5 type=entries http.span=1795 role=server
+timestamp=2026-12-20T17:44:32.104Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u type=entries http.span=1795 role=server
+timestamp=2026-12-20T17:44:32.105Z level=INFO run=5cc4e60e message="watcher stopped" path=/tmp/verify-dyDeT5/u/.config/opencode type=directory http.span=1796 role=server
