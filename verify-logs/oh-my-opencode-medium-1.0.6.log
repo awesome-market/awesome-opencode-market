@@ -3,11 +3,30 @@ apiNames: oh-my-opencode-medium
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-OyelmA/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-VF0via/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:38539
+server listening on http://127.0.0.1:35637
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-20T00:50:02.173Z level=INFO run=3c3aafdf message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"oh-my-opencode-medium@1.0.6\"]" role=cli
+timestamp=2026-12-20T00:57:17.683Z level=INFO run=ecf0941e message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"oh-my-opencode-medium@1.0.6\"]" role=cli
+timestamp=2026-12-20T00:57:22.779Z level=INFO run=08f5f343 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35637\"]" role=cli
+timestamp=2026-12-20T00:57:22.942Z level=INFO run=08f5f343 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-20T00:57:22.957Z level=INFO run=08f5f343 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-20T00:57:22.968Z level=INFO run=08f5f343 message="database schema bootstrap completed" migrations=75 durationMs=26 role=server
+timestamp=2026-12-20T00:57:23.282Z level=INFO run=08f5f343 message="watcher subscribe" path=/tmp/verify-VF0via/u/.config/opencode type=directory ignores=6 http.span=63 role=server
+timestamp=2026-12-20T00:57:23.285Z level=INFO run=08f5f343 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=66 role=server
+timestamp=2026-12-20T00:57:23.285Z level=INFO run=08f5f343 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-20T00:57:23.286Z level=INFO run=08f5f343 message="watcher subscribe" path=/ type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-20T00:57:23.286Z level=INFO run=08f5f343 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-20T00:57:23.286Z level=INFO run=08f5f343 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=67 role=server
+timestamp=2026-12-20T00:57:23.286Z level=INFO run=08f5f343 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-20T00:57:23.287Z level=INFO run=08f5f343 message="watcher subscribe" path=/tmp/verify-VF0via type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-20T00:57:23.287Z level=INFO run=08f5f343 message="watcher started" path=/tmp/verify-VF0via type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-20T00:57:23.287Z level=INFO run=08f5f343 message="watcher subscribe" path=/tmp/verify-VF0via/u type=entries ignores=0 http.span=68 role=server
+timestamp=2026-12-20T00:57:23.287Z level=INFO run=08f5f343 message="watcher started" path=/tmp/verify-VF0via/u type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-20T00:57:23.305Z level=INFO run=08f5f343 message="watcher started" path=/tmp/verify-VF0via/u/.config/opencode type=directory backend=inotify ignores=6 http.span=86 role=server
+timestamp=2026-12-20T00:57:23.320Z level=INFO run=08f5f343 message="location services booted" directory=/tmp/verify-VF0via/u workspaceID=undefined durationMs=63 http.span=101 role=server
+timestamp=2026-12-20T00:57:23.326Z level=INFO run=08f5f343 msg="loading plugin" id=oh-my-opencode-medium@1.0.6 entrypoint=file:///tmp/verify-VF0via/u/cache/opencode/npm/oh-my-opencode-medium@1.0.6/1797728242585/node_modules/oh-my-opencode-medium/dist/index.js http.span=107 role=server
+timestamp=2026-12-20T00:57:23.373Z level=WARN run=08f5f343 message="failed to load plugin" target=oh-my-opencode-medium@1.0.6 ref=err_708e539d cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=154 role=server
