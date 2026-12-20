@@ -1,0 +1,58 @@
+spec: opencode-backlog@0.1.4
+apiNames: opencode-backlog
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-KskCw7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46355
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-20T05:48:15.333Z level=INFO run=f327abec message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-backlog@0.1.4\"]" role=cli
+timestamp=2026-12-20T05:48:20.387Z level=INFO run=6583f0c6 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"46355\"]" role=cli
+timestamp=2026-12-20T05:48:20.487Z level=INFO run=6583f0c6 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-20T05:48:20.497Z level=INFO run=6583f0c6 message="database schema bootstrap completed" migrations=75 durationMs=10 role=server
+timestamp=2026-12-20T05:48:20.629Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/.config/opencode type=directory ignores=6 http.span=41 role=server
+timestamp=2026-12-20T05:48:20.631Z level=INFO run=6583f0c6 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-20T05:48:20.631Z level=INFO run=6583f0c6 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-20T05:48:20.631Z level=INFO run=6583f0c6 message="watcher subscribe" path=/ type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7 type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7 type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.632Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-20T05:48:20.645Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=57 role=server
+timestamp=2026-12-20T05:48:20.651Z level=INFO run=6583f0c6 message="location services booted" directory=/tmp/verify-KskCw7/u workspaceID=undefined durationMs=38 http.span=63 role=server
+timestamp=2026-12-20T05:48:20.657Z level=INFO run=6583f0c6 msg="loading plugin" id=opencode-backlog@0.1.4 entrypoint=file:///tmp/verify-KskCw7/u/cache/opencode/npm/opencode-backlog@0.1.4/1797745700269/node_modules/opencode-backlog/dist/index.js http.span=69 role=server
+timestamp=2026-12-20T05:48:20.669Z level=WARN run=6583f0c6 message="failed to load plugin" target=opencode-backlog@0.1.4 ref=err_3dd11885 cause="Cause([Die(TypeError: Schema.isStartsWith is not a function. (In 'Schema.isStartsWith(\"wrk\")', 'Schema.isStartsWith' is undefined))])" http.span=81 role=server
+timestamp=2026-12-20T05:48:20.959Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T05:48:20.960Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T05:48:20.960Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T05:48:20.960Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T05:48:20.960Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T05:48:20.960Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T05:48:20.961Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T05:48:20.972Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-20T05:48:20.973Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T05:48:20.973Z level=INFO run=6583f0c6 message="watcher subscribe" path=/tmp/verify-KskCw7/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-20T05:48:20.973Z level=INFO run=6583f0c6 message="watcher started" path=/tmp/verify-KskCw7/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T05:48:20.986Z level=INFO run=6583f0c6 message=event event.id=evt_291fe707a001OhPQZ4wyjSNshc event.created=1797745700986 event.type=provider.updated event.location.directory=/tmp/verify-KskCw7/u event.location.workspaceID=undefined event.data={} http.span=398 role=server
+timestamp=2026-12-20T05:48:20.993Z level=INFO run=6583f0c6 message=event event.id=evt_291fe70810012b5PbvqPoadL33 event.created=1797745700993 event.type=model.updated event.location.directory=/tmp/verify-KskCw7/u event.location.workspaceID=undefined event.data={} http.span=405 role=server
+timestamp=2026-12-20T05:48:20.996Z level=INFO run=6583f0c6 message=event event.id=evt_291fe7084001P22aL6e57dpXJ5 event.created=1797745700996 event.type=agent.updated event.location.directory=/tmp/verify-KskCw7/u event.location.workspaceID=undefined event.data={} http.span=408 role=server
+timestamp=2026-12-20T05:48:20.996Z level=INFO run=6583f0c6 message=event event.id=evt_291fe7084002QkS2aDzMWQBjz7 event.created=1797745700996 event.type=command.updated event.location.directory=/tmp/verify-KskCw7/u event.location.workspaceID=undefined event.data={} http.span=408 role=server
+timestamp=2026-12-20T05:48:21.274Z level=INFO run=6583f0c6 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-20T05:48:21.275Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-20T05:48:21.275Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-20T05:48:21.278Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/CLAUDE.md type=file role=server
+timestamp=2026-12-20T05:48:21.278Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/AGENTS.md type=file role=server
+timestamp=2026-12-20T05:48:21.278Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-20T05:48:21.289Z level=INFO run=6583f0c6 message="watcher stopped" path=/etc type=entries http.span=701 role=server
+timestamp=2026-12-20T05:48:21.289Z level=INFO run=6583f0c6 message="watcher stopped" path=/ type=entries http.span=701 role=server
+timestamp=2026-12-20T05:48:21.289Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp type=entries http.span=701 role=server
+timestamp=2026-12-20T05:48:21.289Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7 type=entries http.span=701 role=server
+timestamp=2026-12-20T05:48:21.289Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u type=entries http.span=701 role=server
+timestamp=2026-12-20T05:48:21.290Z level=INFO run=6583f0c6 message="watcher stopped" path=/tmp/verify-KskCw7/u/.config/opencode type=directory http.span=702 role=server
