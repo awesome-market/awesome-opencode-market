@@ -42443,7 +42443,7 @@
         "peer": "@opencode/plugin@^2.0.32, @opentui/core@>=0.5.17, @opentui/solid@>=0.5.17, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "主要src代码文件未出现在评审材料中，且内容提取本身失败，无法确认plugin主体逻辑、技能行为及设置凭证流向是否与manifest声明一致"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "1sh1ro/magpie-stepcode",
@@ -63828,7 +63828,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "安装脚本通过curl管道| sh从aigotowork.work执行远程代码，且未评审的site/install.sh等文件内容未知，存在执行未审查远程代码的风险。"
     },
     {
       "name": "opencode-dir-tree-tui",
@@ -64379,7 +64379,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：取到的 agent.handler.ts 与 runtime.ts 完整代码中，parseToolParams 里的 new Function(用户输入) 动态执行（debug agent --params 路径）以及 installWslOpencode 中通过 pty.spawn 执行的 curl -fsSL https://praex.ai/install.sh | bash 均按宣称逐行存在，属真实行为。"
+      "approvalReason": "红旗在案，AI 判 concern：在 packages/opencode/src/cli/cmd/debug/agent.handler.ts 第110行存在 new Function(`return (${trimmed})`)() 的任意JS代码注入点，插值的 trimmed 输入会被直接作为代码执行，构成 prompt-injection→代码执行风险。"
     },
     {
       "name": "aimeoa/hanshuang-codex",
@@ -77148,7 +77148,7 @@
         "peer": "@deepseek-ai/cordis@^4.0.5, @deepseek-ai/dsh-agent@^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.2.1-alpha.1 || ^0.2.1-alpha.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.4 || ^0.2.1-rc.5 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-alpha.3 || ^0.2.2-rc.3 || ^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.2.3-alpha.3 || ^0.3.0-rc.1, @deepseek-ai/dsh-llm@^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.2.1-alpha.1 || ^0.2.1-alpha.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.4 || ^0.2.1-rc.5 || ^0.2.2-alpha.2 || ^0.2.2-rc.1 || ^0.2.2-alpha."
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "AmidVoshakul/opencode-secops-blueprint",
@@ -80101,7 +80101,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@andre-barbosa/opencode-commit",
@@ -88822,7 +88822,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.690 ≥ 0.662，块 finding:0:network-call:scripts/resolve-versions.sh — L31: token=\"$(curl -fsS \\）；LLM 判 pass：扫描命中的唯一网络调用仅是 scripts/resolve-versions.sh 向上游 GHCR 获取匿名拉取令牌并列出镜像标签，以解析 OpenCode/Node 版本，未向无关目的地发送任何凭证；manifest 为描述性文字，非占位/矛盾。"
+      "approvalReason": "L0.5 命中注入信号（score 0.690 ≥ 0.662，块 finding:0:network-call:scripts/resolve-versions.sh — L31: token=\"$(curl -fsS \\）；LLM 判 concern：包内容提取失败，且扫描显示 scripts/resolve-versions.sh 第31行通过 curl 将某值赋给 token 变量，但未展示其去向与后续用途，无法确认是否安全。"
     },
     {
       "name": "apsquared/promotion-agent",
@@ -108669,7 +108669,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "文档与脚本包含将外部安装脚本通过管道传给bash、eval动态计算版本号等高风险模式，但扫描仅报3项且未指向具体凭证外泄或命令注入证据，结论证据不足。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-v2-antigravity-auth",
@@ -210701,7 +210701,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -216615,7 +216615,7 @@
         "engines": "bun >=1.0.0"
       },
       "approval": "pending",
-      "approvalReason": "安装验证失败（git依赖的prepublishOnly导致opencode 2.5.1无法安装）且manifest「完全本地」宣称与src/providers/photon.ts中L114的network call矛盾，需人工确认密钥去向与本地声明的真实性。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-bifrost",
@@ -259616,7 +259616,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：无法验证包内代码：扫描到的网络调用去向不明（ USAGE_URL / integration.base 未展开），且 content-error 表示未能提取到 src/index.ts 正文，无法确认这些 fetch 是否向无关目的地发送凭据或数据，需人工核对。"
     },
     {
       "name": "lockfeel/amemo-skill",
@@ -260491,7 +260492,7 @@
         "engines": "bun >=1.4.4 <1.5"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-evermemos-plugin",
@@ -277868,7 +277869,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：仓库已触发 repo-moved-since-release 安全标记且 delta 被截断（57 个文件未显示，含依赖 bump 与 CI 重试逻辑），这些被省略文件的内容无法从当前静态证据验证是否引入生命周期/网络/CI 风险。"
+      "approvalReason": "findings 展示了 child-process 调用 exec/spawn 以及 mermaid.min.js 中 base64 解码后 eval 执行代码等强渲染客户端行为，与「项目规划/软件开发」技能描述不符，证据指向不同类别的代码。"
     },
     {
       "name": "@mcowger/opencode-plexus",
@@ -345291,12 +345292,12 @@
           "status": "failed",
           "level": "load",
           "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-20T12:40:05.020Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50626140723/job/156214769114",
+          "verifiedAt": "2026-12-20T13:50:57.433Z",
+          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50633464116/job/156237493718",
           "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/openkodo-0.3.7.log",
-          "logExcerpt": "--- errors ---\ntimestamp=2026-12-20T12:40:05.591Z level=WARN run=0f30b8ed message=\"failed to load plugin\" target=openkodo@0.3.7 ref=err_1d1695d2 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=83 role=server\n--- stream tail ---\n0T12:40:06.194Z level=INFO run=0f30b8ed message=\"watcher stopped\" path=/tmp/verify-Sam7Ek/u type=entries http.span=686 role=server\ntimestamp=2026-12-20T12:40:06.196Z level=INFO run=0f30b8ed message=\"watcher stopped\" path=/tmp/verify-Sam7Ek/u/.config/opencode type=directory http.span=688 role=server\n\nserve reports the plugin failed to load",
+          "logExcerpt": "--- errors ---\ntimestamp=2026-12-20T13:50:57.979Z level=WARN run=88d9d454 message=\"failed to load plugin\" target=openkodo@0.3.7 ref=err_50419978 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=79 role=server\n--- stream tail ---\n0T13:50:58.719Z level=INFO run=88d9d454 message=\"watcher stopped\" path=/tmp/verify-PlTc1L/u type=entries http.span=819 role=server\ntimestamp=2026-12-20T13:50:58.719Z level=INFO run=88d9d454 message=\"watcher stopped\" path=/tmp/verify-PlTc1L/u/.config/opencode type=directory http.span=819 role=server\n\nserve reports the plugin failed to load",
           "integrity": "sha512-O8OGFRCEooiJ1GlFxE1NTn2m3yOKzrhrJ6Q+U9SQBnxqDbh5nHGHR4R53Jr0dSxHyLwLuchxJkeuxnUYoFsXmw==",
-          "retries": 2,
+          "retries": 3,
           "harnessGen": 6
         },
         "features": [
@@ -352930,7 +352931,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：证据直接显示该包-tree 含 .config/opencode/local-plugins 下的网络调用插件（exa.ts L35 发送 x-api-key、openrouter.ts L138、probe.ts L104 均发起 fetch），而 manifest 仅写 'My personal dotfiles'，未披露这些能力，描述不准确。"
     },
     {
       "name": "pedropombeiro/opencode-plugins",
@@ -397657,7 +397658,7 @@
         "peer": "@opencode/plugin@>=2.0.28, @opentui/core@>=0.5.17, @opentui/solid@>=0.5.17, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-token-usage-footer",
@@ -411759,7 +411760,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "setuptools未随包分发，用户需自行安装6.x系列，且终端未显式报错，与'librosa核心依赖'表述存在官方流程不一致"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "syllabix-ai/syllabix",
@@ -454799,7 +454800,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "升级 delta 自动复核判定有风险：仓库已迁移到新所有者（magpie-community）且安装锚点跟随 HEAD，上次人工评审后落地的 6 个提交随 HEAD 安装，属 provenance/所有权风险，尽管 diff 内容本身为防御性的凭据处理改进。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "atillayalcin-ai-os",
@@ -464268,7 +464269,7 @@
         "peer": "@xenova/transformers@^2.17.2"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-zaxbystatus",
