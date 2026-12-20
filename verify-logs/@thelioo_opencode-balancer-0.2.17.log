@@ -1,0 +1,33 @@
+spec: @thelioo/opencode-balancer@0.2.17
+apiNames: @thelioo/opencode-balancer, opencode-balancer
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-rzOUqQ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38179
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-20T23:27:22.431Z level=INFO run=a2e49fc1 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@thelioo/opencode-balancer@0.2.17\"]" role=cli
+timestamp=2026-12-20T23:27:28.297Z level=INFO run=f1308ec7 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"38179\"]" role=cli
+timestamp=2026-12-20T23:27:28.561Z level=INFO run=f1308ec7 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-20T23:27:28.759Z level=INFO run=f1308ec7 message="database schema bootstrap completed" migrations=75 durationMs=197 role=server
+timestamp=2026-12-20T23:27:28.850Z level=INFO run=f1308ec7 message="watcher subscribe" path=/tmp/verify-rzOUqQ/u/.config/opencode type=directory ignores=6 http.span=48 role=server
+timestamp=2026-12-20T23:27:28.853Z level=INFO run=f1308ec7 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=51 role=server
+timestamp=2026-12-20T23:27:28.853Z level=INFO run=f1308ec7 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=51 role=server
+timestamp=2026-12-20T23:27:28.853Z level=INFO run=f1308ec7 message="watcher subscribe" path=/ type=entries ignores=0 http.span=51 role=server
+timestamp=2026-12-20T23:27:28.854Z level=INFO run=f1308ec7 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-20T23:27:28.854Z level=INFO run=f1308ec7 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-20T23:27:28.854Z level=INFO run=f1308ec7 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-20T23:27:28.854Z level=INFO run=f1308ec7 message="watcher subscribe" path=/tmp/verify-rzOUqQ type=entries ignores=0 http.span=52 role=server
+timestamp=2026-12-20T23:27:28.854Z level=INFO run=f1308ec7 message="watcher started" path=/tmp/verify-rzOUqQ type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-20T23:27:28.855Z level=INFO run=f1308ec7 message="watcher subscribe" path=/tmp/verify-rzOUqQ/u type=entries ignores=0 http.span=53 role=server
+timestamp=2026-12-20T23:27:28.855Z level=INFO run=f1308ec7 message="watcher started" path=/tmp/verify-rzOUqQ/u type=entries backend=node ignores=0 http.span=53 role=server
+timestamp=2026-12-20T23:27:28.869Z level=INFO run=f1308ec7 message="watcher started" path=/tmp/verify-rzOUqQ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=67 role=server
+timestamp=2026-12-20T23:27:28.877Z level=INFO run=f1308ec7 message="location services booted" directory=/tmp/verify-rzOUqQ/u workspaceID=undefined durationMs=47 http.span=75 role=server
+timestamp=2026-12-20T23:27:28.885Z level=INFO run=f1308ec7 msg="loading plugin" id=@thelioo/opencode-balancer@0.2.17 entrypoint=file:///tmp/verify-rzOUqQ/u/cache/opencode/npm/@thelioo/opencode-balancer@0.2.17/1797809248113/node_modules/@thelioo/opencode-balancer/dist/index.js http.span=83 role=server
+timestamp=2026-12-20T23:27:28.916Z level=WARN run=f1308ec7 message="failed to load plugin" target=@thelioo/opencode-balancer@0.2.17 ref=err_b19f5f3c cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=114 role=server
