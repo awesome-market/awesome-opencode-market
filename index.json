@@ -42019,7 +42019,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：清单描述自称“Tauri+Rust 全功能桌面枢纽”，与 opencode 插件接口（{id, setup(ctx)}、provider.transform、settings.apiKey）明显不符，且包内容提取失败无法验证实际插件代码，安装阶段还执行 curl|bash 远端脚本。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -42486,7 +42486,7 @@
         "peer": "@opencode/plugin@^2.0.32, @opentui/core@>=0.5.17, @opentui/solid@>=0.5.17, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "安装验证失败，且内容提取过程中发生 fetch 失败，无法确认包内实际行为；虽然已观察到的 findirings 均为内部回环地址调用、限定参数子进程调用等属测试脚本，未发现明确渗出或注入证据，但关键代码不可得，存在未审查的隐藏行为风险。"
+      "approvalReason": "无法从包内容中提取到任何插件源代码，仅凭网络请求与子进程等扫描项无法确认这是正常的provider调用、且content-error暴露外部fetch能力异常"
     },
     {
       "name": "1sh1ro/magpie-stepcode",
@@ -62809,8 +62809,15 @@
         "skillPayload": true
       },
       "verification": {
-        "status": "unverified",
-        "level": "install"
+        "status": "failed",
+        "level": "structure",
+        "opencodeVersion": "2.5.1",
+        "verifiedAt": "2026-12-20T01:13:26.241Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
+        "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/aiconsultancy_subspace-9d4ceb1aae31.log",
+        "integrity": "9d4ceb1aae316b783f3402d2990c7038d4eecd49",
+        "retries": 1,
+        "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
@@ -75488,7 +75495,7 @@
         "peer": "@alvarolorentedev/opencode-flowgraph@>=3.1.0 <4, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install alvarolorentedev/opencode-taskfeed#bb202c5f925bcd9cea5424a252f6a11f683c8214: git dep preparation failed"
     },
     {
       "name": "alvaroofernaandez/aval",
@@ -86075,7 +86082,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install antoinedc/MantaUI#1fbb62b206a1cb8f57648cfcca1c782625ca269c: git dep preparation failed"
     },
     {
       "name": "anton1615/magpie-argonaut",
@@ -98946,11 +98953,11 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:50:21.637Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741208",
+        "verifiedAt": "2026-12-20T01:13:50.205Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/atqamz_hand-76514336adc9.log",
         "integrity": "76514336adc9d040ea1d5b1212fc434693026fe5",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -106658,7 +106665,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：verify status=failed 且包内容提取失败，无法验证 manifest 声称的 LangGraph kernel / OpenCode engine 能力，而可见扫描证据（OS shell 脚本、本地 SSH key 读写、指向官方端点的网络调用）与这些能力声称不匹配。"
     },
     {
       "name": "ds-peak-warningx",
@@ -115762,7 +115769,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "README.md等文档明确展示 `curl ... | bash` 管道调用（L14），且部分脚本含未审计外部下载/升级逻辑，存在未指明最终去向的网络调用风险"
+      "approvalReason": "README/文档中的`curl ... | bash`安装管道存在任意代码执行风险，且整体代码/文档与声称的“本地SQLite记忆”能力不符，installer bootstrap行为未审查。"
     },
     {
       "name": "BlaDevHard/opencode-req-counter",
@@ -123055,7 +123062,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install buffsystems/buff-code#29917e0e4a8a65f038a39daec302e0debff05284: git dep preparation failed"
     },
     {
       "name": "opencode-multi-usage",
@@ -136880,7 +136887,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：disabled plugin after transform failure — Cause([Die(TypeError: editor.get is not a function. (In 'editor.get(skill.id)', 'editor.get' is undefined))])"
     },
     {
       "name": "Cognifair/memo-ankitransfer",
@@ -170683,7 +170690,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "扫描未显示凭据流向或异常网络行为，且manifest为与代码无关的复制粘贴模板文本，无法准确说明包的作用。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "everest-an/geo-seo-skill",
@@ -190847,7 +190854,7 @@
         "engines": "node >=22; pnpm >=11"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "未审查到 setup 与 ctx 使用，无法确认描述与行为一致，且存在未显式说明去向的 fetch、base64 二进制与多子进程调用等敏感行为，需人工确认。"
     },
     {
       "name": "creole-llm",
@@ -198844,7 +198851,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：verify状态为failed、包内容提取超时，真实插件运行时代码未被审查；全部59项扫描发现（含paste.example占位域名）均落在benchmarks/ci/dashboard/tests等示例/测试/CI/打包资产代码路径，没有任何一项指向实际插件运行时的外泄或注入行为，而manifest仍声称“运行时拦截”等无法核实的强安全能力。"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（TypeError: fetch failed），实际 plugin 的 setup(ctx)/provider transform/apiKey/aisdk.hook 运行时代码完全不可见；扫描到的条目全是 dashboard/测试/CI 且与声明的“扫描检测凭据”功能一致、未见凭据发往无关目的地的证据，但因无法评估该未验证插件的实际运行时行为而构成担忧。"
     },
     {
       "name": "hashicorp/design-system",
@@ -210749,7 +210756,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#078fcc8e5c45dd13ae2e5015b07f73f16169cd95: git dep preparation failed"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -219508,7 +219515,7 @@
         "engines": "node >=20.9.0"
       },
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：该包在 browser-mirror/mirror.js 第152行将 params.script 通过 new Function() 传入 page.evaluate() 动态执行，构成代码注入；同时 package.json 的 postinstall 生命周期脚本会在安装时自动执行 npm 构建命令——二者均为扫描器标记的具体可疑行为。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：mirror.js 中 /control?action=evaluate 端点将请求体里的 script 用 page.evaluate(new Function(...)) 执行，且 http.createServer 默认绑定所有接口，构成可过 HTTP 访问的任意 JS 注入点。"
     },
     {
       "name": "opencode-ntk",
@@ -229162,8 +229169,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：包内容提取完全失败（fetch failed，无任何源代码可审），且 repo 自发布以来已迁移导致溯源断裂，同时扫描标记的网络调用与检测到的字面 IP 在评审材料中未显示其数据去向/用途，需人工核实（注意：此结论仅指出证据缺失，不断言窃密）。"
     },
     {
       "name": "joe-broadhead/opencode-browse",
@@ -260568,12 +260575,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:53:45.310Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561665318/job/156013763416",
+        "verifiedAt": "2026-12-20T01:13:52.637Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Looted_kibi-3b1b5b4019be.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install Looted/kibi#3b1b5b4019bef64f80ac03d8d6f73cee35439ac4: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/workspaces makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "3b1b5b4019bef64f80ac03d8d6f73cee35439ac4",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -282137,8 +282144,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：包内容提取失败，实际插件代码不可见，无法确认其运行行为；扫描结果唯一正面标记为 DEVELOPER.md L39 处 curl 管道执行 nvm 安装脚本（install-pipe），且仓库自发布后已迁移，需人工核实实际代码与行为。"
     },
     {
       "name": "oh-my-cortex",
@@ -370076,7 +370083,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：worktrunk-tools.ts 与 acceptance/sandbox.ts 均通过 execFile 调用外部 wt 二进制（经 mise exec），且代码注释与工具描述明确声明执行仓库的 worktrunk hooks，构成真实的外部命令执行与凭据/依赖访问面。"
+      "approvalReason": "L0.5 命中注入信号（score 0.695 ≥ 0.662，块 finding:6:child-process:home/dot_config/opencode/exact_plugins/research/run.ts — L1: impor）；LLM 判 pass：扫描结果仅含 execFile/spawn 的导入（均使用 argv 数组而非 shell 字符串，无注入）、对 gitignore.io 的合法网络请求，且 0 redFlags、manifest 描述与包内容一致，未见任何凭据外泄或无关目的地传数据证据。"
     },
     {
       "name": "theclawbay",
@@ -374151,12 +374158,12 @@
         "status": "failed",
         "level": "render",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:50:25.674Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741225",
+        "verifiedAt": "2026-12-20T01:13:46.764Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536550",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-simulator-0.2.0.log",
         "logExcerpt": "gui whitelist: module not in gui host whitelist: electron",
         "integrity": "sha512-xCyGALtORyEotPU9ukpoIjMsP97rC6nAMmqCYS00MZf429vt8ASE0iLMzvYWiYD5Lf7G8Qx7sb9Py3qedCE03A==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -387905,12 +387912,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:53:44.372Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561665318/job/156013763404",
+        "verifiedAt": "2026-12-20T01:13:41.699Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536550",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-v2-delegate-tool-1.0.3.log",
         "logExcerpt": "plugin half passed (load); skill payload failed:\nno parseable SKILL.md frontmatter in opencode-v2-delegate-tool@1.0.3 (checked 1: package/dist/SKILL.md)",
         "integrity": "sha512-vBQXUOjf6I8/RmQd1noOeQ3tZXx2t62D6kxoOmhUCbhwV2J3r5d9cheVY0LigTQwcunJiEgoQPsY0J/AGT2eSQ==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -393991,12 +393998,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:57:32.369Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50562010378/job/156014812861",
+        "verifiedAt": "2026-12-20T01:13:53.559Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-jira-0.1.0.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install opencode-jira@0.1.0: unable to resolve dependency tree\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: unable to resolve dependency tree\n      at #E (/$bunfs/root/chunk-nrpnay5x.js:107:6794)\n      at #j (/$bunfs/root/chunk-nrpnay5x.js:107:6727)\n}\n\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "sha512-Bmgxw6865qNnmbcGZC2hPRc600J3tkVu+VQXf/MH3cget0eS286QNHhAK5p9VrkBpMAtLsOtT5HTFpoIA+zt/w==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -398138,7 +398145,7 @@
         "peer": "@opencode/plugin@>=2.0.28, @opentui/core@>=0.5.17, @opentui/solid@>=0.5.17, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-token-usage-footer",
@@ -400783,12 +400790,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:50:21.648Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741209",
+        "verifiedAt": "2026-12-20T01:13:56.581Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536550",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-sockless-llm-router-0.1.2.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-20T00:50:22.363Z level=WARN run=ee5b473f message=\"failed to load plugin\" target=opencode-sockless-llm-router@0.1.2 ref=err_891b2e82 cause=\"Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/sdk' imported from /tmp/verify-CxNQA6/u/cache/opencode/npm/opencode-sockless-llm-router@0.1.2/1797727821869/node_modules/opencode-sockless-llm-router/dist/plugin.js)])\" http.span=115 role=server\n--- stream tail ---\n00:50:23.347Z level=INFO run=ee5b473f message=\"watcher stopped\" path=/tmp/verify-CxNQA6/u type=entries http.span=1099 role=server\ntimestamp=2026-12-20T00:50:23.348Z level=INFO run=ee5b473f message=\"watcher stopped\" path=/tmp/verify-CxNQA6/u/.config/opencode type=directory http.span=1100 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-20T01:13:57.536Z level=WARN run=d7e1c07a message=\"failed to load plugin\" target=opencode-sockless-llm-router@0.1.2 ref=err_a356a2fb cause=\"Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/sdk' imported from /tmp/verify-RvE0i1/u/cache/opencode/npm/opencode-sockless-llm-router@0.1.2/1797729236847/node_modules/opencode-sockless-llm-router/dist/plugin.js)])\" http.span=81 role=server\n--- stream tail ---\n0T01:13:58.325Z level=INFO run=d7e1c07a message=\"watcher stopped\" path=/tmp/verify-RvE0i1/u type=entries http.span=870 role=server\ntimestamp=2026-12-20T01:13:58.338Z level=INFO run=d7e1c07a message=\"watcher stopped\" path=/tmp/verify-RvE0i1/u/.config/opencode type=directory http.span=883 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-mpq9pXB4IY70eUTdD/UnStUrnQpuYlfZ3SljGPFLgkKE9ai9TBkMzZv3MmXmKa92YBZnLqDYUhxBKsiCc2y8mg==",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {},
@@ -412355,7 +412362,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "声明为Feishu OpenCode插件，但材料仅含文档与release配置，未见插件实现原文，无法确认任何功能与声明是否一致。"
     },
     {
       "name": "sxsxhhi/music-tag-lyrics",
@@ -422813,7 +422820,7 @@
         "id": "opencode-thrum-pro",
         "repo": "thrum-team/thrum-pro",
         "repoId": 1322563965,
-        "version": "0.1.55"
+        "version": "0.1.56"
       },
       "description": {
         "en": "Thrum multi-agent coordination plugin for Open Code"
@@ -422835,9 +422842,9 @@
         "rc": "0.1.56-rc.1"
       },
       "firstSeenAt": "2026-11-12T16:45:49.889Z",
-      "latestVersion": "0.1.55",
-      "publishedAt": "2026-12-17T01:36:21.941Z",
-      "integrity": "sha512-DtGi/2vdbzvGARPLqwLYdgZttkau6cD/KnNrkD2eBVxZPDbwEF2ciyed6C7hzr6/iGNhZ12weyJBwWwo4qi3qw==",
+      "latestVersion": "0.1.56",
+      "publishedAt": "2026-12-19T23:48:32.942Z",
+      "integrity": "sha512-iB9WtL89tYV+SImEP7wUiD8qLCHXUnhI0jMybcMBt/ZFHnCUnk9WzKydzrT2eNIPqEBDSvVPAeeN3Rc+1YaZ5A==",
       "metrics": {
         "stars": 2,
         "npmDownloads30d": null,
@@ -422846,7 +422853,7 @@
         "checkedAt": "2026-12-20T00:45:19.544Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-17T03:08:02.461Z",
+        "scannedAt": "2026-12-20T00:45:19.544Z",
         "rulesetVersion": "r14",
         "findings": [
           "child-process:package/dist/hooks/auto-snapshot.js — L1: import { execFile } from \"node:child_process\";",
@@ -422863,48 +422870,15 @@
         "status": "verified",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-17T03:41:50.553Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/49969189184/job/154024322749",
-        "integrity": "sha512-DtGi/2vdbzvGARPLqwLYdgZttkau6cD/KnNrkD2eBVxZPDbwEF2ciyed6C7hzr6/iGNhZ12weyJBwWwo4qi3qw==",
+        "verifiedAt": "2026-12-20T01:13:55.174Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
+        "integrity": "sha512-iB9WtL89tYV+SImEP7wUiD8qLCHXUnhI0jMybcMBt/ZFHnCUnk9WzKydzrT2eNIPqEBDSvVPAeeN3Rc+1YaZ5A==",
         "harnessGen": 6
       },
       "compat": {
         "peer": "@opencode-ai/plugin@>=1.0.0"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.1.56",
-        "capabilities": {
-          "scannedAt": "2026-12-20T00:45:19.544Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "child-process:package/dist/hooks/auto-snapshot.js — L1: import { execFile } from \"node:child_process\";",
-            "child-process:package/dist/hooks/hooklog.js — L10: import { execFile } from \"node:child_process\";",
-            "child-process:package/dist/hooks/idle-reminder.js — L1: import { execFile } from \"node:child_process\";",
-            "child-process:package/dist/hooks/memory-pointer.js — L7: import { execFile } from \"node:child_process\";",
-            "pack-script:package/package.json — L22: \"prepublishOnly\": \"npm run build\""
-          ],
-          "redFlags": [],
-          "pluginModule": false,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "unverified"
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "peer": "@opencode-ai/plugin@>=1.0.0"
-        },
-        "contains": [
-          "skill"
-        ],
-        "integrity": "sha512-iB9WtL89tYV+SImEP7wUiD8qLCHXUnhI0jMybcMBt/ZFHnCUnk9WzKydzrT2eNIPqEBDSvVPAeeN3Rc+1YaZ5A==",
-        "publishedAt": "2026-12-19T23:48:32.942Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-20T00:45:19.544Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "oh-my-opencode-slim-f",
@@ -460720,7 +460694,7 @@
         "peer": "@opencode/theme@>=2.6.3, @opentui/core@>=0.9.18, @opentui/solid@>=0.9.18, effect@^4.0.0, solid-js@>=1.9.12"
       },
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "L0.5 命中注入信号（score 0.935 ≥ 0.662，块 finding:8:child-process:eval/ablation/verify.ts — L128: return Bun.spawn([setsid, \"sh\", \"-）；LLM 判 pass：确定性扫描0个红牌，且所见的调用（数组式Bun.spawn、npmjs/local/own-repo fetch、测试中的new Function、仅含错误文本的凭证相关测试）均无正面对象化的盗取/注入/提示注入证据，清单描述虽简但指向其开发工作流用途、非占位或矛盾。"
     },
     {
       "name": "opencode-codex-websearch",
@@ -464939,12 +464913,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-20T00:57:33.099Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50562010378/job/156014812861",
+        "verifiedAt": "2026-12-20T01:13:52.829Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50563548837/job/156019536453",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/ZaxbyHub_opencode-swarm-87e7c6a5059e.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install ZaxbyHub/opencode-swarm#87e7c6a5059e4b0ae213adecb28ad642d0ecc732: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/prepare makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "87e7c6a5059e4b0ae213adecb28ad642d0ecc732",
-        "retries": 1,
+        "retries": 2,
         "harnessGen": 6
       },
       "compat": {
@@ -464952,7 +464926,7 @@
         "peer": "@xenova/transformers@^2.17.2"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-zaxbystatus",
