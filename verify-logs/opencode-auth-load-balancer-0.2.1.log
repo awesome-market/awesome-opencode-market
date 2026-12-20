@@ -1,0 +1,59 @@
+spec: opencode-auth-load-balancer@0.2.1
+apiNames: opencode-auth-load-balancer
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-GtuQpn/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46711
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-20T20:03:23.069Z level=INFO run=760439dc message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-auth-load-balancer@0.2.1\"]" role=cli
+timestamp=2026-12-20T20:03:27.292Z level=INFO run=f008e0d5 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"46711\"]" role=cli
+timestamp=2026-12-20T20:03:27.530Z level=INFO run=f008e0d5 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-20T20:03:27.549Z level=INFO run=f008e0d5 message="database schema bootstrap completed" migrations=75 durationMs=19 role=server
+timestamp=2026-12-20T20:03:27.765Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/.config/opencode type=directory ignores=6 http.span=74 role=server
+timestamp=2026-12-20T20:03:27.769Z level=INFO run=f008e0d5 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=78 role=server
+timestamp=2026-12-20T20:03:27.769Z level=INFO run=f008e0d5 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-20T20:03:27.770Z level=INFO run=f008e0d5 message="watcher subscribe" path=/ type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-20T20:03:27.770Z level=INFO run=f008e0d5 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-20T20:03:27.770Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=79 role=server
+timestamp=2026-12-20T20:03:27.771Z level=INFO run=f008e0d5 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-20T20:03:27.771Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn type=entries ignores=0 http.span=80 role=server
+timestamp=2026-12-20T20:03:27.771Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-20T20:03:27.771Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u type=entries ignores=0 http.span=80 role=server
+timestamp=2026-12-20T20:03:27.772Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-20T20:03:27.791Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/.config/opencode type=directory backend=inotify ignores=6 http.span=100 role=server
+timestamp=2026-12-20T20:03:27.808Z level=INFO run=f008e0d5 message="location services booted" directory=/tmp/verify-GtuQpn/u workspaceID=undefined durationMs=72 http.span=117 role=server
+timestamp=2026-12-20T20:03:27.818Z level=INFO run=f008e0d5 msg="loading plugin" id=opencode-auth-load-balancer@0.2.1 entrypoint=file:///tmp/verify-GtuQpn/u/cache/opencode/npm/opencode-auth-load-balancer@0.2.1/1797797007059/node_modules/opencode-auth-load-balancer/dist/index.js http.span=127 role=server
+timestamp=2026-12-20T20:03:27.864Z level=WARN run=f008e0d5 message="failed to load plugin" target=opencode-auth-load-balancer@0.2.1 ref=err_46fabd75 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=173 role=server
+timestamp=2026-12-20T20:03:28.457Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T20:03:28.458Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T20:03:28.458Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T20:03:28.459Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-20T20:03:28.459Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T20:03:28.459Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-20T20:03:28.460Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T20:03:28.478Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-20T20:03:28.478Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T20:03:28.479Z level=INFO run=f008e0d5 message="watcher subscribe" path=/tmp/verify-GtuQpn/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-20T20:03:28.480Z level=INFO run=f008e0d5 message="watcher started" path=/tmp/verify-GtuQpn/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-20T20:03:28.509Z level=INFO run=f008e0d5 message=event event.id=evt_2950d547d001md50ZX6Byi0FhR event.created=1797797008509 event.type=provider.updated event.location.directory=/tmp/verify-GtuQpn/u event.location.workspaceID=undefined event.data={} http.span=818 role=server
+timestamp=2026-12-20T20:03:28.525Z level=INFO run=f008e0d5 message=event event.id=evt_2950d548d001T8dmwfIxG66Sct event.created=1797797008525 event.type=model.updated event.location.directory=/tmp/verify-GtuQpn/u event.location.workspaceID=undefined event.data={} http.span=834 role=server
+timestamp=2026-12-20T20:03:28.535Z level=INFO run=f008e0d5 message=event event.id=evt_2950d5497001KdirAeJ7v27mjS event.created=1797797008535 event.type=agent.updated event.location.directory=/tmp/verify-GtuQpn/u event.location.workspaceID=undefined event.data={} http.span=844 role=server
+timestamp=2026-12-20T20:03:28.535Z level=INFO run=f008e0d5 message=event event.id=evt_2950d5497002oIIx8VByr4C1iD event.created=1797797008535 event.type=command.updated event.location.directory=/tmp/verify-GtuQpn/u event.location.workspaceID=undefined event.data={} http.span=844 role=server
+timestamp=2026-12-20T20:03:28.610Z level=ERROR run=f008e0d5 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=919 role=server
+timestamp=2026-12-20T20:03:28.944Z level=INFO run=f008e0d5 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-20T20:03:28.944Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-20T20:03:28.944Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-20T20:03:28.971Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/CLAUDE.md type=file role=server
+timestamp=2026-12-20T20:03:28.971Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/AGENTS.md type=file role=server
+timestamp=2026-12-20T20:03:28.971Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-20T20:03:28.988Z level=INFO run=f008e0d5 message="watcher stopped" path=/etc type=entries http.span=1297 role=server
+timestamp=2026-12-20T20:03:28.989Z level=INFO run=f008e0d5 message="watcher stopped" path=/ type=entries http.span=1298 role=server
+timestamp=2026-12-20T20:03:28.989Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp type=entries http.span=1298 role=server
+timestamp=2026-12-20T20:03:28.989Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn type=entries http.span=1298 role=server
+timestamp=2026-12-20T20:03:28.989Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u type=entries http.span=1298 role=server
+timestamp=2026-12-20T20:03:28.992Z level=INFO run=f008e0d5 message="watcher stopped" path=/tmp/verify-GtuQpn/u/.config/opencode type=directory http.span=1301 role=server
