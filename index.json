@@ -42019,7 +42019,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：清单描述自称“Tauri+Rust 全功能桌面枢纽”，与 opencode 插件接口（{id, setup(ctx)}、provider.transform、settings.apiKey）明显不符，且包内容提取失败无法验证实际插件代码，安装阶段还执行 curl|bash 远端脚本。"
+      "approvalReason": "红旗在案，AI 判 concern：扫描已标记6个红旗，且 package.json 的 postinstall 生命周期脚本会在安装时自动执行 patch-package、verify-dependency-patches 与 sync-catalogs（后者疑似从网络拉取应用目录），其网络行为因内容提取失败而无法核对，构成安装时不可验证的自动网络执行表面。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -75495,7 +75495,7 @@
         "peer": "@alvarolorentedev/opencode-flowgraph@>=3.1.0 <4, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install alvarolorentedev/opencode-taskfeed#bb202c5f925bcd9cea5424a252f6a11f683c8214: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "alvaroofernaandez/aval",
@@ -86082,7 +86082,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install antoinedc/MantaUI#1fbb62b206a1cb8f57648cfcca1c782625ca269c: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "anton1615/magpie-argonaut",
@@ -106665,7 +106665,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：verify status=failed 且包内容提取失败，无法验证 manifest 声称的 LangGraph kernel / OpenCode engine 能力，而可见扫描证据（OS shell 脚本、本地 SSH key 读写、指向官方端点的网络调用）与这些能力声称不匹配。"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：(无日志摘录)"
     },
     {
       "name": "ds-peak-warningx",
@@ -119664,7 +119664,7 @@
         ],
         "integrity": "sha512-KO+XwfNgIN6mgoX/cE/hpfm872wJeEr83f8EmamuDWWkjBznv5KltF8uW4UdCxFqr3sOZs2FUpycnWUogKpVxw==",
         "publishedAt": "2026-12-19T22:50:53.028Z",
-        "reason": "awaiting-review",
+        "reason": "机械红旗待人工：obfuscation:package/dist/plugin.js — L1: …ator?.userAgent?.includes(\"Cloudflare\"))return!1;try{return new Function(\"\"),!0}catch(Q){return!1}});function BQ(Q){if(FQ(Q)===!1)return!1;let W=Q.const…",
         "heldAt": "2026-12-20T00:45:19.544Z"
       }
     },
@@ -123062,7 +123062,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install buffsystems/buff-code#29917e0e4a8a65f038a39daec302e0debff05284: git dep preparation failed"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "opencode-multi-usage",
@@ -136887,7 +136887,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：disabled plugin after transform failure — Cause([Die(TypeError: editor.get is not a function. (In 'editor.get(skill.id)', 'editor.get' is undefined))])"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "Cognifair/memo-ankitransfer",
@@ -198851,7 +198851,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（TypeError: fetch failed），实际 plugin 的 setup(ctx)/provider transform/apiKey/aisdk.hook 运行时代码完全不可见；扫描到的条目全是 dashboard/测试/CI 且与声明的“扫描检测凭据”功能一致、未见凭据发往无关目的地的证据，但因无法评估该未验证插件的实际运行时行为而构成担忧。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：verify状态为failed、包内容提取超时，真实插件运行时代码未被审查；全部59项扫描发现（含paste.example占位域名）均落在benchmarks/ci/dashboard/tests等示例/测试/CI/打包资产代码路径，没有任何一项指向实际插件运行时的外泄或注入行为，而manifest仍声称“运行时拦截”等无法核实的强安全能力。"
     },
     {
       "name": "hashicorp/design-system",
@@ -210756,7 +210756,7 @@
         "engines": "node >=18.18.0"
       },
       "approval": "pending",
-      "approvalReason": "实测：装不上（verify install 级）：上游 opencode bug——git 插件带 build/prepare 类脚本时 plugin add 因 pacote 找不到真 npm 而失败（anomalyco/opencode#62817，修复 PR 未合并），非包本身问题，宿主版本修复后自动重测 — NpmInstallFailedError: Failed to install IgorGanapolsky/ThumbGate#078fcc8e5c45dd13ae2e5015b07f73f16169cd95: git dep preparation failed"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "igorkasyanchuk/laki",
@@ -250763,7 +250763,7 @@
         "id": "@pi-outpost/mcp",
         "repo": "laurentftech/pi-outpost",
         "repoId": 1292811392,
-        "version": "0.81.0"
+        "version": "0.82.0"
       },
       "description": {
         "en": "pi-outpost's MCP servers, standalone: the Word and PowerPoint tools for any MCP client (opencode, Claude Code), without installing all of pi-outpost."
@@ -250785,9 +250785,9 @@
         "latest": "0.82.0"
       },
       "firstSeenAt": "2026-12-16T21:06:14.583Z",
-      "latestVersion": "0.81.0",
-      "publishedAt": "2026-12-18T11:44:40.924Z",
-      "integrity": "sha512-jebWx8gX8g7VeA4srQ3RDq8AmX7A9dhDSfTV2OVb/cTXjKwlywTpF62Z8MvkmdzPIGSSsjEqNDTXhVdh1oXv4w==",
+      "latestVersion": "0.82.0",
+      "publishedAt": "2026-12-19T23:52:54.826Z",
+      "integrity": "sha512-zl7HOOKNlKUWGOoZgUsUKR3IxwwwWNmh0wVf2hDff4pMjkiO6bsFu/gmbJ08S8YkE6fB0OpjxSue693F56bwzQ==",
       "metrics": {
         "stars": 32,
         "npmDownloads30d": null,
@@ -250796,7 +250796,7 @@
         "checkedAt": "2026-12-20T00:45:19.544Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-18T13:04:58.136Z",
+        "scannedAt": "2026-12-20T00:45:19.544Z",
         "rulesetVersion": "r14",
         "findings": [
           "binary-blob:package/dist/pdfjs/cmaps/78-EUC-H.bcmap",
@@ -250969,208 +250969,15 @@
         "status": "verified",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-18T13:35:49.381Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50306137162/job/155172672642",
-        "integrity": "sha512-jebWx8gX8g7VeA4srQ3RDq8AmX7A9dhDSfTV2OVb/cTXjKwlywTpF62Z8MvkmdzPIGSSsjEqNDTXhVdh1oXv4w==",
+        "verifiedAt": "2026-12-20T00:50:22.749Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741225",
+        "integrity": "sha512-zl7HOOKNlKUWGOoZgUsUKR3IxwwwWNmh0wVf2hDff4pMjkiO6bsFu/gmbJ08S8YkE6fB0OpjxSue693F56bwzQ==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "node ^24.21.0 || >=26.8.0"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "0.82.0",
-        "capabilities": {
-          "scannedAt": "2026-12-20T00:45:19.544Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "binary-blob:package/dist/pdfjs/cmaps/78-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-EUC-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78ms-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78ms-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90ms-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90msp-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90pv-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90pv-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Adobe-CNS1-UCS2.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/ETHK-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/EUC-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK2K-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK2K-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBKp-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBT-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBT-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBTpc-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/HKgccs-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/HKscs-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-Johab-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCms-UHC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCms-UHC-HW-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCpc-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/NWP-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/NWP-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-HW-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF16-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF16-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UCS2-HW-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UCS2-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX0213-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX0213-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX02132004-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX02132004-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/V.bcmap",
-            "literal-ip:package/dist/pdfjs/wasm/openjpeg_nowasm_fallback.js — L2: …)>=0?l>>>0>=255?255:l:0,B=r?(0|(B=a[r+B>>2]))>=0?B>>>0>=255?255:B:0:255,i[k+3|0]=B,i[k+2|0]=o,i[k+1|0]=c,i[0|k]=l,g=g+1|0}function OA(A,f,e,i){return 1…",
-            "network-call:package/dist/pdfjs/wasm/quickjs-eval.js — L2: …\",m;try{h=(new URL(\".\",aa)).href}catch{}m=async a=>{a=await fetch(a,{credentials:\"same-origin\"});if(a.ok)return a.arrayBuffer();throw Error(a.stat…",
-            "pack-script:package/package.json — L45: \"prepack\": \"npm run build\",",
-            "network-call:package/dist/mcp.mjs — L12009: * explicit static predicate (the axios/AWS-SDK `isInstance` style). Reads",
-            "obfuscation:package/dist/mcp.mjs — L16541: const validate2 = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode)(this, this.s…",
-            "base64-blob:package/dist/mcp.mjs — L704: const binaryString = atob(base642);",
-            "child-process:package/dist/mcp.mjs — L42302: return { error: false, value: exec() };",
-            "network-call:package/dist/mermaid-worker.mjs — L105535: this.fetch(top2);",
-            "binary-blob:package/dist/pdfjs/wasm/jbig2.wasm",
-            "binary-blob:package/dist/pdfjs/wasm/openjpeg.wasm",
-            "binary-blob:package/dist/pdfjs/wasm/qcms_bg.wasm",
-            "binary-blob:package/dist/pdfjs/wasm/quickjs-eval.wasm"
-          ],
-          "redFlags": [
-            "binary-blob:package/dist/pdfjs/cmaps/78-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-EUC-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78ms-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/78ms-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90ms-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90msp-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90pv-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/90pv-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Add-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Adobe-CNS1-UCS2.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/ETHK-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/EUC-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-RKSJ-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/Ext-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK2K-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBK2K-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBKp-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBT-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBT-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/GBTpc-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/HKgccs-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/HKscs-B5-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSC-Johab-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCms-UHC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCms-UHC-HW-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/KSCpc-EUC-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/NWP-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/NWP-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/RKSJ-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniCNS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniGB-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-HW-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UCS2-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF16-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF16-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJIS2004-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UCS2-HW-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UCS2-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISPro-UTF8-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX0213-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX0213-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX02132004-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniJISX02132004-UTF32-V.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UCS2-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF16-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF32-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/UniKS-UTF8-H.bcmap",
-            "binary-blob:package/dist/pdfjs/cmaps/V.bcmap"
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "structure",
-          "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-20T00:50:22.749Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741225",
-          "integrity": "sha512-zl7HOOKNlKUWGOoZgUsUKR3IxwwwWNmh0wVf2hDff4pMjkiO6bsFu/gmbJ08S8YkE6fB0OpjxSue693F56bwzQ==",
-          "harnessGen": 6
-        },
-        "features": [],
-        "compat": {
-          "engines": "node ^24.21.0 || >=26.8.0"
-        },
-        "contains": [
-          "skill"
-        ],
-        "integrity": "sha512-zl7HOOKNlKUWGOoZgUsUKR3IxwwwWNmh0wVf2hDff4pMjkiO6bsFu/gmbJ08S8YkE6fB0OpjxSue693F56bwzQ==",
-        "publishedAt": "2026-12-19T23:52:54.826Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-20T00:45:19.544Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "@laurindustries/mnemos",
@@ -282145,7 +281952,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败，实际插件代码不可见，无法确认其运行行为；扫描结果唯一正面标记为 DEVELOPER.md L39 处 curl 管道执行 nvm 安装脚本（install-pipe），且仓库自发布后已迁移，需人工核实实际代码与行为。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "oh-my-cortex",
@@ -340981,7 +340788,7 @@
         "id": "opencode-swarm",
         "repo": "ZaxbyHub/opencode-swarm",
         "repoId": 1143461873,
-        "version": "7.207.19"
+        "version": "7.207.20"
       },
       "description": {
         "en": "Architect-centric agentic swarm plugin for OpenCode - hub-and-spoke orchestration with SME consultation, code generation, and QA review"
@@ -341004,9 +340811,9 @@
         "latest": "7.207.20"
       },
       "firstSeenAt": "2026-11-12T16:45:49.889Z",
-      "latestVersion": "7.207.19",
-      "publishedAt": "2026-12-19T02:33:55.150Z",
-      "integrity": "sha512-+CqiLWhyorDxbi7EzQOBA+KWZE7EL/7MlCDYHGyInm8hHKcIZQYRSVDwVmx6Ped8UQkp5oS4SevsGT74SWz61A==",
+      "latestVersion": "7.207.20",
+      "publishedAt": "2026-12-19T22:04:07.175Z",
+      "integrity": "sha512-V390gvsYS+rsdV1/7nw+b4AIsVSZ8EZevzuWFMF5ZV35SR0wWsayg5ZJtRwpCj5ezc9uqThZvq5u8AtXd2V5YQ==",
       "metrics": {
         "stars": 568,
         "npmDownloads30d": null,
@@ -341015,40 +340822,40 @@
         "checkedAt": "2026-12-20T00:45:19.544Z"
       },
       "capabilities": {
-        "scannedAt": "2026-12-19T04:49:49.689Z",
+        "scannedAt": "2026-12-20T00:45:19.544Z",
         "rulesetVersion": "r14",
         "findings": [
           "binary-blob:package/binaries/win32-arm64/swarm-sandbox-runner.exe",
-          "child-process:package/dist/cli/auto-checkpoint-nffscy7s.js — L41: import * as child_process from \"child_process\";",
+          "child-process:package/dist/cli/auto-checkpoint-2zrk3296.js — L41: import * as child_process from \"child_process\";",
           "child-process:package/dist/cli/index-1s76p1ds.js — L28: import { spawnSync } from \"child_process\";",
-          "obfuscation:package/dist/cli/index-72xcya5r.js — L2009: async function commitEmptyRetrieval(directory, input) {",
-          "child-process:package/dist/cli/index-74ykgkr3.js — L74: import * as child_process2 from \"child_process\";",
           "network-call:package/dist/cli/index-7ryh498h.js — L1410: bytes = fetch(input).then((response) => response.arrayBuffer().then((buffer) => {",
           "obfuscation:package/dist/cli/index-7ryh498h.js — L2322: ASM_CONSTS[start] = eval(func);",
+          "child-process:package/dist/cli/index-805zfmqs.js — L1838: import { execFileSync } from \"child_process\";",
           "base64-blob:package/dist/cli/index-9nyqt3kb.js — L1155: const binaryString = atob(base64);",
-          "child-process:package/dist/cli/index-akgah4kn.js — L1838: import { execFileSync } from \"child_process\";",
+          "obfuscation:package/dist/cli/index-a5rgr2hj.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
+          "child-process:package/dist/cli/index-bmemtkjf.js — L35: import { execFile } from \"child_process\";",
           "obfuscation:package/dist/cli/index-fjhkcyaq.js — L1153: \"Confirm no eval(), exec(), or shell_exec() with user-controlled input\",",
           "child-process:package/dist/cli/index-fjhkcyaq.js — L1153: \"Confirm no eval(), exec(), or shell_exec() with user-controlled input\",",
-          "child-process:package/dist/cli/index-hds6nrf2.js — L35: import { execFile } from \"child_process\";",
+          "child-process:package/dist/cli/index-grxj1sy1.js — L74: import * as child_process2 from \"child_process\";",
           "base64-blob:package/dist/cli/index-n78tfgwq.js — L621: const binaryString = atob(base64);",
           "child-process:package/dist/cli/index-px7myxav.js — L27: import * as child_process from \"child_process\";",
           "child-process:package/dist/cli/index-qbxk2rn6.js — L9: spawnSync as nodeSpawnSync",
           "child-process:package/dist/cli/index-sp2cxpaq.js — L99: import { spawnSync } from \"child_process\";",
-          "obfuscation:package/dist/cli/index-tkpxp45t.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
-          "network-call:package/dist/cli/index-x0wqryqr.js — L9702: …downloadOutputEmit(results, suffixNodes[i + 1], path7, 0, \"curl -o\");",
-          "literal-ip:package/dist/cli/index-x0wqryqr.js — L83654: description: \"DB::raw(), whereRaw(), selectRaw(), orderByRaw(), or havingRaw() with concatenated u…",
-          "obfuscation:package/dist/cli/index-x0wqryqr.js — L42326: const empty = await _internals34.commitEmptyRetrieval(directory, {",
-          "credential-read:package/dist/cli/index-x0wqryqr.js — L2974: \".npmrc\",",
-          "child-process:package/dist/cli/index-x0wqryqr.js — L944: return _internals3.spawnSync(_internals3.resolveGitExecutable(), args, {",
+          "network-call:package/dist/cli/index-w6xfnne3.js — L9702: …downloadOutputEmit(results, suffixNodes[i + 1], path7, 0, \"curl -o\");",
+          "literal-ip:package/dist/cli/index-w6xfnne3.js — L83654: description: \"DB::raw(), whereRaw(), selectRaw(), orderByRaw(), or havingRaw() with concatenated u…",
+          "obfuscation:package/dist/cli/index-w6xfnne3.js — L42326: const empty = await _internals34.commitEmptyRetrieval(directory, {",
+          "credential-read:package/dist/cli/index-w6xfnne3.js — L2974: \".npmrc\",",
+          "child-process:package/dist/cli/index-w6xfnne3.js — L944: return _internals3.spawnSync(_internals3.resolveGitExecutable(), args, {",
+          "obfuscation:package/dist/cli/index-z1s54cmj.js — L2009: async function commitEmptyRetrieval(directory, input) {",
           "network-call:package/dist/index.js — L1479: …(\"-\"))downloadOutputEmit(results,suffixNodes[i+1],path72,0,\"curl -o\")}else if(word.startsWith(\"-o\")&&word.length>2)downloadOutputEmit(results,suf…",
           "literal-ip:package/dist/index.js — L2090: …viewResultReceipt?4:typedTerminal?current.schemaVersion===4?4:3:current.schemaVersion===1?2:current.schemaVersion,status:transition.status,updat…",
           "obfuscation:package/dist/index.js — L73: …ator?.userAgent?.includes(\"Cloudflare\"))return!1;try{return new Function(\"\"),!0}catch(_){return!1}});propertyKeyTypes=new Set([\"string\",\"number\",\"symbol…",
           "base64-blob:package/dist/index.js — L73: …el[1])}function base64ToUint8Array(base64){let binaryString=atob(base64),bytes=new Uint8Array(binaryString.length);for(let i=0;i<binaryString.len…",
           "credential-read:package/dist/index.js — L1343: …rc/hooks/index.ts\",\"turbo.json\",\"nx.json\",\"packageManager\",\".npmrc\",\".nvmrc\",\".node-version\"],DEFAULT_PROTECTED_PATTERNS=[\"guardrail\",\"delegation\"…",
           "child-process:package/dist/index.js — L134: …,platform:()=>process.platform}});import{spawn as nodeSpawn,spawnSync as nodeSpawnSync}from\"node:child_process\";import*as fsSync2 from\"node:fs\";impor…",
-          "obfuscation:package/dist/cli/server-7mhn0gm2.js — L3040: const makeValidate = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode);",
-          "base64-blob:package/dist/cli/server-7mhn0gm2.js — L7954: const decoded = JSON.parse(atob(base64));",
-          "child-process:package/dist/cli/server-7mhn0gm2.js — L26979: import * as child_process from \"child_process\";",
+          "obfuscation:package/dist/cli/server-mcmdmdf0.js — L3040: const makeValidate = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode);",
+          "base64-blob:package/dist/cli/server-mcmdmdf0.js — L7954: const decoded = JSON.parse(atob(base64));",
+          "child-process:package/dist/cli/server-mcmdmdf0.js — L26979: import * as child_process from \"child_process\";",
           "prepare-script:package/package.json — L113: \"prepare\": \"bun run build\",",
           "child-process:package/.opencode/skills/issue-tracer/scripts/rebind-identities.mjs — L1: import { execFileSync } from 'node:child_process';",
           "child-process:package/.opencode/skills/issue-tracer/scripts/github-api.sh — L12: const { spawnSync } = require(\"node:child_process\");",
@@ -341107,8 +340914,8 @@
         ],
         "redFlags": [
           "obfuscation:package/dist/cli/index-7ryh498h.js — L2322: ASM_CONSTS[start] = eval(func);",
-          "obfuscation:package/dist/cli/index-tkpxp45t.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
-          "credential-read:package/dist/cli/index-x0wqryqr.js — L2974: \".npmrc\","
+          "obfuscation:package/dist/cli/index-a5rgr2hj.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
+          "credential-read:package/dist/cli/index-w6xfnne3.js — L2974: \".npmrc\","
         ],
         "pluginModule": true,
         "skillPayload": true
@@ -341117,142 +340924,16 @@
         "status": "verified",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-19T05:25:31.573Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50448606801/job/155661553656",
-        "integrity": "sha512-+CqiLWhyorDxbi7EzQOBA+KWZE7EL/7MlCDYHGyInm8hHKcIZQYRSVDwVmx6Ped8UQkp5oS4SevsGT74SWz61A==",
+        "verifiedAt": "2026-12-20T00:50:20.579Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741209",
+        "integrity": "sha512-V390gvsYS+rsdV1/7nw+b4AIsVSZ8EZevzuWFMF5ZV35SR0wWsayg5ZJtRwpCj5ezc9uqThZvq5u8AtXd2V5YQ==",
         "harnessGen": 6
       },
       "compat": {
         "engines": "bun >=1.3.13; node >=22.13",
         "peer": "@xenova/transformers@^2.17.2"
       },
-      "approval": "approved",
-      "pendingUpdate": {
-        "version": "7.207.20",
-        "capabilities": {
-          "scannedAt": "2026-12-20T00:45:19.544Z",
-          "rulesetVersion": "r14",
-          "findings": [
-            "binary-blob:package/binaries/win32-arm64/swarm-sandbox-runner.exe",
-            "child-process:package/dist/cli/auto-checkpoint-2zrk3296.js — L41: import * as child_process from \"child_process\";",
-            "child-process:package/dist/cli/index-1s76p1ds.js — L28: import { spawnSync } from \"child_process\";",
-            "network-call:package/dist/cli/index-7ryh498h.js — L1410: bytes = fetch(input).then((response) => response.arrayBuffer().then((buffer) => {",
-            "obfuscation:package/dist/cli/index-7ryh498h.js — L2322: ASM_CONSTS[start] = eval(func);",
-            "child-process:package/dist/cli/index-805zfmqs.js — L1838: import { execFileSync } from \"child_process\";",
-            "base64-blob:package/dist/cli/index-9nyqt3kb.js — L1155: const binaryString = atob(base64);",
-            "obfuscation:package/dist/cli/index-a5rgr2hj.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
-            "child-process:package/dist/cli/index-bmemtkjf.js — L35: import { execFile } from \"child_process\";",
-            "obfuscation:package/dist/cli/index-fjhkcyaq.js — L1153: \"Confirm no eval(), exec(), or shell_exec() with user-controlled input\",",
-            "child-process:package/dist/cli/index-fjhkcyaq.js — L1153: \"Confirm no eval(), exec(), or shell_exec() with user-controlled input\",",
-            "child-process:package/dist/cli/index-grxj1sy1.js — L74: import * as child_process2 from \"child_process\";",
-            "base64-blob:package/dist/cli/index-n78tfgwq.js — L621: const binaryString = atob(base64);",
-            "child-process:package/dist/cli/index-px7myxav.js — L27: import * as child_process from \"child_process\";",
-            "child-process:package/dist/cli/index-qbxk2rn6.js — L9: spawnSync as nodeSpawnSync",
-            "child-process:package/dist/cli/index-sp2cxpaq.js — L99: import { spawnSync } from \"child_process\";",
-            "network-call:package/dist/cli/index-w6xfnne3.js — L9702: …downloadOutputEmit(results, suffixNodes[i + 1], path7, 0, \"curl -o\");",
-            "literal-ip:package/dist/cli/index-w6xfnne3.js — L83654: description: \"DB::raw(), whereRaw(), selectRaw(), orderByRaw(), or havingRaw() with concatenated u…",
-            "obfuscation:package/dist/cli/index-w6xfnne3.js — L42326: const empty = await _internals34.commitEmptyRetrieval(directory, {",
-            "credential-read:package/dist/cli/index-w6xfnne3.js — L2974: \".npmrc\",",
-            "child-process:package/dist/cli/index-w6xfnne3.js — L944: return _internals3.spawnSync(_internals3.resolveGitExecutable(), args, {",
-            "obfuscation:package/dist/cli/index-z1s54cmj.js — L2009: async function commitEmptyRetrieval(directory, input) {",
-            "network-call:package/dist/index.js — L1479: …(\"-\"))downloadOutputEmit(results,suffixNodes[i+1],path72,0,\"curl -o\")}else if(word.startsWith(\"-o\")&&word.length>2)downloadOutputEmit(results,suf…",
-            "literal-ip:package/dist/index.js — L2090: …viewResultReceipt?4:typedTerminal?current.schemaVersion===4?4:3:current.schemaVersion===1?2:current.schemaVersion,status:transition.status,updat…",
-            "obfuscation:package/dist/index.js — L73: …ator?.userAgent?.includes(\"Cloudflare\"))return!1;try{return new Function(\"\"),!0}catch(_){return!1}});propertyKeyTypes=new Set([\"string\",\"number\",\"symbol…",
-            "base64-blob:package/dist/index.js — L73: …el[1])}function base64ToUint8Array(base64){let binaryString=atob(base64),bytes=new Uint8Array(binaryString.length);for(let i=0;i<binaryString.len…",
-            "credential-read:package/dist/index.js — L1343: …rc/hooks/index.ts\",\"turbo.json\",\"nx.json\",\"packageManager\",\".npmrc\",\".nvmrc\",\".node-version\"],DEFAULT_PROTECTED_PATTERNS=[\"guardrail\",\"delegation\"…",
-            "child-process:package/dist/index.js — L134: …,platform:()=>process.platform}});import{spawn as nodeSpawn,spawnSync as nodeSpawnSync}from\"node:child_process\";import*as fsSync2 from\"node:fs\";impor…",
-            "obfuscation:package/dist/cli/server-mcmdmdf0.js — L3040: const makeValidate = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode);",
-            "base64-blob:package/dist/cli/server-mcmdmdf0.js — L7954: const decoded = JSON.parse(atob(base64));",
-            "child-process:package/dist/cli/server-mcmdmdf0.js — L26979: import * as child_process from \"child_process\";",
-            "prepare-script:package/package.json — L113: \"prepare\": \"bun run build\",",
-            "child-process:package/.opencode/skills/issue-tracer/scripts/rebind-identities.mjs — L1: import { execFileSync } from 'node:child_process';",
-            "child-process:package/.opencode/skills/issue-tracer/scripts/github-api.sh — L12: const { spawnSync } = require(\"node:child_process\");",
-            "child-process:package/dist/plan/auto-checkpoint.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/git/branch.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/sandbox/linux/bubblewrap-executor.d.ts — L42: * Uses spawnSync to probe synchronously without throwing.",
-            "child-process:package/dist/utils/bun-compat.d.ts — L6: * `Bun.spawn`, `Bun.spawnSync`, and `Bun.hash` directly. OpenCode's plugin",
-            "child-process:package/dist/sandbox/capability-probe.d.ts — L12: import { spawnSync } from 'node:child_process';",
-            "child-process:package/dist/tools/checkpoint.d.ts — L19: * convention) so a test that mocks `node:child_process` wholesale to drive",
-            "child-process:package/dist/tools/co-change-analyzer.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/epic/cochange-source.d.ts — L29: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/lang/default-backend.d.ts — L57: * `child_process.spawn` rejects a batch file outright (EINVAL), and although",
-            "child-process:package/dist/tools/diff-summary.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/build/discovery.d.ts — L37: spawnSyncImpl: typeof bunSpawnSync;",
-            "child-process:package/dist/db/driver-parity.d.ts — L19: *   rebuilds it from connection-level counters after exec(). `.changes` is",
-            "child-process:package/dist/mutation/engine.d.ts — L1: import { spawnSync } from 'node:child_process';",
-            "child-process:package/dist/utils/gh-executable.d.ts — L49: import { spawnSync } from 'node:child_process';",
-            "child-process:package/dist/utils/git-executable.d.ts — L80: import { spawnSync } from 'node:child_process';",
-            "child-process:package/dist/commands/git-status-read.d.ts — L7: * Replaces the private blocking `spawnSync` wrappers that collapsed every",
-            "child-process:package/dist/utils/glab-executable.d.ts — L28: import { spawnSync } from 'node:child_process';",
-            "obfuscation:package/dist/hooks/knowledge-receipt-ledger.d.ts — L262: export declare function commitEmptyRetrieval(directory: string, input: Omit<CommitDisplayedMembershipInput, 'entries'>): Prom…",
-            "child-process:package/.opencode/skills/swarm-ci-monitor/scripts/observe-ci.ts — L1: import { execFileSync } from 'node:child_process';",
-            "child-process:package/dist/git/pr.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/sandbox/win32/restricted-environment-executor.d.ts — L22: * Uses spawnSync to probe synchronously without throwing.",
-            "obfuscation:package/dist/tools/repo-graph/retrieval-router.d.ts — L53: export declare function classifyRetrieval(question: string): {",
-            "child-process:package/dist/hooks/review-receipt-scope.d.ts — L18: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/hooks/reviewer-scope-lifecycle.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/sandbox/win32/runner-client.d.ts — L12: import { spawn, spawnSync } from 'node:child_process';",
-            "child-process:package/dist/sandbox/macos/sandbox-exec-executor.d.ts — L4: * Wraps shell commands with sandbox-exec(8) to enforce file-write containment.",
-            "child-process:package/dist/tools/sast-baseline.d.ts — L193: * `exec(cmd)` line absorbs exactly one current `exec(cmd)` line; a second",
-            "child-process:package/dist/hooks/semantic-diff-injection.d.ts — L10: import * as child_process from 'node:child_process';",
-            "network-call:package/dist/hooks/shell-write-detect.d.ts — L214: * `builtin curl …`) bash errors \"not a shell builtin\" and runs nothing, so",
-            "child-process:package/dist/hooks/spawn-helper.d.ts — L1: import * as child_process from 'node:child_process';",
-            "child-process:package/dist/db/sqlite-loader.d.ts — L47: exec(sql: string): void;",
-            "child-process:package/dist/utils/transient-retry.d.ts — L22: * (e.g. spawnSync call sites).",
-            "child-process:package/dist/commands/_shared/url-security.d.ts — L1: import * as child_process from 'node:child_process';",
-            "network-call:package/dist/services/version-check.d.ts — L32: …nly dependency-injection seam. Production reads `_internals.fetch(...)`",
-            "child-process:package/dist/utils/windows-batch.d.ts — L6: * hardening `child_process.spawn` rejects a `.cmd`/`.bat` target with EINVAL",
-            "child-process:package/dist/background/workspace-snapshot.d.ts — L1: import * as child_process from 'node:child_process';",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-bash.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-c-sharp.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-cpp.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-css.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-go.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-ini.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-java.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-javascript.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-kotlin.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-python.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-regex.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-ruby.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-rust.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-swift.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-tsx.wasm",
-            "binary-blob:package/dist/lang/grammars/tree-sitter-typescript.wasm"
-          ],
-          "redFlags": [
-            "obfuscation:package/dist/cli/index-7ryh498h.js — L2322: ASM_CONSTS[start] = eval(func);",
-            "obfuscation:package/dist/cli/index-a5rgr2hj.js — L319: …eplace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\\S+\\s+)+/, \"\").replace(/^eval(?:\\s+--)?\\s+[\"']?/, \"\").replace(/[\"']\\s*$/, \"\").replace(/^\\$\\(\\s*/, \"\").replace(…",
-            "credential-read:package/dist/cli/index-w6xfnne3.js — L2974: \".npmrc\","
-          ],
-          "pluginModule": true,
-          "skillPayload": true
-        },
-        "verification": {
-          "status": "verified",
-          "level": "load",
-          "opencodeVersion": "2.5.1",
-          "verifiedAt": "2026-12-20T00:50:20.579Z",
-          "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50561382509/job/156012741209",
-          "integrity": "sha512-V390gvsYS+rsdV1/7nw+b4AIsVSZ8EZevzuWFMF5ZV35SR0wWsayg5ZJtRwpCj5ezc9uqThZvq5u8AtXd2V5YQ==",
-          "harnessGen": 6
-        },
-        "features": [
-          "server"
-        ],
-        "compat": {
-          "engines": "bun >=1.3.13; node >=22.13",
-          "peer": "@xenova/transformers@^2.17.2"
-        },
-        "contains": [
-          "plugin",
-          "skill"
-        ],
-        "integrity": "sha512-V390gvsYS+rsdV1/7nw+b4AIsVSZ8EZevzuWFMF5ZV35SR0wWsayg5ZJtRwpCj5ezc9uqThZvq5u8AtXd2V5YQ==",
-        "publishedAt": "2026-12-19T22:04:07.175Z",
-        "reason": "awaiting-review",
-        "heldAt": "2026-12-20T00:45:19.544Z"
-      }
+      "approval": "approved"
     },
     {
       "name": "opencode-system-monitor",
@@ -347785,7 +347466,7 @@
         "engines": "node >=18"
       },
       "approval": "pending",
-      "approvalReason": "verify-failed",
+      "approvalReason": "实测：装上了但宿主加载失败（verify load 级）：插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])",
       "failedVerifyVersions": [
         "1.0.0",
         "0.10.0",
