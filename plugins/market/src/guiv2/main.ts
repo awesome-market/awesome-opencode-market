@@ -278,6 +278,15 @@ function verifyBadge(e: MarketEntry): Nd {
 
 /** The row's primary action — fresh install or update. Installed+current
  *  entries offer nothing here; reinstall/uninstall live in the detail. */
+/** 安装按钮文案随实际安装计划走——纯插件「安装插件」、纯技能「安装技能」、
+ *  双态「安装插件+技能」（按下去两半都装，只说插件不诚实）。 */
+function installKindLabel(e: MarketEntry): string {
+  const plan = installPlan(e)
+  if (plan.plugin && plan.skill !== null) return t('installPluginSkill')
+  if (plan.plugin) return t('installPlugin')
+  return t('installSkill')
+}
+
 function actionButton(G: G, e: MarketEntry, busy: boolean): Nd {
   if (e.uncataloged) return null
   if (!canInstall(e)) return null
@@ -285,9 +294,9 @@ function actionButton(G: G, e: MarketEntry, busy: boolean): Nd {
   const sync = halvesToSync(e, hs)
   if (!sync.plugin && !sync.skill && hs.anyOn) return null   // installed & current
   const held = !!e.pendingUpdate?.version
-  const label = skillOnlyOf(e) ? t('addSkillOnly')
+  const label = skillOnlyOf(e) ? t('installSkill')
     : hs.anyOn ? t('update')
-    : t('add')
+    : installKindLabel(e)
   return ui.button({
     key: `act-${e.name}`,
     text: label,
@@ -671,7 +680,7 @@ function detailBodyInner(G: G, view: ViewT, name: string, e: MarketEntry | undef
       if (sync.plugin || sync.skill || !hs.anyOn) {
         acts.push(ui.button({
           key: 'd-act',
-          text: skillOnlyOf(e) ? t('addSkillOnly') : hs.anyOn ? t('update') : t('add'),
+          text: skillOnlyOf(e) ? t('installSkill') : hs.anyOn ? t('update') : installKindLabel(e),
           variant: 'primary', size: 'small',
           disabled: busy || held,
           loading: busy,

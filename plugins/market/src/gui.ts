@@ -408,7 +408,7 @@ export default Plugin.define({
       // for an arbitrary older version.
       const label = usePick ? `${ver ? t('update') : t('add')} → v${pick}` : ver
         ? `${isDowngrade(e, ver) ? t('revertTo') : t('update')} → ${e.latestVersion ? `v${e.latestVersion}` : (e.modifiedAt ?? '?').slice(0, 10)}`
-        : skillOnlyOf(e) ? t('addSkillOnly') : t('add')
+        : skillOnlyOf(e) ? t('installSkill') : installPlan(e).skill !== null && installPlan(e).plugin ? t('installPluginSkill') : installPlan(e).plugin ? t('installPlugin') : t('installSkill')
       const b = el('button', 'font-size:12px;cursor:pointer;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.5);border-radius:6px;padding:2px 14px', label) as HTMLButtonElement
       b.dataset.act = 'install'
       b.onclick = ev => {

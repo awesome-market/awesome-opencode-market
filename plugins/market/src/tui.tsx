@@ -850,7 +850,7 @@ export default Plugin.define({
         // entries with no deliverable part show an inert label — a clickable
         // control that only errors is a trap (AGENTS: 好理解)
         if (!canInstall(e)) return t('noInstallTarget')
-        return skillOnlyOf(e) ? t('addSkillOnly') : t('add')
+        return skillOnlyOf(e) ? t('installSkill') : t('add')
       }
       const badge = (e: MarketEntry) => {
         const rm = removedOf(e.name)
