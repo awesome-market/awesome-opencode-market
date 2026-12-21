@@ -1200,7 +1200,11 @@ module.exports = plugin.defineWindow((ctx: {
     title: t('market'),
     description: 'opencode plugin market',
     icon: 'extensions',
-    order: 10,
+    // the + menu / New tab launcher sorts ascending by this — host builtins
+    // occupy 10..35 (review 10, browser 15, terminal 20, file 30, media 35).
+    // 10 tied review at the TOP; the market is a destination you open once
+    // in a while, not a daily tool — it belongs at the end of the list.
+    order: 40,
     wide: true,
     render: (view: ViewT, props: { width?: number; compact?: boolean }) => {
       G.view = view
