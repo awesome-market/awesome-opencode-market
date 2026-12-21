@@ -57,6 +57,8 @@ export interface Inventory {
   /** skill ids seen only in external roots (.claude/.agents) — active,
    *  but outside anything the market may touch. */
   externalSkills?: string[]
+  /** firstAt = 初次安装（升级不刷新）；lastAt = 最近安装/更新。键：插件名或 `__skill_<id>`（技能半边）。 */
+  installTimes?: Record<string, { firstAt?: string; lastAt?: string }>
   degraded?: boolean
 }
 

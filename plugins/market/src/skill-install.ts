@@ -344,7 +344,13 @@ export async function installSkillTar(opts: { name: string; gzipped: Uint8Array;
       try { if (!readdirSync(d).length) rmSync(d, { recursive: true, force: true }) } catch { /* keep */ }
     }
     sweepEmpty(dest, true)
-    writeFileSync(join(dest, '.market-skills.json'), JSON.stringify({ name: opts.name, paths, files: destFiles }))
+    // firstAt survives updates/reinstalls-in-place — only the manifest-less
+    // fresh start stamps it anew (uninstall removes the dir, so a reinstall
+    // IS a new firstAt — the two semantics users asked about)
+    let firstAt: string | undefined
+    try { firstAt = (JSON.parse(readFileSync(join(dest, '.market-skills.json'), 'utf8')) as { firstAt?: string }).firstAt } catch { /* no prior manifest */ }
+    const nowAt = new Date().toISOString()
+    writeFileSync(join(dest, '.market-skills.json'), JSON.stringify({ name: opts.name, paths, files: destFiles, firstAt: firstAt ?? nowAt, lastAt: nowAt }))
     committed = true
     return `wrote ${wrote}, lifted ${paths.length}` + (staleRemoved ? `, removed ${staleRemoved} stale` : '')
   } finally {

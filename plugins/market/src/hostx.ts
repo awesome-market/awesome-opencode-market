@@ -158,6 +158,56 @@ export function withConfigLock<T>(fn: () => Promise<T>): Promise<T> {
   return p
 }
 
+/** Install-time ledger — the host records no install timestamps anywhere
+ *  (plugin.list is a loaded-snapshot, opencode.json carries none), so the
+ *  market keeps its own. Shape: { <name>: { firstAt, lastAt, ver? } } —
+ *  firstAt is the FIRST install of the current continuous installation
+ *  (updates refresh lastAt alone); uninstall drops the entry, so a later
+ *  reinstall honestly starts a new firstAt. */
+export interface InstallTime { firstAt?: string; lastAt?: string; ver?: string }
+
+export async function installTimesPath(): Promise<string> {
+  const { join, dirname } = await import('node:path')
+  return join(dirname(await configPath()), 'market-installs.json')
+}
+
+export async function readInstallTimes(): Promise<Record<string, InstallTime>> {
+  try {
+    const d = await readJson(await installTimesPath()) as Record<string, Record<string, unknown>>
+    const out: Record<string, InstallTime> = {}
+    for (const [k, v] of Object.entries(d ?? {})) {
+      if (!v || typeof v !== 'object') continue
+      const it: InstallTime = {}
+      if (typeof v.firstAt === 'string') it.firstAt = v.firstAt
+      if (typeof v.lastAt === 'string') it.lastAt = v.lastAt
+      if (typeof v.ver === 'string') it.ver = v.ver
+      out[k] = it
+    }
+    return out
+  } catch { return {} }
+}
+
+/** Record a successful install/update. firstAt survives updates — only a
+ *  uninstall (entry dropped) followed by a reinstall starts it over. */
+export async function stampInstallTime(name: string, ver?: string): Promise<void> {
+  await withConfigLock(async () => {
+    const all = await readInstallTimes()
+    const now = new Date().toISOString()
+    const prev = all[name]
+    all[name] = { firstAt: prev?.firstAt ?? now, lastAt: now, ...(ver ? { ver } : prev?.ver ? { ver: prev.ver } : {}) }
+    await writeJsonAtomic(await installTimesPath(), all)
+  }).catch(() => {})   // cosmetic evidence — never fail the install itself
+}
+
+export async function dropInstallTime(name: string): Promise<void> {
+  await withConfigLock(async () => {
+    const all = await readInstallTimes()
+    if (!(name in all)) return
+    delete all[name]
+    await writeJsonAtomic(await installTimesPath(), all)
+  }).catch(() => {})
+}
+
 /** Overlay config-pinned versions onto a plugin.list-derived inventory map.
  *  plugin.list reports the RUNNING daemon's loaded version — after a pinned
  *  update the config says `name@new` while the daemon still reports the old

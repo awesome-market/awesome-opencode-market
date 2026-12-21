@@ -366,6 +366,21 @@ describe('skill-install', () => {
     expect(existsSync(join(out, 'helper'))).toBe(false)
   })
 
+  it('installSkillTar: manifest carries firstAt/lastAt; reinstall preserves firstAt', async () => {
+    const { installSkillTar } = await import('../src/skill-install.ts')
+    const { tgz, out } = mk({ 'SKILL.md': '---\ndescription: x\n---\nbody' })
+    await installSkillTar({ name: '@p/ts', gzipped: readFileSync(tgz), root: out })
+    const mf1 = JSON.parse(readFileSync(join(out, 'ts', '.market-skills.json'), 'utf8')) as { firstAt?: string; lastAt?: string }
+    // both stamps exist and look like ISO dates
+    expect(mf1.firstAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(mf1.lastAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    // reinstall = update semantics: firstAt survives verbatim
+    await installSkillTar({ name: '@p/ts', gzipped: readFileSync(tgz), root: out })
+    const mf2 = JSON.parse(readFileSync(join(out, 'ts', '.market-skills.json'), 'utf8')) as { firstAt?: string; lastAt?: string }
+    expect(mf2.firstAt).toBe(mf1.firstAt)
+    expect(mf2.lastAt! >= mf1.lastAt!).toBe(true)
+  })
+
   it('installSkillTar: masked skills/ nest lifted when root SKILL.md exists; collision gets prefix', async () => {
     const { installSkillTar } = await import('../src/skill-install.ts')
     const { readFileSync, existsSync, mkdirSync, writeFileSync } = await import('node:fs')
@@ -763,25 +778,46 @@ describe('hostx id guards', () => {
   it('restrictedEnv forwards proxies + XDG, still strips ambient secrets', async () => {
     const { restrictedEnv } = await import('../src/hostx.ts')
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process!.env
+    // save/restore — deleting XDG here un-redirected every later test's
+    // config writes into the real ~/.config (same incident class as the
+    // configPath test below)
+    const savedXdg2 = env.XDG_CONFIG_HOME
     env.HTTPS_PROXY = 'http://127.0.0.1:8888'; env.XDG_CONFIG_HOME = '/tmp/xdg-cfg'; env.MY_SECRET_TOKEN = 'leak-me-not'
-    const e = restrictedEnv()
-    expect(e.HTTPS_PROXY).toBe('http://127.0.0.1:8888')
-    expect(e.XDG_CONFIG_HOME).toBe('/tmp/xdg-cfg')
-    expect(e.MY_SECRET_TOKEN).toBeUndefined()
-    delete env.HTTPS_PROXY; delete env.XDG_CONFIG_HOME; delete env.MY_SECRET_TOKEN
+    try {
+      const e = restrictedEnv()
+      expect(e.HTTPS_PROXY).toBe('http://127.0.0.1:8888')
+      expect(e.XDG_CONFIG_HOME).toBe('/tmp/xdg-cfg')
+      expect(e.MY_SECRET_TOKEN).toBeUndefined()
+    } finally {
+      delete env.HTTPS_PROXY; delete env.MY_SECRET_TOKEN
+      if (savedXdg2 === undefined) delete env.XDG_CONFIG_HOME
+      else env.XDG_CONFIG_HOME = savedXdg2
+    }
   })
   it('configPath: OPENCODE_CONFIG > XDG_CONFIG_HOME > ~/.config', async () => {
     const { configPath } = await import('../src/hostx.ts')
     const { homedir } = await import('node:os')
     const { join } = await import('node:path')
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process!.env
-    delete env.OPENCODE_CONFIG; delete env.XDG_CONFIG_HOME
-    expect(await configPath()).toBe(join(homedir(), '.config', 'opencode', 'opencode.json'))
-    env.XDG_CONFIG_HOME = '/tmp/xdg-cfg'
-    expect(await configPath()).toBe('/tmp/xdg-cfg/opencode/opencode.json')
-    env.OPENCODE_CONFIG = '/tmp/custom-opencode.json'
-    expect(await configPath()).toBe('/tmp/custom-opencode.json')
-    delete env.OPENCODE_CONFIG; delete env.XDG_CONFIG_HOME
+    // save/restore — the module-top XDG redirect is the ONLY thing keeping
+    // later tests' config writes out of the real ~/.config (the tskill/legsk
+    // residue incident: a bare delete here silently un-redirected the rest
+    // of the file in full-suite runs while -t filtered runs stayed clean)
+    const savedXdg = env.XDG_CONFIG_HOME
+    const savedCfg = env.OPENCODE_CONFIG
+    try {
+      delete env.OPENCODE_CONFIG; delete env.XDG_CONFIG_HOME
+      expect(await configPath()).toBe(join(homedir(), '.config', 'opencode', 'opencode.json'))
+      env.XDG_CONFIG_HOME = '/tmp/xdg-cfg'
+      expect(await configPath()).toBe('/tmp/xdg-cfg/opencode/opencode.json')
+      env.OPENCODE_CONFIG = '/tmp/custom-opencode.json'
+      expect(await configPath()).toBe('/tmp/custom-opencode.json')
+    } finally {
+      delete env.OPENCODE_CONFIG
+      if (savedXdg === undefined) delete env.XDG_CONFIG_HOME
+      else env.XDG_CONFIG_HOME = savedXdg
+      if (savedCfg !== undefined) env.OPENCODE_CONFIG = savedCfg
+    }
   })
   it('reconcileConfigInventory: pin wins, missing config entries added, unlisted package entries removed, local exempt', async () => {
     const { reconcileConfigInventory } = await import('../src/hostx.ts')
@@ -1147,6 +1183,36 @@ describe('audit10 client hardening', () => {
   }
   const envOf = () => (globalThis as { process: { env: Record<string, string | undefined> } }).process.env
 
+  it('installed(): installTimes merges ledger entries and skill manifest stamps', async () => {
+    const { skillsRoot, stampInstallTime, dropInstallTime } = await import('../src/hostx.ts')
+    const root = await skillsRoot()
+    const tag = String(Date.now())
+    const skDir = join(root, `tskill${tag}`)
+    mkdirSync(skDir, { recursive: true })
+    writeFileSync(join(skDir, 'SKILL.md'), '---\ndescription: x\n---\nbody')
+    writeFileSync(join(skDir, '.market-skills.json'), JSON.stringify({
+      name: '@p/tskill', paths: [], files: [], firstAt: '2026-01-02T03:04:05.000Z', lastAt: '2026-01-03T03:04:05.000Z',
+    }))
+    // legacy pre-feature manifest: no stamps at all → falls back to the
+    // manifest file's own creation evidence
+    const legDir = join(root, `legsk${tag}`)
+    mkdirSync(legDir, { recursive: true })
+    writeFileSync(join(legDir, 'SKILL.md'), '---\ndescription: x\n---\nbody')
+    writeFileSync(join(legDir, '.market-skills.json'), JSON.stringify({ name: '@p/leg', paths: [], files: [] }))
+    const pname = `inv-time-${tag}`
+    await stampInstallTime(pname)
+    try {
+      await withRpc(async (api) => {
+        const installed = api.installed as (p?: { names?: string[] }) => Promise<{ installTimes?: Record<string, { firstAt?: string; lastAt?: string }> }>
+        const r = await installed({ names: [] })
+        expect(r.installTimes?.[`__skill_tskill${tag}`]?.firstAt).toBe('2026-01-02T03:04:05.000Z')
+        expect(r.installTimes?.[`__skill_tskill${tag}`]?.lastAt).toBe('2026-01-03T03:04:05.000Z')
+        expect(r.installTimes?.[`__skill_legsk${tag}`]?.firstAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+        expect(r.installTimes?.[pname]?.firstAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+      })
+    } finally { await dropInstallTime(pname) }
+  })
+
   it('installed(): degraded=true when every inventory path fails', async () => {
     const env = envOf()
     const prevPath = env.PATH
@@ -1371,5 +1437,32 @@ describe('audit10 client hardening', () => {
         if (prevCfg === undefined) delete env.OPENCODE_CONFIG; else env.OPENCODE_CONFIG = prevCfg
       }
     })
+  })
+})
+
+
+describe('install-time ledger', () => {
+  it('stamp keeps firstAt across updates; drop + re-stamp starts a new firstAt', async () => {
+    const { stampInstallTime, dropInstallTime, readInstallTimes } = await import('../src/hostx.ts')
+    const name = 'ledger-test-' + Date.now()
+    await stampInstallTime(name)
+    const a = (await readInstallTimes())[name]
+    expect(a?.firstAt).toMatch(/^\d{4}-/)
+    expect(a?.lastAt).toBe(a?.firstAt)
+    // update semantics: firstAt untouched, lastAt refreshes
+    await new Promise(r => setTimeout(r, 5))
+    await stampInstallTime(name)
+    const b = (await readInstallTimes())[name]
+    expect(b?.firstAt).toBe(a!.firstAt)
+    expect(b!.lastAt! >= b!.firstAt!).toBe(true)
+    // uninstall drops the entry — a later reinstall is a NEW first install
+    await dropInstallTime(name)
+    expect((await readInstallTimes())[name]).toBeUndefined()
+    await new Promise(r => setTimeout(r, 5))
+    await stampInstallTime(name)
+    const c = (await readInstallTimes())[name]
+    expect(c?.firstAt).toBeDefined()
+    expect(c!.firstAt! >= b!.firstAt!).toBe(true)
+    await dropInstallTime(name)   // leave no residue in the shared tmp config
   })
 })

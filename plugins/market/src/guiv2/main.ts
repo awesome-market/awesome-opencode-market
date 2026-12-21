@@ -816,7 +816,19 @@ function detailBodyInner(G: G, view: ViewT, name: string, e: MarketEntry | undef
       meta.push(metaRow('★ / ↓', ui.text(`${fmtN(m.stars)} · ${fmtN(m.npmDownloads30d)}/30d`, { size: 12, tabular: true })))
     }
     if (e.publishedAt) meta.push(metaRow(zh ? '发布' : 'published', ui.text(e.publishedAt.slice(0, 10), { size: 12 })))
-    if (hs.anyOn) meta.push(metaRow(t('installed'), ui.text(hs.ver ?? '?', { size: 12, mono: true })))
+    if (hs.anyOn) {
+      meta.push(metaRow(t('installed'), ui.text(hs.ver ?? '?', { size: 12, mono: true })))
+      // install-time evidence: the ledger keys plugin halves by name, skill
+      // manifests by `__skill_<id>` — whichever half the market installed
+      // first carries the honest firstAt. lastAt earns its own row only
+      // when it diverges (an update happened on a later day).
+      const times = S.inventory?.installTimes ?? {}
+      const it = times[e.name]
+        ?? skillDirCandidates(e.name).map(c => times[`__skill_${c}`]).find(Boolean)
+      if (it?.firstAt) meta.push(metaRow(t('installedAt'), ui.text(it.firstAt.slice(0, 10), { size: 12 })))
+      if (it?.lastAt && it.lastAt.slice(0, 10) !== it.firstAt?.slice(0, 10))
+        meta.push(metaRow(t('lastUpdated'), ui.text(it.lastAt.slice(0, 10), { size: 12 })))
+    }
     if (meta.length) sections.push(ui.col({ key: 'meta', gap: 5, w: 'full' }, meta))
 
     // links out

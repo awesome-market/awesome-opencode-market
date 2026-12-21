@@ -35,7 +35,13 @@ const PHANTOM = { name: 'a10phantom-harness-x', slug: 'a10phantom-harness-x', ty
 const MANAGED = { name: 'a10managed-harness-x', slug: 'a10managed-harness-x', type: 'skill', contains: ['skill'],
   approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'managed fixture', category: [],
   skillId: 'a10managed-harness-x' }
-index.plugins = [DUAL, PUREP, PURES, PHANTOM, MANAGED, ...(index.plugins ?? [])]
+// 专用「目录匹配且已装」夹具 —— 四象限/详情时间行的已装态载体。
+// 与 DUAL 分离的原因：dev-pick 语义下「已装条目缺失的技能半边不复活」，
+// DUAL 若在库存里，dev-pick 链路测试的对象状态就错了（回归 inv-phantom 教训：
+// 四象限给 DUAL 加库存曾把 dev-pick 测试静默打破）
+const CATINST = { name: 'a10catinst-harness-x', slug: 'a10catinst-harness-x', type: 'plugin', contains: ['plugin'],
+  approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'installed catalog fixture', category: [] }
+index.plugins = [DUAL, PUREP, PURES, PHANTOM, MANAGED, CATINST, ...(index.plugins ?? [])]
 console.log(`· 目录数据: ${index.plugins?.length ?? 0} 条`)
 
 // ── mock 宿主 ────────────────────────────────────────────────────────
@@ -71,7 +77,7 @@ async function rpcAnswer(method, input) {
     case 'indexOutcome': return out('fresh')
     case 'installed': return out({
       versions: {
-        [DUAL.name]: '2.0.0',
+        [CATINST.name]: '1.0.0',
         'opencode-market': 'local',
         // 幽灵碰撞：目录条目的技能 id 被用户自己的外国技能撞上——但它在
         // foreignSkills 里，guiv2 必须把它从已安装匹配中剔除
@@ -83,6 +89,12 @@ async function rpcAnswer(method, input) {
       features: {},
       foreignSkills: [PHANTOM.skillId, 'ts-standards'],
       externalSkills: ['hindsight-coding-agent'],
+      installTimes: {
+        // 双态条目账本键是目录名；firstAt/lastAt 跨天分歧 → 两行都该显
+        [CATINST.name]: { firstAt: '2026-01-10T08:00:00.000Z', lastAt: '2026-01-15T08:00:00.000Z' },
+        // 受管技能键是 __skill_<id>；同日无更新 → 只有安装时间行
+        [`__skill_${MANAGED.skillId}`]: { firstAt: '2026-01-12T08:00:00.000Z', lastAt: '2026-01-12T08:00:00.000Z' },
+      },
     })
     case 'skillSource': return out({ enabled: false })
     case 'verifyActivation': return out('not-loaded')
@@ -384,7 +396,7 @@ try {
       if (n.__node === 'frame' && k.startsWith('card-')) cards.push(k.slice(5))
     })
   }
-  const expectIn = [DUAL.name, MANAGED.name, 'opencode-market']
+  const expectIn = [CATINST.name, MANAGED.name, 'opencode-market']
   for (const nm of expectIn) {
     if (!cards.includes(nm)) throw new Error(`应显形而未显形: ${nm} —— 实际 [${cards.join(',')}]`)
   }
@@ -394,6 +406,26 @@ try {
   tabsNode.args[0].onChange({ value: 'discover' })
 } catch (x) {
   fail++; errors.push(`installed tab 四象限: ${x?.stack ?? x}`)
+}
+
+// 9. 详情弹层安装时间 —— firstAt 恒显；lastAt 仅在与 firstAt 跨天分歧时自成一行
+try {
+  const dlg = contribs.dialogs.get('detail')
+  const texts = (dt) => {
+    const out = []
+    walk(dt, n => { if (n.__node === 'text' && typeof n.args?.[0] === 'string') out.push(n.args[0]) })
+    return out
+  }
+  const d1 = texts(dlg.render(view, { data: { name: CATINST.name } }))
+  if (!d1.some(s => s.includes('2026-01-10'))) throw new Error(`CATINST 详情缺安装时间行 —— [${d1.join('|').slice(0, 300)}]`)
+  if (!d1.some(s => s.includes('2026-01-15'))) throw new Error('CATINST 详情缺最近更新行（lastAt 跨天分歧应显形）')
+  const d2 = texts(dlg.render(view, { data: { name: MANAGED.name } }))
+  if (!d2.some(s => s.includes('2026-01-12'))) throw new Error('MANAGED 详情缺技能半边的安装时间（__skill_ 键 lookup 失败）')
+  if (d2.some(s => s === '最近更新' || s === 'last updated')) throw new Error('无更新时不该有最近更新行')
+  pass++
+  console.log('  ✓ 详情安装时间 —— firstAt 恒显/分歧才显最近更新/技能键 lookup 正确')
+} catch (x) {
+  fail++; errors.push(`详情安装时间: ${x?.stack ?? x}`)
 }
 
 // ── 汇总 ────────────────────────────────────────────────────────────

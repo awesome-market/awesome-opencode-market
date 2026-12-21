@@ -16,7 +16,7 @@
 import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSpec } from './spec.js'
 import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, readBodyBounded, assertFetchFinalUrl, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, scanSkillKeys, t, type MarketIndex } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertUninstallRef, assertSpecForName, assertSkillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
+import { assertUninstallRef, assertSpecForName, assertSkillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory, stampInstallTime, dropInstallTime, readInstallTimes } from './hostx.js'
 
 /** Permissive object schema — inputs are validated for real inside the
  *  handlers by the same assert* gates the Electron main half used. The RPC
@@ -155,7 +155,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
     indexOutcome: (p?: { url?: unknown }) => Promise.resolve(fetchOutcome(urlOrDefault(p?.url))),
     installed: async (p?: { names?: unknown }) => {
       const { execFile } = await import('node:child_process')
-      const { readdirSync, existsSync } = await import('node:fs')
+      const { readdirSync, existsSync, readFileSync, statSync } = await import('node:fs')
       const { homedir } = await import('node:os')
       const { join } = await import('node:path')
       // rebuild per call — these grew monotonically so an uninstalled
@@ -276,7 +276,29 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       // degraded = every plugin-inventory path failed — skills may still
       // be reported from disk, but plugin-side "installed" badges are
       // unverifiable and the client must say so (invDown)
-      return { versions: map, extras, features: featByName, foreignSkills, externalSkills, degraded: !(apiOk || cliOk) }
+      // install-time evidence, merged into one map: plugin halves from the
+      // market ledger (opencode itself records none — verified across the
+      // host schema), skill halves from their own install manifest. Manifests
+      // written before timestamps existed fall back to the manifest file's
+      // birth/mtime — honest approximation of when the bytes landed.
+      const installTimes = await readInstallTimes()
+      for (const key of Object.keys(ownScan)) {
+        const id = key.slice('__skill_'.length)
+        if (`__skill_${id}` in installTimes) continue
+        try {
+          const mf = join(skillsRootDir, id, '.market-skills.json')
+          const m = JSON.parse(readFileSync(mf, 'utf8')) as { firstAt?: string; lastAt?: string }
+          let firstAt = typeof m.firstAt === 'string' ? m.firstAt : undefined
+          const lastAt = typeof m.lastAt === 'string' ? m.lastAt : undefined
+          if (!firstAt) {
+            const st = statSync(mf)
+            const cands = [st.birthtimeMs, st.mtimeMs].filter(x => x > 0)
+            if (cands.length) firstAt = new Date(Math.min(...cands)).toISOString()
+          }
+          if (firstAt || lastAt) installTimes[`__skill_${id}`] = { firstAt, lastAt }
+        } catch { /* no manifest (foreign) or unreadable — no stamp */ }
+      }
+      return { versions: map, extras, features: featByName, foreignSkills, externalSkills, installTimes, degraded: !(apiOk || cliOk) }
     },
     install: async (p: { name: string; spec?: string; dev?: boolean }) => {
       const { spawn } = await import('node:child_process')
@@ -346,6 +368,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           await writeJsonAtomic(cfg, d)
           if (before.length !== 1 || before[0] !== spec) { push(p.name, `config deduped ${before.join(',')} → ${spec}`); lg(`install ${p.name}: config rewritten (${before.length} specs → ${spec})`) }
         })
+        void stampInstallTime(p.name)
         lg(`install ${p.name}: ok`); doneEvt(p.name, true); return 'installed'
       } catch (x) {
         push(p.name, `install ${isCancelled(x) ? 'cancelled' : `failed: ${String(x)}`}`)
@@ -414,6 +437,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           await writeJsonAtomic(cfg, d)
           if (before.length !== 1 || before[0] !== pin) { push(p.name, `config deduped ${before.join(',')} → ${pin}`); lg(`update ${p.name}: config rewritten (${before.length} specs → ${pin})`) }
         })
+        void stampInstallTime(p.name)
         lg(`update ${p.name}: pinned update ok`); doneEvt(p.name, true); return 'updated'
       } catch (x) {
         push(p.name, `update ${isCancelled(x) ? 'cancelled' : `failed: ${String(x)}`}`)
@@ -464,11 +488,13 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           // success, not an error dead-end (the daemon's stale snapshot can
           // keep the card visible one refresh either way)
           lg(`uninstall ${name}: no spec matched — already absent`)
+          void dropInstallTime(name)
           return { status: 'not-found' }
         }
         d.plugins = keep
         await writeJsonAtomic(cfg, d)
         lg(`uninstall ${name}: removed ${list.length - keep.length} spec(s)`)
+        void dropInstallTime(name)
         return { status: 'removed' }
       })
     },
