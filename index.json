@@ -41953,7 +41953,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败，且 postinstall 生命周期脚本会执行材料中未给出的外部 .mjs 脚本，导致其声明的账号/配额管理、本地端点、多应用安装等功能与安装时行为均无法核对。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -62083,7 +62083,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "清单描述（'asdf/Asif' 占位式文本、单字/无意义字符串）与声明的功能不符且不含实质性描述，违反描述必须准确清晰的规则。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "ahmeedatm/asif",
@@ -62856,16 +62856,16 @@
         "status": "failed",
         "level": "structure",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-21T01:35:29.259Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50703562361/job/156473027086",
+        "verifiedAt": "2026-12-21T01:38:41.050Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50708666557/job/156474276242",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/aiconsultancy_subspace-0fe99fa6c860.log",
         "integrity": "0fe99fa6c860c8e16caf196a014b175bfeac113d",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "Aicyraa/prompt-flow",
@@ -63899,7 +63899,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "安装脚本通过curl管道| sh从aigotowork.work执行远程代码，且未评审的site/install.sh等文件内容未知，存在执行未审查远程代码的风险。"
+      "approvalReason": "扫描结果显示 install.sh 通过 curl | sh 从有效代理者的基础设施下载并执行安装脚本，这使安装路径依赖受控的远程代码执行，且 manifest 对核心行为描述不足；虽然内容提取失败无法查看完整代码，但该网络调用模式本身需要人工审查。"
     },
     {
       "name": "opencode-dir-tree-tui",
@@ -64450,7 +64450,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：在 packages/opencode/src/cli/cmd/debug/agent.handler.ts 第110行存在 new Function(`return (${trimmed})`)() 的任意JS代码注入点，插值的 trimmed 输入会被直接作为代码执行，构成 prompt-injection→代码执行风险。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：取到的 agent.handler.ts 与 runtime.ts 完整代码中，parseToolParams 里的 new Function(用户输入) 动态执行（debug agent --params 路径）以及 installWslOpencode 中通过 pty.spawn 执行的 curl -fsSL https://praex.ai/install.sh | bash 均按宣称逐行存在，属真实行为。"
     },
     {
       "name": "aimeoa/hanshuang-codex",
@@ -69130,7 +69130,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "实测：技能结构检查没过（verify structure 级）：client install simulation failed: no loadable skill in tarball (no SKILL.md found)"
     },
     {
       "name": "AlessandroKuz/release-notes",
@@ -75543,7 +75543,7 @@
         "peer": "@alvarolorentedev/opencode-flowgraph@>=3.6.0 <4, @opentui/core@>=0.8.0, @opentui/solid@>=0.8.0, solid-js@>=1.9.0"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "verify-pack.ts 使用 spawn 以 argv 数组方式运行子进程（非命令行字符串），且整体未展示异常去向；其带 git 部署安装失败的验证状态不可靠，导致有正证据指向子进程调用，需保持警惕。"
     },
     {
       "name": "alvaroofernaandez/aval",
@@ -80073,7 +80073,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "扫描未发现可疑行为、manifest描述准确；但该版本内容提取失败，核心源码未在评审材料中出现，无法确认auth token的base64解析、fetch目标与凭证流向是否安全"
     },
     {
       "name": "andreassigloch/graphcode",
@@ -91865,7 +91865,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：dist/gui-experimental.cjs 第28行将 captureUrl 用于 fetch POST 调用，但未展示 secret 去向或该调用实际作用，需进一步确认是否外传凭证；另有 child_process 的 execFile 与 base64 处理待核查。"
     },
     {
       "name": "opencode-omniroute-router",
@@ -108857,7 +108858,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "扫描明确发现 scripts/rehearse-release-pointer.sh 中eval(sys.argv[2])对可控制输入执行eval，且manifest是无关的占位描述，需人工核实代码实际行为"
     },
     {
       "name": "opencode-v2-antigravity-auth",
@@ -136203,7 +136204,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：manifest 行确为模糊营销话术（'Just type \"mass ulw\" keyword...master of graph engineering'），且 verify 块 status=unverified、opencode=- 直接显示未注册任何 opencode 插件，与'opencode 插件'声称相矛盾——两项观察均直接存在于已获取证据中。"
+      "approvalReason": "红旗在案，AI 判 concern：manifest 仅声称 'mass ulw' 关键词/图形工程的小插件，但实际代码是完整软件套件，且扫描到 install-pipe（curl|bash 远程执行安装脚本）、postinstall 自动钩子、shell 字符串 spawn、以及可能外发的网络调用等具体高风险行为。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -170308,7 +170309,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：扫描器红旗 flag:0 显示 backup-restic.sh 在 L45 读取了 ~/.ssh（含 SSH 私钥等凭证），材料未展示该凭证数据的去向，无法排除外泄，且该行为与声明的'编码代理/任务记录'功能无关，需人工核实。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：backup-restic.sh 第45行确实引用了 ${HOME}/.ssh 路径，但未获取到足够上下文确认其是否读取或外发凭证；需要查看该脚本完整内容。"
     },
     {
       "name": "@seangle/opencode-remember",
@@ -230539,7 +230540,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.712 ≥ 0.662，块 finding:11:sec-delta:credential-read）；LLM 判 pass：扫描零红标志且所有 flagged 网络调用均指向 OpenRouter 自身 API（与清单声明一致），未见任何凭据/解码内容被发送至无关目的地的正证，子进程函数仅出现在辅助脚本中且无攻击者输入进入 shell 的证据，manifest 描述准确。"
+      "approvalReason": "L0.5 命中注入信号（score 0.712 ≥ 0.662，块 finding:11:sec-delta:credential-read）；LLM 判 pass：扫描发现的所有网络调用均指向 OpenRouter 自有 API（/v1/models 等，属于其声明的「extractions/decisions」功能），未发现任何密钥被发往无关目的地的证据；base64 解码、子进程 import、以及仅是一段注释的「obfuscation」均无异常，而内容提取失败本身只是「部分/全部文件未纳入评审」的通用条件，并非安全证据。"
     },
     {
       "name": "joe-broadhead/opencode-jira",
@@ -261334,12 +261335,12 @@
         "status": "failed",
         "level": "install",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-21T00:49:25.200Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50703178761/job/156456854730",
+        "verifiedAt": "2026-12-21T01:39:00.052Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50708666557/job/156474276242",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/Looted_kibi-2ca43bdaefbb.log",
         "logExcerpt": "NpmInstallFailedError: Failed to install Looted/kibi#2ca43bdaefbb456a82c719173f738f7f3e013c23: git dep preparation failed\nERRORS\n  Unrecognized flag: --force in command opencode\n  Unrecognized flag: --cache in command opencode\n  Unrecognized flag: --prefer-offline in command opencode\n  Unrecognized flag: --prefer-online in command opencode\n  Unrecognized flag: --offline in command opencode\n  Unrecognized flag: --no-progress in command opencode\n  Unrecognized flag: --no-save in command opencode\n  Unrecognized flag: --no-audit in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --include in command opencode\n  Unrecognized flag: --no-package-lock-only in command opencode\n  Unrecognized flag: --no-dry-run in command opencode\n    at catch (/$bunfs/root/chunk-v9c2w6hg.js:3:3481)\n    at Npm.reify (/$bunfs/root/chunk-v9c2w6hg.js:3:3520)\n    at Npm.add (/$bunfs/root/chunk-6ab9x9ba.js:2:1408)\n    at Npm.add (definition) (/$bunfs/root/chunk-v9c2w6hg.js:3:5246)\n    at cli.plugin.add (/$bunfs/root/chunk-q3t3fa98.js:7:24446)\n    at cli.plugin.add (definition) (/$bunfs/root/chunk-6ab9x9ba.js:2:1220) {\n  [cause]: Error: git dep preparation failed\n      at Pt (/$bunfs/root/chunk-mv1zbrzj.js:8:4482)\n}\n\n[upstream opencode bug: a git dep declaring build/workspaces makes `plugin add` fail on hosts without the pacote npm fix (anomalyco/opencode#62817, fix PR open) — not a package defect; auto-retested once a fixed host version ships]\n[sandboxed egress is allow-listed — an install fetch failure can be network policy, not a broken package]",
         "integrity": "2ca43bdaefbb456a82c719173f738f7f3e013c23",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {
@@ -283498,8 +283499,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：清单描述是空洞的市场营销文案而非对该插件实际功能的准确说明（未提及它是 opencode v2 插件、setup(ctx)、provider/SDK 机制），且安装说明把 godspeedmissioncontrol.com/teachitonce.com 的远程脚本直接通过 curl | bash 管道执行，存在供应链/远程代码执行风险。"
     },
     {
       "name": "opencode-browser",
@@ -302135,7 +302136,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.887 ≥ 0.662，块 finding:2:child-process:config/run-maestro-suite.ts — L40: const listResult = Bun.spawnSyn）"
+      "approvalReason": "装测失败（install 级）：包无插件入口，确认非可装插件 → 维持 concern 刹车"
     },
     {
       "name": "neur1n/dotfiles",
@@ -353682,7 +353683,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：证据直接显示该包-tree 含 .config/opencode/local-plugins 下的网络调用插件（exa.ts L35 发送 x-api-key、openrouter.ts L138、probe.ts L104 均发起 fetch），而 manifest 仅写 'My personal dotfiles'，未披露这些能力，描述不准确。"
+      "approvalReason": "扫描结果显示多个网络调用涉及 API 密钥（x-api-key）和凭据令牌（如 provider-credits、memos-token），且包内容提取失败，未能展示密钥/凭据是否发送到无关目的地，无法排除凭据外泄风险。"
     },
     {
       "name": "pedropombeiro/opencode-plugins",
@@ -381125,8 +381126,8 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "approved",
-      "approvalReason": "awaiting-review"
+      "approval": "pending",
+      "approvalReason": "升级自动门禁扣押：红旗在案，AI 判 concern：包内容提取失败（content-error）导致插件实际代码与凭证处理逻辑不可见，且仓库自发布后已迁移、唯一网络调用 fetch 到未知的 uploadUrl 去向不明，需人工核实。"
     },
     {
       "name": "@rvboris/opencode-stretch",
@@ -400525,7 +400526,7 @@
         "engines": "node >=22"
       },
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "snarkipus/opencode-beads",
@@ -400947,12 +400948,12 @@
         "status": "failed",
         "level": "load",
         "opencodeVersion": "2.5.1",
-        "verifiedAt": "2026-12-21T00:49:08.968Z",
-        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50703178761/job/156456854829",
+        "verifiedAt": "2026-12-21T01:39:00.800Z",
+        "runUrl": "https://github.com/awesome-market/awesome-opencode-market/actions/runs/50708666557/job/156474276242",
         "logUrl": "https://github.com/awesome-market/awesome-opencode-market/blob/catalog/verify-logs/opencode-sockless-llm-router-0.1.4.log",
-        "logExcerpt": "--- errors ---\ntimestamp=2026-12-21T00:49:10.074Z level=WARN run=0c2c4f17 message=\"failed to load plugin\" target=opencode-sockless-llm-router@0.1.4 ref=err_6ce21bba cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=75 role=server\n--- stream tail ---\n1T00:49:10.700Z level=INFO run=0c2c4f17 message=\"watcher stopped\" path=/tmp/verify-LfoXOK/u type=entries http.span=701 role=server\ntimestamp=2026-12-21T00:49:10.700Z level=INFO run=0c2c4f17 message=\"watcher stopped\" path=/tmp/verify-LfoXOK/u/.config/opencode type=directory http.span=701 role=server\n\nserve reports the plugin failed to load",
+        "logExcerpt": "--- errors ---\ntimestamp=2026-12-21T01:39:02.545Z level=WARN run=e24979de message=\"failed to load plugin\" target=opencode-sockless-llm-router@0.1.4 ref=err_4020e958 cause=\"Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\\n  at [\\\"default\\\"])))])\" http.span=102 role=server\n--- stream tail ---\n1T01:39:03.326Z level=INFO run=e24979de message=\"watcher stopped\" path=/tmp/verify-nDoflI/u type=entries http.span=883 role=server\ntimestamp=2026-12-21T01:39:03.331Z level=INFO run=e24979de message=\"watcher stopped\" path=/tmp/verify-nDoflI/u/.config/opencode type=directory http.span=888 role=server\n\nserve reports the plugin failed to load",
         "integrity": "sha512-kJdfK1UE7pEhO86Kc3FGI+e0oj5O1ckvZqq0k/ZV0q/9iMeA35guruf0Jnf7RfyfMjBPBTWV1gLP0o+FAPs8jQ==",
-        "retries": 2,
+        "retries": 3,
         "harnessGen": 6
       },
       "compat": {},
@@ -422665,7 +422666,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@tim_hilde/opencode-insights",
