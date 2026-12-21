@@ -41953,7 +41953,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败，且 postinstall 生命周期脚本会执行材料中未给出的外部 .mjs 脚本，导致其声明的账号/配额管理、本地端点、多应用安装等功能与安装时行为均无法核对。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：postinstall 执行的 scripts/verify-dependency-patches.mjs 与 scripts/sync-catalogs.mjs 未在提供的审查材料中出现，需确认其是否引用外部 URL 或不可控逻辑。"
     },
     {
       "name": "@1930dev/opencode-usage",
@@ -63899,7 +63899,7 @@
         "engines": "node >=20"
       },
       "approval": "pending",
-      "approvalReason": "扫描结果显示 install.sh 通过 curl | sh 从有效代理者的基础设施下载并执行安装脚本，这使安装路径依赖受控的远程代码执行，且 manifest 对核心行为描述不足；虽然内容提取失败无法查看完整代码，但该网络调用模式本身需要人工审查。"
+      "approvalReason": "material未提取到包内原文，无法判断install.sh来源是否为官方、权限范围及是否有secret外传，需人工核对"
     },
     {
       "name": "opencode-dir-tree-tui",
@@ -69130,7 +69130,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "实测：技能结构检查没过（verify structure 级）：client install simulation failed: no loadable skill in tarball (no SKILL.md found)"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "AlessandroKuz/release-notes",
@@ -80073,7 +80073,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "扫描未发现可疑行为、manifest描述准确；但该版本内容提取失败，核心源码未在评审材料中出现，无法确认auth token的base64解析、fetch目标与凭证流向是否安全"
+      "approvalReason": "main.ts 中 setup 未提供任何 provider 且 skills.ts 含硬编码 API key 覆盖逻辑（部分文件未纳入评审），凭证来源与流向证据不足，需进一步核实。"
     },
     {
       "name": "andreassigloch/graphcode",
@@ -136204,7 +136204,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：manifest 仅声称 'mass ulw' 关键词/图形工程的小插件，但实际代码是完整软件套件，且扫描到 install-pipe（curl|bash 远程执行安装脚本）、postinstall 自动钩子、shell 字符串 spawn、以及可能外发的网络调用等具体高风险行为。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：manifest 仅声称 'mass ulw' 关键字小插件，但实际 shipped 代码是完整套件：package.json 含 postinstall 自动生命周期钩子（'node postinstall.mjs'），且存在 shell-string 调用（Bun.spawn(['sh','-c',cmd])）与网络 fetch 调用，声称与 shipped 行为存在真实 mismatch。"
     },
     {
       "name": "@skj1724/oh-my-opencode",
@@ -230540,7 +230540,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.712 ≥ 0.662，块 finding:11:sec-delta:credential-read）；LLM 判 pass：扫描发现的所有网络调用均指向 OpenRouter 自有 API（/v1/models 等，属于其声明的「extractions/decisions」功能），未发现任何密钥被发往无关目的地的证据；base64 解码、子进程 import、以及仅是一段注释的「obfuscation」均无异常，而内容提取失败本身只是「部分/全部文件未纳入评审」的通用条件，并非安全证据。"
+      "approvalReason": "L0.5 命中注入信号（score 0.712 ≥ 0.662，块 finding:11:sec-delta:credential-read）；LLM 判 pass：扫描结果中的网络调用均指向 OpenRouter 自有 API（插件声明功能），base64 解码、子进程导入、'eval/Function' 注释及 '.npmrc 不存在' 的负断言均无证据显示密钥外传、shell 注入或真实混淆。"
     },
     {
       "name": "joe-broadhead/opencode-jira",
@@ -353683,7 +353683,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "扫描结果显示多个网络调用涉及 API 密钥（x-api-key）和凭据令牌（如 provider-credits、memos-token），且包内容提取失败，未能展示密钥/凭据是否发送到无关目的地，无法排除凭据外泄风险。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：证据直接显示该包-tree 含 .config/opencode/local-plugins 下的网络调用插件（exa.ts L35 发送 x-api-key、openrouter.ts L138、probe.ts L104 均发起 fetch），而 manifest 仅写 'My personal dotfiles'，未披露这些能力，描述不准确。"
     },
     {
       "name": "pedropombeiro/opencode-plugins",
@@ -381127,7 +381127,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "红旗在案，AI 判 concern：包内容提取失败（content-error）导致插件实际代码与凭证处理逻辑不可见，且仓库自发布后已迁移、唯一网络调用 fetch 到未知的 uploadUrl 去向不明，需人工核实。"
+      "approvalReason": "红旗在案，AI 判 concern：包内容提取整体失败（fetch failed）且仓库发布后已迁移，导致无法核对插件实际行为；其中唯一不透明的网络调用 fetch 到未知 uploadUrl，其数据去向证据缺失，无法确认导出内容是否仅保存到本地。"
     },
     {
       "name": "@rvboris/opencode-stretch",
@@ -392930,7 +392930,7 @@
         "peer": "@morozinc/opencode-tencentdb-plugin@^0.2.0"
       },
       "approval": "pending",
-      "approvalReason": "扫描器对base64-blob和child-process仅作判定名称式展示、未给出key去向或调用上下文等关键证据，无法确认这些调用是否安全，且manifest描述为占位式而实际功能存疑。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：需要查看 base64-blob 与 child-process 的实际调用上下文，目前仅凭扫描标签无法判定 keys 是否外泄或 task.spawn 的 argv 是否可控。"
     },
     {
       "name": "opencode-command-inject",
