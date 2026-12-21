@@ -1,0 +1,47 @@
+spec: cortico-world-coding-agent-notify@0.1.2
+apiNames: cortico-world-coding-agent-notify
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-qNW1sQ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41801
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T21:08:41.366Z level=INFO run=5a31f0ac message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"cortico-world-coding-agent-notify@0.1.2\"]" role=cli
+timestamp=2026-12-21T21:08:41.776Z level=INFO run=4fd6dbde message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"41801\"]" role=cli
+timestamp=2026-12-21T21:08:41.907Z level=INFO run=4fd6dbde message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:08:41.928Z level=INFO run=4fd6dbde message="database schema bootstrap completed" migrations=79 durationMs=21 role=server
+timestamp=2026-12-21T21:08:41.937Z level=INFO run=4fd6dbde message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-21T21:08:42.256Z level=INFO run=4fd6dbde message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-21T21:08:42.256Z level=INFO run=4fd6dbde message="watcher started" path=/ type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-21T21:08:42.257Z level=INFO run=4fd6dbde message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-21T21:08:42.257Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-21T21:08:42.257Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-21T21:08:42.278Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-21T21:08:42.284Z level=INFO run=4fd6dbde message="location services booted" directory=/tmp/verify-qNW1sQ/u workspaceID=undefined durationMs=54 http.span=87 role=server
+timestamp=2026-12-21T21:08:42.294Z level=INFO run=4fd6dbde msg="loading plugin" id=cortico-world-coding-agent-notify@0.1.2 entrypoint=file:///tmp/verify-qNW1sQ/u/cache/opencode/npm/cortico-world-coding-agent-notify@0.1.2/1797887321575/node_modules/cortico-world-coding-agent-notify/index.ts http.span=97 role=server
+timestamp=2026-12-21T21:08:42.296Z level=WARN run=4fd6dbde message="failed to load plugin" target=cortico-world-coding-agent-notify@0.1.2 ref=err_c04f7f86 cause="Cause([Die(ResolveMessage: Cannot find package 'cortico' imported from /tmp/verify-qNW1sQ/u/cache/opencode/npm/cortico-world-coding-agent-notify@0.1.2/1797887321575/node_modules/cortico-world-coding-agent-notify/index.ts)])" http.span=99 role=server
+timestamp=2026-12-21T21:08:42.743Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:08:42.744Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:08:42.744Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:08:42.759Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:08:42.760Z level=INFO run=4fd6dbde message="watcher started" path=/tmp/verify-qNW1sQ/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:08:42.779Z level=INFO run=4fd6dbde message=event event.id=evt_29a6f6a9b001qyI8RtvnItEt9r event.created=1797887322779 event.type=provider.updated event.location.directory=/tmp/verify-qNW1sQ/u event.location.workspaceID=undefined event.data={} http.span=582 role=server
+timestamp=2026-12-21T21:08:42.803Z level=INFO run=4fd6dbde message=event event.id=evt_29a6f6ab300116XUY0Nc3ykTvk event.created=1797887322803 event.type=model.updated event.location.directory=/tmp/verify-qNW1sQ/u event.location.workspaceID=undefined event.data={} http.span=606 role=server
+timestamp=2026-12-21T21:08:42.815Z level=INFO run=4fd6dbde message=event event.id=evt_29a6f6abf001Qo5ZLGMj9wYYJP event.created=1797887322815 event.type=agent.updated event.location.directory=/tmp/verify-qNW1sQ/u event.location.workspaceID=undefined event.data={} http.span=618 role=server
+timestamp=2026-12-21T21:08:42.815Z level=INFO run=4fd6dbde message=event event.id=evt_29a6f6abf002Z2uawEXTb02td2 event.created=1797887322815 event.type=command.updated event.location.directory=/tmp/verify-qNW1sQ/u event.location.workspaceID=undefined event.data={} http.span=618 role=server
+timestamp=2026-12-21T21:08:42.930Z level=INFO run=4fd6dbde message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T21:08:42.930Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T21:08:42.930Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T21:08:42.935Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T21:08:42.935Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:08:42.935Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:08:42.954Z level=INFO run=4fd6dbde message="watcher stopped" path=/etc type=entries http.span=757 role=server
+timestamp=2026-12-21T21:08:42.955Z level=INFO run=4fd6dbde message="watcher stopped" path=/ type=entries http.span=758 role=server
+timestamp=2026-12-21T21:08:42.955Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp type=entries http.span=758 role=server
+timestamp=2026-12-21T21:08:42.955Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ type=entries http.span=758 role=server
+timestamp=2026-12-21T21:08:42.955Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u type=entries http.span=758 role=server
+timestamp=2026-12-21T21:08:42.959Z level=INFO run=4fd6dbde message="watcher stopped" path=/tmp/verify-qNW1sQ/u/.config/opencode type=directory http.span=762 role=server

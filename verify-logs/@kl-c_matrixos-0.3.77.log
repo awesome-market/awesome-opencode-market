@@ -1,0 +1,47 @@
+spec: @kl-c/matrixos@0.3.77
+apiNames: @kl-c/matrixos, matrixos
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-18Rxpm/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:37381
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T21:08:49.330Z level=INFO run=faaee682 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@kl-c/matrixos@0.3.77\"]" role=cli
+timestamp=2026-12-21T21:09:03.777Z level=INFO run=cb787ab5 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"37381\"]" role=cli
+timestamp=2026-12-21T21:09:03.906Z level=INFO run=cb787ab5 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:09:03.921Z level=INFO run=cb787ab5 message="database schema bootstrap completed" migrations=79 durationMs=15 role=server
+timestamp=2026-12-21T21:09:04.044Z level=INFO run=cb787ab5 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-21T21:09:04.044Z level=INFO run=cb787ab5 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-21T21:09:04.045Z level=INFO run=cb787ab5 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-21T21:09:04.045Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-21T21:09:04.046Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-21T21:09:04.063Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/.config/opencode type=directory backend=inotify ignores=6 http.span=91 role=server
+timestamp=2026-12-21T21:09:04.070Z level=INFO run=cb787ab5 message="location services booted" directory=/tmp/verify-18Rxpm/u workspaceID=undefined durationMs=50 http.span=98 role=server
+timestamp=2026-12-21T21:09:04.080Z level=INFO run=cb787ab5 msg="loading plugin" id=@kl-c/matrixos@0.3.77 entrypoint=file:///tmp/verify-18Rxpm/u/cache/opencode/npm/@kl-c/matrixos@0.3.77/1797887343619/node_modules/@kl-c/matrixos/dist/index.js http.span=108 role=server
+timestamp=2026-12-21T21:09:04.548Z level=WARN run=cb787ab5 message="failed to load plugin" target=@kl-c/matrixos@0.3.77 ref=err_4730c375 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=576 role=server
+timestamp=2026-12-21T21:09:04.985Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:09:04.986Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:09:04.986Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:09:05.000Z level=ERROR run=cb787ab5 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1028 role=server
+timestamp=2026-12-21T21:09:05.002Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:09:05.003Z level=INFO run=cb787ab5 message="watcher started" path=/tmp/verify-18Rxpm/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:09:05.024Z level=INFO run=cb787ab5 message=event event.id=evt_29a6fc180001YbR21icr1eIAgV event.created=1797887345024 event.type=provider.updated event.location.directory=/tmp/verify-18Rxpm/u event.location.workspaceID=undefined event.data={} http.span=1052 role=server
+timestamp=2026-12-21T21:09:05.042Z level=INFO run=cb787ab5 message=event event.id=evt_29a6fc192001n33bon654JxSEs event.created=1797887345042 event.type=model.updated event.location.directory=/tmp/verify-18Rxpm/u event.location.workspaceID=undefined event.data={} http.span=1070 role=server
+timestamp=2026-12-21T21:09:05.050Z level=INFO run=cb787ab5 message=event event.id=evt_29a6fc19a001uw2GTqULkaJ4zS event.created=1797887345050 event.type=agent.updated event.location.directory=/tmp/verify-18Rxpm/u event.location.workspaceID=undefined event.data={} http.span=1078 role=server
+timestamp=2026-12-21T21:09:05.050Z level=INFO run=cb787ab5 message=event event.id=evt_29a6fc19a002D4FNr9QxaHo09n event.created=1797887345050 event.type=command.updated event.location.directory=/tmp/verify-18Rxpm/u event.location.workspaceID=undefined event.data={} http.span=1078 role=server
+timestamp=2026-12-21T21:09:05.194Z level=INFO run=cb787ab5 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T21:09:05.194Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T21:09:05.194Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T21:09:05.197Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T21:09:05.198Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:09:05.198Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:09:05.213Z level=INFO run=cb787ab5 message="watcher stopped" path=/etc type=entries http.span=1241 role=server
+timestamp=2026-12-21T21:09:05.213Z level=INFO run=cb787ab5 message="watcher stopped" path=/ type=entries http.span=1241 role=server
+timestamp=2026-12-21T21:09:05.214Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp type=entries http.span=1242 role=server
+timestamp=2026-12-21T21:09:05.214Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm type=entries http.span=1242 role=server
+timestamp=2026-12-21T21:09:05.214Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u type=entries http.span=1242 role=server
+timestamp=2026-12-21T21:09:05.216Z level=INFO run=cb787ab5 message="watcher stopped" path=/tmp/verify-18Rxpm/u/.config/opencode type=directory http.span=1244 role=server
