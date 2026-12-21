@@ -1,0 +1,14 @@
+#:schema plugin.schema.json
+id = "opencode-market"
+name = "opencode market"
+version = "0.1.0"
+contract = "1.22"
+description = "browse, install and manage opencode plugins and skills"
+
+# the GUI is a pure view layer: every privileged/network operation rides the
+# server plugin's RPC surface (server-rpc). No network/process capabilities
+# of its own — the sandbox should have nothing it does not need.
+# windows: the market's primary surface is its own floating window — panels
+# are session-scoped in the host (OpenPanel no-ops without a routed session),
+# but the market is app-global and must open from Home and drafts too.
+capabilities = ["server-rpc", "windows"]

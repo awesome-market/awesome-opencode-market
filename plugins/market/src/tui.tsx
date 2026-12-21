@@ -12,7 +12,7 @@ import { createSignal, createMemo, createEffect, For, Show, onMount, type JSX } 
 import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
 import { dedupeToSpec, removeSpec, cleanSpec, featuresMap } from './spec.js'
 import { installSkillTar, uninstallSkillDir, globalSkillsRoot, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
+import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
 import { PKG_VERSION } from './version.js'
 
 type Tab = 'discover' | 'plugins' | 'skills' | 'favorites' | 'installed' | 'mySkills' | 'settings'
@@ -130,6 +130,9 @@ export default Plugin.define({
       const refreshInstalled = async () => {
         const map: Record<string, string> = {}
         const ids: Record<string, string> = {}
+        // clean → host-reported source.type, for the reconciliation's
+        // removal pass (local entries exempt — project dirs unprovable)
+        const liveTypes: Record<string, string> = {}
         let apiOk = false
         try {
           const res = await ctx.client.plugin.list({ location: location() })
@@ -138,6 +141,7 @@ export default Plugin.define({
           for (const p of res.data ?? []) {
             if (p.source?.type === 'package' && p.source.target) {
               const clean = cleanSpec(String(p.source.target))
+              liveTypes[clean] = 'package'
               map[clean] = p.source.version ?? '?'
               if (p.id) ids[clean] = String(p.id)
             } else if (p.source?.type === 'local' && p.id) {
@@ -151,6 +155,7 @@ export default Plugin.define({
               const src = p.source as { target?: string; version?: string }
               if (src.target) {
                 const clean = cleanSpec(String(src.target)) || String(src.target)
+                liveTypes[clean] = String(p.source?.type ?? 'git')
                 map[clean] = src.version ?? 'local'
                 if (p.id) ids[clean] = String(p.id)
               }
@@ -167,10 +172,11 @@ export default Plugin.define({
         Object.assign(map, scanSkillKeys(
           [await globalSkillsRoot(), join(homedir(), '.claude', 'skills'), join(homedir(), '.agents', 'skills')],
           d => readdirSync(d), p => existsSync(p)))
-        // plugin.list reports the daemon's LOADED version — a pin we just
-        // wrote still reads old until restart and would resurrect the
-        // outdated badge. Config pins win; overlayConfigPins documents why.
-        await overlayConfigPins(map)
+        // plugin.list is the daemon's LOADED snapshot — installs/uninstalls
+        // only enter it at restart. The config is fresh the moment they land;
+        // reconcile adds, version-overrides and removes against it.
+        const stale = await reconcileConfigInventory(map, liveTypes)
+        for (const name of stale) delete ids[name]
         setInstalled(map); setInstalledIds(ids)
         // plugin.list is THE plugin inventory — its failure means every
         // plugin-side installed badge is silently wrong, even when the disk

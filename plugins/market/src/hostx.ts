@@ -167,34 +167,65 @@ export function withConfigLock<T>(fn: () => Promise<T>): Promise<T> {
  *  `name` specs keep the daemon's resolved version (no pin to claim).
  *  Missing names are NOT added — a plugin absent from plugin.list failed to
  *  load; config alone can't claim "installed". */
-export async function overlayConfigPins(map: Record<string, string>): Promise<void> {
+/** Reconcile the daemon's loaded inventory against opencode.json. The config
+ *  is the fresher source for everything `plugin add/remove` or the market
+ *  itself writes — the daemon only re-reads it at restart, so its plugin.list
+ *  is a stale snapshot for the rest of the session:
+ *  - ADD: a config entry missing from the daemon's list was just installed —
+ *    report it now, not after a restart
+ *  - VERSION: a pin in config beats the loaded version (update written,
+ *    old build still running)
+ *  - REMOVE: a package/git entry the daemon loaded but the config no longer
+ *    lists was just uninstalled — drop it. `local`-type entries are exempt:
+ *    those resolve from project `.opencode/plugins` directories, which the
+ *    global config never listed — absence there proves nothing for them.
+ *  Returns the removed clean names so the caller can prune its lookups. */
+export async function reconcileConfigInventory(
+  map: Record<string, string>,
+  liveTypes: Record<string, string>,
+): Promise<string[]> {
+  const removed: string[] = []
   try {
     const d = await readJson(await configPath())
-    for (const e of pluginEntries(d)) {
+    const entries = pluginEntries(d)
+    const cfgNames = new Set<string>()
+    for (const e of entries) {
       const spec = pluginSpec(e)
       if (spec === null) continue
       const s = spec
       const at = s.lastIndexOf('@')
-      if (at <= 0) {
+      const name = cleanSpec(s)
+      cfgNames.add(name)
+      let ver: string | null = null
+      if (at > 0) {
+        const pin = s.slice(at + 1)
+        if (VER_RE.test(pin)) ver = pin          // git@host:path fails VER_RE — not a version
+        // …and when it isn't, the spec is an scp-style git ref — cleanSpec
+        // mangles those past recognition, so the entry is unmodelable here:
+        // no addition under a bogus name (the daemon reports what it loaded)
+        else continue
+      } else {
         // git spec: owner/repo#<sha> — the pinned commit IS the installed
-        // marker (verMarker for github-kind = source.version, same value).
-        // Bare 'owner/repo' resolves mutable HEAD — 'local', not a version.
+        // marker. Bare 'owner/repo' resolves mutable HEAD — 'local', not a
+        // version. Local paths never carry a meaningful version either.
         const hash = s.lastIndexOf('#')
         if (hash > 0) {
           const ref = s.slice(hash + 1)
-          if (/^[0-9a-f]{7,64}$/.test(ref)) {
-            const name = cleanSpec(s)
-            if (map[name] !== undefined) map[name] = ref
-          }
+          if (/^[0-9a-f]{7,64}$/.test(ref)) ver = ref
         }
-        continue                                   // bare name / local path / non-npm ref
+        if (ver === null && (s.startsWith('/') || s.startsWith('.') || s.startsWith('file:'))) ver = 'local'
       }
-      const ver = s.slice(at + 1)
-      if (!VER_RE.test(ver)) continue             // git@host:path etc — not a version
-      const name = cleanSpec(s)
-      if (map[name] !== undefined) map[name] = ver
+      if (ver !== null || map[name] === undefined) map[name] = ver ?? '?'
+    }
+    for (const [name, type] of Object.entries(liveTypes)) {
+      if (type === 'local') continue             // project-dir plugins — see header
+      if (!cfgNames.has(name) && map[name] !== undefined) {
+        delete map[name]
+        removed.push(name)
+      }
     }
   } catch { /* config unreadable — the daemon's versions stand */ }
+  return removed
 }
 
 /** Skills dir under the same config root as configPath() — when the CLI

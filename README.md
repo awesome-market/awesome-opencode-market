@@ -26,12 +26,24 @@ listing carries actual check results instead of a copied description.
 opencode plugin add awesome-opencode-market
 ```
 
-Then open the **Market** view in the TUI, or the **Market** panel in the GUI
-(the GUI plugin is experimental).
+Then open the **Market** view in the TUI (`/market`), or the **Market** panel
+in the desktop app's sidebar.
 
-Requires a recent OpenCode — the market builds on `@opencode/plugin` 2.x. If
-the Market view never appears after installing, check your OpenCode version
-first, then look at the plugin log in **Market → Advanced**.
+Two things to expect on the desktop (OpenCode ≥ 2.6.4):
+
+- **First enable is a trust prompt.** The desktop pins the plugin's files by
+  hash and asks before running them — that is the platform doing its job, not
+  a warning sign. It asks again whenever the plugin updates, because the
+  bytes changed.
+- **The panel loads lazily.** The catalog rides the server plugin's RPC;
+  on a cold start the panel shows a loading state for a few seconds rather
+  than an empty one.
+
+Requires a recent OpenCode — the market builds on `@opencode/plugin` 2.x. The
+desktop panel needs OpenCode ≥ 2.6.4 (the first release with the `server-rpc`
+plugin capability); the TUI view keeps working on older 2.x hosts. If the
+Market view never appears after installing, check your OpenCode version first,
+then look at the plugin log in **Market → settings**.
 
 ## What you get
 

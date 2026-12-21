@@ -21,12 +21,20 @@ Market 的目录是流水线自动生成的，不靠人工维护：5000+ 条目�
 opencode plugin add awesome-opencode-market
 ```
 
-随后在 TUI 里打开 **Market** 视图，或在 GUI 里打开 **Market** 面板
-（GUI 插件目前是实验性的）。
+随后在 TUI 里打开 **Market** 视图（`/market`），或在桌面 app 侧边栏打开
+**Market** 面板。
 
-需要较新的 OpenCode——本插件基于 `@opencode/plugin` 2.x。装完后 Market
-视图始终不出现时，先检查 OpenCode 版本，再看 **Market → 高级** 里的
-插件日志。
+桌面端（OpenCode ≥ 2.6.4）有两件事属于预期行为：
+
+- **首次启用会弹信任确认。** 桌面端按哈希钉住插件文件、征得同意后才运行
+  ——这是平台在尽职，不是警告。每次插件更新后会再问一次，因为字节变了。
+- **面板是懒加载的。** 目录数据走 server 插件的 RPC；冷启动时面板会显示
+  几秒钟加载态，而不是一片空白。
+
+需要较新的 OpenCode——本插件基于 `@opencode/plugin` 2.x。桌面面板需要
+OpenCode ≥ 2.6.4（首个带 `server-rpc` 插件能力的版本）；TUI 视图在更老的
+2.x 宿主上依然可用。装完后 Market 视图始终不出现时，先检查 OpenCode
+版本，再看 **Market → 设置** 里的插件日志。
 
 ## 能看到什么
 
