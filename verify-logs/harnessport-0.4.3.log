@@ -1,15 +1,14 @@
 spec: harnessport@0.4.3
 apiNames: harnessport
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-AD3Ujk/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:36309
-server password [redacted]
+server listening on http://127.0.0.1:33503
 error: unknown command 'serve'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:41:56.084Z level=INFO run=76c74b2c message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"harnessport@0.4.3\"]" role=cli
+timestamp=2026-12-21T21:18:49.869Z level=INFO run=585225ed message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"harnessport@0.4.3\"]" role=cli
+timestamp=2026-12-21T21:18:50.552Z level=INFO run=21f2ae94 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"33503\"]" role=cli
+timestamp=2026-12-21T21:18:51.253Z level=INFO run=21f2ae94 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:18:51.428Z level=INFO run=21f2ae94 message="database schema bootstrap completed" migrations=79 durationMs=175 role=server

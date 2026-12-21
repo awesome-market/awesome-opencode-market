@@ -1,18 +1,11 @@
 spec: @joingonka/setup@0.5.2
 apiNames: @joingonka/setup, setup
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-jAur6Z/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:33319
-server password [redacted]
+server listening on http://127.0.0.1:39475
 error: unknown option '--port'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:41:50.718Z level=INFO run=50b3d49d message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"@joingonka/setup@0.5.2\"]" role=cli
-timestamp=2026-11-18T09:41:54.121Z level=INFO run=16a5ed04 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
-timestamp=2026-11-18T09:41:54.570Z level=INFO run=16a5ed04 message="database schema bootstrap started" migrations=62 role=server
-timestamp=2026-11-18T09:41:54.723Z level=INFO run=16a5ed04 message="database schema bootstrap completed" migrations=62 durationMs=153 role=server
+timestamp=2026-12-21T21:18:56.498Z level=INFO run=abad5b9c message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@joingonka/setup@0.5.2\"]" role=cli

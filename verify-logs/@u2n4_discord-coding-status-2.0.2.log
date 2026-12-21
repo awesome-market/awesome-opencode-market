@@ -1,19 +1,14 @@
 spec: @u2n4/discord-coding-status@2.0.2
 apiNames: @u2n4/discord-coding-status, discord-coding-status
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-bpyU62/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:40631
-server password [redacted]
+server listening on http://127.0.0.1:39917
 Unknown command: serve
 Run `discord-coding-status --help` for usage.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:42:54.547Z level=INFO run=471ee94a message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"@u2n4/discord-coding-status@2.0.2\"]" role=cli
-timestamp=2026-11-18T09:42:55.942Z level=INFO run=b0f07d99 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
-timestamp=2026-11-18T09:42:56.452Z level=INFO run=b0f07d99 message="database schema bootstrap started" migrations=62 role=server
-timestamp=2026-11-18T09:42:56.472Z level=INFO run=b0f07d99 message="database schema bootstrap completed" migrations=62 durationMs=20 role=server
+timestamp=2026-12-21T21:18:58.355Z level=INFO run=17fbde52 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@u2n4/discord-coding-status@2.0.2\"]" role=cli
+timestamp=2026-12-21T21:19:00.572Z level=INFO run=d93a7816 message="cli starting" version=2.6.6 channel=latest local=false args="[\"/$bunfs/bin/npm-cli.js\",\"install\",\"--force\",\"--cache=/tmp/verify-HPfpqW/u/.npm\",\"--prefer-offline=false\",\"--prefer-online=false\",\"--offline=false\",\"--no-progress\",\"--no-save\",\"--no-audit\",\"--include=dev\",\"--include=peer\",\"--include=optional\",\"--no-package-lock-only\",\"--no-dry-run\"]" role=cli
+timestamp=2026-12-21T21:19:00.589Z level=ERROR run=d93a7816 message="cli process failed" cause="Cause([Fail(~effect/cli/CliError/ShowHelp: Help requested)])" args="[\"/$bunfs/bin/npm-cli.js\",\"install\",\"--force\",\"--cache=/tmp/verify-HPfpqW/u/.npm\",\"--prefer-offline=false\",\"--prefer-online=false\",\"--offline=false\",\"--no-progress\",\"--no-save\",\"--no-audit\",\"--include=dev\",\"--include=peer\",\"--include=optional\",\"--no-package-lock-only\",\"--no-dry-run\"]" role=cli

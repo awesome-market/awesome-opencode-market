@@ -1,0 +1,71 @@
+spec: spec-first@1.12.1
+apiNames: spec-first
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-r7xfMk/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45475
+Unknown command: serve
+Run `spec-first --help` to list available package CLI commands.
+🚀 spec-first — Manage spec-first workflow assets for Claude and Codex
+
+📘 Usage:
+  spec-first <command> [options]
+
+🧩 Commands:
+  doctor                 Check environment, runtime asset manifest, and managed runtime assets
+  init [--claude] [--codex] [-y] [--all-repos|--repo <path>] Interactively install workflows, skills, agents, and developer profile
+  update                 Upgrade the spec-first CLI package and refresh runtime assets with `spec-first init`
+  clean (--claude|--codex) Remove spec-first managed assets from the current project
+  repair-worktree        Preview broken worktree pointer repair guidance
+  tasks <subcommand>      Hash and validate derived task packs
+  session <subcommand>    Opt-in multi-actor session advisory (register|list|heartbeat|unregister)
+
+🪝 Installed workflow entrypoints are provided by the host after `spec-first init`.
+
+⚙️  Global options:
+  -h, --help             Show help
+  -v, --version          Show version
+
+🔗 Repository:
+  https://github.com/sunrain520/spec-first
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T21:19:34.856Z level=INFO run=f8fcc5c3 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"spec-first@1.12.1\"]" role=cli
+timestamp=2026-12-21T21:19:35.619Z level=INFO run=21327a0e message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"45475\"]" role=cli
+timestamp=2026-12-21T21:19:35.795Z level=INFO run=21327a0e message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:19:35.811Z level=INFO run=21327a0e message="database schema bootstrap completed" migrations=79 durationMs=16 role=server
+timestamp=2026-12-21T21:19:35.937Z level=INFO run=21327a0e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-21T21:19:35.937Z level=INFO run=21327a0e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-21T21:19:35.938Z level=INFO run=21327a0e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-21T21:19:35.938Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-21T21:19:35.938Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-21T21:19:35.955Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/.config/opencode type=directory backend=inotify ignores=6 http.span=96 role=server
+timestamp=2026-12-21T21:19:35.961Z level=INFO run=21327a0e message="location services booted" directory=/tmp/verify-r7xfMk/u workspaceID=undefined durationMs=51 http.span=102 role=server
+timestamp=2026-12-21T21:19:35.972Z level=INFO run=21327a0e msg="loading plugin" id=spec-first@1.12.1 entrypoint=file:///tmp/verify-r7xfMk/u/cache/opencode/npm/spec-first@1.12.1/1797887975441/node_modules/spec-first/bin/spec-first.js http.span=113 role=server
+timestamp=2026-12-21T21:19:36.022Z level=WARN run=21327a0e message="failed to load plugin" target=spec-first@1.12.1 ref=err_191caff4 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=163 role=server
+timestamp=2026-12-21T21:19:36.460Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:19:36.462Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:19:36.462Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:19:36.483Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:19:36.484Z level=INFO run=21327a0e message="watcher started" path=/tmp/verify-r7xfMk/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T21:19:36.504Z level=INFO run=21327a0e message=event event.id=evt_29a796438001yGae96Gy8MpdUi event.created=1797887976504 event.type=provider.updated event.location.directory=/tmp/verify-r7xfMk/u event.location.workspaceID=undefined event.data={} http.span=645 role=server
+timestamp=2026-12-21T21:19:36.525Z level=INFO run=21327a0e message=event event.id=evt_29a79644d001Lz5w2sQh5vksNN event.created=1797887976525 event.type=model.updated event.location.directory=/tmp/verify-r7xfMk/u event.location.workspaceID=undefined event.data={} http.span=666 role=server
+timestamp=2026-12-21T21:19:36.536Z level=INFO run=21327a0e message=event event.id=evt_29a796458001ehD9eQ05nOLTZ0 event.created=1797887976536 event.type=agent.updated event.location.directory=/tmp/verify-r7xfMk/u event.location.workspaceID=undefined event.data={} http.span=677 role=server
+timestamp=2026-12-21T21:19:36.537Z level=INFO run=21327a0e message=event event.id=evt_29a7964590017JOUi3e9ZbAQzX event.created=1797887976537 event.type=command.updated event.location.directory=/tmp/verify-r7xfMk/u event.location.workspaceID=undefined event.data={} http.span=678 role=server
+timestamp=2026-12-21T21:19:36.717Z level=ERROR run=21327a0e message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=858 role=server
+timestamp=2026-12-21T21:19:36.833Z level=INFO run=21327a0e message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T21:19:36.834Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T21:19:36.834Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T21:19:36.838Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T21:19:36.838Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:19:36.838Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T21:19:36.856Z level=INFO run=21327a0e message="watcher stopped" path=/etc type=entries http.span=997 role=server
+timestamp=2026-12-21T21:19:36.856Z level=INFO run=21327a0e message="watcher stopped" path=/ type=entries http.span=997 role=server
+timestamp=2026-12-21T21:19:36.857Z level=INFO run=21327a0e message="watcher stopped" path=/tmp type=entries http.span=998 role=server
+timestamp=2026-12-21T21:19:36.857Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk type=entries http.span=998 role=server
+timestamp=2026-12-21T21:19:36.857Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u type=entries http.span=998 role=server
+timestamp=2026-12-21T21:19:36.857Z level=INFO run=21327a0e message="watcher stopped" path=/tmp/verify-r7xfMk/u/.config/opencode type=directory http.span=998 role=server

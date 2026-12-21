@@ -1,13 +1,9 @@
 spec: agents-reverse-engineer@1.2.21
 apiNames: agents-reverse-engineer
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-8CbqAz/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:40575
-server password [redacted]
+server listening on http://127.0.0.1:40327
 agents-reverse-engineer v1.2.21
 
 Unknown command: serve
@@ -15,4 +11,4 @@ Run 'are --help' for usage information.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:42:54.397Z level=INFO run=fde54a93 message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"agents-reverse-engineer@1.2.21\"]" role=cli
+timestamp=2026-12-21T21:19:05.977Z level=INFO run=89b8845b message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"agents-reverse-engineer@1.2.21\"]" role=cli

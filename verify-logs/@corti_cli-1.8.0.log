@@ -1,14 +1,11 @@
 spec: @corti/cli@1.8.0
 apiNames: @corti/cli, cli
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-sOLsBL/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:38307
+server listening on http://127.0.0.1:43445
 error: unknown command 'serve'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-16T17:52:59.665Z level=INFO run=cb22f4b6 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@corti/cli@1.8.0\"]" role=cli
+timestamp=2026-12-21T21:19:29.468Z level=INFO run=33c2b53e message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@corti/cli@1.8.0\"]" role=cli

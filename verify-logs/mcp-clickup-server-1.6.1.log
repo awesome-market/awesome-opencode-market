@@ -1,16 +1,12 @@
 spec: mcp-clickup-server@1.6.1
 apiNames: mcp-clickup-server
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-FSeefV/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:37647
-server password [redacted]
+server listening on http://127.0.0.1:33225
 ❌ CLICKUP_API_KEY no encontrada.
    Ejecutá: npx mcp-clickup-server setup
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T10:38:49.334Z level=INFO run=2f27f44d message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"mcp-clickup-server@1.6.1\"]" role=cli
+timestamp=2026-12-21T21:18:57.777Z level=INFO run=b8dc8255 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"mcp-clickup-server@1.6.1\"]" role=cli

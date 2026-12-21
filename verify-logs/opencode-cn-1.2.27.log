@@ -1,13 +1,9 @@
 spec: opencode-cn@1.2.27
 apiNames: opencode-cn
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-z71F5P/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:44359
-server password [redacted]
+server listening on http://127.0.0.1:35529
 OpenCode Chinese Localization Tool
 ==================================
 
@@ -19,5 +15,8 @@ OpenCode Chinese Localization Tool
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T10:53:39.643Z level=INFO run=d593840a message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-cn@1.2.27\"]" role=cli
-timestamp=2026-11-18T10:53:40.919Z level=INFO run=b6c0f866 message="cli starting" version=2.3.1 channel=latest local=false args="[\"--version\"]" role=cli
+timestamp=2026-12-21T21:18:55.639Z level=INFO run=2d7e990a message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-cn@1.2.27\"]" role=cli
+timestamp=2026-12-21T21:18:56.715Z level=INFO run=5b6b5294 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"35529\"]" role=cli
+timestamp=2026-12-21T21:18:57.922Z level=INFO run=5b6b5294 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:18:58.035Z level=INFO run=5b6b5294 message="database schema bootstrap completed" migrations=79 durationMs=113 role=server
+timestamp=2026-12-21T21:18:58.416Z level=INFO run=54fcd010 message="cli starting" version=2.6.6 channel=latest local=false args="[\"--version\"]" role=cli

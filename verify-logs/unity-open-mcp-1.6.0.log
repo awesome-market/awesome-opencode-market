@@ -1,13 +1,9 @@
 spec: unity-open-mcp@1.6.0
 apiNames: unity-open-mcp
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-yxK1Vo/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:40479
-server password [redacted]
+server listening on http://127.0.0.1:41571
 unity-open-mcp: No Unity project path. Use one of:
   --project-from-cwd                       run from the Unity project root
   --project-from-cwd --unity-subpath Client  monorepo: Unity project in a subfolder
@@ -16,4 +12,7 @@ unity-open-mcp: No Unity project path. Use one of:
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:41:24.988Z level=INFO run=2839b9a4 message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"unity-open-mcp@1.6.0\"]" role=cli
+timestamp=2026-12-21T21:18:58.181Z level=INFO run=14ff4665 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"unity-open-mcp@1.6.0\"]" role=cli
+timestamp=2026-12-21T21:19:02.439Z level=INFO run=31647827 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"41571\"]" role=cli
+timestamp=2026-12-21T21:19:03.356Z level=INFO run=31647827 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:19:03.598Z level=INFO run=31647827 message="database schema bootstrap completed" migrations=79 durationMs=242 role=server

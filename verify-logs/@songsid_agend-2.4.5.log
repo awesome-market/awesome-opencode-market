@@ -1,14 +1,11 @@
 spec: @songsid/agend@2.4.5
 apiNames: @songsid/agend, agend
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-oA8ffM/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:36217
+server listening on http://127.0.0.1:33177
 error: unknown command 'serve'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T03:20:06.279Z level=INFO run=f63a9af2 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@songsid/agend@2.4.5\"]" role=cli
+timestamp=2026-12-21T21:19:29.194Z level=INFO run=d42342ad message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@songsid/agend@2.4.5\"]" role=cli

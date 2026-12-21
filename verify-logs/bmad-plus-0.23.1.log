@@ -1,15 +1,11 @@
 spec: bmad-plus@0.23.1
 apiNames: bmad-plus
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-2e8ehz/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:39363
-server password [redacted]
+server listening on http://127.0.0.1:40095
 error: unknown command 'serve'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:42:35.180Z level=INFO run=784fc96e message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"bmad-plus@0.23.1\"]" role=cli
+timestamp=2026-12-21T21:18:57.704Z level=INFO run=2a80279d message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"bmad-plus@0.23.1\"]" role=cli

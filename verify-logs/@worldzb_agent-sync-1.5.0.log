@@ -1,15 +1,15 @@
 spec: @worldzb/agent-sync@1.5.0
 apiNames: @worldzb/agent-sync, agent-sync
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-xvI0T1/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:41827
-server password [redacted]
+server listening on http://127.0.0.1:36621
 error: unknown command 'serve'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T11:57:18.949Z level=INFO run=c86f1477 message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"@worldzb/agent-sync@1.5.0\"]" role=cli
+timestamp=2026-12-21T21:18:56.863Z level=INFO run=f3267322 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@worldzb/agent-sync@1.5.0\"]" role=cli
+timestamp=2026-12-21T21:19:01.178Z level=INFO run=c3e936ea message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"36621\"]" role=cli
+timestamp=2026-12-21T21:19:02.001Z level=INFO run=c3e936ea message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:19:02.021Z level=INFO run=c3e936ea message="database schema bootstrap completed" migrations=79 durationMs=20 role=server
+timestamp=2026-12-21T21:19:02.028Z level=INFO run=c3e936ea message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
