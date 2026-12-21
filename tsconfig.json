@@ -10,6 +10,15 @@
     "types": [
       "node"
     ],
+    // '@opencode/plugin/gui' is the dead Electron-era host sdk — unshipped in
+    // the current plugin package. gui.ts is retained as the tested reference
+    // implementation; vitest aliases the specifier to the same stub at
+    // runtime, and this mapping mirrors that resolution for the typechecker.
+    "paths": {
+      "@opencode/plugin/gui": [
+        "./test/helpers/host-stub.ts"
+      ]
+    },
     "allowImportingTsExtensions": true,
     "noEmit": true
   },

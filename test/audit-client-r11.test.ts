@@ -141,15 +141,17 @@ describe('verMarker — what "installed version" means per source kind', () => {
 describe('scanSkillKeys/skillInstalledVer — __skill_ inventory shape', () => {
   it('dirs with content, file-skills, hidden/_ staging skipped', () => {
     const files: Record<string, string[]> = {
-      '/root': ['mysk', 'empty', 'bare-dir', '.dot', '.dotfile.md', '_dl', 'flat.md'],
+      '/root': ['mysk', 'pkg', 'corpse', 'bare-dir', '.dot', '.dotfile.md', '_dl', 'flat.md'],
       '/root/mysk': ['SKILL.md'],
-      '/root/empty': [],
+      '/root/pkg': ['scripts', 'README.md'],          // no SKILL.md — counts via the market manifest
+      '/root/corpse': ['index.js', 'package.json'],   // neither loadable nor managed — invisible
       '/root/bare-dir': [],
     }
-    const keys = scanSkillKeys(['/root'], d => files[d] ?? [], p => p === '/root/empty/SKILL.md')
-    // 'empty' counts via the SKILL.md existence probe (no visible files);
-    // bare-dir has neither kids nor SKILL.md; .dot/_dl/.dotfile.md skipped
-    expect(keys).toEqual({ __skill_mysk: 'local', __skill_flat: 'local', __skill_empty: 'local' })
+    // mysk counts via discoverable SKILL.md; pkg via the market manifest
+    // probe; corpse has neither (extraction corpses are not skills);
+    // .dot/_dl/.dotfile.md skipped
+    const keys = scanSkillKeys(['/root'], d => files[d] ?? [], p => p === '/root/pkg/.market-skills.json')
+    expect(keys).toEqual({ __skill_mysk: 'local', __skill_flat: 'local', __skill_pkg: 'local' })
   })
   it('skillInstalledVer prefers the plugin key, then namespaced/bare dirs, then <id>-* lifts', () => {
     expect(skillInstalledVer({ p: '1.0.0' }, 'p')).toBe('1.0.0')

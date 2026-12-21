@@ -377,6 +377,16 @@ function sweepMarkedStrays(
   return foreign
 }
 
+/** Uninstall outcomes the caller can route on — thrown errors carry these
+ *  in `.code` so the RPC layer can map them to structured statuses without
+ *  string-matching, and the TUI keeps its throw-and-show flow unchanged. */
+export type SkillUninstallCode = 'foreign' | 'not-found' | 'strays'
+export function skillErr(code: SkillUninstallCode, message: string): Error {
+  const e = new Error(message) as Error & { code: SkillUninstallCode }
+  e.code = code
+  return e
+}
+
 export async function uninstallSkillDir(name: string, root: string): Promise<string> {
   const fs = await import('node:fs')
   const { join, resolve, sep, basename } = await import('node:path')
@@ -410,11 +420,11 @@ export async function uninstallSkillDir(name: string, root: string): Promise<str
     rmSync(dest, { recursive: true, force: true })
     const strays = sweepMarkedStrays(fs, rootRes, name, join, rmSync)
     if (strays.length)
-      throw new Error(`removed — but ${strays.length} foreign '${strays[0]!}-*'-like dir(s) left untouched`)
+      throw skillErr('strays', `removed — but ${strays.length} foreign '${strays[0]!}-*'-like dir(s) left untouched`)
     return 'removed'
   }
   if (existing.length)
-    throw new Error(`skill dir '${basename(existing[0]!)}' exists but is not managed by market — left untouched (delete it manually if unwanted)`)
+    throw skillErr('foreign', `skill dir '${basename(existing[0]!)}' exists but is not managed by market — left untouched (delete it manually if unwanted)`)
   // no package dir — leftover `<id>-*` lifts (manually deleted package dir)
   // that carry OUR marker are ours: sweep them. Marker-less lookalikes are
   // foreign and reported, never deleted.

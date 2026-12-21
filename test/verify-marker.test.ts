@@ -42,13 +42,28 @@ import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
  *  TUI-only plugins still route to cli.json, server plugins to opencode.json
  *  (serverRequired logic unaffected). Plugin stdout still reaches serve
  *  output (automode log lines observed) — markers stay diagnostic-only, which
- *  the harness already assumes. */
+ *  the harness already assumes.
+ *
+ *  2.6.6 audit (2026-12-21): spans the 2.6.0 Rune desktop rewrite, but the
+ *  harness surface is the headless serve/CLI, which is continuous. Live 2.6.6
+ *  probes: OPENCODE_PASSWORD honored (401 unauth / 401 wrong / 200 correct)
+ *  on a runner-chosen fixed port; a canary plugin printing forged listener
+ *  lines at eval+setup time is irrelevant to the verdict path by design —
+ *  nothing in this harness scrapes them;
+ *  /api/plugin keeps the envelope+shape and populates asynchronously exactly
+ *  as polling assumes (0 entries right after boot, the package entry
+ *  {source:{type:'package',target},state:{status:'active'}} seconds after
+ *  the session-create nudge). End-to-end rehearsals on this host minted real
+ *  verdicts: opencode-loop-recover@0.2.4 verified (level: load) and
+ *  opencode-skills-autocomplete@1.0.1 verified (level: interactive — the
+ *  tmux TUI check is unchanged; the terminal TUI is the continuous
+ *  TypeScript client, not the rewritten desktop). */
 it('OPENCODE_VERSION stays pinned to the version the serve contract was audited under', () => {
   expect(OPENCODE_VERSION,
     'host bumped — re-audit the verify serve contract in pipeline/verify/verify.ts: ' +
     'async/background plugin loading must remain compatible with polling, /api/plugin must keep ' +
     'the parsed package-entry shape, and OPENCODE_PASSWORD must still be honored.')
-    .toBe('2.5.1')
+    .toBe('2.6.6')
 })
 
 const spawnOf = (out: string): SpawnFn => (() => ({

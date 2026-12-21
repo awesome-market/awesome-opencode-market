@@ -6,8 +6,12 @@ import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { fetchIndex, sortEntries, DEFAULT_INDEX_URL } from '../src/catalog.ts'
+import { fetchIndex, sortEntries, DEFAULT_INDEX_URL, setLangMode } from '../src/catalog.ts'
 import type { MarketEntry, MarketIndex } from '../src/catalog.ts'
+
+// tests assert English copy — pin the UI language or a zh_CN shell env
+// flips t()/catLabel to Chinese and the assertions fail for the wrong reason
+setLangMode('en')
 
 // config-dir writes (index disk cache, market.log) must not touch the real
 // ~/.config — point XDG_CONFIG_HOME at a throwaway dir for this file
@@ -38,20 +42,26 @@ describe('market plugin', () => {
   it('exports map satisfies the host entry contract', () => {
     expect(pkg.exports['.']).toBe('./dist/server.js')
     expect(pkg.exports['./tui']).toBe('./dist/tui.js')
-    expect(pkg.exports['./gui-experimental']).toBe('./dist/gui.cjs')
+    // opencode ≥ 2.6: the gui export points at the Psychoscript plugin.toml
+    // itself — the legacy Electron .cjs bundle is rejected by the Rune host
+    expect(pkg.exports['./gui-experimental']).toBe('./gui/plugin.toml')
   })
-  it('gui bundle exists and is CommonJS-evaluable text', () => {
-    const p = join(dir, '../dist/gui.cjs')
+  it('gui bundle exists, is CommonJS-evaluable and Psychoscript-safe', () => {
+    const p = join(dir, '../gui/init.js')
     if (!existsSync(p)) {
       execFileSync('npx', ['tsx', 'build.ts'], { cwd: join(dir, '..') })
     }
-    const code = readFileSync(join(dir, '../dist/gui.cjs'), 'utf8')
+    const code = readFileSync(join(dir, '../gui/init.js'), 'utf8')
     expect(code).toContain('opencode-market')
     // CJS marker: module.exports or exports usage — ESM `export` statements must not appear top-level
     expect(code).not.toMatch(/^export\s+(default|\{)/m)
-    // dist/ is gitignored, so cold CI always pays the esbuild compile here —
-    // 8s observed on a loaded runner vs the 5s default timeout
-  }, 30_000)
+    // the Psychoscript engine allows only the four well-known symbols —
+    // solid-js calls Symbol() in its module body and can never run there;
+    // catalog.ts's langMode signal is swapped to langsig-plain at build time
+    expect(code).not.toContain('Symbol(')
+    // browser-platform bundle: no node builtins may leak past tree-shaking
+    expect(code).not.toMatch(/require\("node:/)
+    }, 30_000)
   it('fetchIndex parses index shape', async () => {
     const s = await serveIndex()
     try {
@@ -250,20 +260,26 @@ describe('catalog helpers', () => {
     const all = allCategories([mk('a', 'git review'), mk('b', 'slack qq')])
     expect(all).toContain('workflow'); expect(all).toContain('integrations')
   })
-  it('scanSkillKeys: dirs w/ content, md files, skips hidden+staging', async () => {
+  it('scanSkillKeys: managed dirs, discoverable skills, corpses excluded, md files, skips hidden+staging', async () => {
     const { scanSkillKeys } = await import('../src/catalog.ts')
     const fs = {
-      '/s': ['proj-suite', 'semantic-commit', 'review.md', '.hidden', '_dl', 'empty-dir'],
-      '/s/proj-suite': ['scripts', 'README.md'],       // package marker dir, no SKILL.md
-      '/s/semantic-commit': ['SKILL.md'],
+      '/s': ['proj-suite', 'semantic-commit', 'review.md', '.hidden', '_dl', 'empty-dir', 'corpse', 'nested-skill'],
+      '/s/proj-suite': ['scripts', 'README.md'],       // market pkg dir, no SKILL.md anywhere — counts via manifest
+      '/s/semantic-commit': ['SKILL.md'],              // lifted skill dir — discoverable directly
       '/s/empty-dir': [],
+      '/s/corpse': ['index.js', 'package.json'],       // extraction corpse — no SKILL.md, no manifest: NOT a skill
+      '/s/nested-skill': ['docs'],
+      '/s/nested-skill/docs': ['deep'],
+      '/s/nested-skill/docs/deep': ['SKILL.md'],       // foreign but valid — opencode would load it
     }
     const ls = (d: string) => fs[d as keyof typeof fs] ?? (() => { throw new Error('ENOENT') })()
-    const hasFile = (p: string) => p === '/s/semantic-commit/SKILL.md'
+    const hasFile = (p: string) => p === '/s/proj-suite/.market-skills.json' || p === '/s/semantic-commit/SKILL.md' || p === '/s/nested-skill/docs/deep/SKILL.md'
     const m = scanSkillKeys(['/s', '/missing'], ls, hasFile)
-    expect(m['__skill_proj-suite']).toBe('local')        // non-empty pkg dir = installed
-    expect(m['__skill_semantic-commit']).toBe('local')   // lifted skill dir, author ID
+    expect(m['__skill_proj-suite']).toBe('local')        // manifest-owned pkg dir = installed
+    expect(m['__skill_semantic-commit']).toBe('local')   // discoverable SKILL.md
+    expect(m['__skill_nested-skill']).toBe('local')      // recursive discovery (depth ≤ 5)
     expect(m['__skill_review']).toBe('local')            // file-skill
+    expect(m['__skill_corpse']).toBeUndefined()          // not loadable, not managed — invisible
     expect(m['__skill_.hidden']).toBeUndefined()
     expect(m['__skill__dl']).toBeUndefined()
     expect(m['__skill_empty-dir']).toBeUndefined()
@@ -766,8 +782,8 @@ describe('hostx id guards', () => {
     expect(await configPath()).toBe('/tmp/custom-opencode.json')
     delete env.OPENCODE_CONFIG; delete env.XDG_CONFIG_HOME
   })
-  it('overlayConfigPins: config pin wins over the daemon-reported version; unreported names not added', async () => {
-    const { overlayConfigPins } = await import('../src/hostx.ts')
+  it('reconcileConfigInventory: pin wins, missing config entries added, unlisted package entries removed, local exempt', async () => {
+    const { reconcileConfigInventory } = await import('../src/hostx.ts')
     const { mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const { join } = await import('node:path')
@@ -777,19 +793,32 @@ describe('hostx id guards', () => {
       'stale@9.9.9',              // daemon still reports 1.0.0 → pin wins
       '@scope/pkg@2.0.0',         // scoped pinned — same rule
       'bare',                     // no pin → daemon's resolved version stands
-      'notloaded@2.0.0',          // absent from plugin.list → must NOT appear
-      'git@evil.com:x/y',         // '@' with a non-version tail → skipped
-      '/local/path/plugin',       // no '@' → skipped
+      'notloaded@2.0.0',          // just installed, daemon hasn't restarted → must APPEAR now
+      'git@evil.com:x/y',         // '@' with a non-version tail → no version override
+      '/local/path/plugin',       // local path — reported 'local' when newly added
     ] }))
     env.OPENCODE_CONFIG = cfg
     try {
-      const map: Record<string, string> = { stale: '1.0.0', '@scope/pkg': '1.5.0', bare: '3.0.0' }
-      await overlayConfigPins(map)
+      // gone/uninstalled: the daemon loaded it but the config no longer lists it.
+      // projlocal: a project-dir plugin — never in the global config, must survive.
+      const map: Record<string, string> = {
+        stale: '1.0.0', '@scope/pkg': '1.5.0', bare: '3.0.0',
+        gone: '1.0.0', projlocal: 'local',
+      }
+      const liveTypes: Record<string, string> = {
+        stale: 'package', '@scope/pkg': 'package', bare: 'package',
+        gone: 'package', projlocal: 'local',
+      }
+      const removed = await reconcileConfigInventory(map, liveTypes)
       expect(map.stale).toBe('9.9.9')
       expect(map['@scope/pkg']).toBe('2.0.0')
       expect(map.bare).toBe('3.0.0')
-      expect(map.notloaded).toBeUndefined()
+      expect(map.notloaded).toBe('2.0.0')           // addition: fresh install visible without restart
+      expect(map.gone).toBeUndefined()              // removal: uninstall visible without restart
+      expect(removed).toEqual(['gone'])
+      expect(map.projlocal).toBe('local')           // project-dir entries exempt from removal
       expect(map.git).toBeUndefined()
+      expect(map['/local/path/plugin']).toBe('local')
     } finally { delete env.OPENCODE_CONFIG }
   })
   it('writeSkillPermission: set/update/clear round-trip preserves other permissions', async () => {
@@ -1098,23 +1127,22 @@ describe('audit10 client hardening', () => {
     } finally { globalThis.fetch = realFetch }
   })
 
-  // gui main() uses CommonJS require() internally (the host loads dist/gui.cjs);
-  // shim it so the provider surface is exercisable under ESM vitest
-  const withMain = async (fn: (api: Record<string, (...a: never[]) => unknown>) => Promise<void>) => {
-    const { createRequire } = await import('node:module')
-    const g = globalThis as Record<string, unknown>
-    const prev = g.require
-    g.require = createRequire(import.meta.url)
-    try {
-      const { default: plugin } = await import('../src/gui.ts')
-      const main = plugin.main as (m: unknown) => void
-      let api: Record<string, (...a: never[]) => unknown> = {}
-      main({ provide: (_d: unknown, impl: never) => { api = impl as typeof api }, emit: () => {} })
-      await fn(api)
-    } finally {
-      if (prev === undefined) delete g.require
-      else g.require = prev
+  // the privileged logic these tests exercise moved from the dead Electron
+  // main half (src/gui.ts) to the server-plugin RPC layer (src/rpc.ts) in the
+  // 2.6 migration — capture the handlers through a mock registration ctx
+  const withRpc = async (fn: (api: Record<string, (...a: never[]) => unknown>) => Promise<void>) => {
+    const { registerMarketRpc } = await import('../src/rpc.ts')
+    let api: Record<string, (...a: never[]) => unknown> = {}
+    const ctx = {
+      rpc: {
+        register: async (_def: unknown, handlers: Record<string, never>) => {
+          api = handlers as typeof api
+          return { events: { emit: async () => {} } }
+        },
+      },
     }
+    await registerMarketRpc(ctx as never)
+    await fn(api)
   }
   const envOf = () => (globalThis as { process: { env: Record<string, string | undefined> } }).process.env
 
@@ -1123,7 +1151,7 @@ describe('audit10 client hardening', () => {
     const prevPath = env.PATH
     env.PATH = '/nonexistent-a10'          // host api absent + CLI fallback unfindable
     try {
-      await withMain(async (api) => {
+      await withRpc(async (api) => {
         const installed = api.installed as (p?: { names?: string[] }) => Promise<{ degraded?: boolean }>
         expect((await installed({ names: [] })).degraded).toBe(true)
       })
@@ -1144,12 +1172,12 @@ describe('audit10 client hardening', () => {
       ? Promise.resolve(new Response('x', { status: 404 }))   // no manifest → straight to the index fetch
       : gate) as typeof fetch
     try {
-      await withMain(async (api) => {
+      await withRpc(async (api) => {
         const install = api.install as (p: { name: string; spec: string }) => Promise<string>
-        const cancel = api.cancelInstall as (n: string) => Promise<string>
+        const cancel = api.cancelInstall as (p: { name: string }) => Promise<string>
         const p1 = install({ name, spec: `${name}@1.0.0` })    // claims the name, hangs in pin recheck
         await expect(install({ name, spec: `${name}@1.0.0` })).rejects.toThrow('install already running')
-        expect(await cancel(name)).toBe('cancelled')           // aborts the claimed-but-childless op
+        expect(await cancel({ name })).toBe('cancelled')       // aborts the claimed-but-childless op
         release(new Response(JSON.stringify(IDX)))
         await expect(p1).rejects.toThrow('cancelled')          // stops before spawning
       })
@@ -1169,12 +1197,12 @@ describe('audit10 client hardening', () => {
       ? Promise.resolve(new Response('x', { status: 404 }))
       : gate) as typeof fetch
     try {
-      await withMain(async (api) => {
+      await withRpc(async (api) => {
         const writeSkill = api.writeSkill as (p: { name: string }) => Promise<string>
-        const cancel = api.cancelInstall as (n: string) => Promise<string>
+        const cancel = api.cancelInstall as (p: { name: string }) => Promise<string>
         const w1 = writeSkill({ name })                        // claims the name, hangs on the index re-pull
         await expect(writeSkill({ name })).rejects.toThrow('install already running')
-        expect(await cancel(name)).toBe('cancelled')
+        expect(await cancel({ name })).toBe('cancelled')
         release(new Response(JSON.stringify(IDX)))
         await expect(w1).rejects.toThrow('cancelled')          // aborts before any disk write
       })

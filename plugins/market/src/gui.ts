@@ -9,9 +9,9 @@ import { Schema } from 'effect'
 import { createSignal, createEffect } from 'solid-js'
 import { insert } from 'solid-js/web'
 import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSpec } from './spec.js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, appendLog, clearLog, redactLog, keyLines, loadState, saveState, sanitizeState, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halvesToSync, halfState, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, t, tf, descOf, catLabel, setLangMode, langMode, EMPTY_STATE, scanSkillKeys, skillInstalledVer, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState } from './catalog.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, appendLog, clearLog, redactLog, keyLines, loadState, saveState, sanitizeState, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halvesToSync, halfState, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, t, tf, descOf, catLabel, setLangMode, langMode, EMPTY_STATE, scanSkillKeys, skillInstalledVer, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, overlayConfigPins } from './hostx.js'
+import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
 import { PKG_VERSION } from './version.js'
 
 const Market = Ipc.define({
@@ -51,7 +51,7 @@ type Api = {
   cancelInstall(name: string): Promise<string>
   verifyActivation(spec: string): Promise<string>
   uninstall(name: string): Promise<string>
-  writeSkill(p: { name: string; ver?: string }): Promise<string>
+  writeSkill(p: { name: string }): Promise<string>
   uninstallSkill(name: string): Promise<string>
   skillSource(p?: { url?: string; enable?: boolean }): Promise<{ url: string; enabled: boolean }>
   skillPermission(p: { id: string; mode: 'allow' | 'deny' | 'ask' | null }): Promise<Record<string, string>>
@@ -268,7 +268,7 @@ export default Plugin.define({
     // names the entry — the host resolves URL/commit-sha and the index-announced
     // SRI itself, so a compromised renderer can't fetch arbitrary tarballs or
     // skip the digest by passing integrity:null (was the url-mode hole).
-    const installSkillNet = async (e: MarketEntry, ver?: string): Promise<string> => safe.writeSkill(ver ? { name: e.name, ver } : { name: e.name })
+    const installSkillNet = async (e: MarketEntry): Promise<string> => safe.writeSkill({ name: e.name })
     // two-step confirm: first click arms (3s window), second click executes
     const uninstallBtn = (e: MarketEntry) => {
       const isSkill = e.contains?.includes('skill') && !installed()[e.name]
@@ -434,12 +434,6 @@ export default Plugin.define({
         const clkPick = state().devVerPick ? verPicks.get(e.name) : undefined
         const clkPickOn = !!clkPick && !!e.latestVersion && clkPick !== e.latestVersion
           && (!ver || versionCmp(clkPick, ver) > 0)
-        // an explicit pick IS the install target — catalog-outdatedness is
-        // irrelevant when the user named a version, so installed halves join
-        // the sync set even when they match the approved version (missing
-        // halves still aren't resurrected — a deliberate uninstall stands)
-        const doPluginEff = doPlugin || (clkPickOn && plan.plugin && hs.pluginOn)
-        const doSkillEff = doSkill || (clkPickOn && plan.skill !== null && hs.skillOn)
         const spec = clkPickOn ? `${e.name}@${clkPick}` : installSpec(e)
         // dual-nature entries deliver BOTH parts — installing only the skill
         // side silently drops the plugin half the package ships. `update`
@@ -454,19 +448,18 @@ export default Plugin.define({
           const outs: string[] = []
           const errs: string[] = []
           const wasCancel = (x: unknown) => x instanceof Error ? x.message === 'cancelled' : String(x) === 'cancelled'
-          if (doPluginEff) {
+          if (doPlugin) {
             // dev is omitted when off — the normal path stays byte-identical
             // to pre-feature calls (no flag leak into the host protocol)
             const arg = clkPickOn ? { name: e.name, spec, dev: true as const } : { name: e.name, spec }
             try { outs.push(await (typeof safe.update === 'function' ? safe.update(arg) : safe.install(arg))) }
             catch (x) { if (wasCancel(x)) throw x; errs.push(`plugin: ${String(x)}`) }
           }
-          if (doSkillEff) {
-            // a pick retargets BOTH halves to the same version — the skill
-            // tarball for the pick exists on npm, so there's no mismatch to
-            // avoid (the old skip left skill-only entries installing nothing
-            // while reporting success)
-            try { outs.push(await installSkillNet(e, clkPickOn ? clkPick : undefined)) } catch (x) { if (wasCancel(x)) throw x; errs.push(`skill: ${String(x)}`) }
+          if (doSkill) {
+            // the catalog only ships the APPROVED skill bundle — installing
+            // it beside a picked older plugin would pair mismatched halves
+            if (clkPickOn) outs.push('skill: skipped')
+            else try { outs.push(await installSkillNet(e)) } catch (x) { if (wasCancel(x)) throw x; errs.push(`skill: ${String(x)}`) }
           }
           if (errs.length) throw new Error(`${outs.length ? `${outs.join(' + ')} · ` : ''}${errs.join(' · ')}`)
           return outs.join(' + ') || 'installed'
@@ -474,16 +467,14 @@ export default Plugin.define({
         try { doInstall().then(
           async () => {
             setProg({ ...prog(), [e.name]: { lines: [], done: true, ok: true } })
-            if (doSkillEff) {
+            if (doSkill) {
               // optimistic + version bookkeeping → real update detection later;
-              // github skills record the pushedAt marker they shipped at.
-              // A dev pick journals the PICK — the bytes actually installed —
-              // not the approved version (phantom-version lie, see tui parity)
-              const v = (clkPickOn ? clkPick : undefined) ?? verMarker(e) ?? 'local'
+              // github skills record the pushedAt marker they shipped at
+              const v = verMarker(e) ?? 'local'
               setInstalled({ ...installed(), [`__skill_${skillId(e.name)}`]: v })
               put({ skillVers: { ...state().skillVers, [e.name]: v } })
             }
-            if (!doPluginEff) {
+            if (!doPlugin) {
               b.textContent = `${t('installed')}`; b.style.color = '#4a4'
             } else {
               // optimistic mark — daemon rescans config async; refresh after a
@@ -795,11 +786,8 @@ export default Plugin.define({
         const n = outdatedCount()
         updAll.textContent = n ? `${t('updateAll')} (${n})` : t('updateAll')
       })
-      const markSkillInstalled = (e: MarketEntry, installedVer?: string) => {
-        // journal the bytes ACTUALLY installed — a dev pick must record the
-        // pick, not the approved version, or update checks compare phantom
-        // bytes (suppressing real updates or lying 'current')
-        const v = installedVer ?? verMarker(e) ?? 'local'
+      const markSkillInstalled = (e: MarketEntry) => {
+        const v = verMarker(e) ?? 'local'
         setInstalled({ ...installed(), [`__skill_${skillId(e.name)}`]: v })
         put({ skillVers: { ...state().skillVers, [e.name]: v } })
       }
@@ -1520,6 +1508,8 @@ export default Plugin.define({
           for (const k of Object.keys(idByName)) delete idByName[k]
           for (const k of Object.keys(featByName)) delete featByName[k]
           const map: Record<string, string> = {}
+          // clean → host-reported source.type, for reconciliation's removal pass
+          const liveTypes: Record<string, string> = {}
           // host API first — source.target is the npm package name, which is
           // what catalog entries match on (CLI list reports internal ids)
           // inventory reachability: apiOk/cliOk mean the plugin inventory
@@ -1536,6 +1526,7 @@ export default Plugin.define({
               for (const p of res.data ?? []) {
                 if (p.source?.type === 'package' && p.source.target) {
                   const clean = cleanSpec(p.source.target)
+                  liveTypes[clean] = 'package'
                   map[clean] = p.source.version ?? '?'
                   specByName[clean] = p.source.target
                   if (p.id) idByName[clean] = String(p.id)
@@ -1547,6 +1538,7 @@ export default Plugin.define({
                   // as 'local' unless the host reports a pinned version; never
                   // claimed catalog-verified (unpinned refs move)
                   const clean = cleanSpec(p.source.target) || String(p.source.target)
+                  liveTypes[clean] = String(p.source?.type ?? 'git')
                   map[clean] = p.source.version ?? 'local'
                   specByName[clean] = p.source.target
                   if (p.id) idByName[clean] = String(p.id)
@@ -1576,10 +1568,12 @@ export default Plugin.define({
           Object.assign(map, scanSkillKeys(
             [await skillsRoot(), join(homedir(), '.claude', 'skills'), join(homedir(), '.agents', 'skills')],
             d => readdirSync(d), p => existsSync(p)))
-          // plugin.list reports the daemon's LOADED version — a pin we just
-          // wrote still reads old until restart and would resurrect the
-          // outdated badge. Config pins win; overlayConfigPins documents why.
-          await overlayConfigPins(map)
+          // plugin.list is the daemon's LOADED snapshot — it only re-reads
+          // opencode.json at restart, so installs/uninstalls are invisible in
+          // it for the rest of the session. The config is fresh the moment any
+          // add/remove lands; reconcile adds, version-overrides and removes.
+          const stale = await reconcileConfigInventory(map, liveTypes)
+          for (const name of stale) { delete specByName[name]; delete idByName[name] }
           // installed plugins with no catalog entry still get a card — but a
           // catalog outage must NOT blank the whole inventory: degrade extras
           // (can't tell installed-but-uncataloged from installed-and-listed)
@@ -1825,20 +1819,11 @@ export default Plugin.define({
             // bytes installed must equal what the pipeline reviewed)
             url = `https://codeload.github.com/${entry.source!.repo}/tar.gz/${gitPinRef(entry.source?.version)}`
           } else if (plan.skill === 'npm') {
-            // a dev-mode version pick rides p.ver — the version is only ever
-            // a packument lookup KEY (never a URL fragment), so even hostile
-            // input can't steer the fetch; a nonexistent version 404s into
-            // 'no tarball' honestly. skillTarget drops the catalog integrity
-            // anchor for picked bytes (it would false-fail) and keeps the
-            // packument's own dist.integrity as a transport-grade check.
-            const pv = typeof (p as { ver?: unknown }).ver === 'string' && ((p as { ver?: string }).ver?.length ?? 0) < 100
-              ? (p as { ver?: string }).ver : undefined
-            const ver = pv && pv !== entry.latestVersion ? pv : entry.latestVersion
-            if (!ver) throw new Error('no approved version to install')
-            const meta = await fetchPkgVersionMeta(entry.name, ver)
-            if (!meta.tarball) throw new Error(`no tarball for v${ver}`)
+            if (!entry.latestVersion) throw new Error('no approved version to install')
+            const meta = await fetchPkgVersionMeta(entry.name, entry.latestVersion)
+            if (!meta.tarball) throw new Error(`no tarball for approved v${entry.latestVersion}`)
             url = meta.tarball
-            integrity = skillTarget(entry.latestVersion, entry.integrity, meta.integrity, pv).integrity
+            integrity = entry.integrity ?? meta.integrity
           } else throw new Error('no skill part to install')
           const ac = new AbortController()
           skillJobs.set(p.name, ac)
