@@ -262,7 +262,7 @@ echo $$ > "$LOCK/pid" 2>/dev/null || true
 # normal kill never waits 2h for the stale-lock reclaimer. The rmdir is
 # ownership-checked: after a stale reclaim the dir at $LOCK belongs to the
 # NEW owner — an old run's late exit must not delete it.
-trap 'rm -f "${TMPV:-}" "${PAY:-}" "${VVIEW:-}"; [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && { rm -f "$LOCK/pid"; rmdir "$LOCK"; }' EXIT
+trap 'rm -f "${TMPV:-}" "${PAY:-}" "${VVIEW:-}" "${VASSESS:-}" "${AMISS:-}" "${VCTX:-}" "${CMISS:-}" "${VLOOK:-}" "${LMISS:-}"; [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ] && { rm -f "$LOCK/pid"; rmdir "$LOCK"; }' EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 
