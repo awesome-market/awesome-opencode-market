@@ -1,0 +1,52 @@
+spec: @shtora/omo@0.2.0
+apiNames: @shtora/omo, omo
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-4yEV5F/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46591
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T15:55:35.938Z level=INFO run=fdbae1c8 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@shtora/omo@0.2.0\"]" role=cli
+timestamp=2026-12-21T15:55:52.318Z level=INFO run=c2ea927e message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"46591\"]" role=cli
+timestamp=2026-12-21T15:55:52.585Z level=INFO run=c2ea927e message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T15:55:52.945Z level=INFO run=c2ea927e message="database schema bootstrap completed" migrations=79 durationMs=360 role=server
+timestamp=2026-12-21T15:55:53.316Z level=INFO run=c2ea927e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=132 role=server
+timestamp=2026-12-21T15:55:53.317Z level=INFO run=c2ea927e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=133 role=server
+timestamp=2026-12-21T15:55:53.318Z level=INFO run=c2ea927e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=134 role=server
+timestamp=2026-12-21T15:55:53.318Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F type=entries backend=node ignores=0 http.span=134 role=server
+timestamp=2026-12-21T15:55:53.319Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u type=entries backend=node ignores=0 http.span=135 role=server
+timestamp=2026-12-21T15:55:53.338Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/.config/opencode type=directory backend=inotify ignores=6 http.span=154 role=server
+timestamp=2026-12-21T15:55:53.344Z level=INFO run=c2ea927e message="location services booted" directory=/tmp/verify-4yEV5F/u workspaceID=undefined durationMs=90 http.span=160 role=server
+timestamp=2026-12-21T15:55:53.356Z level=INFO run=c2ea927e msg="loading plugin" id=@shtora/omo@0.2.0 entrypoint=file:///tmp/verify-4yEV5F/u/cache/opencode/npm/@shtora/omo@0.2.0/1797868552002/node_modules/@shtora/omo/dist/index.js http.span=172 role=server
+timestamp=2026-12-21T15:55:53.954Z level=ERROR run=c2ea927e message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=770 role=server
+timestamp=2026-12-21T15:55:54.952Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:55:54.953Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:55:54.954Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:55:54.979Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:55:54.980Z level=INFO run=c2ea927e message="watcher started" path=/tmp/verify-4yEV5F/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:55:55.024Z level=INFO run=c2ea927e message=event event.id=evt_299510b10001I0H4B3EeocSddU event.created=1797868555024 event.type=provider.updated event.location.directory=/tmp/verify-4yEV5F/u event.location.workspaceID=undefined event.data={} http.span=1840 role=server
+timestamp=2026-12-21T15:55:55.048Z level=INFO run=c2ea927e message=event event.id=evt_299510b28001bepTuBYWT1o17d event.created=1797868555048 event.type=model.updated event.location.directory=/tmp/verify-4yEV5F/u event.location.workspaceID=undefined event.data={} http.span=1864 role=server
+timestamp=2026-12-21T15:55:55.074Z level=INFO run=c2ea927e message=event event.id=evt_299510b42001m5MJ3aNZRgXeM5 event.created=1797868555074 event.type=agent.updated event.location.directory=/tmp/verify-4yEV5F/u event.location.workspaceID=undefined event.data={} http.span=1890 role=server
+timestamp=2026-12-21T15:55:55.075Z level=INFO run=c2ea927e message=event event.id=evt_299510b43001muiMCF7khyzm0h event.created=1797868555075 event.type=command.updated event.location.directory=/tmp/verify-4yEV5F/u event.location.workspaceID=undefined event.data={} http.span=1891 role=server
+timestamp=2026-12-21T15:55:55.177Z level=WARN run=c2ea927e message="mcp connect failed" server=skills status.status=failed status.error="NotFound: ChildProcess.spawn (bunx @shtora/skills@0.1.0)" http.span=1993 role=server server=skills directory=/tmp/verify-4yEV5F/u connectionID=94994148-80e4-496f-a2c6-be713b8353ae
+timestamp=2026-12-21T15:55:55.179Z level=WARN run=c2ea927e message="mcp http request failed" errors="[{\"type\":\"TypeError\",\"message\":\"ECONNREFUSED: Unable to connect. Is the computer able to access the url?\",\"code\":\"ECONNREFUSED\",\"errno\":0}]" durationMs=13 http.span=1995 role=server server=context7 directory=/tmp/verify-4yEV5F/u connectionID=068bfcaf-9820-4729-85f5-7d4f9da9294a requestID=7b44bce7-5d34-4ac8-a122-39aadd1039fa origin=https://mcp.context7.com method=POST
+timestamp=2026-12-21T15:55:55.180Z level=WARN run=c2ea927e message="mcp connect failed" server=context7 status.status=failed status.error="Version negotiation probe failed: ECONNREFUSED: Unable to connect. Is the computer able to access the url?" http.span=1996 role=server
+timestamp=2026-12-21T15:55:55.181Z level=WARN run=c2ea927e message="mcp http request failed" errors="[{\"type\":\"TypeError\",\"message\":\"ECONNREFUSED: Unable to connect. Is the computer able to access the url?\",\"code\":\"ECONNREFUSED\",\"errno\":0}]" durationMs=11 http.span=1997 role=server server=github directory=/tmp/verify-4yEV5F/u connectionID=5c20c813-ce25-4732-b322-634a8f45453f requestID=53693efc-33af-4388-b42b-f0f7a56a645b origin=https://api.githubcopilot.com method=POST
+timestamp=2026-12-21T15:55:55.182Z level=WARN run=c2ea927e message="mcp connect failed" server=github status.status=failed status.error="Version negotiation probe failed: ECONNREFUSED: Unable to connect. Is the computer able to access the url?" http.span=1998 role=server
+timestamp=2026-12-21T15:55:55.183Z level=WARN run=c2ea927e message="disabled plugin after transform failure" plugin.id=shtora.omo state=agent ref=err_510da666 cause="Cause([Die(AgentRegistrationError: Agent explore already exists; rename it or disable its other registration before enabling omo.)])" http.span=1999 role=server
+timestamp=2026-12-21T15:55:55.533Z level=INFO run=c2ea927e message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T15:55:55.534Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T15:55:55.534Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T15:55:55.537Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T15:55:55.537Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T15:55:55.538Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T15:55:55.568Z level=INFO run=c2ea927e message="watcher stopped" path=/etc type=entries http.span=2384 role=server
+timestamp=2026-12-21T15:55:55.569Z level=INFO run=c2ea927e message="watcher stopped" path=/ type=entries http.span=2385 role=server
+timestamp=2026-12-21T15:55:55.569Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp type=entries http.span=2385 role=server
+timestamp=2026-12-21T15:55:55.569Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F type=entries http.span=2385 role=server
+timestamp=2026-12-21T15:55:55.569Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u type=entries http.span=2385 role=server
+timestamp=2026-12-21T15:55:55.572Z level=INFO run=c2ea927e message="watcher stopped" path=/tmp/verify-4yEV5F/u/.config/opencode type=directory http.span=2388 role=server
