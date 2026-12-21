@@ -165,6 +165,11 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       for (const k of Object.keys(featByName)) delete featByName[k]
       // clean → host-reported source.type, for reconciliation's removal pass
       const liveTypes: Record<string, string> = {}
+      // host-id → source.path for local plugins — the config reconcile adds
+      // the config's literal PATH as a key while the snapshot keys the same
+      // plugin by id; the path key never matches a catalog entry and only
+      // duplicates the card, so post-reconcile it merges into the id key
+      const localPathById: Record<string, string> = {}
       const map: Record<string, string> = {}
       // host inventory first — source.target is the npm package name, which
       // is what catalog entries match on (CLI list reports internal ids).
@@ -189,6 +194,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
             } else if (x.source?.type === 'local' && x.id) {
               const clean = String(x.id)
               map[clean] = 'local'; specByName[clean] = clean; idByName[clean] = clean
+              if (typeof x.source.path === 'string') localPathById[clean] = x.source.path
             } else if ((x.source?.type === 'git' || x.source?.type === 'github') && x.source?.target) {
               // git-spec installs (owner/repo, github:, git urls) — shown
               // as 'local' unless the host reports a pinned version; never
@@ -245,6 +251,13 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       // add/remove lands; reconcile adds, version-overrides and removes.
       const stale = await reconcileConfigInventory(map, liveTypes)
       for (const name of stale) { delete specByName[name]; delete idByName[name] }
+      // one install, one key: drop the config-literal path key when the
+      // snapshot's id key for the same local plugin is present (the path
+      // spelling must match exactly — symlink/case variants keep both,
+      // which is the honest failure mode: better a duplicate than a loss)
+      for (const [id, p] of Object.entries(localPathById)) {
+        if (map[id] !== undefined && map[p] !== undefined) delete map[p]
+      }
       // installed plugins with no catalog entry still get a card — but a
       // catalog outage must NOT blank the whole inventory: degrade extras
       // (can't tell installed-but-uncataloged from installed-and-listed)
