@@ -13,7 +13,7 @@
 import type { MarketEntry, MarketIndex } from '../catalog.js'
 
 import {
-  search, sortEntries, inDays, halfState, halvesToSync, canInstall, installPlan,
+  search, sortEntries, inDays, halfState, halvesToSync, canInstall, installPlan, versionCmp,
   installSpec, descOf, t, tf, setLangMode, verifyKeyOf, skillOnlyOf,
   allCategories, catLabel, setCatDict, siteDetailUrl, fmtN,
   indexAge, resolveIndexUrl,
@@ -136,18 +136,36 @@ function act(G: G, p: Promise<unknown>, what: string): void {
   })
 }
 
-function installEntry(G: G, e: MarketEntry, devSpec?: string): void {
+function installEntry(G: G, e: MarketEntry, pick?: string): void {
   const vers = inv()
   const hs = halfState(e, vers)
-  const sync = devSpec ? { plugin: true, skill: false } : halvesToSync(e, hs)
-  const dev = !!devSpec
-  if (sync.plugin) {
+  const plan = installPlan(e)
+  const sync = halvesToSync(e, hs)
+  // dev-mode version pick — both halves install the PICKED version: the
+  // skill half retargets its tarball to the pick too, so dual-nature
+  // installs stay matched (TUI parity — the old skip-the-skill-half flow
+  // left mismatched halves). No downgrade op: a pick is live only when
+  // strictly newer than installed; at/below it the install judges by
+  // latestVersion.
+  const iv = hs.ver
+  const usePick = !!pick && !!e.latestVersion && pick !== e.latestVersion
+    && (!iv || versionCmp(pick, iv) > 0)
+  // an explicit pick IS the install target — catalog-outdatedness is
+  // irrelevant when the user named a version, so installed halves join the
+  // sync set even when they match the approved version (missing halves
+  // still aren't resurrected — a deliberate uninstall stands)
+  const syncEff = usePick ? {
+    plugin: sync.plugin || (!!plan.plugin && hs.pluginOn),
+    skill: (sync.skill || (plan.skill !== null && hs.skillOn)) && plan.skill !== null,
+  } : sync
+  const devSpec = usePick ? `${e.name}@${pick}` : undefined
+  if (syncEff.plugin) {
     const spec = devSpec ?? installSpec(e)
     const method = hs.pluginOn && !devSpec ? 'update' : 'install'
-    act(G, G.dl.rpc(method, { name: e.name, spec, dev }), tf('installingN', { name: e.name }))
+    act(G, G.dl.rpc(method, { name: e.name, spec, dev: usePick }), tf('installingN', { name: e.name }))
   }
-  if (sync.skill) {
-    act(G, G.dl.rpc('writeSkill', { name: e.name }), tf('installingN', { name: e.name }))
+  if (syncEff.skill) {
+    act(G, G.dl.rpc('writeSkill', { name: e.name, ver: usePick ? pick : undefined }), tf('installingN', { name: e.name }))
   }
 }
 
@@ -809,7 +827,7 @@ function detailBodyInner(G: G, view: ViewT, name: string, e: MarketEntry | undef
               title: `${e.name} — ${t('devVerPick')}`,
               options: list.slice(0, 40).map(x => ({ value: x.ver, label: `${x.ver} — ${x.at.slice(0, 10)}` })),
             })
-            if (picked) installEntry(G, e, `${e.name}@${picked}`)
+            if (picked) installEntry(G, e, picked)
           } catch (x) {
             G.Toast.Error(t('devVerPick'), x instanceof Error ? x.message : String(x))
           }
