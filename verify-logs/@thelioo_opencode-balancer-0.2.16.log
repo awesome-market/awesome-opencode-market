@@ -1,0 +1,59 @@
+spec: @thelioo/opencode-balancer@0.2.16
+apiNames: @thelioo/opencode-balancer, opencode-balancer
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-hRIUCN/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36029
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T03:05:57.342Z level=INFO run=6ea10fe2 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@thelioo/opencode-balancer@0.2.16\"]" role=cli
+timestamp=2026-12-21T03:06:04.048Z level=INFO run=bed0295c message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"36029\"]" role=cli
+timestamp=2026-12-21T03:06:04.777Z level=INFO run=bed0295c message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T03:06:05.056Z level=INFO run=bed0295c message="database schema bootstrap completed" migrations=75 durationMs=279 role=server
+timestamp=2026-12-21T03:06:05.253Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/.config/opencode type=directory ignores=6 http.span=137 role=server
+timestamp=2026-12-21T03:06:05.256Z level=INFO run=bed0295c message="watcher subscribe" path=/etc type=entries ignores=0 http.span=140 role=server
+timestamp=2026-12-21T03:06:05.257Z level=INFO run=bed0295c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-21T03:06:05.257Z level=INFO run=bed0295c message="watcher subscribe" path=/ type=entries ignores=0 http.span=141 role=server
+timestamp=2026-12-21T03:06:05.257Z level=INFO run=bed0295c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-21T03:06:05.258Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=142 role=server
+timestamp=2026-12-21T03:06:05.258Z level=INFO run=bed0295c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=142 role=server
+timestamp=2026-12-21T03:06:05.258Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN type=entries ignores=0 http.span=142 role=server
+timestamp=2026-12-21T03:06:05.259Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2026-12-21T03:06:05.259Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u type=entries ignores=0 http.span=143 role=server
+timestamp=2026-12-21T03:06:05.259Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2026-12-21T03:06:05.279Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/.config/opencode type=directory backend=inotify ignores=6 http.span=163 role=server
+timestamp=2026-12-21T03:06:05.289Z level=INFO run=bed0295c message="location services booted" directory=/tmp/verify-hRIUCN/u workspaceID=undefined durationMs=70 http.span=173 role=server
+timestamp=2026-12-21T03:06:05.301Z level=INFO run=bed0295c msg="loading plugin" id=@thelioo/opencode-balancer@0.2.16 entrypoint=file:///tmp/verify-hRIUCN/u/cache/opencode/npm/@thelioo/opencode-balancer@0.2.16/1797822363807/node_modules/@thelioo/opencode-balancer/dist/index.js http.span=185 role=server
+timestamp=2026-12-21T03:06:05.343Z level=WARN run=bed0295c message="failed to load plugin" target=@thelioo/opencode-balancer@0.2.16 ref=err_54d6a519 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=227 role=server
+timestamp=2026-12-21T03:06:05.986Z level=ERROR run=bed0295c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=870 role=server
+timestamp=2026-12-21T03:06:06.042Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T03:06:06.043Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T03:06:06.043Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T03:06:06.044Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T03:06:06.045Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T03:06:06.045Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T03:06:06.045Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T03:06:06.066Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T03:06:06.066Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T03:06:06.067Z level=INFO run=bed0295c message="watcher subscribe" path=/tmp/verify-hRIUCN/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T03:06:06.067Z level=INFO run=bed0295c message="watcher started" path=/tmp/verify-hRIUCN/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T03:06:06.104Z level=INFO run=bed0295c message=event event.id=evt_296904198001ps941NiqCWv0gL event.created=1797822366104 event.type=provider.updated event.location.directory=/tmp/verify-hRIUCN/u event.location.workspaceID=undefined event.data={} http.span=988 role=server
+timestamp=2026-12-21T03:06:06.121Z level=INFO run=bed0295c message=event event.id=evt_2969041a8001p7KK7MUCaWUHsg event.created=1797822366121 event.type=model.updated event.location.directory=/tmp/verify-hRIUCN/u event.location.workspaceID=undefined event.data={} http.span=1005 role=server
+timestamp=2026-12-21T03:06:06.137Z level=INFO run=bed0295c message=event event.id=evt_2969041b9001sgqS3aWGXk5Osr event.created=1797822366137 event.type=agent.updated event.location.directory=/tmp/verify-hRIUCN/u event.location.workspaceID=undefined event.data={} http.span=1021 role=server
+timestamp=2026-12-21T03:06:06.138Z level=INFO run=bed0295c message=event event.id=evt_2969041ba001A75pMnvh1r85kz event.created=1797822366138 event.type=command.updated event.location.directory=/tmp/verify-hRIUCN/u event.location.workspaceID=undefined event.data={} http.span=1022 role=server
+timestamp=2026-12-21T03:06:06.571Z level=INFO run=bed0295c message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T03:06:06.571Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T03:06:06.571Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T03:06:06.576Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T03:06:06.576Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T03:06:06.576Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T03:06:06.594Z level=INFO run=bed0295c message="watcher stopped" path=/etc type=entries http.span=1478 role=server
+timestamp=2026-12-21T03:06:06.594Z level=INFO run=bed0295c message="watcher stopped" path=/ type=entries http.span=1478 role=server
+timestamp=2026-12-21T03:06:06.594Z level=INFO run=bed0295c message="watcher stopped" path=/tmp type=entries http.span=1478 role=server
+timestamp=2026-12-21T03:06:06.595Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN type=entries http.span=1479 role=server
+timestamp=2026-12-21T03:06:06.595Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u type=entries http.span=1479 role=server
+timestamp=2026-12-21T03:06:06.595Z level=INFO run=bed0295c message="watcher stopped" path=/tmp/verify-hRIUCN/u/.config/opencode type=directory http.span=1479 role=server

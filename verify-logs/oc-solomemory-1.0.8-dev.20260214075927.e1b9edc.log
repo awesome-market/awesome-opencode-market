@@ -1,0 +1,31 @@
+spec: oc-solomemory@1.0.8-dev.20260214075927.e1b9edc
+apiNames: oc-solomemory
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-UDO4Xz/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34249
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T03:05:44.165Z level=INFO run=02fbae8a message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"oc-solomemory@1.0.8-dev.20260214075927.e1b9edc\"]" role=cli
+timestamp=2026-12-21T03:05:48.212Z level=INFO run=40b3ca02 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"34249\"]" role=cli
+timestamp=2026-12-21T03:05:48.463Z level=INFO run=40b3ca02 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T03:05:48.488Z level=INFO run=40b3ca02 message="database schema bootstrap completed" migrations=75 durationMs=25 role=server
+timestamp=2026-12-21T03:05:48.589Z level=INFO run=40b3ca02 message="watcher subscribe" path=/tmp/verify-UDO4Xz/u/.config/opencode type=directory ignores=6 http.span=54 role=server
+timestamp=2026-12-21T03:05:48.592Z level=INFO run=40b3ca02 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T03:05:48.592Z level=INFO run=40b3ca02 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T03:05:48.593Z level=INFO run=40b3ca02 message="watcher subscribe" path=/ type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-21T03:05:48.593Z level=INFO run=40b3ca02 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-21T03:05:48.593Z level=INFO run=40b3ca02 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-21T03:05:48.593Z level=INFO run=40b3ca02 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-21T03:05:48.594Z level=INFO run=40b3ca02 message="watcher subscribe" path=/tmp/verify-UDO4Xz type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-21T03:05:48.594Z level=INFO run=40b3ca02 message="watcher started" path=/tmp/verify-UDO4Xz type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-21T03:05:48.594Z level=INFO run=40b3ca02 message="watcher subscribe" path=/tmp/verify-UDO4Xz/u type=entries ignores=0 http.span=59 role=server
+timestamp=2026-12-21T03:05:48.594Z level=INFO run=40b3ca02 message="watcher started" path=/tmp/verify-UDO4Xz/u type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-21T03:05:48.610Z level=INFO run=40b3ca02 message="watcher started" path=/tmp/verify-UDO4Xz/u/.config/opencode type=directory backend=inotify ignores=6 http.span=75 role=server
+timestamp=2026-12-21T03:05:48.619Z level=INFO run=40b3ca02 message="location services booted" directory=/tmp/verify-UDO4Xz/u workspaceID=undefined durationMs=53 http.span=84 role=server
+timestamp=2026-12-21T03:05:48.630Z level=INFO run=40b3ca02 msg="loading plugin" id=oc-solomemory@1.0.8-dev.20260214075927.e1b9edc entrypoint=file:///tmp/verify-UDO4Xz/u/cache/opencode/npm/oc-solomemory@1.0.8-dev.20260214075927.e1b9edc/1797822348051/node_modules/oc-solomemory/dist/index.js http.span=95 role=server
+timestamp=2026-12-21T03:05:48.886Z level=WARN run=40b3ca02 message="failed to load plugin" target=oc-solomemory@1.0.8-dev.20260214075927.e1b9edc ref=err_b7894ffb cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=351 role=server
