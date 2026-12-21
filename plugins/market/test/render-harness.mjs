@@ -25,7 +25,11 @@ const index = INDEX_LOCAL
 // 合成双态条目 —— dev-pick 链路的确定性测试对象（不依赖线上目录内容）
 const DUAL = { name: 'a10dual-harness-x', slug: 'a10dual-harness-x', type: 'plugin', contains: ['plugin', 'skill'],
   approval: 'approved', latestVersion: '2.0.0', integrity: 'sha512-x', description: 'harness dual fixture', category: [] }
-index.plugins = [DUAL, ...(index.plugins ?? [])]
+const PUREP = { name: 'a10purep-harness-x', slug: 'a10purep-harness-x', type: 'plugin', contains: ['plugin'],
+  approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'harness pure-plugin fixture', category: [] }
+const PURES = { name: 'a10pures-harness-x', slug: 'a10pures-harness-x', type: 'skill', contains: ['skill'],
+  approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'harness pure-skill fixture', category: [] }
+index.plugins = [DUAL, PUREP, PURES, ...(index.plugins ?? [])]
 console.log(`· 目录数据: ${index.plugins?.length ?? 0} 条`)
 
 // ── mock 宿主 ────────────────────────────────────────────────────────
@@ -314,6 +318,31 @@ try {
   console.log('  ✓ pick==latest 对照 —— 按普通安装走（无 dev 标记、无 pick 版本）')
 } catch (x) {
   fail++; errors.push(`dev-pick 链路: ${x?.stack ?? x}`)
+}
+
+// 7. 网格卡安装按钮文案随安装计划走（纯插件/纯技能/双态）
+try {
+  if (!vl) throw new Error('没有 virtualList')
+  const props = vl.args[0]
+  const want = { [DUAL.name]: '安装插件+技能', [PUREP.name]: '安装插件', [PURES.name]: '安装技能' }
+  const found = {}
+  for (let i = 0; i < props.count; i++) {
+    walk(props.renderRow(i), n => {
+      const k = n.args?.[0]?.key
+      if (n.__node === 'button' && typeof k === 'string' && k.startsWith('act-')) {
+        const nm = k.slice(4)
+        if (want[nm]) found[nm] = n.args[0].text
+      }
+    })
+    if (Object.keys(found).length === 3) break
+  }
+  for (const [nm, label] of Object.entries(want)) {
+    if (found[nm] !== label) throw new Error(`${nm} 按钮文案: 期望「${label}」实际「${found[nm]}」`)
+  }
+  pass++
+  console.log('  ✓ 网格按钮文案 —— 安装插件/安装技能/安装插件+技能 分型正确')
+} catch (x) {
+  fail++; errors.push(`网格按钮文案: ${x?.stack ?? x}`)
 }
 
 // ── 汇总 ────────────────────────────────────────────────────────────
