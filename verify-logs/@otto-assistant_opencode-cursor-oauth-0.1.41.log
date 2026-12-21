@@ -1,0 +1,59 @@
+spec: @otto-assistant/opencode-cursor-oauth@0.1.41
+apiNames: @otto-assistant/opencode-cursor-oauth, opencode-cursor-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Gs5jrx/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44011
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T09:02:45.565Z level=INFO run=a360133b message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@otto-assistant/opencode-cursor-oauth@0.1.41\"]" role=cli
+timestamp=2026-12-21T09:02:48.017Z level=INFO run=19a5a42c message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"44011\"]" role=cli
+timestamp=2026-12-21T09:02:48.118Z level=INFO run=19a5a42c message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T09:02:48.127Z level=INFO run=19a5a42c message="database schema bootstrap completed" migrations=75 durationMs=9 role=server
+timestamp=2026-12-21T09:02:48.245Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/.config/opencode type=directory ignores=6 http.span=52 role=server
+timestamp=2026-12-21T09:02:48.247Z level=INFO run=19a5a42c message="watcher subscribe" path=/etc type=entries ignores=0 http.span=54 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher subscribe" path=/ type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.248Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-21T09:02:48.249Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-21T09:02:48.249Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-21T09:02:48.249Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-21T09:02:48.262Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/.config/opencode type=directory backend=inotify ignores=6 http.span=69 role=server
+timestamp=2026-12-21T09:02:48.268Z level=INFO run=19a5a42c message="location services booted" directory=/tmp/verify-Gs5jrx/u workspaceID=undefined durationMs=39 http.span=75 role=server
+timestamp=2026-12-21T09:02:48.275Z level=INFO run=19a5a42c msg="loading plugin" id=@otto-assistant/opencode-cursor-oauth@0.1.41 entrypoint=file:///tmp/verify-Gs5jrx/u/cache/opencode/npm/@otto-assistant/opencode-cursor-oauth@0.1.41/1797843767884/node_modules/@otto-assistant/opencode-cursor-oauth/dist/index.js http.span=82 role=server
+timestamp=2026-12-21T09:02:48.345Z level=WARN run=19a5a42c message="failed to load plugin" target=@otto-assistant/opencode-cursor-oauth@0.1.41 ref=err_d7b9e701 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=152 role=server
+timestamp=2026-12-21T09:02:48.649Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T09:02:48.649Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T09:02:48.649Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T09:02:48.650Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T09:02:48.650Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T09:02:48.650Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T09:02:48.650Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T09:02:48.662Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T09:02:48.662Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T09:02:48.662Z level=INFO run=19a5a42c message="watcher subscribe" path=/tmp/verify-Gs5jrx/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T09:02:48.663Z level=INFO run=19a5a42c message="watcher started" path=/tmp/verify-Gs5jrx/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T09:02:48.676Z level=INFO run=19a5a42c message=event event.id=evt_297d6d5630011VCdXOQzJbrF7Q event.created=1797843768676 event.type=provider.updated event.location.directory=/tmp/verify-Gs5jrx/u event.location.workspaceID=undefined event.data={} http.span=483 role=server
+timestamp=2026-12-21T09:02:48.684Z level=INFO run=19a5a42c message=event event.id=evt_297d6d56c001x1ewP9xVnq1hD4 event.created=1797843768684 event.type=model.updated event.location.directory=/tmp/verify-Gs5jrx/u event.location.workspaceID=undefined event.data={} http.span=491 role=server
+timestamp=2026-12-21T09:02:48.688Z level=INFO run=19a5a42c message=event event.id=evt_297d6d570001YGENd2iIgQmi70 event.created=1797843768688 event.type=agent.updated event.location.directory=/tmp/verify-Gs5jrx/u event.location.workspaceID=undefined event.data={} http.span=495 role=server
+timestamp=2026-12-21T09:02:48.689Z level=INFO run=19a5a42c message=event event.id=evt_297d6d5710011Vl9eI6l69fRY1 event.created=1797843768689 event.type=command.updated event.location.directory=/tmp/verify-Gs5jrx/u event.location.workspaceID=undefined event.data={} http.span=496 role=server
+timestamp=2026-12-21T09:02:48.925Z level=ERROR run=19a5a42c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=732 role=server
+timestamp=2026-12-21T09:02:49.052Z level=INFO run=19a5a42c message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T09:02:49.052Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T09:02:49.052Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T09:02:49.055Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T09:02:49.055Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T09:02:49.055Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T09:02:49.067Z level=INFO run=19a5a42c message="watcher stopped" path=/etc type=entries http.span=874 role=server
+timestamp=2026-12-21T09:02:49.068Z level=INFO run=19a5a42c message="watcher stopped" path=/ type=entries http.span=875 role=server
+timestamp=2026-12-21T09:02:49.068Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp type=entries http.span=875 role=server
+timestamp=2026-12-21T09:02:49.068Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx type=entries http.span=875 role=server
+timestamp=2026-12-21T09:02:49.068Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u type=entries http.span=875 role=server
+timestamp=2026-12-21T09:02:49.068Z level=INFO run=19a5a42c message="watcher stopped" path=/tmp/verify-Gs5jrx/u/.config/opencode type=directory http.span=875 role=server
