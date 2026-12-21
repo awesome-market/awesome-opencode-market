@@ -592,11 +592,132 @@ export function inaccessibleCwdInstallFail(
   return v?.level === 'install' && INACCESSIBLE_CWD_RE.test(v.logExcerpt ?? '')
 }
 
+/** Error-shaped-line test shared by excerpt mining and the death-evidence
+ *  gate. Beyond the classical shapes it covers the host-kill signatures:
+ *  argv-hijacking CLI parsers ('unknown command', 'too many arguments' —
+ *  printed WITHOUT the word 'error' by some CLI libraries), self-bootstrapping
+ *  apps exiting on missing config, and explicit process exits. */
+const ERR_SHAPE_RE =
+  /level=ERROR|\berror\b|\bfatal\b|failed|panic|cannot find|syntaxerror|typeerror|referenceerror|schemaerror|enoent|denied|unknown command|too many arguments|missing required|process\.exit/i
+
+/** Error-line mining shared by every load-failure verdict. Returns the
+ *  bounded excerpt block (`errLines`) and the package-mentioning subset
+ *  (`pkgErr`) the egress-policy note keys on. The plugin's own load error
+ *  sits mid-stream while serve/opencode output ends in watcher/INFO noise,
+ *  so a raw tail shows noise and the cause scrolls off — pull error-shaped
+ *  lines out explicitly, plugin-mentioning first. */
+export function mineErrors(
+  safeServeOut: string, log: string, apiNames: string[],
+): { errLines: string; pkgErr: string[] } {
+  const NOISE = /models\.dev|failed to watch directory|watcher (started|stopped|subscribe)/i
+  const errAll = `${safeServeOut}\n${log}`.split('\n')
+    .filter(l => ERR_SHAPE_RE.test(l)
+      && !NOISE.test(l))
+  // plugin-mentioning errors first — the package's own load error is the
+  // verdict evidence; ambient serve errors (model fetch, unrelated
+  // plugins) are context at best
+  const hints = apiNames.map(n => n.toLowerCase())
+  const pkgErr = errAll.filter(l => hints.some(h => l.toLowerCase().includes(h)))
+  const errLines = [...pkgErr.slice(-8), ...errAll.filter(l => !pkgErr.includes(l)).slice(-7)]
+    .join('\n').slice(-1400)
+  return { errLines, pkgErr }
+}
+
+/** Boot a plugin-free serve in a fresh, identically-shaped home and probe it
+ *  through boot + the same session nudges + a sustained hold window. This is
+ *  the counterfactual half of serve-death attribution: when the plugin-
+ *  instrumented serve dies but THIS control stays healthy, the environment
+ *  (runner resources, sandbox setup, host binary) is exonerated and the kill
+ *  is the package's doing — measurable package evidence, not a harness
+ *  incident. Any control failure means the environment cannot be exonerated,
+ *  so the caller keeps the harness-error classification. */
+export async function controlServeHealthy(
+  run: ExecFn, spawnFn: SpawnFn, sandboxUser: string | null,
+  bootWaitMs: number, holdMs: number,
+): Promise<{ healthy: boolean; note: string }> {
+  const home = mkdtempSync(join(tmpdir(), 'verify-ctl-'))
+  try {
+    const sb = sandboxUser ? await setupSandbox(home, sandboxUser, run) : null
+    const uh = sb?.uh ?? home
+    const env = xdgEnv(uh)
+    // the same dummy-provider boot path the measured run walks, minus the
+    // plugin — in sandbox mode the nobody-owned home can't be written by the
+    // runner directly, so the config lands through the wrapper exactly like
+    // the main flow's does
+    if (sb) {
+      const cfgPath = join(uh, '.config', 'opencode', 'opencode.json')
+      const b64 = Buffer.from(JSON.stringify(dummyProviderConfig({}))).toString('base64')
+      await run(sb.wrapper, ['env', 'sh', '-c',
+        `mkdir -p ${shq(join(cfgPath, '..'))} && printf %s ${shq(b64)} | base64 -d > ${shq(cfgPath)}`],
+        { env: { PATH: env.PATH }, cwd: uh, timeout: 10_000 })
+    } else {
+      writeDummyProvider(uh)
+    }
+    const port = await freeLoopbackPort()
+    const pw = randomBytes(32).toString('base64url')
+    let dead = false
+    let proc: SpawnedLike | null = null
+    try {
+      proc = spawnFn(
+        sb ? sb.wrapper : 'opencode',
+        sb ? ['env', `OPENCODE_PASSWORD=${pw}`, 'opencode', 'serve', '--port', String(port)] : ['serve', '--port', String(port)],
+        { env: sb ? { PATH: env.PATH } : { ...env, OPENCODE_PASSWORD: pw }, cwd: uh })
+      proc.stdout.on('data', () => {})
+      proc.stderr.on('data', () => {})
+      proc.on('error', () => { dead = true })
+      proc.on('exit', () => { dead = true })
+    } catch {
+      dead = true
+    }
+    try {
+      const auth = ['-u', `opencode:${pw}`]
+      const api = `http://127.0.0.1:${port}/api`
+      let booted = false
+      for (const t0 = Date.now(); Date.now() - t0 < bootWaitMs && !dead;) {
+        const probe = await run('curl', ['-sf', ...auth, '-o', '/dev/null', `${api}/plugin`], { timeout: 2_000 }).catch(() => null)
+        if (probe) { booted = true; break }
+        await sleep(250)
+      }
+      if (!booted) return { healthy: false, note: `control serve never answered its boot probe${dead ? ' (process exited)' : ''}` }
+      // the same lazy-load nudges the measured run issues — the control must
+      // survive the full interaction sequence, not just a bare boot
+      await run('curl', ['-s', ...auth, '-o', '/dev/null', `${api}/session`], { timeout: 15_000 }).catch(() => null)
+      await run('curl', ['-s', ...auth, '-o', '/dev/null', '-X', 'POST',
+        `${api}/session`, '-H', 'content-type: application/json', '-d', '{}'], { timeout: 15_000 }).catch(() => null)
+      // hold window. Probes are LENIENT — any HTTP response counts as
+      // answering, matching the main poll's semantics: a live serve under
+      // load flaps between fast and slow/erroring answers on real machines
+      // (observed: intermittent -sf failures against a process that never
+      // exited), while a dead one refuses connections permanently. Death is
+      // therefore declared only on the process-exit flag or a SUSTAINED
+      // outage (8 × 400ms — transient flaps recover well inside that), never
+      // on a single failed probe: a false 'unhealthy' here costs the verdict
+      // but a false 'healthy' could convict an innocent package.
+      let outage = 0
+      for (const t0 = Date.now(); Date.now() - t0 < holdMs;) {
+        if (dead) return { healthy: false, note: 'control serve exited during the hold window' }
+        const probe = await run('curl', ['-s', ...auth, '-o', '/dev/null', '-w', '%{http_code}', `${api}/plugin`], { timeout: 2_000 }).catch(() => null)
+        outage = probe && /^[1-5]\d\d/.test(probe.stdout.trim()) ? 0 : outage + 1
+        if (outage >= 8) return { healthy: false, note: 'control serve stopped answering during the hold window' }
+        await sleep(400)
+      }
+      return { healthy: true, note: 'control serve booted and stayed healthy through the hold window' }
+    } finally {
+      try { proc?.kill('SIGTERM') } catch { /* already gone */ }
+      if (sb) await sweepSandboxProcs(run, sb.user, uh)
+    }
+  } catch (e) {
+    // the control itself hitting infrastructure trouble exonerates nothing —
+    // reported as unhealthy so the caller keeps the harness classification
+    return { healthy: false, note: `control probe error: ${String(e).slice(0, 200)}` }
+  }
+}
+
 export async function verifyPackage(
   name: string,
   opts: { version?: string; git?: VerifyTarget['git']; features?: string[]; parts?: string[]; home?: string; timeoutMs?: number; execFn?: ExecFn;
     sandboxUser?: string; spawnFn?: SpawnFn; opencodeVersion?: string;
-    bootWaitMs?: number; apiWaitMs?: number;
+    bootWaitMs?: number; apiWaitMs?: number; controlHoldMs?: number;
     tuiOpts?: { settleMs?: number; cols?: number; rows?: number } } = {},
 ): Promise<VerifyResult> {
   const run = opts.execFn ?? exec
@@ -755,6 +876,9 @@ export async function verifyPackage(
   const pw = randomBytes(32).toString('base64url')
   let serveOut = ''
   let dead = false
+  // how the serve process ended — forensic evidence for the death-attribution
+  // verdict (a clean exit code 1 reads very differently from a signal kill)
+  let exitNote = ''
   let proc: SpawnedLike | null = null
   try {
     proc = spawnFn(
@@ -765,7 +889,10 @@ export async function verifyPackage(
     proc.stdout.on('data', onData)
     proc.stderr.on('data', onData)
     proc.on('error', () => { dead = true })
-    proc.on('exit', () => { dead = true })
+    proc.on('exit', (a?: unknown, b?: unknown) => {
+      dead = true
+      exitNote = a != null ? `exit code ${String(a)}` : b != null ? `signal ${String(b)}` : 'exited'
+    })
   } catch {
     dead = true   // spawn refused outright (bad cwd/argv) — no serve, no evidence
   }
@@ -779,6 +906,19 @@ export async function verifyPackage(
   // 'failed' and burn the 20s window. Its own feature check
   // (checkTui/checkGuiBundle) IS the load evidence.
   const serverRequired = (opts.features ?? []).length === 0 || (opts.features ?? []).includes('server')
+  // serve-death attribution state. A serve that never boots or dies mid-poll
+  // is AMBIGUOUS evidence: plugin code runs inside the host process, so a
+  // mis-shaped package (a standalone CLI parsing the host's argv, a bot that
+  // process.exit()s on missing config) kills the whole serve — but so do
+  // runner-resource and upstream-drift incidents. The throw-unless-proven
+  // classification used to drop ALL of these as harness errors, which left
+  // the killing-package population unmeasurable forever (terminal verdicts
+  // need measurements; dropped measurements re-queue eternally). Instead,
+  // capture the death mode here and let the post-cleanup control experiment
+  // attribute it: a plugin-free serve booting healthy in the identical
+  // environment exonerates the infrastructure and convicts the package.
+  let deathMode: 'boot' | 'postboot' | null = null
+  let deathDetail = ''
   try {
     const auth = ['-u', `opencode:${pw}`]
     const api = `http://127.0.0.1:${port}/api`
@@ -794,50 +934,51 @@ export async function verifyPackage(
       await sleep(250)
     }
     if (!booted) {
-      // A thrown error lands in the shard's harness:true lane — merge drops
-      // it and diagnose never sees a concern-worthy package verdict.
-      throw new Error(`serve never answered the runner-chosen loopback port within ${opts.bootWaitMs ?? 15_000}ms` +
-        `${dead ? ' (process exited)' : ''}:
-${tail(serveOut)}`)
+      deathMode = 'boot'
+      deathDetail = `serve never answered the runner-chosen loopback port within ${opts.bootWaitMs ?? 15_000}ms` +
+        `${dead ? ' (process exited)' : ''}`
     }
-    // older pinned hosts load plugins lazily on session CREATE — a GET alone
-    // never triggers the load there, so POST one as a compatibility nudge
-    // (2.4.x loads asynchronously in the background; the poll below covers it)
-    await run('curl', ['-s', ...auth, '-o', '/dev/null', `${api}/session`], { timeout: 15_000 }).catch(() => {})
-    await run('curl', ['-s', ...auth, '-o', '/dev/null', '-X', 'POST',
-      `${api}/session`, '-H', 'content-type: application/json', '-d', '{}'], { timeout: 15_000 }).catch(() => {})
-    // poll the SERVER's plugin inventory — judged on the PARSED entry
-    // (apiPluginState), not a name substring, so '"core-x"' can't early-exit
-    // a 'core' target. ~20s window like before (V-4); the loop breaks only
-    // on a TERMINAL entry state — an intermediate listing state (loading/
-    // idle, if a host version reports one) is not a verdict, keep polling.
-    // A deterministic load failure still exits in ~1s.
-    let lastHttp = ''
-    let answered = false   // did the server answer ANY poll?
-    for (const t1 = Date.now(); serverRequired && Date.now() - t1 < (opts.apiWaitMs ?? 20_000);) {
-      const res = await run('curl', ['-s', ...auth, '-o', apiPath, '-w', '%{http_code}',
-        `${api}/plugin`], { timeout: 15_000 }).catch(() => null)
-      if (res) answered = true
-      if (res?.stdout) lastHttp = res.stdout.trim()
-      const body = existsSync(apiPath) ? readFileSync(apiPath, 'utf8') : ''
-      const st = apiPluginState(body, apiNames)
-      if (st !== null) apiState = st
-      if (st === 'active' || st === 'failed') break
-      await sleep(500)
-    }
-    if (serverRequired && apiState === null && !answered) {
-      // The boot probe answered, then every inventory poll died — runner
-      // resources or upstream drift, not a package verdict.
-      throw new Error(`serve stopped answering /api/plugin after the boot probe (harness):
-${tail(serveOut)}`)
-    }
-    if (serverRequired && apiState === null && (lastHttp === '401' || lastHttp === '403')) {
-      // The runner generated this password itself; rejection means upstream
-      // auth/env handling drifted, not that the package is broken.
-      throw new Error(`serve API answered ${lastHttp} on every poll — ` +
-        `the runner-injected OPENCODE_PASSWORD was rejected` +
-        ` (upstream auth drift, not a package failure):
-${tail(serveOut)}`)
+    if (booted) {
+      // older pinned hosts load plugins lazily on session CREATE — a GET alone
+      // never triggers the load there, so POST one as a compatibility nudge
+      // (2.4.x loads asynchronously in the background; the poll below covers it)
+      await run('curl', ['-s', ...auth, '-o', '/dev/null', `${api}/session`], { timeout: 15_000 }).catch(() => {})
+      await run('curl', ['-s', ...auth, '-o', '/dev/null', '-X', 'POST',
+        `${api}/session`, '-H', 'content-type: application/json', '-d', '{}'], { timeout: 15_000 }).catch(() => {})
+      // poll the SERVER's plugin inventory — judged on the PARSED entry
+      // (apiPluginState), not a name substring, so '"core-x"' can't early-exit
+      // a 'core' target. ~20s window like before (V-4); the loop breaks only
+      // on a TERMINAL entry state — an intermediate listing state (loading/
+      // idle, if a host version reports one) is not a verdict, keep polling.
+      // A deterministic load failure still exits in ~1s.
+      let lastHttp = ''
+      let answered = false   // did the server answer ANY poll?
+      for (const t1 = Date.now(); serverRequired && Date.now() - t1 < (opts.apiWaitMs ?? 20_000);) {
+        const res = await run('curl', ['-s', ...auth, '-o', apiPath, '-w', '%{http_code}',
+          `${api}/plugin`], { timeout: 15_000 }).catch(() => null)
+        if (res) answered = true
+        if (res?.stdout) lastHttp = res.stdout.trim()
+        const body = existsSync(apiPath) ? readFileSync(apiPath, 'utf8') : ''
+        const st = apiPluginState(body, apiNames)
+        if (st !== null) apiState = st
+        if (st === 'active' || st === 'failed') break
+        await sleep(500)
+      }
+      if (serverRequired && apiState === null && !answered) {
+        // The boot probe answered, then every inventory poll died. Ambiguous:
+        // plugin load can kill the in-process host, but runner resources or
+        // upstream drift produce the same signature — attribution below.
+        deathMode = 'postboot'
+        deathDetail = 'serve stopped answering /api/plugin after the boot probe'
+      } else if (serverRequired && apiState === null && (lastHttp === '401' || lastHttp === '403')) {
+        // The runner generated this password itself; rejection means upstream
+        // auth/env handling drifted, not that the package is broken. A thrown
+        // error lands in the shard's harness:true lane — merge drops it.
+        throw new Error(`serve API answered ${lastHttp} on every poll — ` +
+          `the runner-injected OPENCODE_PASSWORD was rejected` +
+          ` (upstream auth drift, not a package failure):
+  ${tail(serveOut)}`)
+      }
     }
   } finally {
     try { proc?.kill('SIGTERM') } catch { /* already gone */ }
@@ -851,6 +992,52 @@ ${tail(serveOut)}`)
   if (sb) await run('sudo', ['-n', 'chmod', '-R', 'a+rX', home], { timeout: 30_000 }).catch(() => {})
   const log = readLog(uh)
   const api = existsSync(apiPath) ? readFileSync(apiPath, 'utf8') : ''
+
+  if (deathMode) {
+    // serve died (or never woke) while carrying the plugin. Attribution:
+    // boot-mode deaths also need positive proof the plugin executed and
+    // errored — otherwise the death is indistinguishable from startup-infra
+    // loss (the port race documented in freeLoopbackPort, bind failure) and
+    // stays a harness error. Post-boot deaths need no such gate: the boot
+    // probe already proved a healthy bound listener, so the async plugin
+    // load is the only new variable between healthy-and-dead.
+    const safeServeOut = serveOut.replace(/server password \S+/g, 'server password [redacted]')
+    const hints = apiNames.map(n => n.toLowerCase())
+    const pkgEvidence = `${safeServeOut}\n${log}`.split('\n').some(l => {
+      const low = l.toLowerCase()
+      return hints.some(h => low.includes(h)) && ERR_SHAPE_RE.test(l)
+    })
+    // serverRequired=false means the package was routed into cli.json — its
+    // code never enters the serve process at all, so a dead serve cannot be
+    // its doing regardless of fingerprints: attribution would convict an
+    // innocent bystander. Those deaths stay harness-classified.
+    const attributable = serverRequired && (deathMode === 'postboot' || pkgEvidence)
+    const ctrl = attributable
+      ? await controlServeHealthy(run, spawnFn, opts.sandboxUser ?? null, opts.bootWaitMs ?? 15_000, opts.controlHoldMs ?? 8_000)
+      : null
+    if (ctrl?.healthy) {
+      // environment exonerated — the kill is measurable package evidence.
+      // Level 'load': install succeeded; the package cannot be loaded without
+      // taking the host down, which IS the load-stage failure.
+      const { errLines, pkgErr } = mineErrors(safeServeOut, log, apiNames)
+      const egressBlocked = sb && pkgErr.some(l => EGRESS_BLOCKED.test(l) && !/models\.dev/.test(l))
+      const why = `plugin load terminates the opencode host process` +
+        `${exitNote ? ` (${exitNote})` : ''} — a control serve without the plugin stayed healthy ` +
+        `in the same environment: the kill is the package's doing, not the verification environment's`
+      dumpDiag(`spec: ${spec}\napiNames: ${apiNames.join(', ')}\nverdict: ${why}\n\n` +
+        `--- serve output (tail 64k, password redacted) ---\n${safeServeOut}\n\n` +
+        `--- opencode log (tail 256k) ---\n${log}`)
+      return { ...base, status: 'failed', level: 'load',
+        logExcerpt: tail(`${errLines ? `--- errors ---\n${errLines}\n` : ''}--- stream tail ---\n${log.slice(-300)}\n${why}${egressBlocked ? '\n[sandboxed egress is allow-listed — a load failure caused by blocked network is policy, not necessarily a broken package]' : ''}`) }
+    }
+    // not attributable to the package: environment could not exonerate itself
+    // (control died too) or the death carries no plugin fingerprint. Thrown —
+    // lands in the shard's harness:true lane, merge drops it, the target
+    // re-queues for a healthier window.
+    throw new Error(`${deathDetail}${ctrl?.note ? ` [control: ${ctrl.note}]` : ''} (harness):
+${tail(serveOut)}`)
+  }
+
   if (serverRequired && !apiLoaded(api, apiNames)) {
     // why: deterministic (server moved the plugin to 'failed') vs a stuck
     // non-terminal state vs the entry never listing at all — the distinction
@@ -870,23 +1057,10 @@ ${tail(serveOut)}`)
     // Bound it and put the verdict line last so it always survives.
     const apiBrief = api.length > 600 ? `${api.slice(0, 600)}…` : api
     // the published excerpt must carry the CAUSE, not the ambient tail —
-    // serve/opencode streams end in watcher/INFO noise while the plugin's
-    // actual load error (SchemaError, missing module, exit) sits mid-stream,
-    // so a raw 'last 2KB' shows noise and the cause scrolls off. Pull the
-    // error-shaped lines out explicitly, bounded so `why` still survives.
-    // apiBrief stays dumpDiag-only: the 600B registry JSON was eating most
-    // of the published 2KB and issues rendered it as meaningless garbage.
-    const NOISE = /models\.dev|failed to watch directory|watcher (started|stopped|subscribe)/i
-    const errAll = `${safeServeOut}\n${log}`.split('\n')
-      .filter(l => /level=ERROR|\berror\b|\bError:|failed|panic|Cannot find|SyntaxError|TypeError|SchemaError|ENOENT|denied/i.test(l)
-        && !NOISE.test(l))
-    // plugin-mentioning errors first — the package's own load error is the
-    // verdict evidence; ambient serve errors (model fetch, unrelated
-    // plugins) are context at best
-    const hints = apiNames.map(n => n.toLowerCase())
-    const pkgErr = errAll.filter(l => hints.some(h => l.toLowerCase().includes(h)))
-    const errLines = [...pkgErr.slice(-8), ...errAll.filter(l => !pkgErr.includes(l)).slice(-7)]
-      .join('\n').slice(-1400)
+    // mined error lines, plugin-mentioning first (see mineErrors). apiBrief
+    // stays dumpDiag-only: the 600B registry JSON was eating most of the
+    // published 2KB and issues rendered it as meaningless garbage.
+    const { errLines, pkgErr } = mineErrors(safeServeOut, log, apiNames)
     // sandbox egress is allow-listed — a plugin whose own load error is a
     // blocked-network signature (ECONNREFUSED to a non-allowlisted host,
     // fetch timeout) failed because of policy, not necessarily because the
