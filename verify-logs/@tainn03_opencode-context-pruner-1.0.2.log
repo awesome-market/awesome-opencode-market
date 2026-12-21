@@ -1,0 +1,59 @@
+spec: @tainn03/opencode-context-pruner@1.0.2
+apiNames: @tainn03/opencode-context-pruner, opencode-context-pruner
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-iS4nSV/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40233
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T15:52:08.324Z level=INFO run=eff73dc2 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"@tainn03/opencode-context-pruner@1.0.2\"]" role=cli
+timestamp=2026-12-21T15:52:15.750Z level=INFO run=926ac18d message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"40233\"]" role=cli
+timestamp=2026-12-21T15:52:15.893Z level=INFO run=926ac18d message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T15:52:15.903Z level=INFO run=926ac18d message="database schema bootstrap completed" migrations=75 durationMs=10 role=server
+timestamp=2026-12-21T15:52:16.000Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/.config/opencode type=directory ignores=6 http.span=57 role=server
+timestamp=2026-12-21T15:52:16.003Z level=INFO run=926ac18d message="watcher subscribe" path=/etc type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-21T15:52:16.003Z level=INFO run=926ac18d message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-21T15:52:16.003Z level=INFO run=926ac18d message="watcher subscribe" path=/ type=entries ignores=0 http.span=60 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher started" path=/ type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.004Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u type=entries ignores=0 http.span=61 role=server
+timestamp=2026-12-21T15:52:16.005Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-21T15:52:16.019Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/.config/opencode type=directory backend=inotify ignores=6 http.span=76 role=server
+timestamp=2026-12-21T15:52:16.028Z level=INFO run=926ac18d message="location services booted" directory=/tmp/verify-iS4nSV/u workspaceID=undefined durationMs=47 http.span=85 role=server
+timestamp=2026-12-21T15:52:16.036Z level=INFO run=926ac18d msg="loading plugin" id=@tainn03/opencode-context-pruner@1.0.2 entrypoint=file:///tmp/verify-iS4nSV/u/cache/opencode/npm/@tainn03/opencode-context-pruner@1.0.2/1797868335585/node_modules/@tainn03/opencode-context-pruner/dist/index.js http.span=93 role=server
+timestamp=2026-12-21T15:52:16.082Z level=WARN run=926ac18d message="failed to load plugin" target=@tainn03/opencode-context-pruner@1.0.2 ref=err_8887e00e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=139 role=server
+timestamp=2026-12-21T15:52:16.409Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T15:52:16.409Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:52:16.410Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T15:52:16.410Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T15:52:16.410Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:52:16.410Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T15:52:16.410Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:52:16.423Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T15:52:16.423Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:52:16.424Z level=INFO run=926ac18d message="watcher subscribe" path=/tmp/verify-iS4nSV/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T15:52:16.424Z level=INFO run=926ac18d message="watcher started" path=/tmp/verify-iS4nSV/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T15:52:16.441Z level=INFO run=926ac18d message=event event.id=evt_2994db53900147iu7Mjt0l36D7 event.created=1797868336441 event.type=provider.updated event.location.directory=/tmp/verify-iS4nSV/u event.location.workspaceID=undefined event.data={} http.span=498 role=server
+timestamp=2026-12-21T15:52:16.453Z level=INFO run=926ac18d message=event event.id=evt_2994db545001C0EcZb6grTWrAl event.created=1797868336453 event.type=model.updated event.location.directory=/tmp/verify-iS4nSV/u event.location.workspaceID=undefined event.data={} http.span=510 role=server
+timestamp=2026-12-21T15:52:16.460Z level=INFO run=926ac18d message=event event.id=evt_2994db54c001TGAJhAqoHSo0p6 event.created=1797868336460 event.type=agent.updated event.location.directory=/tmp/verify-iS4nSV/u event.location.workspaceID=undefined event.data={} http.span=517 role=server
+timestamp=2026-12-21T15:52:16.460Z level=INFO run=926ac18d message=event event.id=evt_2994db54c002qCCWINk1TB9M98 event.created=1797868336460 event.type=command.updated event.location.directory=/tmp/verify-iS4nSV/u event.location.workspaceID=undefined event.data={} http.span=517 role=server
+timestamp=2026-12-21T15:52:16.645Z level=ERROR run=926ac18d message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=702 role=server
+timestamp=2026-12-21T15:52:16.889Z level=INFO run=926ac18d message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T15:52:16.889Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T15:52:16.890Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T15:52:16.893Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T15:52:16.893Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T15:52:16.893Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T15:52:16.905Z level=INFO run=926ac18d message="watcher stopped" path=/etc type=entries http.span=962 role=server
+timestamp=2026-12-21T15:52:16.905Z level=INFO run=926ac18d message="watcher stopped" path=/ type=entries http.span=962 role=server
+timestamp=2026-12-21T15:52:16.905Z level=INFO run=926ac18d message="watcher stopped" path=/tmp type=entries http.span=962 role=server
+timestamp=2026-12-21T15:52:16.905Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV type=entries http.span=962 role=server
+timestamp=2026-12-21T15:52:16.905Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u type=entries http.span=962 role=server
+timestamp=2026-12-21T15:52:16.906Z level=INFO run=926ac18d message="watcher stopped" path=/tmp/verify-iS4nSV/u/.config/opencode type=directory http.span=963 role=server
