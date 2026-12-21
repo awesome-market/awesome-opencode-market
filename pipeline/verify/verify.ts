@@ -365,7 +365,15 @@ async function sweepSandboxProcs(run: ExecFn, user: string, uh: string): Promise
 export async function checkSkillTgz(
   tgz: string, run: ExecFn, stripPrefix: RegExp, label: string,
 ): Promise<{ ok: boolean; log?: string }> {
-  const list = await run('tar', ['tzf', tgz], { timeout: 30_000 })
+  // maxBuffer: the listing is one stdout buffer — execFile's 1MB default
+  // overflows on git data repos with ~10k+ members (a codeload tarball is the
+  // WHOLE repo, not npm's publish subset), and Node's overflow error carries
+  // the string code ERR_CHILD_PROCESS_STDIO_MAXBUFFER — which the caller's
+  // string-code discrimination reads as infrastructure and rethrows, looping
+  // the target through the queue forever without ever measuring it. 32MB
+  // matches the site build's tarball-listing cap: ~500k members of headroom,
+  // transient memory in a short-lived probe process.
+  const list = await run('tar', ['tzf', tgz], { timeout: 30_000, maxBuffer: 32 * 1024 * 1024 })
   const skillEntries = list.stdout.split('\n').map(p => p.trim())
     .filter(p => /(^|\/)SKILL\.md$/.test(p.replace(stripPrefix, '')))
   if (!skillEntries.length) return { ok: false, log: `no SKILL.md in ${label} tarball` }
