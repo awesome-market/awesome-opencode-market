@@ -29,7 +29,13 @@ const PUREP = { name: 'a10purep-harness-x', slug: 'a10purep-harness-x', type: 'p
   approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'harness pure-plugin fixture', category: [] }
 const PURES = { name: 'a10pures-harness-x', slug: 'a10pures-harness-x', type: 'skill', contains: ['skill'],
   approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'harness pure-skill fixture', category: [] }
-index.plugins = [DUAL, PUREP, PURES, ...(index.plugins ?? [])]
+const PHANTOM = { name: 'a10phantom-harness-x', slug: 'a10phantom-harness-x', type: 'skill', contains: ['skill'],
+  approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'phantom fixture', category: [],
+  skillId: 'a10phantom-harness-x' }
+const MANAGED = { name: 'a10managed-harness-x', slug: 'a10managed-harness-x', type: 'skill', contains: ['skill'],
+  approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'managed fixture', category: [],
+  skillId: 'a10managed-harness-x' }
+index.plugins = [DUAL, PUREP, PURES, PHANTOM, MANAGED, ...(index.plugins ?? [])]
 console.log(`· 目录数据: ${index.plugins?.length ?? 0} 条`)
 
 // ── mock 宿主 ────────────────────────────────────────────────────────
@@ -63,7 +69,21 @@ async function rpcAnswer(method, input) {
   switch (method) {
     case 'index': case 'refreshIndex': return out(index)
     case 'indexOutcome': return out('fresh')
-    case 'installed': return out({ versions: {}, extras: [], features: {} })
+    case 'installed': return out({
+      versions: {
+        [DUAL.name]: '2.0.0',
+        'opencode-market': 'local',
+        // 幽灵碰撞：目录条目的技能 id 被用户自己的外国技能撞上——但它在
+        // foreignSkills 里，guiv2 必须把它从已安装匹配中剔除
+        [`__skill_${PHANTOM.skillId}`]: 'local',
+        // 对照：受管技能（不在 foreign 清单）——目录条目必须正常显形
+        [`__skill_${MANAGED.skillId}`]: 'local',
+      },
+      extras: [{ name: 'opencode-market', version: 'local' }],
+      features: {},
+      foreignSkills: [PHANTOM.skillId, 'ts-standards'],
+      externalSkills: ['hindsight-coding-agent'],
+    })
     case 'skillSource': return out({ enabled: false })
     case 'verifyActivation': return out('not-loaded')
     case 'readDevlog': return out('')
@@ -343,6 +363,37 @@ try {
   console.log('  ✓ 网格按钮文案 —— 安装插件/安装技能/安装插件+技能 分型正确')
 } catch (x) {
   fail++; errors.push(`网格按钮文案: ${x?.stack ?? x}`)
+}
+
+// 8. installed tab —— 目录匹配/extras 可见性 + 幽灵过滤（foreign 不算已安装、受管算）
+//    历史 bug：用户自己的外国技能撞目录条目技能 id → 幽灵卡片混进已安装
+try {
+  let tabsNode = null
+  walk(tree, n => { if (n.__node === 'tabs' && !tabsNode) tabsNode = n })
+  if (!tabsNode) throw new Error('树里没找到 tabs')
+  tabsNode.args[0].onChange({ value: 'installed' })
+  const spec = contribs.windows.get('main')
+  const t2 = spec.render(view, { width: 880, height: 640, focused: true, id: 'main', title: 'x' })
+  let vl2 = null
+  walk(t2, n => { if (n.__node === 'virtualList' && !vl2) vl2 = n })
+  if (!vl2) throw new Error('installed tab 没有 virtualList（stateView 顶替？）')
+  const cards = []
+  for (let i = 0; i < vl2.args[0].count; i++) {
+    walk(vl2.args[0].renderRow(i), n => {
+      const k = String(n.args?.[0]?.key ?? '')
+      if (n.__node === 'frame' && k.startsWith('card-')) cards.push(k.slice(5))
+    })
+  }
+  const expectIn = [DUAL.name, MANAGED.name, 'opencode-market']
+  for (const nm of expectIn) {
+    if (!cards.includes(nm)) throw new Error(`应显形而未显形: ${nm} —— 实际 [${cards.join(',')}]`)
+  }
+  if (cards.includes(PHANTOM.name)) throw new Error('幽灵显形：foreign 技能碰撞的目录条目出现在了已安装')
+  pass++
+  console.log(`  ✓ installed tab 四象限 —— 目录匹配/受管技能/extras 显形、幽灵剔除 [${cards.length} 卡]`)
+  tabsNode.args[0].onChange({ value: 'discover' })
+} catch (x) {
+  fail++; errors.push(`installed tab 四象限: ${x?.stack ?? x}`)
 }
 
 // ── 汇总 ────────────────────────────────────────────────────────────

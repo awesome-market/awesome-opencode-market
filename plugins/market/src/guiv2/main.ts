@@ -64,7 +64,23 @@ interface G {
   Server: { Version: () => string | null }
 }
 
-const inv = () => S.inventory?.versions ?? {}
+// 技能半边按归属过滤：foreign（在市场目录里但非市场安装）和 external
+// （.claude/.agents 等外部目录）的技能字节不是目录的产物——它们撞上目录条目
+// 的技能 id 时，不能让那个条目幽灵显形为「已安装」（用户的 project-suite 撞上
+// 目录的 @alexprietoromani/project-suite 就是这么来的）。技能本身仍在——
+// opencode 照常加载——但「目录条目已安装」这个说法市场只对受管安装负责。
+const inv = () => {
+  const v = S.inventory?.versions
+  if (!v) return {}
+  const foreign = new Set([...(S.inventory?.foreignSkills ?? []), ...(S.inventory?.externalSkills ?? [])])
+  if (!foreign.size) return v
+  const out: Record<string, string> = {}
+  for (const [k, val] of Object.entries(v)) {
+    if (k.startsWith('__skill_') && foreign.has(k.slice('__skill_'.length))) continue
+    out[k] = val
+  }
+  return out
+}
 let g0: G | null = null
 
 // ── filtering pipeline ─────────────────────────────────────────────────
@@ -110,7 +126,7 @@ function visibleEntries(): MarketEntry[] {
   if (S.cat) list = list.filter(e => e.category.includes(S.cat))
   if (S.range !== 'all') {
     const days = RANGE_DAYS[S.range]
-    if (days) list = list.filter(e => inDays(e, days))
+    if (days) list = list.filter(e => e.uncataloged || inDays(e, days))
   }
   if (q.trim()) list = search(list, q.trim())
   list = sortEntries(list, S.sort)

@@ -1311,4 +1311,65 @@ describe('audit10 client hardening', () => {
       }
     })
   })
+
+  describe('installed() local-plugin key unification', () => {
+    it('config path keys merge into the host id key — one install, one inventory row', async () => {
+      const env = envOf()
+      const prevCfg = env.OPENCODE_CONFIG
+      const cfgHome = mkdtempSync(join(tmpdir(), 'icfg-'))
+      const cfgFile = join(cfgHome, 'opencode.json')
+      writeFileSync(cfgFile, JSON.stringify({ plugins: ['/x/market-path', { package: '/x/free-search-path', options: { a: 1 } }] }))
+      env.OPENCODE_CONFIG = cfgFile
+      const { registerMarketRpc } = await import('../src/rpc.ts')
+      let api: Record<string, (...a: never[]) => unknown> = {}
+      const ctx = {
+        plugin: { list: async () => ({ data: [
+          { id: 'opencode-market', source: { type: 'local', path: '/x/market-path' } },
+          { id: 'opencode-free-search', source: { type: 'local', path: '/x/free-search-path' } },
+        ] }) },
+        rpc: { register: async (_def: unknown, handlers: Record<string, never>) => {
+          api = handlers as typeof api
+          return { events: { emit: async () => {} } }
+        } },
+      }
+      try {
+        await registerMarketRpc(ctx as never)
+        const installed = api.installed as (p?: { names?: string[] }) => Promise<{ versions: Record<string, string> }>
+        const out = await installed({ names: [] })
+        expect(out.versions['opencode-market']).toBe('local')
+        expect(out.versions['opencode-free-search']).toBe('local')
+        // the config-literal path duplicates are gone — one install, one key
+        expect(out.versions['/x/market-path']).toBeUndefined()
+        expect(out.versions['/x/free-search-path']).toBeUndefined()
+      } finally {
+        if (prevCfg === undefined) delete env.OPENCODE_CONFIG; else env.OPENCODE_CONFIG = prevCfg
+      }
+    })
+
+    it('a config path the snapshot never loaded keeps its own key (no silent loss)', async () => {
+      const env = envOf()
+      const prevCfg = env.OPENCODE_CONFIG
+      const cfgHome = mkdtempSync(join(tmpdir(), 'icfg-'))
+      const cfgFile = join(cfgHome, 'opencode.json')
+      writeFileSync(cfgFile, JSON.stringify({ plugins: ['/x/not-loaded-yet'] }))
+      env.OPENCODE_CONFIG = cfgFile
+      const { registerMarketRpc } = await import('../src/rpc.ts')
+      let api: Record<string, (...a: never[]) => unknown> = {}
+      const ctx = {
+        plugin: { list: async () => ({ data: [] }) },
+        rpc: { register: async (_def: unknown, handlers: Record<string, never>) => {
+          api = handlers as typeof api
+          return { events: { emit: async () => {} } }
+        } },
+      }
+      try {
+        await registerMarketRpc(ctx as never)
+        const installed = api.installed as (p?: { names?: string[] }) => Promise<{ versions: Record<string, string> }>
+        const out = await installed({ names: [] })
+        expect(out.versions['/x/not-loaded-yet']).toBe('local')
+      } finally {
+        if (prevCfg === undefined) delete env.OPENCODE_CONFIG; else env.OPENCODE_CONFIG = prevCfg
+      }
+    })
+  })
 })
