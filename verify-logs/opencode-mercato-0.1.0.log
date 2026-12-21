@@ -3,57 +3,26 @@ apiNames: opencode-mercato
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-PhUbit/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-h75CBJ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:36333
+server listening on http://127.0.0.1:45751
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T15:51:47.410Z level=INFO run=f7228cc1 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-mercato@0.1.0\"]" role=cli
-timestamp=2026-12-21T15:51:56.301Z level=INFO run=633de397 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"36333\"]" role=cli
-timestamp=2026-12-21T15:51:56.433Z level=INFO run=633de397 message="database schema bootstrap started" migrations=75 role=server
-timestamp=2026-12-21T15:51:56.476Z level=INFO run=633de397 message="database schema bootstrap completed" migrations=75 durationMs=44 role=server
-timestamp=2026-12-21T15:51:56.657Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/.config/opencode type=directory ignores=6 http.span=110 role=server
-timestamp=2026-12-21T15:51:56.660Z level=INFO run=633de397 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=113 role=server
-timestamp=2026-12-21T15:51:56.661Z level=INFO run=633de397 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=114 role=server
-timestamp=2026-12-21T15:51:56.661Z level=INFO run=633de397 message="watcher subscribe" path=/ type=entries ignores=0 http.span=114 role=server
-timestamp=2026-12-21T15:51:56.661Z level=INFO run=633de397 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=114 role=server
-timestamp=2026-12-21T15:51:56.661Z level=INFO run=633de397 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=114 role=server
-timestamp=2026-12-21T15:51:56.662Z level=INFO run=633de397 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=115 role=server
-timestamp=2026-12-21T15:51:56.662Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit type=entries ignores=0 http.span=115 role=server
-timestamp=2026-12-21T15:51:56.662Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit type=entries backend=node ignores=0 http.span=115 role=server
-timestamp=2026-12-21T15:51:56.662Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u type=entries ignores=0 http.span=115 role=server
-timestamp=2026-12-21T15:51:56.662Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u type=entries backend=node ignores=0 http.span=115 role=server
-timestamp=2026-12-21T15:51:56.676Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/.config/opencode type=directory backend=inotify ignores=6 http.span=129 role=server
-timestamp=2026-12-21T15:51:56.690Z level=INFO run=633de397 message="location services booted" directory=/tmp/verify-PhUbit/u workspaceID=undefined durationMs=66 http.span=143 role=server
-timestamp=2026-12-21T15:51:56.701Z level=INFO run=633de397 msg="loading plugin" id=opencode-mercato@0.1.0 entrypoint=file:///tmp/verify-PhUbit/u/cache/opencode/npm/opencode-mercato@0.1.0/1797868316091/node_modules/opencode-mercato/src/server.ts http.span=154 role=server
-timestamp=2026-12-21T15:51:56.708Z level=WARN run=633de397 message="failed to load plugin" target=opencode-mercato@0.1.0 ref=err_72748b31 cause="Cause([Die(TypeError: Schema.isStartsWith is not a function. (In 'Schema.isStartsWith(\"wrk\")', 'Schema.isStartsWith' is undefined))])" http.span=161 role=server
-timestamp=2026-12-21T15:51:57.092Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/.config/opencode/AGENTS.md type=file ignores=0
-timestamp=2026-12-21T15:51:57.092Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T15:51:57.092Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/.claude/CLAUDE.md type=file ignores=0
-timestamp=2026-12-21T15:51:57.093Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/AGENTS.md type=file ignores=0
-timestamp=2026-12-21T15:51:57.093Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T15:51:57.093Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/CLAUDE.md type=file ignores=0
-timestamp=2026-12-21T15:51:57.093Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T15:51:57.109Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/.config/opencode/skill type=file ignores=0
-timestamp=2026-12-21T15:51:57.110Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T15:51:57.110Z level=INFO run=633de397 message="watcher subscribe" path=/tmp/verify-PhUbit/u/.config/opencode/skills type=file ignores=0
-timestamp=2026-12-21T15:51:57.111Z level=INFO run=633de397 message="watcher started" path=/tmp/verify-PhUbit/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T15:51:57.129Z level=INFO run=633de397 message=event event.id=evt_2994d69c90012gpHDm8iIr9ZBP event.created=1797868317129 event.type=provider.updated event.location.directory=/tmp/verify-PhUbit/u event.location.workspaceID=undefined event.data={} http.span=582 role=server
-timestamp=2026-12-21T15:51:57.139Z level=INFO run=633de397 message=event event.id=evt_2994d69d2001kx3EIGB4bEuZwM event.created=1797868317139 event.type=model.updated event.location.directory=/tmp/verify-PhUbit/u event.location.workspaceID=undefined event.data={} http.span=592 role=server
-timestamp=2026-12-21T15:51:57.150Z level=INFO run=633de397 message=event event.id=evt_2994d69de001bUUrrDA5SGhCTj event.created=1797868317150 event.type=agent.updated event.location.directory=/tmp/verify-PhUbit/u event.location.workspaceID=undefined event.data={} http.span=603 role=server
-timestamp=2026-12-21T15:51:57.150Z level=INFO run=633de397 message=event event.id=evt_2994d69de002DPs3m9IlvCIser event.created=1797868317150 event.type=command.updated event.location.directory=/tmp/verify-PhUbit/u event.location.workspaceID=undefined event.data={} http.span=603 role=server
-timestamp=2026-12-21T15:51:57.365Z level=ERROR run=633de397 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=818 role=server
-timestamp=2026-12-21T15:51:57.496Z level=INFO run=633de397 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T15:51:57.496Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T15:51:57.496Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T15:51:57.501Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T15:51:57.501Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T15:51:57.501Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T15:51:57.513Z level=INFO run=633de397 message="watcher stopped" path=/etc type=entries http.span=966 role=server
-timestamp=2026-12-21T15:51:57.513Z level=INFO run=633de397 message="watcher stopped" path=/ type=entries http.span=966 role=server
-timestamp=2026-12-21T15:51:57.513Z level=INFO run=633de397 message="watcher stopped" path=/tmp type=entries http.span=966 role=server
-timestamp=2026-12-21T15:51:57.513Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit type=entries http.span=966 role=server
-timestamp=2026-12-21T15:51:57.513Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u type=entries http.span=966 role=server
-timestamp=2026-12-21T15:51:57.515Z level=INFO run=633de397 message="watcher stopped" path=/tmp/verify-PhUbit/u/.config/opencode type=directory http.span=968 role=server
+timestamp=2026-12-21T16:57:08.413Z level=INFO run=2a2d4378 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-mercato@0.1.0\"]" role=cli
+timestamp=2026-12-21T16:57:16.349Z level=INFO run=d53edc7f message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"45751\"]" role=cli
+timestamp=2026-12-21T16:57:16.608Z level=INFO run=d53edc7f message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T16:57:16.625Z level=INFO run=d53edc7f message="database schema bootstrap completed" migrations=79 durationMs=17 role=server
+timestamp=2026-12-21T16:57:16.633Z level=INFO run=d53edc7f message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-21T16:57:16.941Z level=INFO run=d53edc7f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-21T16:57:16.942Z level=INFO run=d53edc7f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=49 role=server
+timestamp=2026-12-21T16:57:16.942Z level=INFO run=d53edc7f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=49 role=server
+timestamp=2026-12-21T16:57:16.942Z level=INFO run=d53edc7f message="watcher started" path=/tmp/verify-h75CBJ type=entries backend=node ignores=0 http.span=49 role=server
+timestamp=2026-12-21T16:57:16.943Z level=INFO run=d53edc7f message="watcher started" path=/tmp/verify-h75CBJ/u type=entries backend=node ignores=0 http.span=50 role=server
+timestamp=2026-12-21T16:57:16.958Z level=INFO run=d53edc7f message="watcher started" path=/tmp/verify-h75CBJ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=65 role=server
+timestamp=2026-12-21T16:57:16.963Z level=INFO run=d53edc7f message="location services booted" directory=/tmp/verify-h75CBJ/u workspaceID=undefined durationMs=45 http.span=70 role=server
+timestamp=2026-12-21T16:57:16.971Z level=INFO run=d53edc7f msg="loading plugin" id=opencode-mercato@0.1.0 entrypoint=file:///tmp/verify-h75CBJ/u/cache/opencode/npm/opencode-mercato@0.1.0/1797872236175/node_modules/opencode-mercato/src/server.ts http.span=78 role=server
+timestamp=2026-12-21T16:57:16.979Z level=WARN run=d53edc7f message="failed to load plugin" target=opencode-mercato@0.1.0 ref=err_89baa430 cause="Cause([Die(TypeError: Schema.isStartsWith is not a function. (In 'Schema.isStartsWith(\"wrk\")', 'Schema.isStartsWith' is undefined))])" http.span=86 role=server
