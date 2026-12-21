@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -1207,5 +1208,107 @@ describe('audit10 client hardening', () => {
         await expect(w1).rejects.toThrow('cancelled')          // aborts before any disk write
       })
     } finally { env.OPENCODE_MARKET_INDEX = prevIdx; globalThis.fetch = realFetch }
+  })
+
+  describe('writeSkill dev-pick retargeting — the GUI pick parity fix', () => {
+    const mkSkillTgzBytes = (marker: string) => {
+      const src = mkdtempSync(join(tmpdir(), 'pkv-'))
+      mkdirSync(join(src, 'package'), { recursive: true })
+      writeFileSync(join(src, 'package', 'SKILL.md'), `---\\nname: x\\n---\\n${marker}`)
+      const tgz = join(src, 'p.tgz')
+      execFileSync('tar', ['czf', tgz, '-C', src, 'package'])
+      // copy into a fresh ArrayBuffer-backed array — Buffer's lattice type
+      // (Uint8Array<ArrayBufferLike>) doesn't satisfy BlobPart under tsc
+      const raw = readFileSync(tgz)
+      const bytes = new Uint8Array(raw.length)
+      bytes.set(raw)
+      return bytes
+    }
+    const sri = (bytes: Uint8Array) =>
+      `sha512-${createHash('sha512').update(bytes).digest('base64')}`
+
+    it('pick installs the PICKED version bytes — catalog anchor dropped, packument integrity kept', async () => {
+      const name = 'a10-pick-skill'
+      const v1 = mkSkillTgzBytes('v1-bytes'), v2 = mkSkillTgzBytes('v2-bytes')
+      const IDX = { version: '1', generatedAt: 't', categories: {}, removed: [],
+        plugins: [{ name, slug: name, type: 'skill', contains: ['skill'], approval: 'approved',
+          latestVersion: '2.0.0', integrity: sri(v2) }] }
+      const packument = { versions: {
+        '1.0.0': { dist: { tarball: 'https://r/v1.tgz', integrity: sri(v1) } },
+        '2.0.0': { dist: { tarball: 'https://r/v2.tgz', integrity: sri(v2) } },
+      } }
+      const env = envOf()
+      const prevIdx = env.OPENCODE_MARKET_INDEX; env.OPENCODE_MARKET_INDEX = 'https://a10pick.example/index.json'
+      const prevCfg = env.OPENCODE_CONFIG
+      const cfgHome = mkdtempSync(join(tmpdir(), 'pkc-'))
+      env.OPENCODE_CONFIG = join(cfgHome, 'opencode.json')
+      const realFetch = globalThis.fetch
+      const urls: string[] = []
+      globalThis.fetch = ((u: unknown) => {
+        const s = String(u); urls.push(s)
+        if (s.endsWith('/health.json')) return Promise.resolve(new Response('x', { status: 404 }))
+        if (s.includes('index.json')) return Promise.resolve(new Response(JSON.stringify(IDX)))
+        if (s.includes(encodeURIComponent(name))) return Promise.resolve(new Response(JSON.stringify(packument)))
+        if (s.endsWith('/v1.tgz')) return Promise.resolve(new Response(new Blob([v1])))
+        if (s.endsWith('/v2.tgz')) return Promise.resolve(new Response(new Blob([v2])))
+        return Promise.resolve(new Response('nope', { status: 404 }))
+      }) as typeof fetch
+      try {
+        await withRpc(async (api) => {
+          const writeSkill = api.writeSkill as (p: { name: string; ver?: string }) => Promise<string>
+          // approved install — v2 bytes, catalog anchor valid for those exact bytes
+          await writeSkill({ name })
+          const root = join(cfgHome, 'skills', name)
+          expect(readFileSync(join(root, 'SKILL.md'), 'utf8')).toContain('v2-bytes')
+          // pick — must fetch the v1 tarball and validate against the
+          // PACKUMENT integrity (the catalog anchor is sha512(v2): had it
+          // stayed in force, these bytes false-fail and the install dies)
+          await writeSkill({ name, ver: '1.0.0' })
+          expect(urls.some(u => u.endsWith('/v1.tgz'))).toBe(true)
+          expect(readFileSync(join(root, 'SKILL.md'), 'utf8')).toContain('v1-bytes')
+        })
+      } finally {
+        env.OPENCODE_MARKET_INDEX = prevIdx
+        if (prevCfg === undefined) delete env.OPENCODE_CONFIG; else env.OPENCODE_CONFIG = prevCfg
+        globalThis.fetch = realFetch
+      }
+    })
+
+    it('pick whose bytes match NEITHER integrity fails closed', async () => {
+      const name = 'a10-pickevil-skill'
+      const evil = mkSkillTgzBytes('evil-bytes'), v2 = mkSkillTgzBytes('v2b')
+      const IDX = { version: '1', generatedAt: 't', categories: {}, removed: [],
+        plugins: [{ name, slug: name, type: 'skill', contains: ['skill'], approval: 'approved',
+          latestVersion: '2.0.0', integrity: sri(v2) }] }
+      const packument = { versions: {
+        '1.0.0': { dist: { tarball: 'https://r/e1.tgz', integrity: sri(v2) } },  // registry claims v2 sri…
+        '2.0.0': { dist: { tarball: 'https://r/e2.tgz', integrity: sri(v2) } },
+      } }
+      const env = envOf()
+      const prevIdx = env.OPENCODE_MARKET_INDEX; env.OPENCODE_MARKET_INDEX = 'https://a10pe.example/index.json'
+      const prevCfg = env.OPENCODE_CONFIG
+      const cfgHome = mkdtempSync(join(tmpdir(), 'pkc-'))
+      env.OPENCODE_CONFIG = join(cfgHome, 'opencode.json')
+      const realFetch = globalThis.fetch
+      globalThis.fetch = ((u: unknown) => {
+        const s = String(u)
+        if (s.endsWith('/health.json')) return Promise.resolve(new Response('x', { status: 404 }))
+        if (s.includes('index.json')) return Promise.resolve(new Response(JSON.stringify(IDX)))
+        if (s.includes(encodeURIComponent(name))) return Promise.resolve(new Response(JSON.stringify(packument)))
+        if (s.endsWith('/e1.tgz')) return Promise.resolve(new Response(new Blob([evil])))   // …but serves evil bytes
+        if (s.endsWith('/e2.tgz')) return Promise.resolve(new Response(new Blob([v2])))
+        return Promise.resolve(new Response('nope', { status: 404 }))
+      }) as typeof fetch
+      try {
+        await withRpc(async (api) => {
+          const writeSkill = api.writeSkill as (p: { name: string; ver?: string }) => Promise<string>
+          await expect(writeSkill({ name, ver: '1.0.0' })).rejects.toThrow(/integrity/)
+        })
+      } finally {
+        env.OPENCODE_MARKET_INDEX = prevIdx
+        if (prevCfg === undefined) delete env.OPENCODE_CONFIG; else env.OPENCODE_CONFIG = prevCfg
+        globalThis.fetch = realFetch
+      }
+    })
   })
 })

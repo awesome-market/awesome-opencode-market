@@ -14,7 +14,7 @@
  * restricted spawn env, bounded reads) all still apply.
  */
 import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSpec } from './spec.js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, readBodyBounded, assertFetchFinalUrl, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, scanSkillKeys, t, type MarketIndex } from './catalog.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, readBodyBounded, assertFetchFinalUrl, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, scanSkillKeys, t, type MarketIndex } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
 import { assertUninstallRef, assertSpecForName, assertSkillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
 
@@ -465,7 +465,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
     // announced, packument fallback) from the cached catalog itself, so a
     // compromised client can't fetch arbitrary tarballs or pass
     // integrity:null to skip the digest.
-    writeSkill: async (p: { name: string }) => {
+    writeSkill: async (p: { name: string; ver?: string }) => {
       assertSkillId(p.name)
       // duplicate-call guard — a manual install and an updateAll lane
       // reaching the same entry would race installSkillTar on the same
@@ -488,11 +488,16 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           // bytes installed must equal what the pipeline reviewed)
           url = `https://codeload.github.com/${entry.source!.repo}/tar.gz/${gitPinRef(entry.source?.version)}`
         } else if (plan.skill === 'npm') {
-          if (!entry.latestVersion) throw new Error('no approved version to install')
-          const meta = await fetchPkgVersionMeta(entry.name, entry.latestVersion)
-          if (!meta.tarball) throw new Error(`no tarball for approved v${entry.latestVersion}`)
+          // a dev pick retargets the tarball to that version: skillTarget
+          // drops the catalog integrity anchor for picked bytes (it would
+          // false-fail) and keeps the packument's own dist.integrity —
+          // mirrors the TUI's installSkill pick path (#8523 parity)
+          const ver = p.ver && p.ver !== entry.latestVersion ? p.ver : entry.latestVersion
+          if (!ver) throw new Error('no approved version to install')
+          const meta = await fetchPkgVersionMeta(entry.name, ver)
+          if (!meta.tarball) throw new Error(`no tarball for v${ver}`)
           url = meta.tarball
-          integrity = entry.integrity ?? meta.integrity
+          integrity = skillTarget(entry.latestVersion, entry.integrity, meta.integrity, p.ver).integrity
         } else throw new Error('no skill part to install')
         const ac = new AbortController()
         skillJobs.set(p.name, ac)

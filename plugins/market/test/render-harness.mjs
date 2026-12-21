@@ -22,6 +22,10 @@ if (!process.argv[2] && !process.env.SKIP_BUILD) {
 const index = INDEX_LOCAL
   ? JSON.parse(readFileSync(INDEX_LOCAL, 'utf8'))
   : JSON.parse(execSync(`curl -s --max-time 60 '${INDEX_URL}'`, { maxBuffer: 64 * 1024 * 1024 }).toString())
+// 合成双态条目 —— dev-pick 链路的确定性测试对象（不依赖线上目录内容）
+const DUAL = { name: 'a10dual-harness-x', slug: 'a10dual-harness-x', type: 'plugin', contains: ['plugin', 'skill'],
+  approval: 'approved', latestVersion: '2.0.0', integrity: 'sha512-x', description: 'harness dual fixture', category: [] }
+index.plugins = [DUAL, ...(index.plugins ?? [])]
 console.log(`· 目录数据: ${index.plugins?.length ?? 0} 条`)
 
 // ── mock 宿主 ────────────────────────────────────────────────────────
@@ -50,7 +54,7 @@ function makeEditor(initial = '') {
 
 const rpcLog = []
 async function rpcAnswer(method, input) {
-  rpcLog.push(method)
+  rpcLog.push([method, input])
   const out = body => ({ ok: true, status: 200, json: { output: body } })
   switch (method) {
     case 'index': case 'refreshIndex': return out(index)
@@ -59,7 +63,7 @@ async function rpcAnswer(method, input) {
     case 'skillSource': return out({ enabled: false })
     case 'verifyActivation': return out('not-loaded')
     case 'readDevlog': return out('')
-    case 'pkgVersions': return out({ versions: [] })
+    case 'pkgVersions': return out({ versions: [{ ver: '9.9.9', at: '2026-01-02T00:00:00Z' }, { ver: '2.0.0', at: '2026-01-01T00:00:00Z' }] })
     default: return out('ok')
   }
 }
@@ -70,11 +74,12 @@ const services = {
     OnEvent: () => ({ Connect: () => {} }),
     Version: () => '2.6.6',
   },
-  Store: { Value: (n, d) => makeStoreVal(d) },
+  Store: { Value: (n, d) => { const s = storesByName.get(n) ?? makeStoreVal(d); storesByName.set(n, s); return s } },
   Toast: { Success: () => {}, Error: () => {}, Info: () => {}, Show: () => {} },
   Dialog: {
     Open: () => {}, Close: () => {}, IsOpen: () => false, AnyOpen: () => false,
-    ConfirmAsync: async () => true, AlertAsync: async () => {}, PromptAsync: async () => null, SelectAsync: async () => null,
+    ConfirmAsync: async () => true, AlertAsync: async () => {}, PromptAsync: async () => null,
+    SelectAsync: async () => dialogScript.selectAnswer,
   },
   Layout: { OpenSettings: () => {}, TogglePanel: () => {}, OpenPanel: () => {} },
   Windows: { Open: () => {}, Close: () => {}, IsOpen: () => false, List: () => [] },
@@ -82,6 +87,8 @@ const services = {
   I18n: { Locale: () => ({ id: 'zh', tag: 'zh-CN', name: '中文', direction: 'ltr' }), Changed: { Connect: () => {} } },
 }
 
+const storesByName = new Map()
+const dialogScript = { selectAnswer: null }
 const contribs = { panels: new Map(), dialogs: new Map(), windows: new Map(), slots: new Map(), settings: new Map(), commands: new Map() }
 let setupFn = null
 
@@ -158,7 +165,7 @@ for (let i = 0; i < 200 && pending.length; i++) {
   if (i > 30) break
 }
 await new Promise(r => setTimeout(r, 200))
-console.log(`· boot 落地 (${Date.now() - t0}ms), rpc 调用: ${[...new Set(rpcLog)].join(',')}`)
+console.log(`· boot 落地 (${Date.now() - t0}ms), rpc 调用: ${[...new Set(rpcLog.map(([m]) => m))].join(',')}`)
 
 // ── 渲染体操 ────────────────────────────────────────────────────────
 const view = { dark: false, reducedMotion: false, Memo: (k, v, build) => build(), Handler: cb => cb }
@@ -261,6 +268,53 @@ check('settings tab render', () => {
   if (!hasSettingsRow) throw new Error('切到 settings 后没有出现设置内容')
   onChange({ value: 'discover' })
 })
+
+// 6. dev-pick 链路 —— 真实驱动详情对话框的版本选择按钮
+//    历史 bug：双态条目 dev-pick 只装插件半边、静默跳过技能半边
+try {
+  storesByName.get('dev-verpick')?.Set(true)
+  const dlg = contribs.dialogs.get('detail')
+  const dtree = dlg.render(view, { data: { name: DUAL.name } })
+  let pickBtn = null
+  walk(dtree, n => { if (n.args?.[0]?.key === 'd-vpick') pickBtn = n })
+  if (!pickBtn) {
+    const keys = []
+    walk(dtree, n => { if (n.args?.[0]?.key) keys.push(`${n.__node}:${n.args[0].key}`) })
+    const st = storesByName.get('dev-verpick')
+    throw new Error(`详情里没有 dev-pick 按钮 — store存在:${!!st} 值:${st?.Get()} keys:[${keys.join(',')}]`)
+  }
+
+  dialogScript.selectAnswer = '9.9.9'
+  const preLen = rpcLog.length
+  await pickBtn.args[0].onPress()
+  await new Promise(r => setTimeout(r, 80))   // act() fire-and-forget 的 rpc 落地
+  const calls = rpcLog.slice(preLen)
+  const inst = calls.find(([m]) => m === 'install')
+  const ws = calls.find(([m]) => m === 'writeSkill')
+  if (!inst) throw new Error('dev-pick 没有触发 install')
+  if (inst[1]?.spec !== `${DUAL.name}@9.9.9` || inst[1]?.dev !== true)
+    throw new Error(`install 载荷错误: ${JSON.stringify(inst[1])}`)
+  if (!ws) throw new Error('dev-pick 跳过了技能半边 —— 历史 bug 复现')
+  if (ws[1]?.ver !== '9.9.9') throw new Error(`writeSkill 没带 pick 版本: ${JSON.stringify(ws[1])}`)
+  pass++
+  console.log('  ✓ dev-pick 双态同步 —— install(dev+pin) 与 writeSkill(ver) 双双正确')
+
+  // 对照组：pick == latestVersion 不是 dev 安装（usePick 门控）
+  dialogScript.selectAnswer = '2.0.0'
+  const preLen2 = rpcLog.length
+  await pickBtn.args[0].onPress()
+  await new Promise(r => setTimeout(r, 80))
+  const calls2 = rpcLog.slice(preLen2)
+  const inst2 = calls2.find(([m]) => m === 'install')
+  const ws2 = calls2.find(([m]) => m === 'writeSkill')
+  if (!inst2) throw new Error('对照组没有触发 install')
+  if (inst2[1]?.dev) throw new Error(`latest 版本不应是 dev 安装: ${JSON.stringify(inst2[1])}`)
+  if (ws2?.[1]?.ver !== undefined) throw new Error(`writeSkill 不应带 ver: ${JSON.stringify(ws2?.[1])}`)
+  pass++
+  console.log('  ✓ pick==latest 对照 —— 按普通安装走（无 dev 标记、无 pick 版本）')
+} catch (x) {
+  fail++; errors.push(`dev-pick 链路: ${x?.stack ?? x}`)
+}
 
 // ── 汇总 ────────────────────────────────────────────────────────────
 if (errors.length) {
