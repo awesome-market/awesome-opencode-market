@@ -1,0 +1,47 @@
+spec: opencode-gpt-multiauth@6.12.2
+apiNames: opencode-gpt-multiauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-06pNRW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44363
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T18:52:48.117Z level=INFO run=de4e9b18 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-gpt-multiauth@6.12.2\"]" role=cli
+timestamp=2026-12-21T18:52:54.101Z level=INFO run=41a7a6bd message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"44363\"]" role=cli
+timestamp=2026-12-21T18:52:54.267Z level=INFO run=41a7a6bd message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T18:52:54.283Z level=INFO run=41a7a6bd message="database schema bootstrap completed" migrations=79 durationMs=16 role=server
+timestamp=2026-12-21T18:52:54.295Z level=INFO run=41a7a6bd message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-21T18:52:54.601Z level=INFO run=41a7a6bd message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=47 role=server
+timestamp=2026-12-21T18:52:54.601Z level=INFO run=41a7a6bd message="watcher started" path=/ type=entries backend=node ignores=0 http.span=47 role=server
+timestamp=2026-12-21T18:52:54.602Z level=INFO run=41a7a6bd message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-21T18:52:54.602Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-21T18:52:54.602Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u type=entries backend=node ignores=0 http.span=48 role=server
+timestamp=2026-12-21T18:52:54.618Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=64 role=server
+timestamp=2026-12-21T18:52:54.623Z level=INFO run=41a7a6bd message="location services booted" directory=/tmp/verify-06pNRW/u workspaceID=undefined durationMs=43 http.span=69 role=server
+timestamp=2026-12-21T18:52:54.631Z level=INFO run=41a7a6bd msg="loading plugin" id=opencode-gpt-multiauth@6.12.2 entrypoint=file:///tmp/verify-06pNRW/u/cache/opencode/npm/opencode-gpt-multiauth@6.12.2/1797879173938/node_modules/opencode-gpt-multiauth/dist/index.js http.span=77 role=server
+timestamp=2026-12-21T18:52:54.767Z level=WARN run=41a7a6bd message="failed to load plugin" target=opencode-gpt-multiauth@6.12.2 ref=err_14e63caa cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=213 role=server
+timestamp=2026-12-21T18:52:55.156Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T18:52:55.158Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T18:52:55.158Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T18:52:55.171Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T18:52:55.172Z level=INFO run=41a7a6bd message="watcher started" path=/tmp/verify-06pNRW/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T18:52:55.189Z level=INFO run=41a7a6bd message=event event.id=evt_299f318150010NrvzRMPx12keb event.created=1797879175189 event.type=provider.updated event.location.directory=/tmp/verify-06pNRW/u event.location.workspaceID=undefined event.data={} http.span=635 role=server
+timestamp=2026-12-21T18:52:55.205Z level=INFO run=41a7a6bd message=event event.id=evt_299f31825001MRWjlU7i20g9G4 event.created=1797879175205 event.type=model.updated event.location.directory=/tmp/verify-06pNRW/u event.location.workspaceID=undefined event.data={} http.span=651 role=server
+timestamp=2026-12-21T18:52:55.212Z level=INFO run=41a7a6bd message=event event.id=evt_299f3182c0013oKx6AiFssKI4p event.created=1797879175212 event.type=agent.updated event.location.directory=/tmp/verify-06pNRW/u event.location.workspaceID=undefined event.data={} http.span=658 role=server
+timestamp=2026-12-21T18:52:55.213Z level=INFO run=41a7a6bd message=event event.id=evt_299f3182d001gq7BzHrDh3gsYk event.created=1797879175213 event.type=command.updated event.location.directory=/tmp/verify-06pNRW/u event.location.workspaceID=undefined event.data={} http.span=659 role=server
+timestamp=2026-12-21T18:52:55.403Z level=INFO run=41a7a6bd message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T18:52:55.404Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T18:52:55.404Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T18:52:55.407Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T18:52:55.407Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T18:52:55.407Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T18:52:55.421Z level=INFO run=41a7a6bd message="watcher stopped" path=/etc type=entries http.span=867 role=server
+timestamp=2026-12-21T18:52:55.421Z level=INFO run=41a7a6bd message="watcher stopped" path=/ type=entries http.span=867 role=server
+timestamp=2026-12-21T18:52:55.421Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp type=entries http.span=867 role=server
+timestamp=2026-12-21T18:52:55.422Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW type=entries http.span=868 role=server
+timestamp=2026-12-21T18:52:55.422Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u type=entries http.span=868 role=server
+timestamp=2026-12-21T18:52:55.422Z level=INFO run=41a7a6bd message="watcher stopped" path=/tmp/verify-06pNRW/u/.config/opencode type=directory http.span=868 role=server
