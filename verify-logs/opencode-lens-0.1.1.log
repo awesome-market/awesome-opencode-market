@@ -1,0 +1,47 @@
+spec: opencode-lens@0.1.1
+apiNames: opencode-lens
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-amcPGU/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41099
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T17:02:27.655Z level=INFO run=e89e60bc message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-lens@0.1.1\"]" role=cli
+timestamp=2026-12-21T17:02:28.387Z level=INFO run=ce5eed2b message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"41099\"]" role=cli
+timestamp=2026-12-21T17:02:28.580Z level=INFO run=ce5eed2b message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T17:02:28.602Z level=INFO run=ce5eed2b message="database schema bootstrap completed" migrations=79 durationMs=22 role=server
+timestamp=2026-12-21T17:02:28.755Z level=INFO run=ce5eed2b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-21T17:02:28.756Z level=INFO run=ce5eed2b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-21T17:02:28.757Z level=INFO run=ce5eed2b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-21T17:02:28.757Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-21T17:02:28.757Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-21T17:02:28.779Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-21T17:02:28.786Z level=INFO run=ce5eed2b message="location services booted" directory=/tmp/verify-amcPGU/u workspaceID=undefined durationMs=56 http.span=95 role=server
+timestamp=2026-12-21T17:02:28.796Z level=INFO run=ce5eed2b msg="loading plugin" id=opencode-lens@0.1.1 entrypoint=file:///tmp/verify-amcPGU/u/cache/opencode/npm/opencode-lens@0.1.1/1797872547990/node_modules/opencode-lens/dist/index.js http.span=105 role=server
+timestamp=2026-12-21T17:02:28.798Z level=WARN run=ce5eed2b message="failed to load plugin" target=opencode-lens@0.1.1 ref=err_d70a9aea cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=107 role=server
+timestamp=2026-12-21T17:02:29.250Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:29.251Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:29.252Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:29.270Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:29.271Z level=INFO run=ce5eed2b message="watcher started" path=/tmp/verify-amcPGU/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:29.293Z level=INFO run=ce5eed2b message=event event.id=evt_2998dfdad0012830ASK8RUEK2w event.created=1797872549293 event.type=provider.updated event.location.directory=/tmp/verify-amcPGU/u event.location.workspaceID=undefined event.data={} http.span=602 role=server
+timestamp=2026-12-21T17:02:29.312Z level=INFO run=ce5eed2b message=event event.id=evt_2998dfdc0001oLDa5cWcBUEhtS event.created=1797872549312 event.type=model.updated event.location.directory=/tmp/verify-amcPGU/u event.location.workspaceID=undefined event.data={} http.span=621 role=server
+timestamp=2026-12-21T17:02:29.322Z level=INFO run=ce5eed2b message=event event.id=evt_2998dfdca001LKqHAtgzyjezaf event.created=1797872549322 event.type=agent.updated event.location.directory=/tmp/verify-amcPGU/u event.location.workspaceID=undefined event.data={} http.span=631 role=server
+timestamp=2026-12-21T17:02:29.322Z level=INFO run=ce5eed2b message=event event.id=evt_2998dfdca002yiZbN6GYR2TacM event.created=1797872549322 event.type=command.updated event.location.directory=/tmp/verify-amcPGU/u event.location.workspaceID=undefined event.data={} http.span=631 role=server
+timestamp=2026-12-21T17:02:29.540Z level=ERROR run=ce5eed2b message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=849 role=server
+timestamp=2026-12-21T17:02:29.596Z level=INFO run=ce5eed2b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T17:02:29.596Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T17:02:29.596Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T17:02:29.601Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T17:02:29.601Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T17:02:29.601Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T17:02:29.624Z level=INFO run=ce5eed2b message="watcher stopped" path=/etc type=entries http.span=933 role=server
+timestamp=2026-12-21T17:02:29.624Z level=INFO run=ce5eed2b message="watcher stopped" path=/ type=entries http.span=933 role=server
+timestamp=2026-12-21T17:02:29.624Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp type=entries http.span=933 role=server
+timestamp=2026-12-21T17:02:29.624Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU type=entries http.span=933 role=server
+timestamp=2026-12-21T17:02:29.624Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u type=entries http.span=933 role=server
+timestamp=2026-12-21T17:02:29.625Z level=INFO run=ce5eed2b message="watcher stopped" path=/tmp/verify-amcPGU/u/.config/opencode type=directory http.span=934 role=server

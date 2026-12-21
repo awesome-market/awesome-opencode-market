@@ -1,0 +1,59 @@
+spec: spec-first@1.13.0
+apiNames: spec-first
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-KdorhT/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39801
+Unknown command: serve
+Run `spec-first --help` to list available package CLI commands.
+🚀 spec-first — Manage spec-first workflow assets for Claude Code, Codex, Kiro, Qoder, and Cursor generated-runtime preview
+
+📘 Usage:
+  spec-first <command> [options]
+
+🧩 Commands:
+  doctor                 Check environment, runtime asset manifest, and managed runtime assets
+  init [--claude] [--codex] [--cursor] [--kiro] [--qoder] [-y] [--all-repos|--repo <path>] Interactively install workflows, skills, agents, and developer profile
+  update                 Upgrade the spec-first CLI package and refresh runtime assets with `spec-first init`
+  clean (--claude|--codex|--cursor|--kiro|--qoder) Remove spec-first managed assets from the current project
+  repair-worktree        Preview broken worktree pointer repair guidance
+  tasks <subcommand>      Hash and validate derived task packs
+  session <subcommand>    Opt-in multi-actor session advisory (register|list|heartbeat|unregister)
+
+🪝 Installed workflow entrypoints are provided by the host after `spec-first init`.
+
+⚙️  Global options:
+  -h, --help             Show help
+  -v, --version          Show version
+
+🔗 Repository:
+  https://github.com/sunrain520/spec-first
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T17:02:04.037Z level=INFO run=de79e9be message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"spec-first@1.13.0\"]" role=cli
+timestamp=2026-12-21T17:02:04.601Z level=INFO run=fb39487d message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"39801\"]" role=cli
+timestamp=2026-12-21T17:02:04.726Z level=INFO run=fb39487d message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T17:02:04.739Z level=INFO run=fb39487d message="database schema bootstrap completed" migrations=79 durationMs=13 role=server
+timestamp=2026-12-21T17:02:04.855Z level=INFO run=fb39487d message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-21T17:02:04.855Z level=INFO run=fb39487d message="watcher started" path=/ type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-21T17:02:04.856Z level=INFO run=fb39487d message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-21T17:02:04.856Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-21T17:02:04.856Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-21T17:02:04.874Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/.config/opencode type=directory backend=inotify ignores=6 http.span=85 role=server
+timestamp=2026-12-21T17:02:04.880Z level=INFO run=fb39487d message="location services booted" directory=/tmp/verify-KdorhT/u workspaceID=undefined durationMs=48 http.span=91 role=server
+timestamp=2026-12-21T17:02:04.889Z level=INFO run=fb39487d msg="loading plugin" id=spec-first@1.13.0 entrypoint=file:///tmp/verify-KdorhT/u/cache/opencode/npm/spec-first@1.13.0/1797872524446/node_modules/spec-first/bin/spec-first.js http.span=100 role=server
+timestamp=2026-12-21T17:02:04.932Z level=WARN run=fb39487d message="failed to load plugin" target=spec-first@1.13.0 ref=err_e78e930f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=143 role=server
+timestamp=2026-12-21T17:02:05.352Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:05.353Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:05.353Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:05.370Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:05.371Z level=INFO run=fb39487d message="watcher started" path=/tmp/verify-KdorhT/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T17:02:05.390Z level=INFO run=fb39487d message=event event.id=evt_2998da04e0018W6YBQtGcbkocI event.created=1797872525390 event.type=provider.updated event.location.directory=/tmp/verify-KdorhT/u event.location.workspaceID=undefined event.data={} http.span=601 role=server
+timestamp=2026-12-21T17:02:05.411Z level=INFO run=fb39487d message=event event.id=evt_2998da062001O127PPLvJWz8NP event.created=1797872525411 event.type=model.updated event.location.directory=/tmp/verify-KdorhT/u event.location.workspaceID=undefined event.data={} http.span=622 role=server
+timestamp=2026-12-21T17:02:05.421Z level=INFO run=fb39487d message=event event.id=evt_2998da06d001IHZGKhqwXziBZA event.created=1797872525421 event.type=agent.updated event.location.directory=/tmp/verify-KdorhT/u event.location.workspaceID=undefined event.data={} http.span=632 role=server
+timestamp=2026-12-21T17:02:05.422Z level=INFO run=fb39487d message=event event.id=evt_2998da06e001KoRqDBVYCFsv07 event.created=1797872525422 event.type=command.updated event.location.directory=/tmp/verify-KdorhT/u event.location.workspaceID=undefined event.data={} http.span=633 role=server
+timestamp=2026-12-21T17:02:05.579Z level=ERROR run=fb39487d message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=790 role=server
