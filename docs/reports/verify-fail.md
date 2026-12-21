@@ -1,27 +1,31 @@
-# 装测失败日报 — 2026-12-20
+# 装测失败日报 — 2026-12-21
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
 
 ## 汇总
-- 当前装测失败条目：**1**
-- 按阶段：**structure** 1
-- AI 判过但装不上：**132**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- 当前装测失败条目：**0**
+- 按阶段：无
+- AI 判过但装不上：**141**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
 |---|---|---|---|
-| bash-365/bashos | — | structure | (无日志摘录) |
+| _暂无_ | | | |
 
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
 | @niebaopeng/ocusage | 1.0.6 |
-| @startrail/pixelbrowse | 0.1.0 |
+| @suiramdev/opencode-meat | 0.6.1 |
+| @toninho09/opencode-continue | 0.2.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
-| 199084/opencode-relay-pool | — |
+| 1cyberlangke1/my-opencode-toolkit | — |
+| 441777523/magpie-deveco-auth | — |
+| 441777523/magpie-dot-bridge | — |
+| 441777523/magpie-joywork-auth | — |
 | 4nkitd/opencode-workspace-sidebar | — |
 | 4nuva/opencode-terminal-notify | — |
 | 521ox/OpenCode-V2-zh-CN | — |
@@ -38,12 +42,14 @@
 | afwlehmann/opencode-worktree-plugin | — |
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
+| aiconsultancy/subspace | — |
 | aiev/opencode-cut | — |
 | aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
 | alv67/ocsync | — |
 | ameshkov/opencode-sdd | — |
+| AmethystLuna/embedded-workbench | — |
 | anaskhan96/opencode-plugin-codex-usage | — |
 | AndresArzamendia/Pastoral | — |
 | andresnator/opencode-agent-model-configurator | — |
@@ -79,6 +85,7 @@
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
+| dangooddd/.dotfiles | — |
 | Datum-Collective/RIFT-coding-agent | — |
 | denggui-ai/shy-cameo-skill | — |
 | dengkaile22/clustercode | — |
@@ -93,7 +100,9 @@
 | haconglinh1990/opencode-clinepass-provider | — |
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
+| IgorGanapolsky/ThumbGate | — |
 | ilahomesick/opencode-true-mem-v2 | — |
+| itsmeadarsh2008/opencode-senses | — |
 | jn-s3s/opencode-tui-quota-usage | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
@@ -114,6 +123,7 @@
 | NulledNah/FreelancerSync | — |
 | opencode-cn | 1.2.27 |
 | opencode-gemini-proxy | 1.1.0 |
+| opencode-plugin-goal-dsh | 0.1.0 |
 | opencode-telegram-bot | 1.1.2 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
@@ -127,25 +137,24 @@
 | rogerchappel/skill-manifest-audit-skill | — |
 | rogerchappel/skill-portability-audit | — |
 | SaberOnGo/public-domain-books-translation | — |
+| sbugallo/opencode-vpet | — |
 | sib-swiss/glittr | — |
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
-| slkiser/opencode-quota | — |
 | smc2315/harness-memory | — |
+| Snakeblack/ospec-workflow | — |
 | solomemory-ai/opencode-solomemory | — |
 | sortie-ai/sortie | — |
 | sthsmall/opencode-usage-desktop | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
 | terry2010/opencode-loop-recover | — |
-| texugo7badger/OLYMPUS | — |
+| tickernelz/opencode-mem | — |
 | UiPath/coder_eval | — |
 | uncscode/particula | — |
 | vityasyyy/dotfiles | — |
-| wangyufengsky/agent-workflow | — |
 | YonCZ/OpenCode-Presence | — |
 | zademy/opencode-context-mode | — |
-| ZaxbyHub/opencode-swarm | — |
 | Zproger/ConceptLoom | — |
 | zylc369/OpenSecurity | — |
 
