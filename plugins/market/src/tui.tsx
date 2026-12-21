@@ -39,7 +39,7 @@ export default Plugin.define({
       mode: 'global',
       commands: [{
         id: 'opencode-market.open',
-        title: 'Open plugin market',
+        title: 'Open Awesome Market',
         palette: true,
         slash: { name: 'market', arguments: true },
         run: (input) => {
@@ -1184,7 +1184,7 @@ export default Plugin.define({
              onMouseDown={() => { if (menu()) setMenu(null); if (prompt()) closePrompt(null) }}>
           <box flexDirection="column" flexShrink={0}>
             <box flexDirection="row" paddingLeft={1} paddingRight={1}>
-              <text fg={theme.text.base}><b>opencode market</b></text>
+              <text fg={theme.text.base}><b>awesome market</b></text>
               <text fg={theme.text.muted}>  opencode-market v{PKG_VERSION} · {indexAge(idx())}</text>
               <box flexGrow={1} />
               <box backgroundColor={chromeFocused(0, 0) ? theme.background.action.primary.focused : undefined}>
