@@ -1,15 +1,14 @@
 spec: schema-memory@0.1.5
 apiNames: schema-memory
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-W4zQd0/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:40711
-server password [redacted]
+server listening on http://127.0.0.1:45347
 error: too many arguments for 'ui'. Expected 0 arguments but got 1.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T11:29:39.975Z level=INFO run=6c8ab87c message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"schema-memory@0.1.5\"]" role=cli
+timestamp=2026-12-21T21:15:17.713Z level=INFO run=8b623ee3 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"schema-memory@0.1.5\"]" role=cli
+timestamp=2026-12-21T21:15:19.010Z level=INFO run=44314520 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"45347\"]" role=cli
+timestamp=2026-12-21T21:15:20.016Z level=INFO run=44314520 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-21T21:15:20.280Z level=INFO run=44314520 message="database schema bootstrap completed" migrations=79 durationMs=264 role=server
