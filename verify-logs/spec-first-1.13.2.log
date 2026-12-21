@@ -1,0 +1,82 @@
+spec: spec-first@1.13.2
+apiNames: spec-first
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-cbli8X/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36819
+Unknown command: serve
+Run `spec-first --help` to list available package CLI commands.
+🚀 spec-first — Manage spec-first workflow assets for Claude Code, Codex, Kiro, Qoder, and Cursor generated-runtime preview
+
+📘 Usage:
+  spec-first <command> [options]
+
+🧩 Commands:
+  doctor                 Check environment, runtime asset manifest, and managed runtime assets
+  init [--claude] [--codex] [--cursor] [--kiro] [--qoder] [-y] [--all-repos|--repo <path>] Interactively install workflows, skills, agents, and developer profile
+  update                 Upgrade the spec-first CLI package and refresh runtime assets with `spec-first init`
+  clean (--claude|--codex|--cursor|--kiro|--qoder) Remove spec-first managed assets from the current project
+  repair-worktree        Preview broken worktree pointer repair guidance
+  tasks <subcommand>      Hash and validate derived task packs
+  session <subcommand>    Opt-in multi-actor session advisory (register|list|heartbeat|unregister)
+
+🪝 Installed workflow entrypoints are provided by the host after `spec-first init`.
+
+⚙️  Global options:
+  -h, --help             Show help
+  -v, --version          Show version
+
+🔗 Repository:
+  https://github.com/sunrain520/spec-first
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T06:42:34.508Z level=INFO run=edffac1d message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"spec-first@1.13.2\"]" role=cli
+timestamp=2026-12-21T06:42:35.188Z level=INFO run=ff0bb214 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"36819\"]" role=cli
+timestamp=2026-12-21T06:42:35.457Z level=INFO run=ff0bb214 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T06:42:35.472Z level=INFO run=ff0bb214 message="database schema bootstrap completed" migrations=75 durationMs=15 role=server
+timestamp=2026-12-21T06:42:35.669Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/.config/opencode type=directory ignores=6 http.span=53 role=server
+timestamp=2026-12-21T06:42:35.671Z level=INFO run=ff0bb214 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=55 role=server
+timestamp=2026-12-21T06:42:35.672Z level=INFO run=ff0bb214 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-21T06:42:35.672Z level=INFO run=ff0bb214 message="watcher subscribe" path=/ type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-21T06:42:35.672Z level=INFO run=ff0bb214 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.673Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T06:42:35.689Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/.config/opencode type=directory backend=inotify ignores=6 http.span=73 role=server
+timestamp=2026-12-21T06:42:35.704Z level=INFO run=ff0bb214 message="location services booted" directory=/tmp/verify-cbli8X/u workspaceID=undefined durationMs=56 http.span=88 role=server
+timestamp=2026-12-21T06:42:35.714Z level=INFO run=ff0bb214 msg="loading plugin" id=spec-first@1.13.2 entrypoint=file:///tmp/verify-cbli8X/u/cache/opencode/npm/spec-first@1.13.2/1797835354932/node_modules/spec-first/bin/spec-first.js http.span=98 role=server
+timestamp=2026-12-21T06:42:35.759Z level=WARN run=ff0bb214 message="failed to load plugin" target=spec-first@1.13.2 ref=err_04dc32cf cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=143 role=server
+timestamp=2026-12-21T06:42:36.067Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T06:42:36.067Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T06:42:36.068Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T06:42:36.068Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T06:42:36.068Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T06:42:36.068Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T06:42:36.069Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T06:42:36.082Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T06:42:36.082Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T06:42:36.082Z level=INFO run=ff0bb214 message="watcher subscribe" path=/tmp/verify-cbli8X/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T06:42:36.083Z level=INFO run=ff0bb214 message="watcher started" path=/tmp/verify-cbli8X/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T06:42:36.096Z level=INFO run=ff0bb214 message=event event.id=evt_2975677c0001rAFTEZV26p5EBv event.created=1797835356096 event.type=provider.updated event.location.directory=/tmp/verify-cbli8X/u event.location.workspaceID=undefined event.data={} http.span=480 role=server
+timestamp=2026-12-21T06:42:36.104Z level=INFO run=ff0bb214 message=event event.id=evt_2975677c8001dVGm4qXxs33ojN event.created=1797835356104 event.type=model.updated event.location.directory=/tmp/verify-cbli8X/u event.location.workspaceID=undefined event.data={} http.span=488 role=server
+timestamp=2026-12-21T06:42:36.108Z level=INFO run=ff0bb214 message=event event.id=evt_2975677cc001yuJHwpLpLBomAX event.created=1797835356108 event.type=agent.updated event.location.directory=/tmp/verify-cbli8X/u event.location.workspaceID=undefined event.data={} http.span=492 role=server
+timestamp=2026-12-21T06:42:36.108Z level=INFO run=ff0bb214 message=event event.id=evt_2975677cc002PPk6CiGM8IEwOO event.created=1797835356108 event.type=command.updated event.location.directory=/tmp/verify-cbli8X/u event.location.workspaceID=undefined event.data={} http.span=492 role=server
+timestamp=2026-12-21T06:42:36.371Z level=INFO run=ff0bb214 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T06:42:36.371Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T06:42:36.371Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T06:42:36.374Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T06:42:36.374Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T06:42:36.374Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T06:42:36.388Z level=INFO run=ff0bb214 message="watcher stopped" path=/etc type=entries http.span=772 role=server
+timestamp=2026-12-21T06:42:36.388Z level=INFO run=ff0bb214 message="watcher stopped" path=/ type=entries http.span=772 role=server
+timestamp=2026-12-21T06:42:36.388Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp type=entries http.span=772 role=server
+timestamp=2026-12-21T06:42:36.388Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X type=entries http.span=772 role=server
+timestamp=2026-12-21T06:42:36.388Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u type=entries http.span=772 role=server
+timestamp=2026-12-21T06:42:36.394Z level=INFO run=ff0bb214 message="watcher stopped" path=/tmp/verify-cbli8X/u/.config/opencode type=directory http.span=778 role=server
