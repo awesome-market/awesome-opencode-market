@@ -1,0 +1,58 @@
+spec: virtualcode@2.2.14
+apiNames: virtualcode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-vDSzny/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39791
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T08:57:57.228Z level=INFO run=360ae0a4 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"virtualcode@2.2.14\"]" role=cli
+timestamp=2026-12-21T08:58:01.287Z level=INFO run=e574e4ac message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"39791\"]" role=cli
+timestamp=2026-12-21T08:58:01.430Z level=INFO run=e574e4ac message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T08:58:01.451Z level=INFO run=e574e4ac message="database schema bootstrap completed" migrations=75 durationMs=21 role=server
+timestamp=2026-12-21T08:58:01.565Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/.config/opencode type=directory ignores=6 http.span=68 role=server
+timestamp=2026-12-21T08:58:01.568Z level=INFO run=e574e4ac message="watcher subscribe" path=/etc type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-21T08:58:01.568Z level=INFO run=e574e4ac message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-21T08:58:01.569Z level=INFO run=e574e4ac message="watcher subscribe" path=/ type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-21T08:58:01.569Z level=INFO run=e574e4ac message="watcher started" path=/ type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-21T08:58:01.569Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-21T08:58:01.570Z level=INFO run=e574e4ac message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-21T08:58:01.570Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-21T08:58:01.570Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-21T08:58:01.570Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u type=entries ignores=0 http.span=73 role=server
+timestamp=2026-12-21T08:58:01.571Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-21T08:58:01.588Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/.config/opencode type=directory backend=inotify ignores=6 http.span=91 role=server
+timestamp=2026-12-21T08:58:01.603Z level=INFO run=e574e4ac message="location services booted" directory=/tmp/verify-vDSzny/u workspaceID=undefined durationMs=61 http.span=106 role=server
+timestamp=2026-12-21T08:58:01.608Z level=INFO run=e574e4ac msg="loading plugin" id=virtualcode@2.2.14 entrypoint=file:///tmp/verify-vDSzny/u/cache/opencode/npm/virtualcode@2.2.14/1797843481097/node_modules/virtualcode/dist/index.js http.span=111 role=server
+timestamp=2026-12-21T08:58:01.634Z level=WARN run=e574e4ac message="failed to load plugin" target=virtualcode@2.2.14 ref=err_d00562a7 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=137 role=server
+timestamp=2026-12-21T08:58:02.017Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T08:58:02.017Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:58:02.017Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T08:58:02.018Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T08:58:02.018Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:58:02.018Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T08:58:02.018Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:58:02.033Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T08:58:02.033Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:58:02.034Z level=INFO run=e574e4ac message="watcher subscribe" path=/tmp/verify-vDSzny/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T08:58:02.035Z level=INFO run=e574e4ac message="watcher started" path=/tmp/verify-vDSzny/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:58:02.054Z level=INFO run=e574e4ac message=event event.id=evt_297d275c6001xvvSDr6v517Fui event.created=1797843482054 event.type=provider.updated event.location.directory=/tmp/verify-vDSzny/u event.location.workspaceID=undefined event.data={} http.span=557 role=server
+timestamp=2026-12-21T08:58:02.064Z level=INFO run=e574e4ac message=event event.id=evt_297d275d0001xdosILRMN3qG94 event.created=1797843482064 event.type=model.updated event.location.directory=/tmp/verify-vDSzny/u event.location.workspaceID=undefined event.data={} http.span=567 role=server
+timestamp=2026-12-21T08:58:02.070Z level=INFO run=e574e4ac message=event event.id=evt_297d275d6001cdrLSIeekpqZha event.created=1797843482070 event.type=agent.updated event.location.directory=/tmp/verify-vDSzny/u event.location.workspaceID=undefined event.data={} http.span=573 role=server
+timestamp=2026-12-21T08:58:02.070Z level=INFO run=e574e4ac message=event event.id=evt_297d275d6002hRXgYXYM2r8E7c event.created=1797843482070 event.type=command.updated event.location.directory=/tmp/verify-vDSzny/u event.location.workspaceID=undefined event.data={} http.span=573 role=server
+timestamp=2026-12-21T08:58:02.271Z level=INFO run=e574e4ac message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T08:58:02.271Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T08:58:02.272Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T08:58:02.277Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T08:58:02.277Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T08:58:02.277Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T08:58:02.295Z level=INFO run=e574e4ac message="watcher stopped" path=/etc type=entries http.span=798 role=server
+timestamp=2026-12-21T08:58:02.296Z level=INFO run=e574e4ac message="watcher stopped" path=/ type=entries http.span=799 role=server
+timestamp=2026-12-21T08:58:02.296Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp type=entries http.span=799 role=server
+timestamp=2026-12-21T08:58:02.296Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny type=entries http.span=799 role=server
+timestamp=2026-12-21T08:58:02.296Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u type=entries http.span=799 role=server
+timestamp=2026-12-21T08:58:02.297Z level=INFO run=e574e4ac message="watcher stopped" path=/tmp/verify-vDSzny/u/.config/opencode type=directory http.span=800 role=server

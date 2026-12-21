@@ -1,0 +1,58 @@
+spec: review-hub-mcp@0.3.0
+apiNames: review-hub-mcp
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-nLNMLR/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:37971
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T08:57:49.357Z level=INFO run=72bcc8dd message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"review-hub-mcp@0.3.0\"]" role=cli
+timestamp=2026-12-21T08:57:49.697Z level=INFO run=a1a368ce message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"37971\"]" role=cli
+timestamp=2026-12-21T08:57:49.829Z level=INFO run=a1a368ce message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T08:57:49.839Z level=INFO run=a1a368ce message="database schema bootstrap completed" migrations=75 durationMs=10 role=server
+timestamp=2026-12-21T08:57:49.930Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/.config/opencode type=directory ignores=6 http.span=53 role=server
+timestamp=2026-12-21T08:57:49.933Z level=INFO run=a1a368ce message="watcher subscribe" path=/etc type=entries ignores=0 http.span=56 role=server
+timestamp=2026-12-21T08:57:49.933Z level=INFO run=a1a368ce message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher subscribe" path=/ type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher started" path=/ type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR type=entries ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.934Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-21T08:57:49.935Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u type=entries ignores=0 http.span=58 role=server
+timestamp=2026-12-21T08:57:49.935Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-21T08:57:49.950Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/.config/opencode type=directory backend=inotify ignores=6 http.span=73 role=server
+timestamp=2026-12-21T08:57:49.962Z level=INFO run=a1a368ce message="location services booted" directory=/tmp/verify-nLNMLR/u workspaceID=undefined durationMs=58 http.span=85 role=server
+timestamp=2026-12-21T08:57:49.964Z level=INFO run=a1a368ce msg="loading plugin" id=review-hub-mcp@0.3.0 entrypoint=file:///tmp/verify-nLNMLR/u/cache/opencode/npm/review-hub-mcp@0.3.0/1797843469547/node_modules/review-hub-mcp/bin/mcp-server.cjs http.span=87 role=server
+timestamp=2026-12-21T08:57:50.017Z level=WARN run=a1a368ce message="failed to load plugin" target=review-hub-mcp@0.3.0 ref=err_19fe93b6 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=140 role=server
+timestamp=2026-12-21T08:57:50.313Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T08:57:50.314Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:57:50.314Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T08:57:50.314Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T08:57:50.315Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:57:50.315Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T08:57:50.315Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:57:50.329Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T08:57:50.329Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:57:50.330Z level=INFO run=a1a368ce message="watcher subscribe" path=/tmp/verify-nLNMLR/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T08:57:50.330Z level=INFO run=a1a368ce message="watcher started" path=/tmp/verify-nLNMLR/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T08:57:50.348Z level=INFO run=a1a368ce message=event event.id=evt_297d2480c0017KW4TTk7Q99U3X event.created=1797843470348 event.type=provider.updated event.location.directory=/tmp/verify-nLNMLR/u event.location.workspaceID=undefined event.data={} http.span=471 role=server
+timestamp=2026-12-21T08:57:50.357Z level=INFO run=a1a368ce message=event event.id=evt_297d24815001DpY0K5KqvEdhFU event.created=1797843470357 event.type=model.updated event.location.directory=/tmp/verify-nLNMLR/u event.location.workspaceID=undefined event.data={} http.span=480 role=server
+timestamp=2026-12-21T08:57:50.362Z level=INFO run=a1a368ce message=event event.id=evt_297d2481a0010ASiqNQ7kgE1LQ event.created=1797843470362 event.type=agent.updated event.location.directory=/tmp/verify-nLNMLR/u event.location.workspaceID=undefined event.data={} http.span=485 role=server
+timestamp=2026-12-21T08:57:50.362Z level=INFO run=a1a368ce message=event event.id=evt_297d2481a0022gqHiC5x94l9Aq event.created=1797843470362 event.type=command.updated event.location.directory=/tmp/verify-nLNMLR/u event.location.workspaceID=undefined event.data={} http.span=485 role=server
+timestamp=2026-12-21T08:57:50.616Z level=INFO run=a1a368ce message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T08:57:50.617Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T08:57:50.617Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T08:57:50.619Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T08:57:50.619Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T08:57:50.620Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T08:57:50.630Z level=INFO run=a1a368ce message="watcher stopped" path=/etc type=entries http.span=753 role=server
+timestamp=2026-12-21T08:57:50.630Z level=INFO run=a1a368ce message="watcher stopped" path=/ type=entries http.span=753 role=server
+timestamp=2026-12-21T08:57:50.630Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp type=entries http.span=753 role=server
+timestamp=2026-12-21T08:57:50.630Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR type=entries http.span=753 role=server
+timestamp=2026-12-21T08:57:50.630Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u type=entries http.span=753 role=server
+timestamp=2026-12-21T08:57:50.634Z level=INFO run=a1a368ce message="watcher stopped" path=/tmp/verify-nLNMLR/u/.config/opencode type=directory http.span=757 role=server
