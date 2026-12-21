@@ -1253,6 +1253,55 @@ describe('verify audit batch — replay bounds, git-gui, tar cap, api states', (
     // false render verdict on a bundle that was never there
     expect('error' in findGuiBundle(home, 'o/r')).toBe(true)
   })
+  it('skill tgz listing survives a data-repo-scale member count (maxbuffer regression)', async () => {
+    // regression: a codeload tarball is the whole repo — git data repos carry
+    // 10k+ members, whose `tar tzf` listing overflows execFile's 1MB default.
+    // Node's overflow RangeError carries a STRING code, so the caller's
+    // string-code infrastructure discrimination rethrew it — the target never
+    // got measured and re-queued forever (the 13-package harness loop of the
+    // 2.6.6 re-verification). Build a real tarball with 15k members in memory
+    // (ustar headers are simple enough to write directly — no fixture tree on
+    // disk) and run the real tar binary against it.
+    const { checkSkillTgz } = await import('../pipeline/verify/verify.ts')
+    const { gzipSync } = await import('node:zlib')
+    const { execFile } = await import('node:child_process')
+    const { promisify } = await import('node:util')
+    const execReal = promisify(execFile) as unknown as ExecFn
+    const header = (name: string, size: number): Buffer => {
+      const h = Buffer.alloc(512)
+      h.write(name, 0)
+      h.write('0000644\0', 100)
+      h.write('0000000\0', 108)
+      h.write('0000000\0', 116)
+      h.write(size.toString(8).padStart(11, '0') + '\0', 124)
+      h.write('00000000000\0', 136)
+      h.write('        ', 148)
+      h.write('0', 156)
+      h.write('ustar\0', 257)
+      h.write('00', 263)
+      let sum = 0
+      for (const b of h) sum += b
+      h.write(sum.toString(8).padStart(6, '0') + '\0 ', 148)
+      return h
+    }
+    const member = (name: string, body = ''): Buffer[] => {
+      const data = Buffer.from(body)
+      const pad = Buffer.alloc((512 - (data.length % 512)) % 512)
+      return [header(name, data.length), data, pad]
+    }
+    const parts: Buffer[] = []
+    // ~81-char names × 15000 members ≈ 1.2MB of listing — over the 1MB
+    // default that killed these measurements in production
+    for (let i = 0; i < 15_000; i++)
+      parts.push(...member(`pkg/data/2026/06/padding-padding-padding-padding-padding-padding/match-${String(i).padStart(5, '0')}.json`))
+    const skill = '---\nname: x\ndescription: d\n---\nbody'
+    parts.push(...member('pkg/skills/x/SKILL.md', skill))
+    parts.push(Buffer.alloc(1024))
+    const tgz = join(mkdtempSync(join(tmpdir(), 'bigtar-')), 'p.tgz')
+    writeFileSync(tgz, gzipSync(Buffer.concat(parts)))
+    const r = await checkSkillTgz(tgz, execReal, /^pkg\//, 'test')
+    expect(r.ok).toBe(true)
+  })
   it('skill tgz member probes are bounded — a stuffed tarball fails fast', async () => {
     const { checkSkillTgz } = await import('../pipeline/verify/verify.ts')
     let probes = 0
