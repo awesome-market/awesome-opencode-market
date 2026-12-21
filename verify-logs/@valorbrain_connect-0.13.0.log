@@ -1,19 +1,12 @@
 spec: @valorbrain/connect@0.13.0
 apiNames: @valorbrain/connect, connect
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-GX779d/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 2) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:43771
-server password [redacted]
+server listening on http://127.0.0.1:43675
 ! warning: ignoring unknown flag(s): --port — this is @valorbrain/connect 0.13.0; see --help
 No token, and nobody here to approve in a browser (CI or piped output). Pass --token vbm_… (Settings → MCP Tokens), set VALORBRAIN_MCP_TOKEN, run `npx -y @valorbrain/cli init --agent` first, or add --no-browser to print the approval link anyway.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-11-18T09:41:56.645Z level=INFO run=9bdd2b2f message="cli starting" version=2.3.1 channel=latest local=false args="[\"plugin\",\"add\",\"@valorbrain/connect@0.13.0\"]" role=cli
-timestamp=2026-11-18T09:41:57.645Z level=INFO run=df7e6535 message="cli starting" version=2.3.1 channel=latest local=false args="[\"serve\",\"--port\",\"0\"]" role=cli
-timestamp=2026-11-18T09:41:58.310Z level=INFO run=df7e6535 message="database schema bootstrap started" migrations=62 role=server
-timestamp=2026-11-18T09:41:58.425Z level=INFO run=df7e6535 message="database schema bootstrap completed" migrations=62 durationMs=115 role=server
+timestamp=2026-12-21T21:22:45.923Z level=INFO run=c09c670e message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@valorbrain/connect@0.13.0\"]" role=cli
