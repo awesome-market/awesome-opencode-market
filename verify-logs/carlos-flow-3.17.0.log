@@ -1,0 +1,61 @@
+spec: carlos-flow@3.17.0
+apiNames: carlos-flow
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-lolCJc/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41381
+carlos-flow MCP server ready (stdio)
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T11:17:29.656Z level=INFO run=ac6712f9 message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"carlos-flow@3.17.0\"]" role=cli
+timestamp=2026-12-21T11:17:30.230Z level=INFO run=2b6f7f0c message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"41381\"]" role=cli
+timestamp=2026-12-21T11:17:30.412Z level=INFO run=2b6f7f0c message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-21T11:17:30.443Z level=INFO run=2b6f7f0c message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T11:17:30.467Z level=INFO run=2b6f7f0c message="database schema bootstrap completed" migrations=75 durationMs=23 role=server
+timestamp=2026-12-21T11:17:30.741Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/.config/opencode type=directory ignores=6 http.span=66 role=server
+timestamp=2026-12-21T11:17:30.744Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/etc type=entries ignores=0 http.span=69 role=server
+timestamp=2026-12-21T11:17:30.745Z level=INFO run=2b6f7f0c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-21T11:17:30.745Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/ type=entries ignores=0 http.span=70 role=server
+timestamp=2026-12-21T11:17:30.746Z level=INFO run=2b6f7f0c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-21T11:17:30.746Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-21T11:17:30.746Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=71 role=server
+timestamp=2026-12-21T11:17:30.746Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc type=entries ignores=0 http.span=71 role=server
+timestamp=2026-12-21T11:17:30.747Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-21T11:17:30.747Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u type=entries ignores=0 http.span=72 role=server
+timestamp=2026-12-21T11:17:30.747Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u type=entries backend=node ignores=0 http.span=72 role=server
+timestamp=2026-12-21T11:17:30.766Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/.config/opencode type=directory backend=inotify ignores=6 http.span=91 role=server
+timestamp=2026-12-21T11:17:30.782Z level=INFO run=2b6f7f0c message="location services booted" directory=/tmp/verify-lolCJc/u workspaceID=undefined durationMs=67 http.span=107 role=server
+timestamp=2026-12-21T11:17:30.785Z level=INFO run=2b6f7f0c msg="loading plugin" id=carlos-flow@3.17.0 entrypoint=file:///tmp/verify-lolCJc/u/cache/opencode/npm/carlos-flow@3.17.0/1797851849943/node_modules/carlos-flow/src/index.js http.span=110 role=server
+timestamp=2026-12-21T11:17:30.903Z level=WARN run=2b6f7f0c message="failed to load plugin" target=carlos-flow@3.17.0 ref=err_7b1a180a cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=228 role=server
+timestamp=2026-12-21T11:17:31.366Z level=ERROR run=2b6f7f0c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=691 role=server
+timestamp=2026-12-21T11:17:31.418Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T11:17:31.419Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:17:31.419Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T11:17:31.420Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T11:17:31.420Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:17:31.420Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T11:17:31.422Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:17:31.446Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T11:17:31.446Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:17:31.447Z level=INFO run=2b6f7f0c message="watcher subscribe" path=/tmp/verify-lolCJc/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T11:17:31.447Z level=INFO run=2b6f7f0c message="watcher started" path=/tmp/verify-lolCJc/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:17:31.476Z level=INFO run=2b6f7f0c message=event event.id=evt_298522ad30013jCgEULEkC3yTG event.created=1797851851476 event.type=provider.updated event.location.directory=/tmp/verify-lolCJc/u event.location.workspaceID=undefined event.data={} http.span=801 role=server
+timestamp=2026-12-21T11:17:31.493Z level=INFO run=2b6f7f0c message=event event.id=evt_298522ae5001ukrDfU4fUCGE6p event.created=1797851851493 event.type=model.updated event.location.directory=/tmp/verify-lolCJc/u event.location.workspaceID=undefined event.data={} http.span=818 role=server
+timestamp=2026-12-21T11:17:31.502Z level=INFO run=2b6f7f0c message=event event.id=evt_298522aee001sLf6d0PTyvuuHu event.created=1797851851502 event.type=agent.updated event.location.directory=/tmp/verify-lolCJc/u event.location.workspaceID=undefined event.data={} http.span=827 role=server
+timestamp=2026-12-21T11:17:31.502Z level=INFO run=2b6f7f0c message=event event.id=evt_298522aee002ILsO0qXC621GqL event.created=1797851851502 event.type=command.updated event.location.directory=/tmp/verify-lolCJc/u event.location.workspaceID=undefined event.data={} http.span=827 role=server
+timestamp=2026-12-21T11:17:31.622Z level=INFO run=2b6f7f0c message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T11:17:31.622Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T11:17:31.622Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T11:17:31.625Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T11:17:31.626Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T11:17:31.626Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/etc type=entries http.span=980 role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/ type=entries http.span=980 role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp type=entries http.span=980 role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc type=entries http.span=980 role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u type=entries http.span=980 role=server
+timestamp=2026-12-21T11:17:31.655Z level=INFO run=2b6f7f0c message="watcher stopped" path=/tmp/verify-lolCJc/u/.config/opencode type=directory http.span=980 role=server

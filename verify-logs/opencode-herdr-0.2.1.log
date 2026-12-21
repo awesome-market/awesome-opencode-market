@@ -1,0 +1,59 @@
+spec: opencode-herdr@0.2.1
+apiNames: opencode-herdr
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-yGBMHW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35813
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-21T11:17:58.425Z level=INFO run=2376952e message="cli starting" version=2.5.1 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-herdr@0.2.1\"]" role=cli
+timestamp=2026-12-21T11:18:04.200Z level=INFO run=47f949d1 message="cli starting" version=2.5.1 channel=latest local=false args="[\"serve\",\"--port\",\"35813\"]" role=cli
+timestamp=2026-12-21T11:18:04.470Z level=INFO run=47f949d1 message="database schema bootstrap started" migrations=75 role=server
+timestamp=2026-12-21T11:18:04.532Z level=INFO run=47f949d1 message="database schema bootstrap completed" migrations=75 durationMs=62 role=server
+timestamp=2026-12-21T11:18:04.603Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/.config/opencode type=directory ignores=6 http.span=40 role=server
+timestamp=2026-12-21T11:18:04.605Z level=INFO run=47f949d1 message="watcher subscribe" path=/etc type=entries ignores=0 http.span=42 role=server
+timestamp=2026-12-21T11:18:04.605Z level=INFO run=47f949d1 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher subscribe" path=/ type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW type=entries ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.606Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-21T11:18:04.607Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u type=entries ignores=0 http.span=44 role=server
+timestamp=2026-12-21T11:18:04.607Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-21T11:18:04.620Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=57 role=server
+timestamp=2026-12-21T11:18:04.626Z level=INFO run=47f949d1 message="location services booted" directory=/tmp/verify-yGBMHW/u workspaceID=undefined durationMs=38 http.span=63 role=server
+timestamp=2026-12-21T11:18:04.633Z level=INFO run=47f949d1 msg="loading plugin" id=opencode-herdr@0.2.1 entrypoint=file:///tmp/verify-yGBMHW/u/cache/opencode/npm/opencode-herdr@0.2.1/1797851884061/node_modules/opencode-herdr/src/index.ts http.span=70 role=server
+timestamp=2026-12-21T11:18:04.644Z level=WARN run=47f949d1 message="failed to load plugin" target=opencode-herdr@0.2.1 ref=err_8956ee3d cause="Cause([Die(TypeError: Schema.isStartsWith is not a function. (In 'Schema.isStartsWith(\"wrk\")', 'Schema.isStartsWith' is undefined))])" http.span=81 role=server
+timestamp=2026-12-21T11:18:04.946Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/.config/opencode/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T11:18:04.946Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:18:04.946Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/.claude/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T11:18:04.946Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/AGENTS.md type=file ignores=0
+timestamp=2026-12-21T11:18:04.947Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:18:04.947Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/CLAUDE.md type=file ignores=0
+timestamp=2026-12-21T11:18:04.947Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:18:04.957Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/.config/opencode/skill type=file ignores=0
+timestamp=2026-12-21T11:18:04.958Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:18:04.958Z level=INFO run=47f949d1 message="watcher subscribe" path=/tmp/verify-yGBMHW/u/.config/opencode/skills type=file ignores=0
+timestamp=2026-12-21T11:18:04.958Z level=INFO run=47f949d1 message="watcher started" path=/tmp/verify-yGBMHW/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-21T11:18:04.972Z level=INFO run=47f949d1 message=event event.id=evt_29852adab001PfDv2GLEYqxMsy event.created=1797851884972 event.type=provider.updated event.location.directory=/tmp/verify-yGBMHW/u event.location.workspaceID=undefined event.data={} http.span=409 role=server
+timestamp=2026-12-21T11:18:04.979Z level=INFO run=47f949d1 message=event event.id=evt_29852adb3001RLbCC4O7silDBY event.created=1797851884979 event.type=model.updated event.location.directory=/tmp/verify-yGBMHW/u event.location.workspaceID=undefined event.data={} http.span=416 role=server
+timestamp=2026-12-21T11:18:04.983Z level=INFO run=47f949d1 message=event event.id=evt_29852adb7001RHL5PkzIaCSq8s event.created=1797851884983 event.type=agent.updated event.location.directory=/tmp/verify-yGBMHW/u event.location.workspaceID=undefined event.data={} http.span=420 role=server
+timestamp=2026-12-21T11:18:04.983Z level=INFO run=47f949d1 message=event event.id=evt_29852adb7002KAxtZ1pGC7a2f0 event.created=1797851884983 event.type=command.updated event.location.directory=/tmp/verify-yGBMHW/u event.location.workspaceID=undefined event.data={} http.span=420 role=server
+timestamp=2026-12-21T11:18:05.230Z level=ERROR run=47f949d1 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=667 role=server
+timestamp=2026-12-21T11:18:05.361Z level=INFO run=47f949d1 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-21T11:18:05.361Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-21T11:18:05.361Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-21T11:18:05.364Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/CLAUDE.md type=file role=server
+timestamp=2026-12-21T11:18:05.364Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/AGENTS.md type=file role=server
+timestamp=2026-12-21T11:18:05.365Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/etc type=entries http.span=813 role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/ type=entries http.span=813 role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp type=entries http.span=813 role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW type=entries http.span=813 role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u type=entries http.span=813 role=server
+timestamp=2026-12-21T11:18:05.376Z level=INFO run=47f949d1 message="watcher stopped" path=/tmp/verify-yGBMHW/u/.config/opencode type=directory http.span=813 role=server
