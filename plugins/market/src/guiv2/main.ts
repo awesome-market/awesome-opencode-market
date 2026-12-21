@@ -1198,7 +1198,7 @@ module.exports = plugin.defineWindow((ctx: {
   ctx.AddPanel({
     id: 'main',
     title: t('market'),
-    description: 'opencode plugin market',
+    description: 'third-party market for opencode plugins and skills',
     icon: 'extensions',
     // the + menu / New tab launcher sorts ascending by this — host builtins
     // occupy 10..35 (review 10, browser 15, terminal 20, file 30, media 35).

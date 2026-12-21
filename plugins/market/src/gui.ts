@@ -773,7 +773,7 @@ export default Plugin.define({
       const root = el('div', 'padding:12px 12px 0;box-sizing:border-box')
       // header: title + pkg version + far-right 全部更新 (hardcoded placeholder)
       const head = el('div', 'display:flex;align-items:baseline;margin-bottom:10px')
-      head.appendChild(el('h3', 'margin:0;font-size:15px;font-weight:600', 'opencode market'))
+      head.appendChild(el('h3', 'margin:0;font-size:15px;font-weight:600', 'awesome market'))
       head.appendChild(el('span', 'margin-left:12px;font-size:12px;opacity:.55', `opencode-market v${PKG_VERSION}`))
       const updAll = el('button', 'margin-left:auto;font-size:12px;cursor:pointer;padding:2px 14px;border:1px solid rgba(128,128,128,.5);border-radius:6px;background:transparent;color:inherit', t('updateAll')) as HTMLButtonElement
       updAll.dataset.act = 'updateAll'   // dispatch marker — text changes per state/lang, this doesn't
