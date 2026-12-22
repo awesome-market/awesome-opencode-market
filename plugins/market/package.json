@@ -21,7 +21,8 @@
   ],
   "scripts": {
     "build": "tsx build.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "version": "node -e \"const fs=require('fs');const v=JSON.parse(fs.readFileSync('package.json','utf8')).version;const p='gui/plugin.toml';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/version = \\\"[^\\\"]+\\\"/,'version = \\\"'+v+'\\\"'))\" && git add gui/plugin.toml"
   },
   "peerDependencies": {
     "@opencode/plugin": "^2.3.0"
