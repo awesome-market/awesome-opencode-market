@@ -1,0 +1,25 @@
+spec: caspian-opencode-plugin@0.1.0
+apiNames: caspian-opencode-plugin
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-qA41EW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34249
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T12:00:39.931Z level=INFO run=b6969c48 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"caspian-opencode-plugin@0.1.0\"]" role=cli
+timestamp=2026-12-22T12:00:41.750Z level=INFO run=7d89d665 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"34249\"]" role=cli
+timestamp=2026-12-22T12:00:41.932Z level=INFO run=7d89d665 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T12:00:42.004Z level=INFO run=7d89d665 message="database schema bootstrap completed" migrations=79 durationMs=72 role=server
+timestamp=2026-12-22T12:00:42.311Z level=INFO run=7d89d665 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=145 role=server
+timestamp=2026-12-22T12:00:42.312Z level=INFO run=7d89d665 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=146 role=server
+timestamp=2026-12-22T12:00:42.313Z level=INFO run=7d89d665 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=147 role=server
+timestamp=2026-12-22T12:00:42.313Z level=INFO run=7d89d665 message="watcher started" path=/tmp/verify-qA41EW type=entries backend=node ignores=0 http.span=147 role=server
+timestamp=2026-12-22T12:00:42.313Z level=INFO run=7d89d665 message="watcher started" path=/tmp/verify-qA41EW/u type=entries backend=node ignores=0 http.span=147 role=server
+timestamp=2026-12-22T12:00:42.341Z level=INFO run=7d89d665 message="watcher started" path=/tmp/verify-qA41EW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=175 role=server
+timestamp=2026-12-22T12:00:42.361Z level=INFO run=7d89d665 message="location services booted" directory=/tmp/verify-qA41EW/u workspaceID=undefined durationMs=110 http.span=195 role=server
+timestamp=2026-12-22T12:00:42.395Z level=INFO run=7d89d665 msg="loading plugin" id=caspian-opencode-plugin@0.1.0 entrypoint=file:///tmp/verify-qA41EW/u/cache/opencode/npm/caspian-opencode-plugin@0.1.0/1797940841503/node_modules/caspian-opencode-plugin/dist/index.js http.span=229 role=server
+timestamp=2026-12-22T12:00:42.412Z level=WARN run=7d89d665 message="failed to load plugin" target=caspian-opencode-plugin@0.1.0 ref=err_6aaff592 cause="Cause([Die(ResolveMessage: Cannot find package '@opencode-ai/plugin' imported from /tmp/verify-qA41EW/u/cache/opencode/npm/caspian-opencode-plugin@0.1.0/1797940841503/node_modules/caspian-opencode-plugin/dist/index.js)])" http.span=246 role=server

@@ -1,0 +1,24 @@
+spec: @u2n4/discord-coding-status@2.0.1
+apiNames: @u2n4/discord-coding-status, discord-coding-status
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:32959
+Unknown command: serve
+Run `discord-coding-status --help` for usage.
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T12:00:45.973Z level=INFO run=c23d11e4 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@u2n4/discord-coding-status@2.0.1\"]" role=cli
+timestamp=2026-12-22T12:00:47.548Z level=INFO run=972caa2b message="cli starting" version=2.6.6 channel=latest local=false args="[\"/$bunfs/bin/npm-cli.js\",\"install\",\"--force\",\"--cache=/tmp/verify-fDaepO/u/.npm\",\"--prefer-offline=false\",\"--prefer-online=false\",\"--offline=false\",\"--no-progress\",\"--no-save\",\"--no-audit\",\"--include=dev\",\"--include=peer\",\"--include=optional\",\"--no-package-lock-only\",\"--no-dry-run\"]" role=cli
+timestamp=2026-12-22T12:00:47.571Z level=ERROR run=972caa2b message="cli process failed" cause="Cause([Fail(~effect/cli/CliError/ShowHelp: Help requested)])" args="[\"/$bunfs/bin/npm-cli.js\",\"install\",\"--force\",\"--cache=/tmp/verify-fDaepO/u/.npm\",\"--prefer-offline=false\",\"--prefer-online=false\",\"--offline=false\",\"--no-progress\",\"--no-save\",\"--no-audit\",\"--include=dev\",\"--include=peer\",\"--include=optional\",\"--no-package-lock-only\",\"--no-dry-run\"]" role=cli
+timestamp=2026-12-22T12:00:48.054Z level=INFO run=7417b18c message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"32959\"]" role=cli
+timestamp=2026-12-22T12:00:48.474Z level=INFO run=7417b18c message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T12:00:48.550Z level=INFO run=7417b18c message="database schema bootstrap completed" migrations=79 durationMs=75 role=server
+timestamp=2026-12-22T12:00:48.943Z level=INFO run=7417b18c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=238 role=server
+timestamp=2026-12-22T12:00:48.945Z level=INFO run=7417b18c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=240 role=server
+timestamp=2026-12-22T12:00:48.952Z level=INFO run=7417b18c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=247 role=server
+timestamp=2026-12-22T12:00:48.952Z level=INFO run=7417b18c message="watcher started" path=/tmp/verify-fDaepO type=entries backend=node ignores=0 http.span=247 role=server
+timestamp=2026-12-22T12:00:48.953Z level=INFO run=7417b18c message="watcher started" path=/tmp/verify-fDaepO/u type=entries backend=node ignores=0 http.span=248 role=server
+timestamp=2026-12-22T12:00:49.026Z level=INFO run=7417b18c message="watcher started" path=/tmp/verify-fDaepO/u/.config/opencode type=directory backend=inotify ignores=6 http.span=321 role=server
+timestamp=2026-12-22T12:00:49.045Z level=INFO run=7417b18c message="location services booted" directory=/tmp/verify-fDaepO/u workspaceID=undefined durationMs=237 http.span=340 role=server
