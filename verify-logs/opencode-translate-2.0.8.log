@@ -1,0 +1,35 @@
+spec: opencode-translate@2.0.8
+apiNames: opencode-translate
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-DIyuVT/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39707
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T18:46:56.434Z level=INFO run=5d1b43e9 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-translate@2.0.8\"]" role=cli
+timestamp=2026-12-22T18:47:06.541Z level=INFO run=36e4223b message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"39707\"]" role=cli
+timestamp=2026-12-22T18:47:06.661Z level=INFO run=36e4223b message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T18:47:06.674Z level=INFO run=36e4223b message="database schema bootstrap completed" migrations=79 durationMs=13 role=server
+timestamp=2026-12-22T18:47:06.780Z level=INFO run=36e4223b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-22T18:47:06.780Z level=INFO run=36e4223b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=42 role=server
+timestamp=2026-12-22T18:47:06.781Z level=INFO run=36e4223b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-22T18:47:06.781Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-22T18:47:06.781Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-22T18:47:06.793Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/.config/opencode type=directory backend=inotify ignores=6 http.span=55 role=server
+timestamp=2026-12-22T18:47:06.798Z level=INFO run=36e4223b message="location services booted" directory=/tmp/verify-DIyuVT/u workspaceID=undefined durationMs=37 http.span=60 role=server
+timestamp=2026-12-22T18:47:06.806Z level=INFO run=36e4223b msg="loading plugin" id=opencode-translate@2.0.8 entrypoint=file:///tmp/verify-DIyuVT/u/cache/opencode/npm/opencode-translate@2.0.8/1797965226378/node_modules/opencode-translate/dist/index.js http.span=68 role=server
+timestamp=2026-12-22T18:47:07.108Z level=WARN run=36e4223b message="failed to load plugin" plugin.id=opencode-translate cause="Cause([Die(Error: [opencode-translate:INVALID_OPTIONS] options.model is required. Set it to the translator model, e.g. \"anthropic/claude-haiku-4-5\".)])" http.span=370 role=server
+timestamp=2026-12-22T18:47:07.109Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T18:47:07.110Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T18:47:07.110Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T18:47:07.121Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T18:47:07.122Z level=INFO run=36e4223b message="watcher started" path=/tmp/verify-DIyuVT/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T18:47:07.135Z level=INFO run=36e4223b message=event event.id=evt_29f14247f0013YBqySUttnx7nX event.created=1797965227135 event.type=provider.updated event.location.directory=/tmp/verify-DIyuVT/u event.location.workspaceID=undefined event.data={} http.span=397 role=server
+timestamp=2026-12-22T18:47:07.147Z level=INFO run=36e4223b message=event event.id=evt_29f14248b001AWTtAzIo4FOYIB event.created=1797965227147 event.type=model.updated event.location.directory=/tmp/verify-DIyuVT/u event.location.workspaceID=undefined event.data={} http.span=409 role=server
+timestamp=2026-12-22T18:47:07.152Z level=INFO run=36e4223b message=event event.id=evt_29f142490001Bjv6UON17E0KUX event.created=1797965227152 event.type=agent.updated event.location.directory=/tmp/verify-DIyuVT/u event.location.workspac

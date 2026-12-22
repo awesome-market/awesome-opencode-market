@@ -1,0 +1,28 @@
+spec: opencode-overclock@0.1.0
+apiNames: opencode-overclock
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Ekn1Ew/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34559
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T18:46:51.138Z level=INFO run=e1cc112d message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-overclock@0.1.0\"]" role=cli
+timestamp=2026-12-22T18:46:57.186Z level=INFO run=431078bd message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"34559\"]" role=cli
+timestamp=2026-12-22T18:46:57.708Z level=INFO run=431078bd message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T18:46:57.885Z level=INFO run=431078bd message="database schema bootstrap completed" migrations=79 durationMs=177 role=server
+timestamp=2026-12-22T18:46:58.202Z level=INFO run=431078bd message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=138 role=server
+timestamp=2026-12-22T18:46:58.206Z level=INFO run=431078bd message="watcher started" path=/ type=entries backend=node ignores=0 http.span=142 role=server
+timestamp=2026-12-22T18:46:58.207Z level=INFO run=431078bd message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2026-12-22T18:46:58.207Z level=INFO run=431078bd message="watcher started" path=/tmp/verify-Ekn1Ew type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2026-12-22T18:46:58.208Z level=INFO run=431078bd message="watcher started" path=/tmp/verify-Ekn1Ew/u type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2026-12-22T18:46:58.250Z level=INFO run=431078bd message="watcher started" path=/tmp/verify-Ekn1Ew/u/.config/opencode type=directory backend=inotify ignores=6 http.span=186 role=server
+timestamp=2026-12-22T18:46:58.269Z level=INFO run=431078bd message="location services booted" directory=/tmp/verify-Ekn1Ew/u workspaceID=undefined durationMs=115 http.span=205 role=server
+timestamp=2026-12-22T18:46:58.302Z level=INFO run=431078bd msg="loading plugin" id=opencode-overclock@0.1.0 entrypoint=file:///tmp/verify-Ekn1Ew/u/cache/opencode/npm/opencode-overclock@0.1.0/1797965216707/node_modules/opencode-overclock/src/index.ts http.span=238 role=server
+timestamp=2026-12-22T18:46:58.375Z level=WARN run=431078bd message="failed to load plugin" target=opencode-overclock@0.1.0 ref=err_6a4cf08c cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=311 role=server
+timestamp=2026-12-22T18:46:59.137Z level=ERROR run=431078bd message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1073 role=server
