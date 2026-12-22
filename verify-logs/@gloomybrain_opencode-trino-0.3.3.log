@@ -1,0 +1,47 @@
+spec: @gloomybrain/opencode-trino@0.3.3
+apiNames: @gloomybrain/opencode-trino, opencode-trino
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-DYtMeL/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33045
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T17:37:17.051Z level=INFO run=b3c1be57 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@gloomybrain/opencode-trino@0.3.3\"]" role=cli
+timestamp=2026-12-22T17:37:20.784Z level=INFO run=7653baa3 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"33045\"]" role=cli
+timestamp=2026-12-22T17:37:21.057Z level=INFO run=7653baa3 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T17:37:21.080Z level=INFO run=7653baa3 message="database schema bootstrap completed" migrations=79 durationMs=23 role=server
+timestamp=2026-12-22T17:37:21.310Z level=INFO run=7653baa3 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-22T17:37:21.311Z level=INFO run=7653baa3 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=123 role=server
+timestamp=2026-12-22T17:37:21.312Z level=INFO run=7653baa3 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=124 role=server
+timestamp=2026-12-22T17:37:21.313Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL type=entries backend=node ignores=0 http.span=125 role=server
+timestamp=2026-12-22T17:37:21.314Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u type=entries backend=node ignores=0 http.span=126 role=server
+timestamp=2026-12-22T17:37:21.341Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/.config/opencode type=directory backend=inotify ignores=6 http.span=153 role=server
+timestamp=2026-12-22T17:37:21.352Z level=INFO run=7653baa3 message="location services booted" directory=/tmp/verify-DYtMeL/u workspaceID=undefined durationMs=103 http.span=164 role=server
+timestamp=2026-12-22T17:37:21.356Z level=INFO run=7653baa3 msg="loading plugin" id=@gloomybrain/opencode-trino@0.3.3 entrypoint=file:///tmp/verify-DYtMeL/u/cache/opencode/npm/@gloomybrain/opencode-trino@0.3.3/1797961040546/node_modules/@gloomybrain/opencode-trino/trino/index.js http.span=168 role=server
+timestamp=2026-12-22T17:37:21.953Z level=WARN run=7653baa3 message="failed to load plugin" plugin.id=trino cause="Cause([Die(Error: Set the Trino server URL in plugin options)])" http.span=765 role=server
+timestamp=2026-12-22T17:37:21.958Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T17:37:21.960Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T17:37:21.960Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T17:37:21.992Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T17:37:21.993Z level=INFO run=7653baa3 message="watcher started" path=/tmp/verify-DYtMeL/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T17:37:22.021Z level=INFO run=7653baa3 message=event event.id=evt_29ed44865001r254309WZrRcSQ event.created=1797961042021 event.type=provider.updated event.location.directory=/tmp/verify-DYtMeL/u event.location.workspaceID=undefined event.data={} http.span=833 role=server
+timestamp=2026-12-22T17:37:22.048Z level=INFO run=7653baa3 message=event event.id=evt_29ed4487f0010nr3LPf61vAqP9 event.created=1797961042048 event.type=model.updated event.location.directory=/tmp/verify-DYtMeL/u event.location.workspaceID=undefined event.data={} http.span=860 role=server
+timestamp=2026-12-22T17:37:22.059Z level=INFO run=7653baa3 message=event event.id=evt_29ed4488b001broUWWvjj1yi5f event.created=1797961042059 event.type=agent.updated event.location.directory=/tmp/verify-DYtMeL/u event.location.workspaceID=undefined event.data={} http.span=871 role=server
+timestamp=2026-12-22T17:37:22.059Z level=INFO run=7653baa3 message=event event.id=evt_29ed4488b002fV70BA3acTfzn1 event.created=1797961042059 event.type=command.updated event.location.directory=/tmp/verify-DYtMeL/u event.location.workspaceID=undefined event.data={} http.span=871 role=server
+timestamp=2026-12-22T17:37:22.183Z level=ERROR run=7653baa3 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=995 role=server
+timestamp=2026-12-22T17:37:22.219Z level=INFO run=7653baa3 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-22T17:37:22.219Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-22T17:37:22.219Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-22T17:37:22.229Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/CLAUDE.md type=file role=server
+timestamp=2026-12-22T17:37:22.229Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/AGENTS.md type=file role=server
+timestamp=2026-12-22T17:37:22.232Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-22T17:37:22.266Z level=INFO run=7653baa3 message="watcher stopped" path=/etc type=entries http.span=1078 role=server
+timestamp=2026-12-22T17:37:22.266Z level=INFO run=7653baa3 message="watcher stopped" path=/ type=entries http.span=1078 role=server
+timestamp=2026-12-22T17:37:22.266Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp type=entries http.span=1078 role=server
+timestamp=2026-12-22T17:37:22.266Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL type=entries http.span=1078 role=server
+timestamp=2026-12-22T17:37:22.266Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u type=entries http.span=1078 role=server
+timestamp=2026-12-22T17:37:22.270Z level=INFO run=7653baa3 message="watcher stopped" path=/tmp/verify-DYtMeL/u/.config/opencode type=directory http.span=1082 role=server
