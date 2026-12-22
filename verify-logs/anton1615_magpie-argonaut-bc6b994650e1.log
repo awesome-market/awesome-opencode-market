@@ -1,0 +1,25 @@
+spec: anton1615/magpie-argonaut#bc6b994650e143a3f071396fefee93a5fd5505aa
+apiNames: anton1615/magpie-argonaut, magpie-argonaut
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-NJ0sm7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46725
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T14:12:54.485Z level=INFO run=16c66d93 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"anton1615/magpie-argonaut#bc6b994650e143a3f071396fefee93a5fd5505aa\"]" role=cli
+timestamp=2026-12-22T14:12:55.440Z level=INFO run=42edd954 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"46725\"]" role=cli
+timestamp=2026-12-22T14:12:55.721Z level=INFO run=42edd954 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T14:12:55.764Z level=INFO run=42edd954 message="database schema bootstrap completed" migrations=79 durationMs=43 role=server
+timestamp=2026-12-22T14:12:55.973Z level=INFO run=42edd954 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=103 role=server
+timestamp=2026-12-22T14:12:55.974Z level=INFO run=42edd954 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=104 role=server
+timestamp=2026-12-22T14:12:55.975Z level=INFO run=42edd954 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=105 role=server
+timestamp=2026-12-22T14:12:55.976Z level=INFO run=42edd954 message="watcher started" path=/tmp/verify-NJ0sm7 type=entries backend=node ignores=0 http.span=106 role=server
+timestamp=2026-12-22T14:12:55.977Z level=INFO run=42edd954 message="watcher started" path=/tmp/verify-NJ0sm7/u type=entries backend=node ignores=0 http.span=107 role=server
+timestamp=2026-12-22T14:12:56.006Z level=INFO run=42edd954 message="watcher started" path=/tmp/verify-NJ0sm7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=136 role=server
+timestamp=2026-12-22T14:12:56.015Z level=INFO run=42edd954 message="location services booted" directory=/tmp/verify-NJ0sm7/u workspaceID=undefined durationMs=79 http.span=145 role=server
+timestamp=2026-12-22T14:12:56.028Z level=INFO run=42edd954 msg="loading plugin" id=anton1615/magpie-argonaut#bc6b994650e143a3f071396fefee93a5fd5505aa entrypoint=file:///tmp/verify-NJ0sm7/u/cache/opencode/npm/git-magpie-argonaut-4679b4e6a9c3/1797948775044/node_modules/magpie-argonaut/index.mjs http.span=158 role=server
+timestamp=2026-12-22T14:12:56.037Z level=WARN run=42edd954 message="failed to load plugin" target=anton1615/magpie-argonaut#bc6b994650e143a3f071396fefee93a5fd5505aa ref=err_fad199f4 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=167 role=server
