@@ -1,0 +1,11 @@
+spec: schema-memory@0.1.3
+apiNames: schema-memory
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45215
+error: too many arguments for 'ui'. Expected 0 arguments but got 1.
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T02:21:10.156Z level=INFO run=c271fe51 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"schema-memory@0.1.3\"]" role=cli
