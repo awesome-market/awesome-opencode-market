@@ -1,0 +1,36 @@
+spec: @playwo/opencode-cursor-oauth@0.0.0-dev.dff6cb17b6ca
+apiNames: @playwo/opencode-cursor-oauth, opencode-cursor-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-tPpKz3/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:43167
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T04:22:31.152Z level=INFO run=d6fa60b7 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@playwo/opencode-cursor-oauth@0.0.0-dev.dff6cb17b6ca\"]" role=cli
+timestamp=2026-12-22T04:22:37.370Z level=INFO run=d84e8587 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"43167\"]" role=cli
+timestamp=2026-12-22T04:22:37.755Z level=INFO run=d84e8587 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T04:22:37.824Z level=INFO run=d84e8587 message="database schema bootstrap completed" migrations=79 durationMs=69 role=server
+timestamp=2026-12-22T04:22:37.837Z level=INFO run=d84e8587 message="Sent HTTP response" http.span=3 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-22T04:22:38.236Z level=INFO run=d84e8587 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=128 role=server
+timestamp=2026-12-22T04:22:38.237Z level=INFO run=d84e8587 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=129 role=server
+timestamp=2026-12-22T04:22:38.237Z level=INFO run=d84e8587 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=129 role=server
+timestamp=2026-12-22T04:22:38.238Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3 type=entries backend=node ignores=0 http.span=130 role=server
+timestamp=2026-12-22T04:22:38.238Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u type=entries backend=node ignores=0 http.span=130 role=server
+timestamp=2026-12-22T04:22:38.284Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/.config/opencode type=directory backend=inotify ignores=6 http.span=176 role=server
+timestamp=2026-12-22T04:22:38.300Z level=INFO run=d84e8587 message="location services booted" directory=/tmp/verify-tPpKz3/u workspaceID=undefined durationMs=142 http.span=192 role=server
+timestamp=2026-12-22T04:22:38.307Z level=INFO run=d84e8587 msg="loading plugin" id=@playwo/opencode-cursor-oauth@0.0.0-dev.dff6cb17b6ca entrypoint=file:///tmp/verify-tPpKz3/u/cache/opencode/npm/@playwo/opencode-cursor-oauth@0.0.0-dev.dff6cb17b6ca/1797913357043/node_modules/@playwo/opencode-cursor-oauth/dist/index.js http.span=199 role=server
+timestamp=2026-12-22T04:22:38.521Z level=WARN run=d84e8587 message="failed to load plugin" target=@playwo/opencode-cursor-oauth@0.0.0-dev.dff6cb17b6ca ref=err_1062d653 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=413 role=server
+timestamp=2026-12-22T04:22:39.208Z level=ERROR run=d84e8587 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1100 role=server
+timestamp=2026-12-22T04:22:39.458Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T04:22:39.459Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T04:22:39.465Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T04:22:39.498Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T04:22:39.499Z level=INFO run=d84e8587 message="watcher started" path=/tmp/verify-tPpKz3/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T04:22:39.528Z level=INFO run=d84e8587 message=event event.id=evt_29bfcb4a8001YXyQo0nN165zBX event.created=1797913359528 event.type=provider.updated event.location.directory=/tmp/verify-tPpKz3/u event.location.workspaceID=undefined event.data={} http.span=1420 role=server
+timestamp=2026-12-22T04:22:39.548Z level=INFO run=d84e8587 message=event event.id=evt_29bfcb4bc001nGVZiXKik9sQ3c event.created=1797913359548 event.type=model.updated event.location.directory=/tmp/verify-tPpKz3/u event.location.workspaceID=undefined event.data={} http.span=1440 role=server
+timestamp=2026-12-22T04:22:39.564Z level=INFO run=d84e8587 message=event event.id=evt_29bfcb4cc001n5uvXcQiA1l3K2 event.created=1797913359564 event.type=agent.updated event.location.directory=/tmp/verify-tPpKz3/u event.location.workspaceID=undefined event.data={} http.span=1456 role=server
+timestamp=2026-12-22T04:22:39.565Z level=INFO run=d84e8587 message=event event.id=evt_29bfcb4cd001jhUO09GkaFYvje event.created=1797913359565 event.type=command.updated event.location.directory=/tmp/verify-tPpKz3/u event.location.workspaceID=undefined event.data={} http.span=1457 role=server

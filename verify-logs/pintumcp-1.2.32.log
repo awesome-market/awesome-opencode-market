@@ -1,0 +1,48 @@
+spec: pintumcp@1.2.32
+apiNames: pintumcp
+verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33789
+Unknown command: serve
+
+pintumcp — Agent Alerts MCP Server
+
+Usage:
+  npx pintumcp              Install and configure all AI tools
+  npx pintumcp install      Install Python env + configure tools
+  npx pintumcp detect       Scan for installed AI coding tools
+  npx pintumcp test         Send a test notification
+  npx pintumcp doctor       Check popup, sound and icon; send a test alert
+  npx pintumcp tray         Show every agent's status in the macOS menu bar (tray stop to quit)
+  npx pintumcp board        Watch every agent's status live in your terminal (--once for one frame)
+  npx pintumcp hooks install  Let Claude Code report its status automatically (hooks remove to undo; hooks status to check)
+  npx pintumcp uninstall    Remove pintumcp from every AI tool's config
+  npx pintumcp run          Start MCP server (stdio mode)
+  npx pintumcp help         Show this help
+
+Supported AI Tools:
+  • MiMoCode       ~/.config/mimocode/mimocode.jsonc
+  • OpenCode       ~/.config/opencode/opencode.json
+  • Claude Desktop ~/Library/Application Support/Claude/claude_desktop_config.json
+  • Claude Code    ~/.claude/settings.json
+  • Codex          ~/.codex/config.toml
+  • Kiro (app+CLI) ~/.kiro/settings/mcp.json
+  • Antigravity    ~/Library/Application Support/Antigravity/User/settings.json
+  • VS Code        ~/Library/Application Support/Code/User/settings.json
+
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T04:22:38.742Z level=INFO run=509eaec5 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"pintumcp@1.2.32\"]" role=cli
+timestamp=2026-12-22T04:22:39.396Z level=INFO run=251320ec message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"33789\"]" role=cli
+timestamp=2026-12-22T04:22:39.746Z level=INFO run=251320ec message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T04:22:39.803Z level=INFO run=251320ec message="database schema bootstrap completed" migrations=79 durationMs=57 role=server
+timestamp=2026-12-22T04:22:39.826Z level=INFO run=251320ec message="Sent HTTP response" http.span=4 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-22T04:22:40.267Z level=INFO run=251320ec message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=174 role=server
+timestamp=2026-12-22T04:22:40.269Z level=INFO run=251320ec message="watcher started" path=/ type=entries backend=node ignores=0 http.span=176 role=server
+timestamp=2026-12-22T04:22:40.270Z level=INFO run=251320ec message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=177 role=server
+timestamp=2026-12-22T04:22:40.270Z level=INFO run=251320ec message="watcher started" path=/tmp/verify-xG8Y4p type=entries backend=node ignores=0 http.span=177 role=server
+timestamp=2026-12-22T04:22:40.271Z level=INFO run=251320ec message="watcher started" path=/tmp/verify-xG8Y4p/u type=entries backend=node ignores=0 http.span=178 role=server
+timestamp=2026-12-22T04:22:40.345Z level=INFO run=251320ec message="watcher started" path=/tmp/verify-xG8Y4p/u/.config/opencode type=directory backend=inotify ignores=6 http.span=252 role=server
+timestamp=2026-12-22T04:22:40.421Z level=INFO run=251320ec message="location services booted" directory=/tmp/verify-xG8Y4p/u workspaceID=undefined durationMs=228 http.span=328 role=server
