@@ -1,0 +1,26 @@
+spec: oh-my-opencode-slim-f@0.9.13
+apiNames: oh-my-opencode-slim-f
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-w8HJ3B/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39443
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T11:14:44.893Z level=INFO run=6e1628f4 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"oh-my-opencode-slim-f@0.9.13\"]" role=cli
+timestamp=2026-12-22T11:14:52.463Z level=INFO run=da17df9f message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"39443\"]" role=cli
+timestamp=2026-12-22T11:14:52.612Z level=INFO run=da17df9f message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T11:14:52.633Z level=INFO run=da17df9f message="database schema bootstrap completed" migrations=79 durationMs=21 role=server
+timestamp=2026-12-22T11:14:52.642Z level=INFO run=da17df9f message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-22T11:14:52.969Z level=INFO run=da17df9f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-22T11:14:52.970Z level=INFO run=da17df9f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-22T11:14:52.970Z level=INFO run=da17df9f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-22T11:14:52.971Z level=INFO run=da17df9f message="watcher started" path=/tmp/verify-w8HJ3B type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-22T11:14:52.971Z level=INFO run=da17df9f message="watcher started" path=/tmp/verify-w8HJ3B/u type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-22T11:14:52.989Z level=INFO run=da17df9f message="watcher started" path=/tmp/verify-w8HJ3B/u/.config/opencode type=directory backend=inotify ignores=6 http.span=86 role=server
+timestamp=2026-12-22T11:14:52.996Z level=INFO run=da17df9f message="location services booted" directory=/tmp/verify-w8HJ3B/u workspaceID=undefined durationMs=55 http.span=93 role=server
+timestamp=2026-12-22T11:14:53.007Z level=INFO run=da17df9f msg="loading plugin" id=oh-my-opencode-slim-f@0.9.13 entrypoint=file:///tmp/verify-w8HJ3B/u/cache/opencode/npm/oh-my-opencode-slim-f@0.9.13/1797938092271/node_modules/oh-my-opencode-slim-f/dist/index.js http.span=104 role=server
+timestamp=2026-12-22T11:14:53.414Z level=WARN run=da17df9f message="failed to load plugin" target=oh-my-opencode-slim-f@0.9.13 ref=err_508f965d cause="Cause([Die(ResolveMessage: Cannot find module 'D:\\MyPJ\\oh-my-opencode-slim-f\\node_modules\\jsdom\\lib\\jsdom\\living\\xhr\\xhr-sync-worker.js'\nRequire stack:\n- /tmp/verify-w8HJ3B/u/cache/opencode/npm/oh-my-opencode-slim-f@0.9.13/1797938092271/node_modules/oh-my-opencode-slim-f/dist/index.js)])" http.span=511 role=server
