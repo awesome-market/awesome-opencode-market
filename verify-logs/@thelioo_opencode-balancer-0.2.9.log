@@ -1,0 +1,26 @@
+spec: @thelioo/opencode-balancer@0.2.9
+apiNames: @thelioo/opencode-balancer, opencode-balancer
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-tzwh2m/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:41973
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T16:33:07.173Z level=INFO run=ac060389 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@thelioo/opencode-balancer@0.2.9\"]" role=cli
+timestamp=2026-12-22T16:33:14.654Z level=INFO run=8cfd013c message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"41973\"]" role=cli
+timestamp=2026-12-22T16:33:14.901Z level=INFO run=8cfd013c message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T16:33:14.964Z level=INFO run=8cfd013c message="database schema bootstrap completed" migrations=79 durationMs=63 role=server
+timestamp=2026-12-22T16:33:14.972Z level=INFO run=8cfd013c message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-22T16:33:15.301Z level=INFO run=8cfd013c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-22T16:33:15.301Z level=INFO run=8cfd013c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=67 role=server
+timestamp=2026-12-22T16:33:15.302Z level=INFO run=8cfd013c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-22T16:33:15.302Z level=INFO run=8cfd013c message="watcher started" path=/tmp/verify-tzwh2m type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-22T16:33:15.302Z level=INFO run=8cfd013c message="watcher started" path=/tmp/verify-tzwh2m/u type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-22T16:33:15.317Z level=INFO run=8cfd013c message="watcher started" path=/tmp/verify-tzwh2m/u/.config/opencode type=directory backend=inotify ignores=6 http.span=83 role=server
+timestamp=2026-12-22T16:33:15.322Z level=INFO run=8cfd013c message="location services booted" directory=/tmp/verify-tzwh2m/u workspaceID=undefined durationMs=49 http.span=88 role=server
+timestamp=2026-12-22T16:33:15.329Z level=INFO run=8cfd013c msg="loading plugin" id=@thelioo/opencode-balancer@0.2.9 entrypoint=file:///tmp/verify-tzwh2m/u/cache/opencode/npm/@thelioo/opencode-balancer@0.2.9/1797957194512/node_modules/@thelioo/opencode-balancer/dist/index.js http.span=95 role=server
+timestamp=2026-12-22T16:33:15.383Z level=WARN run=8cfd013c message="failed to load plugin" target=@thelioo/opencode-balancer@0.2.9 ref=err_41a32aff cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=149 role=server

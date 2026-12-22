@@ -1,0 +1,71 @@
+spec: spec-first@1.11.1
+apiNames: spec-first
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-3Bjjie/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33105
+Unknown command: serve
+Run `spec-first --help` to list available package CLI commands.
+🚀 spec-first — Manage spec-first workflow assets for Claude and Codex
+
+📘 Usage:
+  spec-first <command> [options]
+
+🧩 Commands:
+  doctor                 Check environment, runtime asset manifest, and managed runtime assets
+  init [--claude] [--codex] [-y] [--all-repos|--repo <path>] Interactively install workflows, skills, agents, and developer profile
+  update                 Upgrade the spec-first CLI package and refresh runtime assets with `spec-first init`
+  clean (--claude|--codex) Remove spec-first managed assets from the current project
+  repair-worktree        Preview broken worktree pointer repair guidance
+  tasks <subcommand>      Hash and validate derived task packs
+  session <subcommand>    Opt-in multi-actor session advisory (register|list|heartbeat|unregister)
+
+🪝 Installed workflow entrypoints are provided by the host after `spec-first init`.
+
+⚙️  Global options:
+  -h, --help             Show help
+  -v, --version          Show version
+
+🔗 Repository:
+  https://github.com/sunrain520/spec-first
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T16:32:42.713Z level=INFO run=f453c851 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"spec-first@1.11.1\"]" role=cli
+timestamp=2026-12-22T16:32:44.256Z level=INFO run=ca7e228b message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"33105\"]" role=cli
+timestamp=2026-12-22T16:32:44.771Z level=INFO run=ca7e228b message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T16:32:44.888Z level=INFO run=ca7e228b message="database schema bootstrap completed" migrations=79 durationMs=117 role=server
+timestamp=2026-12-22T16:32:45.359Z level=INFO run=ca7e228b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=262 role=server
+timestamp=2026-12-22T16:32:45.360Z level=INFO run=ca7e228b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=263 role=server
+timestamp=2026-12-22T16:32:45.361Z level=INFO run=ca7e228b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=264 role=server
+timestamp=2026-12-22T16:32:45.361Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie type=entries backend=node ignores=0 http.span=264 role=server
+timestamp=2026-12-22T16:32:45.363Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u type=entries backend=node ignores=0 http.span=266 role=server
+timestamp=2026-12-22T16:32:45.426Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/.config/opencode type=directory backend=inotify ignores=6 http.span=329 role=server
+timestamp=2026-12-22T16:32:45.445Z level=INFO run=ca7e228b message="location services booted" directory=/tmp/verify-3Bjjie/u workspaceID=undefined durationMs=174 http.span=348 role=server
+timestamp=2026-12-22T16:32:45.488Z level=INFO run=ca7e228b msg="loading plugin" id=spec-first@1.11.1 entrypoint=file:///tmp/verify-3Bjjie/u/cache/opencode/npm/spec-first@1.11.1/1797957163740/node_modules/spec-first/bin/spec-first.js http.span=391 role=server
+timestamp=2026-12-22T16:32:45.633Z level=WARN run=ca7e228b message="failed to load plugin" target=spec-first@1.11.1 ref=err_644683e5 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=536 role=server
+timestamp=2026-12-22T16:32:46.984Z level=ERROR run=ca7e228b message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1887 role=server
+timestamp=2026-12-22T16:32:47.517Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T16:32:47.518Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T16:32:47.519Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T16:32:47.597Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T16:32:47.602Z level=INFO run=ca7e228b message="watcher started" path=/tmp/verify-3Bjjie/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T16:32:47.653Z level=INFO run=ca7e228b message=event event.id=evt_29e992a25001JB5Blc6eiD3vMK event.created=1797957167653 event.type=provider.updated event.location.directory=/tmp/verify-3Bjjie/u event.location.workspaceID=undefined event.data={} http.span=2556 role=server
+timestamp=2026-12-22T16:32:47.736Z level=INFO run=ca7e228b message=event event.id=evt_29e992a780010blG2kETyQH2uW event.created=1797957167736 event.type=model.updated event.location.directory=/tmp/verify-3Bjjie/u event.location.workspaceID=undefined event.data={} http.span=2639 role=server
+timestamp=2026-12-22T16:32:47.764Z level=INFO run=ca7e228b message=event event.id=evt_29e992a940015OaUj2rYLymNnE event.created=1797957167764 event.type=agent.updated event.location.directory=/tmp/verify-3Bjjie/u event.location.workspaceID=undefined event.data={} http.span=2667 role=server
+timestamp=2026-12-22T16:32:47.768Z level=INFO run=ca7e228b message=event event.id=evt_29e992a97001C2awIla0mF4zWw event.created=1797957167768 event.type=command.updated event.location.directory=/tmp/verify-3Bjjie/u event.location.workspaceID=undefined event.data={} http.span=2671 role=server
+timestamp=2026-12-22T16:32:48.194Z level=INFO run=ca7e228b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-22T16:32:48.194Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-22T16:32:48.194Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-22T16:32:48.198Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/CLAUDE.md type=file role=server
+timestamp=2026-12-22T16:32:48.198Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/AGENTS.md type=file role=server
+timestamp=2026-12-22T16:32:48.198Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-22T16:32:48.256Z level=INFO run=ca7e228b message="watcher stopped" path=/etc type=entries http.span=3159 role=server
+timestamp=2026-12-22T16:32:48.256Z level=INFO run=ca7e228b message="watcher stopped" path=/ type=entries http.span=3159 role=server
+timestamp=2026-12-22T16:32:48.258Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp type=entries http.span=3161 role=server
+timestamp=2026-12-22T16:32:48.258Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie type=entries http.span=3161 role=server
+timestamp=2026-12-22T16:32:48.258Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u type=entries http.span=3161 role=server
+timestamp=2026-12-22T16:32:48.269Z level=INFO run=ca7e228b message="watcher stopped" path=/tmp/verify-3Bjjie/u/.config/opencode type=directory http.span=3172 role=server
