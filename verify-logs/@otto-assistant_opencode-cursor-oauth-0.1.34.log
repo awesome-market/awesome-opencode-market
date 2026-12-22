@@ -1,0 +1,47 @@
+spec: @otto-assistant/opencode-cursor-oauth@0.1.34
+apiNames: @otto-assistant/opencode-cursor-oauth, opencode-cursor-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-xgrfSP/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:43699
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-22T08:52:46.292Z level=INFO run=eac8aa9d message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@otto-assistant/opencode-cursor-oauth@0.1.34\"]" role=cli
+timestamp=2026-12-22T08:52:50.602Z level=INFO run=7a24af38 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"43699\"]" role=cli
+timestamp=2026-12-22T08:52:50.859Z level=INFO run=7a24af38 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-22T08:52:50.874Z level=INFO run=7a24af38 message="database schema bootstrap completed" migrations=79 durationMs=15 role=server
+timestamp=2026-12-22T08:52:51.127Z level=INFO run=7a24af38 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-22T08:52:51.128Z level=INFO run=7a24af38 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=77 role=server
+timestamp=2026-12-22T08:52:51.129Z level=INFO run=7a24af38 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-22T08:52:51.129Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-22T08:52:51.129Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-22T08:52:51.156Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/.config/opencode type=directory backend=inotify ignores=6 http.span=105 role=server
+timestamp=2026-12-22T08:52:51.164Z level=INFO run=7a24af38 message="location services booted" directory=/tmp/verify-xgrfSP/u workspaceID=undefined durationMs=78 http.span=113 role=server
+timestamp=2026-12-22T08:52:51.177Z level=INFO run=7a24af38 msg="loading plugin" id=@otto-assistant/opencode-cursor-oauth@0.1.34 entrypoint=file:///tmp/verify-xgrfSP/u/cache/opencode/npm/@otto-assistant/opencode-cursor-oauth@0.1.34/1797929570348/node_modules/@otto-assistant/opencode-cursor-oauth/dist/index.js http.span=126 role=server
+timestamp=2026-12-22T08:52:51.265Z level=WARN run=7a24af38 message="failed to load plugin" target=@otto-assistant/opencode-cursor-oauth@0.1.34 ref=err_755b2751 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=214 role=server
+timestamp=2026-12-22T08:52:51.734Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T08:52:51.734Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T08:52:51.735Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T08:52:51.756Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T08:52:51.760Z level=INFO run=7a24af38 message="watcher started" path=/tmp/verify-xgrfSP/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-22T08:52:51.781Z level=INFO run=7a24af38 message=event event.id=evt_29cf415c5001RkwUKD6C3S35hH event.created=1797929571781 event.type=provider.updated event.location.directory=/tmp/verify-xgrfSP/u event.location.workspaceID=undefined event.data={} http.span=730 role=server
+timestamp=2026-12-22T08:52:51.802Z level=INFO run=7a24af38 message=event event.id=evt_29cf415da001LA7XeV534DfDv8 event.created=1797929571802 event.type=model.updated event.location.directory=/tmp/verify-xgrfSP/u event.location.workspaceID=undefined event.data={} http.span=751 role=server
+timestamp=2026-12-22T08:52:51.810Z level=INFO run=7a24af38 message=event event.id=evt_29cf415e20012DIhFrYg2CxeOp event.created=1797929571810 event.type=agent.updated event.location.directory=/tmp/verify-xgrfSP/u event.location.workspaceID=undefined event.data={} http.span=759 role=server
+timestamp=2026-12-22T08:52:51.810Z level=INFO run=7a24af38 message=event event.id=evt_29cf415e2002n84nwKxd56dFwS event.created=1797929571810 event.type=command.updated event.location.directory=/tmp/verify-xgrfSP/u event.location.workspaceID=undefined event.data={} http.span=759 role=server
+timestamp=2026-12-22T08:52:51.924Z level=ERROR run=7a24af38 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=873 role=server
+timestamp=2026-12-22T08:52:52.264Z level=INFO run=7a24af38 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-22T08:52:52.264Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-22T08:52:52.264Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-22T08:52:52.269Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/CLAUDE.md type=file role=server
+timestamp=2026-12-22T08:52:52.269Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/AGENTS.md type=file role=server
+timestamp=2026-12-22T08:52:52.269Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-22T08:52:52.295Z level=INFO run=7a24af38 message="watcher stopped" path=/etc type=entries http.span=1244 role=server
+timestamp=2026-12-22T08:52:52.295Z level=INFO run=7a24af38 message="watcher stopped" path=/ type=entries http.span=1244 role=server
+timestamp=2026-12-22T08:52:52.295Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp type=entries http.span=1244 role=server
+timestamp=2026-12-22T08:52:52.295Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP type=entries http.span=1244 role=server
+timestamp=2026-12-22T08:52:52.295Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u type=entries http.span=1244 role=server
+timestamp=2026-12-22T08:52:52.297Z level=INFO run=7a24af38 message="watcher stopped" path=/tmp/verify-xgrfSP/u/.config/opencode type=directory http.span=1246 role=server
