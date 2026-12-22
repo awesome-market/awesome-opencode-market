@@ -3,13 +3,26 @@
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.opencode-market.ai-diagnose</string>
+  <!-- 执行系统卷上的 shim 安装副本，不是外置卷的业务脚本：
+       launchd 上下文对外置卷的执行访问会被 TCC 拦截（Operation not
+       permitted），shim 存在的一半理由就是这个。shim 每轮自行刷新
+       $HOME/.local/share/opencode-market/bin/ai-diagnose.sh 并 exec。 -->
   <key>ProgramArguments</key>
-  <array><string>/Volumes/2t/code/opencode-market/bin/ai-diagnose.sh</string></array>
-  <key>StartInterval</key><integer>3600</integer>
-  <key>RunAtLoad</key><false/>
-  <key>StandardOutPath</key><string>/Users/terry/Library/Logs/opencode-market/ai-diagnose.log</string>
-  <key>StandardErrorPath</key><string>/Users/terry/Library/Logs/opencode-market/ai-diagnose.err.log</string>
+  <array><string>/Users/terry/.local/share/opencode-market/bin/ai-diagnose-agent.sh</string></array>
+  <!-- shim 是"永不主动退出"的常驻循环：KeepAlive 才是它的 supervisor，
+       StartInterval 会在慢轮次上堆叠实例（单实例锁之外的多余防御）。 -->
+  <key>KeepAlive</key><true/>
+  <key>RunAtLoad</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/terry/Library/Logs/opencode-market/agent.out.log</string>
+  <key>StandardErrorPath</key><string>/Users/terry/Library/Logs/opencode-market/agent.err.log</string>
   <key>EnvironmentVariables</key>
-  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <!-- ~/.gitconfig 里的 LAN 代理在守护上下文可能不可达；走本机
+         SOCKS 让 git 与 HTTP 抓取共用一个故障域（clash 自启）。 -->
+    <key>MARKET_PROXY</key><string>socks5://127.0.0.1:1080</string>
+    <key>MARKET_GIT_PROXY</key><string>socks5://127.0.0.1:1080</string>
+  </dict>
 </dict>
 </plist>

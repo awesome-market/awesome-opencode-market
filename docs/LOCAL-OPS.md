@@ -27,16 +27,31 @@ CI   = 干脏活（下载 tarball、解包、扫描、真装包）+ 发 issue/�
 |---|---|---|
 | L0.5 注入分类器 | `python3` + torch + tokenizers + safetensors + Galvanize-2 模型（~1.1GB，`GALVANIZE_DIR` 指定） | 批量给审查素材打分，超阈值的条目转人工。单批最多 6000 个 512-token 窗口，CPU 上约 2-3 分钟，超时 300s |
 
-Galvanize-2 当前路径：`/Volumes/2t/huggingface_tmp/hub/models--usezn--Galvanize-2/snapshots/8ddc0ff…`
-（`HF_HOME=/Volumes/2t/huggingface_tmp` 由脚本在卷存在时自动 export；
-`TRANSFORMERS_CACHE` 会被脚本主动 unset——transformers v5 对它有告警）。
+Galvanize-2 当前路径：`~/.local/share/opencode-market/galvanize/`（系统卷副本，
+`rsync -aL` 解 HF 符号链接拷入）。**模型必须在系统卷**——launchd 上下文读
+外置卷文件内容被 TCC 拦截（stat 能过、`open` 直接 EPERM 或干脆挂死，
+2026-12-23 实测），终端上下文却能读，这是 worker 曾只能终端前台跑的根因。
+`TRANSFORMERS_CACHE` 会被脚本主动 unset——transformers v5 对它有告警。
 
-### 守护进程（1 个，手动启动）
+### 守护进程（1 个，launchd 常驻）
 
 `bin/ai-diagnose-agent.sh` —— 自愈编排器：循环跑 `ai-diagnose.sh`，
 失败按 RETRY 重试；stall-watchdog 监测 catalog/docket/verify 三个
-workflow，静默超 2.25h 自动补 dispatch。**机器上没有 launchd/cron 项，
-重启后不会自拉起，要手动重开。**
+workflow，静默超 2.25h 自动补 dispatch。
+
+安装常驻监督（幂等，重跑=升级 shim）：
+
+```bash
+./bin/install-agent.sh
+```
+
+它把 shim 拷到系统卷 `~/.local/share/opencode-market/bin/`（launchd
+上下文执行外置卷文件被 TCC 拦截，shim 因此不能放 /Volumes/2t）、装
+`launchd/com.opencode-market.ai-diagnose.plist` 到 LaunchAgents 并
+加载——KeepAlive 常驻，重启自拉起，崩溃自重启。热键（空格/p/r/q）
+只在 tty 前台可用；launchd 下 shim 自动跳过，pause/resume 用
+`bin/ai-diagnose.sh pause|resume` 手动翻 flag 等效。卸载：
+`launchctl unload ~/Library/LaunchAgents/com.opencode-market.ai-diagnose.plist`。
 
 ### 手动运维工具（不在守护循环里）
 
@@ -143,7 +158,7 @@ cd <repo> && set -a && . ~/.config/opencode-market/ai.env && set +a
 | `~/.local/share/opencode-market-code/` | CODE：钉在 origin/main 的代码 checkout（跑 pipeline 用，不碰开发工作区） |
 | `~/.local/share/opencode-market-catalog-digest/` + `-code-digest/` | publish-digest.sh 专属（不与 diagnose 共享 worktree，可并发） |
 | `~/.local/share/opencode-market/digest.lock` | digest 单实例锁 |
-| `~/Library/Logs/opencode-market/` | LOGD：`ai-diagnose.log` / `ai-diagnose.err.log`（launchd 追加，脚本自动在 >5MB 时裁尾留 1MB） |
+| `~/Library/Logs/opencode-market/` | LOGD：`agent.out.log` / `agent.err.log`（launchd 追加，脚本自动在 >5MB 时裁尾留 1MB） |
 
 ## 7. 网络出口
 
@@ -236,7 +251,7 @@ env -u HTTP_PROXY -u HTTPS_PROXY \
 | 全部 `ai:null` + `no judge` | ai.env 没 export（漏 `set -a`）或 omlx 没起 | `set -a; . ai.env; set +a`；`curl localhost:8001/v1/models` 验证判官 |
 | `context-fetch-failed` 成片 | 出口断流（直连挂/代理没量） | 换 `MARKET_PROXY` 重启；已判的在 spool 里，重跑自动跳过 |
 | diagnose 卡住不动 | L0.5 python 加载 wedged（300s 超时前 launchd 锁会挂住后续 tick） | 看 `ai-diagnose.err.log`；确认 `/Volumes/2t/huggingface_tmp` 卷挂着（HF_HOME 指错会静默降级成 LLM-only，health 戳是唯一可见处） |
-| agent 不在跑 | 没有 launchd/cron，重启机器后不会自拉起 | 手动 `./bin/ai-diagnose-agent.sh` |
+| agent 不在跑 | launchd job 未装或被卸 | `launchctl list \| rg opencode-market`；缺失则 `./bin/install-agent.sh`，或临时手动 `./bin/ai-diagnose-agent.sh` |
 | 判词推了但 issue 没变 | review-docket 是 cron/dispatch 驱动 | `gh workflow run review-docket` 或等 :40 档 |
 | catalog 推送非快进 | 远端有新提交 | `git -C $CAT pull --rebase` 后重推（catalog-append.sh 已内置重试） |
 
