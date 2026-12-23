@@ -1,0 +1,48 @@
+spec: virtualcode@2.0.2
+apiNames: virtualcode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-NgJ8st/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33795
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T13:40:12.393Z level=INFO run=fb6545d6 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"virtualcode@2.0.2\"]" role=cli
+timestamp=2026-12-23T13:40:18.502Z level=INFO run=8647d180 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"33795\"]" role=cli
+timestamp=2026-12-23T13:40:18.957Z level=INFO run=8647d180 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T13:40:18.990Z level=INFO run=8647d180 message="database schema bootstrap completed" migrations=80 durationMs=33 role=server
+timestamp=2026-12-23T13:40:19.010Z level=INFO run=8647d180 message="Sent HTTP response" http.span=8 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T13:40:19.345Z level=INFO run=8647d180 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=73 role=server
+timestamp=2026-12-23T13:40:19.350Z level=INFO run=8647d180 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-23T13:40:19.350Z level=INFO run=8647d180 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=78 role=server
+timestamp=2026-12-23T13:40:19.351Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st type=entries backend=node ignores=0 http.span=79 role=server
+timestamp=2026-12-23T13:40:19.352Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-23T13:40:19.380Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/.config/opencode type=directory backend=inotify ignores=6 http.span=108 role=server
+timestamp=2026-12-23T13:40:19.388Z level=INFO run=8647d180 message="location services booted" directory=/tmp/verify-NgJ8st/u workspaceID=undefined durationMs=83 http.span=116 role=server
+timestamp=2026-12-23T13:40:19.400Z level=INFO run=8647d180 msg="loading plugin" id=virtualcode@2.0.2 entrypoint=file:///tmp/verify-NgJ8st/u/cache/opencode/npm/virtualcode@2.0.2/1798033218280/node_modules/virtualcode/dist/index.js http.span=128 role=server
+timestamp=2026-12-23T13:40:19.467Z level=WARN run=8647d180 message="failed to load plugin" target=virtualcode@2.0.2 ref=err_26b27f20 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=195 role=server
+timestamp=2026-12-23T13:40:20.068Z level=ERROR run=8647d180 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=796 role=server
+timestamp=2026-12-23T13:40:20.396Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T13:40:20.397Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T13:40:20.397Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T13:40:20.416Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T13:40:20.419Z level=INFO run=8647d180 message="watcher started" path=/tmp/verify-NgJ8st/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T13:40:20.439Z level=INFO run=8647d180 message=event event.id=evt_2a321a357001eIrOjG6IeueaOR event.created=1798033220439 event.type=provider.updated event.location.directory=/tmp/verify-NgJ8st/u event.location.workspaceID=undefined event.data={} http.span=1167 role=server
+timestamp=2026-12-23T13:40:20.459Z level=INFO run=8647d180 message=event event.id=evt_2a321a36b001X3vKaWLLtjPk6t event.created=1798033220459 event.type=model.updated event.location.directory=/tmp/verify-NgJ8st/u event.location.workspaceID=undefined event.data={} http.span=1187 role=server
+timestamp=2026-12-23T13:40:20.465Z level=INFO run=8647d180 message=event event.id=evt_2a321a3710010xn9C6DjgMEsh2 event.created=1798033220465 event.type=agent.updated event.location.directory=/tmp/verify-NgJ8st/u event.location.workspaceID=undefined event.data={} http.span=1193 role=server
+timestamp=2026-12-23T13:40:20.465Z level=INFO run=8647d180 message=event event.id=evt_2a321a371002rkICQnb6HeUkyg event.created=1798033220465 event.type=command.updated event.location.directory=/tmp/verify-NgJ8st/u event.location.workspaceID=undefined event.data={} http.span=1193 role=server
+timestamp=2026-12-23T13:40:20.606Z level=INFO run=8647d180 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T13:40:20.606Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T13:40:20.606Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T13:40:20.611Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T13:40:20.611Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T13:40:20.611Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T13:40:20.631Z level=INFO run=8647d180 message="watcher stopped" path=/etc type=entries http.span=1359 role=server
+timestamp=2026-12-23T13:40:20.631Z level=INFO run=8647d180 message="watcher stopped" path=/ type=entries http.span=1359 role=server
+timestamp=2026-12-23T13:40:20.631Z level=INFO run=8647d180 message="watcher stopped" path=/tmp type=entries http.span=1359 role=server
+timestamp=2026-12-23T13:40:20.631Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st type=entries http.span=1359 role=server
+timestamp=2026-12-23T13:40:20.631Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u type=entries http.span=1359 role=server
+timestamp=2026-12-23T13:40:20.633Z level=INFO run=8647d180 message="watcher stopped" path=/tmp/verify-NgJ8st/u/.config/opencode type=directory http.span=1361 role=server

@@ -1,0 +1,25 @@
+spec: @d-ai/magpie@0.3.5
+apiNames: @d-ai/magpie, magpie
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-2hcnLF/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38571
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T13:40:10.253Z level=INFO run=6ec3e1af message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@d-ai/magpie@0.3.5\"]" role=cli
+timestamp=2026-12-23T13:40:10.855Z level=INFO run=74efaa2c message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38571\"]" role=cli
+timestamp=2026-12-23T13:40:11.077Z level=INFO run=74efaa2c message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T13:40:11.107Z level=INFO run=74efaa2c message="database schema bootstrap completed" migrations=80 durationMs=30 role=server
+timestamp=2026-12-23T13:40:11.380Z level=INFO run=74efaa2c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=84 role=server
+timestamp=2026-12-23T13:40:11.381Z level=INFO run=74efaa2c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-23T13:40:11.381Z level=INFO run=74efaa2c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=85 role=server
+timestamp=2026-12-23T13:40:11.382Z level=INFO run=74efaa2c message="watcher started" path=/tmp/verify-2hcnLF type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-23T13:40:11.382Z level=INFO run=74efaa2c message="watcher started" path=/tmp/verify-2hcnLF/u type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-23T13:40:11.414Z level=INFO run=74efaa2c message="watcher started" path=/tmp/verify-2hcnLF/u/.config/opencode type=directory backend=inotify ignores=6 http.span=118 role=server
+timestamp=2026-12-23T13:40:11.424Z level=INFO run=74efaa2c message="location services booted" directory=/tmp/verify-2hcnLF/u workspaceID=undefined durationMs=90 http.span=128 role=server
+timestamp=2026-12-23T13:40:11.436Z level=INFO run=74efaa2c msg="loading plugin" id=@d-ai/magpie@0.3.5 entrypoint=file:///tmp/verify-2hcnLF/u/cache/opencode/npm/@d-ai/magpie@0.3.5/1798033210595/node_modules/@d-ai/magpie/index.mjs http.span=140 role=server
+timestamp=2026-12-23T13:40:11.443Z level=WARN run=74efaa2c message="failed to load plugin" target=@d-ai/magpie@0.3.5 ref=err_f26478e5 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=147 role=server
