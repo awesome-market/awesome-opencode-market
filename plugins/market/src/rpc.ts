@@ -19,6 +19,7 @@ import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-insta
 import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory, stampInstallTime, dropInstallTime, readInstallTimes } from './hostx.js'
 import { setDevlogOn } from './devlog.js'
 import { captureSnapshot, listSnapshots, rollbackSnapshot } from './snapshots.js'
+import { listPresets, savePreset, applyPreset, deletePreset } from './presets.js'
 import { ensureNpmRoute, registryEnvOverlay } from './netx.js'
 
 /** Permissive object schema — inputs are validated for real inside the
@@ -55,6 +56,10 @@ export const MarketRpcDef = {
     clearDevlog: { input: OBJ, output: STR },
     snapshots: { input: OBJ, output: OBJ },
     rollback: { input: OBJ, output: OBJ },
+    presets: { input: OBJ, output: OBJ },
+    savePreset: { input: OBJ, output: OBJ },
+    applyPreset: { input: OBJ, output: OBJ },
+    deletePreset: { input: OBJ, output: OBJ },
   },
   events: {
     progress: { schema: { type: 'object' } },   // { name, line, done?, ok?, cancelled? }
@@ -699,6 +704,28 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
     // (restoring pre-state underneath a half-written install is how both
     // copies end up wrong)
     snapshots: async () => listSnapshots(),
+    presets: async () => listPresets(),
+    savePreset: async (p: { name?: unknown }) => {
+      const name = typeof p?.name === 'string' ? p.name.trim() : ''
+      lg(`savePreset ${name}: called`)
+      return savePreset(name)
+    },
+    applyPreset: async (p: { name?: unknown }) => {
+      const name = typeof p?.name === 'string' ? p.name.trim() : ''
+      lg(`applyPreset ${name}: called`)
+      // oracle = catalog names from the resident copy — empty when the
+      // catalog is unreachable, and presets.ts's union-of-presets fallback
+      // keeps the conservative direction (unknown origin = never touched)
+      const idx = indexSnapshot(lastIndexUrl)?.index
+      const oracle = new Set<string>((idx?.plugins ?? []).map(e => e.name))
+      const r = await applyPreset(name, oracle)
+      lg(`applyPreset ${name}: ${r.status}`)
+      return r
+    },
+    deletePreset: async (p: { name?: unknown }) => {
+      const name = typeof p?.name === 'string' ? p.name.trim() : ''
+      return deletePreset(name)
+    },
     rollback: async (p: { id?: unknown }) => {
       const id = typeof p?.id === 'string' ? p.id : ''
       if (!id) throw new Error('missing snapshot id')

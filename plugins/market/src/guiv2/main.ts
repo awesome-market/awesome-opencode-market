@@ -49,6 +49,7 @@ interface G {
   dl: DataLayer
   changed: Signal
   searchEd: EditorT
+  presetEd: EditorT
   favStore: StoreVal<Record<string, true>>
   langStore: StoreVal<string>
   devlogStore: StoreVal<boolean>
@@ -911,6 +912,19 @@ let devlogLines: string[] = []
 interface SnapMeta { id: string; at: string; op: string; name: string; skill?: { id: string; existed: boolean; backedUp: boolean; bytes: number } }
 let snapList: SnapMeta[] = []
 
+interface PresetMeta { name: string; at: string; plugins: unknown[]; skills: string[] }
+let presetList: PresetMeta[] = []
+
+function loadPresets(G: G): void {
+  task.spawn(async () => {
+    try {
+      const list = await G.dl.rpc<PresetMeta[]>('presets')
+      presetList = Array.isArray(list) ? list : []
+    } catch { presetList = [] }
+    G.changed.Fire()
+  })
+}
+
 function loadSnapshots(G: G): void {
   task.spawn(async () => {
     try {
@@ -999,6 +1013,13 @@ function settingsRender(G: G, view: ViewT): Nd {
     }, ui.button({
       key: 's-rollback', text: t('viewOps'), size: 'small', variant: 'ghost',
       onPress: view.Handler(() => { loadSnapshots(G); G.Dialog.Open('snapshots') }),
+    })))
+
+    rows.push(ui.settingsRow({
+      id: 'market-presets', title: t('presets'), description: t('presetsDesc'),
+    }, ui.button({
+      key: 's-presets', text: t('viewOps'), size: 'small', variant: 'ghost',
+      onPress: view.Handler(() => { loadPresets(G); G.Dialog.Open('presets') }),
     })))
 
     rows.push(ui.settingsRow({
@@ -1099,6 +1120,82 @@ function snapshotsRender(G: G, view: ViewT): Nd {
   })
 }
 
+// ── presets dialog ─────────────────────────────────────────────────────
+
+function presetsRender(G: G, view: ViewT): Nd {
+  return view.Memo('presets', `${G.changed.Version()}:${presetList.length}:${G.presetEd.Version()}`, () => {
+    const rows: Nd[] = []
+    for (const p of presetList.slice(0, 20)) {
+      const when = p.at.slice(0, 16).replace('T', ' ')
+      rows.push(ui.row({ key: `preset-${p.name}`, gap: 8, align: 'center', w: 'full' }, [
+        ui.col({ grow: 1, gap: 1 }, [
+          ui.text(p.name, { size: 12, weight: 'medium' }),
+          ui.text(when, { size: 10, color: 'text-weak' }),
+        ]),
+        ui.button({
+          key: `pa-${p.name}`, text: t('presetApply'), size: 'small',
+          onPress: view.Handler(() => {
+            task.spawn(async () => {
+              try {
+                const r = await G.dl.rpc<{ status?: string; missingSkills?: string[] }>('applyPreset', { name: p.name })
+                if (r?.status === 'applied') {
+                  G.Toast.Success(t('presets'), t('presetApplied'))
+                  if (r.missingSkills?.length)
+                    G.Toast.Error(t('presets'), tf('presetMissing', { names: r.missingSkills.join(', ') }))
+                  void G.dl.pullInventory()
+                } else {
+                  G.Toast.Error(t('presets'), `${r?.status ?? 'unknown'} — ${t('retry')}`)
+                }
+              } catch (x) {
+                G.Toast.Error(t('presets'), x instanceof Error ? x.message : String(x))
+              }
+              loadPresets(G)
+              G.changed.Fire()
+            })
+          }),
+        }),
+        ui.button({
+          key: `pd-${p.name}`, text: t('presetDel'), size: 'small', variant: 'ghost',
+          onPress: view.Handler(() => {
+            task.spawn(async () => {
+              await G.dl.rpc('deletePreset', { name: p.name }).catch(() => {})
+              G.Toast.Success(t('presets'), t('presetDeleted'))
+              loadPresets(G)
+              G.changed.Fire()
+            })
+          }),
+        }),
+      ]))
+    }
+    return ui.col({ w: 'full', h: 'full', gap: 0 }, [
+      ui.dialogHeader({ title: t('presets') }),
+      ui.row({ pad: 12, gap: 6, align: 'center' }, [
+        ui.field({ key: 'preset-name', editor: G.presetEd, placeholder: t('presetNamePh'), grow: 1, size: 'small' }),
+        ui.button({
+          key: 'preset-save', text: t('presetSave'), size: 'small',
+          onPress: view.Handler(() => {
+            const name = G.presetEd.Text().trim()
+            task.spawn(async () => {
+              const r = await G.dl.rpc<{ status?: string }>('savePreset', { name }).catch(() => null)
+              if (r?.status === 'saved') {
+                G.Toast.Success(t('presets'), t('presetSaved'))
+                G.presetEd.SetText('')
+              } else {
+                G.Toast.Error(t('presets'), t('presetInvalidName'))
+              }
+              loadPresets(G)
+              G.changed.Fire()
+            })
+          }),
+        }),
+      ]),
+      ui.col({ pad: 12, gap: 6, grow: 1, shrink: true, minH: 0, scrollY: true }, [
+        rows.length ? ui.col({ gap: 6, w: 'full' }, rows) : ui.text(t('noPresets'), { color: 'text-weak', size: 12 }),
+      ]),
+    ])
+  })
+}
+
 // ── devlog dialog ──────────────────────────────────────────────────────
 
 function devlogRender(G: G, view: ViewT): Nd {
@@ -1170,6 +1267,7 @@ module.exports = plugin.defineWindow((ctx: {
   const sortStore = Store.Value<{ sort?: string; asc?: boolean }>('sort', {})
 
   const searchEd = ctx.CreateEditor('')
+  const presetEd = ctx.CreateEditor('')
 
   // language: 'auto' follows the APP's interface language (the sandbox has
   // no navigator/process locale of its own — I18n.Locale is the real signal)
@@ -1203,7 +1301,7 @@ module.exports = plugin.defineWindow((ctx: {
   })
 
   const G: G = {
-    view: null as never, dl, changed, searchEd, favStore, langStore, devlogStore, devSrcStore, devPickStore, sortStore,
+    view: null as never, dl, changed, searchEd, presetEd, favStore, langStore, devlogStore, devSrcStore, devPickStore, sortStore,
     Toast, Dialog, Layout, Windows, System, I18n, Server,
   }
   g0 = G
@@ -1344,6 +1442,15 @@ module.exports = plugin.defineWindow((ctx: {
     render: (view: ViewT) => {
       G.view = view
       return snapshotsRender(G, view)
+    },
+  })
+
+  ctx.AddDialog({
+    id: 'presets',
+    size: 'large',
+    render: (view: ViewT) => {
+      G.view = view
+      return presetsRender(G, view)
     },
   })
 
