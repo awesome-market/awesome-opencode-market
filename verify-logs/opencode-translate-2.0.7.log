@@ -3,45 +3,26 @@ apiNames: opencode-translate
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-YeTKGk/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-NenXOr/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:34513
+server listening on http://127.0.0.1:32963
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-23T00:08:00.897Z level=INFO run=5a6a0ccc message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-translate@2.0.7\"]" role=cli
-timestamp=2026-12-23T00:08:10.251Z level=INFO run=00c156b5 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"34513\"]" role=cli
-timestamp=2026-12-23T00:08:10.356Z level=INFO run=00c156b5 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-23T00:08:10.369Z level=INFO run=00c156b5 message="database schema bootstrap completed" migrations=79 durationMs=13 role=server
-timestamp=2026-12-23T00:08:10.487Z level=INFO run=00c156b5 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=46 role=server
-timestamp=2026-12-23T00:08:10.487Z level=INFO run=00c156b5 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=46 role=server
-timestamp=2026-12-23T00:08:10.488Z level=INFO run=00c156b5 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=47 role=server
-timestamp=2026-12-23T00:08:10.488Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk type=entries backend=node ignores=0 http.span=47 role=server
-timestamp=2026-12-23T00:08:10.488Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u type=entries backend=node ignores=0 http.span=47 role=server
-timestamp=2026-12-23T00:08:10.504Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/.config/opencode type=directory backend=inotify ignores=6 http.span=63 role=server
-timestamp=2026-12-23T00:08:10.508Z level=INFO run=00c156b5 message="location services booted" directory=/tmp/verify-YeTKGk/u workspaceID=undefined durationMs=41 http.span=67 role=server
-timestamp=2026-12-23T00:08:10.517Z level=INFO run=00c156b5 msg="loading plugin" id=opencode-translate@2.0.7 entrypoint=file:///tmp/verify-YeTKGk/u/cache/opencode/npm/opencode-translate@2.0.7/1797984490081/node_modules/opencode-translate/dist/index.js http.span=76 role=server
-timestamp=2026-12-23T00:08:10.889Z level=WARN run=00c156b5 message="failed to load plugin" plugin.id=opencode-translate cause="Cause([Die(Error: [opencode-translate:INVALID_OPTIONS] options.model is required. Set it to the translator model, e.g. \"anthropic/claude-haiku-4-5\".)])" http.span=448 role=server
-timestamp=2026-12-23T00:08:10.891Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-23T00:08:10.892Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-23T00:08:10.892Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-23T00:08:10.904Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-23T00:08:10.905Z level=INFO run=00c156b5 message="watcher started" path=/tmp/verify-YeTKGk/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-23T00:08:10.920Z level=INFO run=00c156b5 message=event event.id=evt_2a03a15a800190HlrjiJox3K93 event.created=1797984490920 event.type=provider.updated event.location.directory=/tmp/verify-YeTKGk/u event.location.workspaceID=undefined event.data={} http.span=479 role=server
-timestamp=2026-12-23T00:08:10.933Z level=INFO run=00c156b5 message=event event.id=evt_2a03a15b5001z1D685WPim2ydl event.created=1797984490933 event.type=model.updated event.location.directory=/tmp/verify-YeTKGk/u event.location.workspaceID=undefined event.data={} http.span=492 role=server
-timestamp=2026-12-23T00:08:10.939Z level=INFO run=00c156b5 message=event event.id=evt_2a03a15bb001kduqap2vM9w4tz event.created=1797984490939 event.type=agent.updated event.location.directory=/tmp/verify-YeTKGk/u event.location.workspaceID=undefined event.data={} http.span=498 role=server
-timestamp=2026-12-23T00:08:10.939Z level=INFO run=00c156b5 message=event event.id=evt_2a03a15bb0026Fzl1KyT8pSVLz event.created=1797984490939 event.type=command.updated event.location.directory=/tmp/verify-YeTKGk/u event.location.workspaceID=undefined event.data={} http.span=498 role=server
-timestamp=2026-12-23T00:08:11.214Z level=ERROR run=00c156b5 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=773 role=server
-timestamp=2026-12-23T00:08:11.296Z level=INFO run=00c156b5 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-23T00:08:11.296Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-23T00:08:11.296Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-23T00:08:11.299Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/CLAUDE.md type=file role=server
-timestamp=2026-12-23T00:08:11.299Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/AGENTS.md type=file role=server
-timestamp=2026-12-23T00:08:11.300Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-23T00:08:11.315Z level=INFO run=00c156b5 message="watcher stopped" path=/etc type=entries http.span=874 role=server
-timestamp=2026-12-23T00:08:11.315Z level=INFO run=00c156b5 message="watcher stopped" path=/ type=entries http.span=874 role=server
-timestamp=2026-12-23T00:08:11.315Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp type=entries http.span=874 role=server
-timestamp=2026-12-23T00:08:11.315Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk type=entries http.span=874 role=server
-timestamp=2026-12-23T00:08:11.315Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u type=entries http.span=874 role=server
-timestamp=2026-12-23T00:08:11.319Z level=INFO run=00c156b5 message="watcher stopped" path=/tmp/verify-YeTKGk/u/.config/opencode type=directory http.span=878 role=server
+timestamp=2026-12-23T00:11:28.742Z level=INFO run=75125695 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-translate@2.0.7\"]" role=cli
+timestamp=2026-12-23T00:11:37.482Z level=INFO run=16698208 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"32963\"]" role=cli
+timestamp=2026-12-23T00:11:37.829Z level=INFO run=16698208 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-23T00:11:37.848Z level=INFO run=16698208 message="database schema bootstrap completed" migrations=79 durationMs=19 role=server
+timestamp=2026-12-23T00:11:37.854Z level=INFO run=16698208 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T00:11:38.155Z level=INFO run=16698208 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=40 role=server
+timestamp=2026-12-23T00:11:38.155Z level=INFO run=16698208 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=40 role=server
+timestamp=2026-12-23T00:11:38.155Z level=INFO run=16698208 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=40 role=server
+timestamp=2026-12-23T00:11:38.156Z level=INFO run=16698208 message="watcher started" path=/tmp/verify-NenXOr type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-23T00:11:38.156Z level=INFO run=16698208 message="watcher started" path=/tmp/verify-NenXOr/u type=entries backend=node ignores=0 http.span=41 role=server
+timestamp=2026-12-23T00:11:38.168Z level=INFO run=16698208 message="watcher started" path=/tmp/verify-NenXOr/u/.config/opencode type=directory backend=inotify ignores=6 http.span=53 role=server
+timestamp=2026-12-23T00:11:38.172Z level=INFO run=16698208 message="location services booted" directory=/tmp/verify-NenXOr/u workspaceID=undefined durationMs=35 http.span=57 role=server
+timestamp=2026-12-23T00:11:38.179Z level=INFO run=16698208 msg="loading plugin" id=opencode-translate@2.0.7 entrypoint=file:///tmp/verify-NenXOr/u/cache/opencode/npm/opencode-translate@2.0.7/1797984697312/node_modules/opencode-translate/dist/index.js http.span=64 role=server
+timestamp=2026-12-23T00:11:38.482Z level=WARN run=16698208 message="failed to load plugin" plugin.id=opencode-translate cause="Cause([Die(Error: [opencode-translate:INVALID_OPTIONS] options.model is required. Set it to the translator model, e.g. \"anthropic/claude-haiku-4-5\".)])" http.span=367 role=server
