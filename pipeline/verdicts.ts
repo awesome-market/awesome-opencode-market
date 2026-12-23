@@ -276,6 +276,27 @@ export function brakeFor(
   return brake
 }
 
+/** github-kind slots live on the null key — for them the slot IS the
+ *  package, so a brake-layer concern on vkey(name, null) is the standing
+ *  decision itself. brakeFor() can't express this case: it reads the null
+ *  key as the npm package brake and deliberately opts out for null
+ *  versions, which left github-kind slots with no brake protection at all
+ *  — the drift sweep re-reviewed them on every commit move and the AI
+ *  passes it minted could never apply (R-4: only a human or a gated
+ *  ai-look pass lifts the brake). Production measured the burn at 2546
+ *  inapplicable verdicts across 149 braked entries before this fix.
+ *  Newest-wins on the key already encodes the lift rules: a later human
+ *  pass or gated ai-look pass on the slot replaces the concern in the
+ *  brake layer, so the entry reviews normally again. No tombstone-epoch
+ *  argument: 'concern' is direction-exempt in epochGoverning — recycled
+ *  names inherit distrust by design. */
+export function githubSlotBrake(
+  human: Map<string, AiVerdict>, name: string,
+): AiVerdict | undefined {
+  const brake = human.get(vkey(name, null))
+  return brake?.verdict === 'concern' ? brake : undefined
+}
+
 /** A standing HUMAN pass on this exact key — release authority for slots an
  *  AI pass can't legitimately release (never-scanned, or flagged without a
  *  flagsReviewed mark). The "ai pass on flagged = ignored" gate exists for

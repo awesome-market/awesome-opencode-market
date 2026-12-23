@@ -361,3 +361,102 @@ describe('unreviewedTargets — re-measure pending defer gate', () => {
     expect(unreviewedTargets(idx([e]), [])).toHaveLength(1)
   })
 })
+
+describe('braked github slots never re-enter review — the null-key brake hole', () => {
+  // production burn shape: an ai-look concern brakes the slot (R-4 — no AI
+  // verdict can ever lift it), yet sha drift + flagBlockedPass kept
+  // re-queueing the entry — 2546 inapplicable verdicts across 149 entries
+  // before the fix. brakeFor deliberately opts out for null versions (it
+  // reads the null key as the npm PACKAGE brake); github slots needed their
+  // own predicate.
+  const ghFlagged = entry({
+    name: 'Owner/Repo', slug: 'owner/repo',
+    source: { kind: 'github', id: 'Owner/Repo', repo: 'Owner/Repo', repoId: 42, version: 'c0ffee' },
+    latestVersion: null,
+    capabilities: { scannedAt: '2026-01-01T00:00:00Z', findings: [], redFlags: ['sec:x'] },
+  })
+  const brake = (o: Partial<AiVerdict> = {}) => v({
+    name: 'owner/repo', version: null, verdict: 'concern', source: 'ai-look',
+    at: '2026-01-01T00:00:00Z', sha: 'c0ffee', ...o,
+  })
+  const hollowPass = (o: Partial<AiVerdict> = {}) => v({
+    name: 'owner/repo', version: null, verdict: 'pass', source: 'ai',
+    at: '2026-01-02T00:00:00Z', sha: 'c0ffee', ...o,
+  })
+
+  it('githubSlotBrake: brake-layer concern on the null key brakes; newest-wins lift rules apply', async () => {
+    const { githubSlotBrake, latestHumanVerdicts } = await import('../pipeline/verdicts.ts')
+    // standing concern → braked
+    expect(githubSlotBrake(latestHumanVerdicts([brake()]), 'owner/repo')?.verdict).toBe('concern')
+    // a newer HUMAN pass lifts (newest-wins on the key)
+    expect(githubSlotBrake(latestHumanVerdicts([
+      brake(), hollowPass({ source: 'human', at: '2026-01-03T00:00:00Z' }),
+    ]), 'owner/repo')).toBeUndefined()
+    // a plain AI pass never enters the brake layer — concern stands
+    expect(githubSlotBrake(latestHumanVerdicts([
+      brake(), hollowPass({ at: '2026-01-03T00:00:00Z' }),
+    ]), 'owner/repo')?.verdict).toBe('concern')
+    // a plain ai concern is supersedeable — never a brake at all
+    expect(githubSlotBrake(latestHumanVerdicts([
+      brake({ source: 'ai' }),
+    ]), 'owner/repo')).toBeUndefined()
+  })
+
+  it('the production shape: brake + newer flag-blocked hollow pass does NOT re-queue', () => {
+    // without the fix: flagBlockedPass fired (ai pass, no flagsReviewed,
+    // redFlags present, no human cover) → re-reviewed forever
+    expect(unreviewedTargets(idx([ghFlagged]), [brake(), hollowPass()])).toEqual([])
+  })
+  it('control — the same shape WITHOUT the brake still re-queues (flagBlockedPass intact)', () => {
+    expect(unreviewedTargets(idx([ghFlagged]), [hollowPass()])).toHaveLength(1)
+  })
+  it('an unbraked decided slot stays decided — no collateral on normal github entries', () => {
+    expect(unreviewedTargets(idx([ghFlagged]), [hollowPass({ flagsReviewed: true })])).toEqual([])
+  })
+
+  it('drift sweep: moved commit on a braked slot re-reviews nothing; unbraked control still re-reviews', async () => {
+    const run = async (verdicts: AiVerdict[]) => {
+      const d = mkdtempSync(join(tmpdir(), 'ghsweep-'))
+      const ip = join(d, 'i.json'), vp = join(d, 'v.jsonl'), op = join(d, 'o.jsonl')
+      // pin moved: the entry carries the NEW commit, the verdicts anchor the
+      // old. Schema-valid on-disk shape (the strict CatalogIndex.parse
+      // rejects the unit fixture's shorthand fields)
+      const row = {
+        name: 'Owner/Repo', slug: 'owner/repo', aliases: [], type: 'plugin',
+        contains: ['plugin'], discoveredVia: ['github-topic'],
+        source: { kind: 'github', id: 'Owner/Repo', repo: 'Owner/Repo', repoId: 42, version: 'beaded' },
+        description: { en: 'd' }, features: [], category: [], license: null,
+        deprecated: false, deprecatedMessage: null, replacement: null,
+        createdAt: null, modifiedAt: null, maintainers: [], distTags: {},
+        firstSeenAt: '2026-01-01T00:00:00Z', latestVersion: null, publishedAt: null,
+        integrity: null,
+        metrics: { stars: null, npmDownloads30d: null, downloadsMonth: null, starsDelta30d: null, checkedAt: 't' },
+        capabilities: { scannedAt: '2026-01-01T00:00:00Z', findings: [], redFlags: ['sec:x'] },
+        approval: 'pending', verification: { status: 'skipped', level: 'install' }, compat: {},
+      }
+      writeFileSync(ip, JSON.stringify(idx([row as PluginEntry])))
+      writeFileSync(vp, verdicts.map(x => JSON.stringify(x)).join('\n'))
+      const { create } = await import('tar')
+      const src = join(d, 'src', 'repo-beaded')
+      const { mkdirSync } = await import('node:fs')
+      mkdirSync(src, { recursive: true })
+      writeFileSync(join(src, 'SKILL.md'), '# repo skill\n')
+      const tgzPath = join(d, 'r.tgz')
+      await create({ gzip: true, file: tgzPath, cwd: join(d, 'src') }, ['repo-beaded/SKILL.md'])
+      const tgz = readFileSync(tgzPath)
+      let calls = 0
+      await diagnoseMain(['tsx', 'd.ts', '--index', ip, '--verdicts', vp, '--out', op], {
+        l05: () => new Map<string, number>(),
+        ornith: async () => { calls++; return { verdict: 'pass' as const, reasonZh: 'ok', reasonEn: 'ok' } },
+        fetchFn: (async () => new Response(new Uint8Array(tgz))) as unknown as typeof fetch,
+        ping: async () => true,
+      })
+      return calls
+    }
+    // control: unbraked drift re-reviews (the sweep itself intact)
+    expect(await run([hollowPass({ flagsReviewed: true })])).toBe(1)
+    // braked: the same drift is invisible — no verdict the sweep could mint
+    // would ever apply
+    expect(await run([brake(), hollowPass({ flagsReviewed: true })])).toBe(0)
+  })
+})
