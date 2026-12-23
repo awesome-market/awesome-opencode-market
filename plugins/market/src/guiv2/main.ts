@@ -16,7 +16,7 @@ import {
   search, sortEntries, inDays, halfState, halvesToSync, canInstall, installPlan, versionCmp,
   installSpec, descOf, t, tf, setLangMode, verifyKeyOf, skillOnlyOf,
   allCategories, catLabel, setCatDict, siteDetailUrl, fmtN,
-  indexAge, resolveIndexUrl,
+  indexAge, resolveIndexUrl, opVerb,
 } from '../catalog.js'
 import { S, counters, startDataLayer, RpcDown, SETTLE_MS } from './data.js'
 import type { DataLayer, ProgressInfo } from './data.js'
@@ -919,17 +919,6 @@ function loadSnapshots(G: G): void {
     } catch { snapList = [] }
     G.changed.Fire()
   })
-}
-
-/** per-op display verbs — snapshot rows read as 「更新 pkg-x · 3 小时前」 */
-function opVerb(op: string): string {
-  if (op === 'install') return t('add')
-  if (op === 'update') return t('update')
-  if (op === 'uninstall') return t('uninstall')
-  if (op === 'writeSkill') return t('installSkill')
-  if (op === 'uninstallSkill') return t('uninstallSkillOp')
-  if (op === 'rollback') return t('rollbackOpVerb')
-  return op
 }
 
 function loadDevlog(G: G): void {

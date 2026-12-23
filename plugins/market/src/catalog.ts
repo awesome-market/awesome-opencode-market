@@ -905,6 +905,18 @@ export function t(key: I18nKey): string {
   return (zhNow() ? ZH : EN)[key]
 }
 /** Interpolated variant — `{name}` placeholders in the dict string. */
+/** display verb for a snapshot op — rollback rows read as 「更新 pkg-x」
+ *  in both the GUI dialog and the TUI menu (shared so they never drift) */
+export function opVerb(op: string): string {
+  if (op === 'install') return t('add')
+  if (op === 'update') return t('update')
+  if (op === 'uninstall') return t('uninstall')
+  if (op === 'writeSkill') return t('installSkill')
+  if (op === 'uninstallSkill') return t('uninstallSkillOp')
+  if (op === 'rollback') return t('rollbackOpVerb')
+  return op
+}
+
 export function tf(key: I18nKey, vars: Record<string, string | number>): string {
   return t(key).replace(/\{(\w+)\}/g, (m, k: string) => (vars[k] !== undefined ? String(vars[k]) : m))
 }

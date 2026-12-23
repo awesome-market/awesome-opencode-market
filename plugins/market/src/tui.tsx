@@ -9,11 +9,12 @@
 import { Plugin } from '@opencode/plugin/tui'
 import { useTerminalDimensions, useKeyboard } from '@opentui/solid'
 import { createSignal, createMemo, createEffect, For, Show, onMount, type JSX } from 'solid-js'
-import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
+import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, search, sortEntries, categoriesOf, allCategories, inDays, hasUpdate, isDowngrade, verMarker, versionCmp, canInstall, installPlan, installSpec, verifyKeyOf, skillOnlyOf, halfState, halvesToSync, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, resolveIndexUrl, skillsUrl, indexAge, siteDetailUrl, removedReasonLabel, sanitize, scanSkillKeys, skillInstalledVer, t, tf, descOf, catLabel, setLangMode, EMPTY_STATE, sanitizeState, pinSpec, fmtN, gitPinRef, readBodyBounded, assertApprovedPin, assertFetchFinalUrl, enginesSatisfied, opVerb, type MarketEntry, type MarketIndex, type RemovedEntry, type LocalState, type InstallPlan } from './catalog.js'
 import { dedupeToSpec, removeSpec, cleanSpec, featuresMap } from './spec.js'
 import { installSkillTar, uninstallSkillDir, globalSkillsRoot, MAX_SKILL_TGZ } from './skill-install.js'
 import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
 import { PKG_VERSION } from './version.js'
+import { captureSnapshot, listSnapshots, rollbackSnapshot } from './snapshots.js'
 
 type Tab = 'discover' | 'plugins' | 'skills' | 'favorites' | 'installed' | 'mySkills' | 'settings'
 // labels go through t() — must be functions, not module consts, or they'd
@@ -369,6 +370,9 @@ export default Plugin.define({
         else setStatus(tf('installingN', { name: e.name }))
         const { spawn } = await import('node:child_process')
         if (userCancel) { setStatus(t('cancelled')); return 'cancelled' }
+        // same backup discipline as the RPC lane — EVERY mutation path
+        // captures pre-state or the rollback guarantee is a lie
+        await captureSnapshot(updating ? 'update' : 'install', e.name)
         return await new Promise<HalfResult>(resolve => {
           child = spawn('opencode', ['plugin', 'add', pin], { env: restrictedEnv() })
           // 90s ceiling — a wedged `plugin add` must not hold the dialog status
@@ -487,6 +491,7 @@ export default Plugin.define({
           // the pipeline scanned (null = unverifiable, proceed honestly)
           const okI = await integrityMatches(buf, integrity)
           if (okI === false) throw new Error(t('integrityFail'))
+          await captureSnapshot('writeSkill', fresh.name, skillId(fresh.name))
           const msg = await installSkillTar({ name: fresh.name, gzipped: buf, root: await globalSkillsRoot() })
           // journal the bytes ACTUALLY installed — a dev pick must record the
           // pick, not the approved version, or the update check would compare
@@ -580,6 +585,9 @@ export default Plugin.define({
         const doPlugin = hasPlugin || (!hasSkillDir && !e.contains?.includes('skill'))
         let skillErr: string | null = null
         let pluginErr: string | null = null
+        // one capture covers both legs — the pre-state is a point-in-time
+        // fact, not per-leg. skillTargetId rides along when the skill half exists
+        await captureSnapshot('uninstall', e.name, doSkill ? skillId(e.name) : undefined)
         if (doSkill) {
           try {
             await uninstallSkillDir(e.name, await globalSkillsRoot())
@@ -693,12 +701,31 @@ export default Plugin.define({
           ]),
         })))
       }
+      // lifecycle undo — same snapshot surface as the GUI dialog. Selecting
+      // an entry executes immediately (no confirm): a rollback is itself
+      // snapshotted first, so undo-the-undo always exists (AGENTS: 可撤销不确认)
+      const openRollback = async () => {
+        const list = await listSnapshots()
+        if (!list.length) { setStatus(t('noSnapshots')); return }
+        openMenu(t('rollbackOps'), list.slice(0, 20).map(m => ({
+          label: `${opVerb(m.op)} ${m.name} · ${m.at.slice(0, 16).replace('T', ' ')}`,
+          run: () => void (async () => {
+            const r = await rollbackSnapshot(m.id)
+            if (r.status === 'restored') {
+              await refreshInstalled()
+              setStatus(r.skillNote ? t('skillBackupMissing') : t('rolledBack'))
+            } else setStatus(tf('rollbackFailed', { err: r.status }))
+          })(),
+        })))
+      }
+
       const settingsItems = createMemo<{ label: string; run: () => void }[]>(() => [
         { label: `${t('lang')}: [${langLabel()}]`, run: () => openMenu(t('lang'), [
           { label: t('langAuto'), run: () => setLang('auto') },
           { label: t('langZh'), run: () => setLang('zh') },
           { label: t('langEn'), run: () => setLang('en') },
         ]) },
+        { label: t('rollbackOps'), run: () => void openRollback() },
         { label: t('exportBackupTui'), run: () => void (async () => {
           const { homedir } = await import('node:os')
           const { join } = await import('node:path')
