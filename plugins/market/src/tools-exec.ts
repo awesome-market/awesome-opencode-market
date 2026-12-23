@@ -11,9 +11,10 @@
 import { spawn } from 'node:child_process'
 import { assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, skillTarget, readBodyBounded, assertFetchFinalUrl, type MarketEntry, type MarketIndex } from './catalog.js'
 import { installSkillTar, MAX_SKILL_TGZ } from './skill-install.js'
-import { restrictedEnv, configPath, readJson, writeJsonAtomic, pluginEntries, withConfigLock, skillsRoot } from './hostx.js'
+import { restrictedEnv, configPath, readJson, writeJsonAtomic, pluginEntries, withConfigLock, skillsRoot, skillId } from './hostx.js'
 import { ensureNpmRoute, registryEnvOverlay } from './netx.js'
 import { dedupeToSpec } from './spec.js'
+import { captureSnapshot } from './snapshots.js'
 
 export interface ExecOutcome {
   ok: boolean
@@ -92,6 +93,7 @@ export async function runSkillInstall(entry: MarketEntry, signal?: AbortSignal):
   const { integrityMatches } = await import('./catalog.js')
   const ok = await integrityMatches(bytes, integrity)
   if (ok === false) return { ok: false, detail: 'integrity mismatch — downloaded bytes do not match the reviewed artifact' }
+  await captureSnapshot('writeSkill', entry.name, skillId(entry.name))
   const msg = await installSkillTar({ name: entry.name, gzipped: bytes, root: await skillsRoot() })
   return { ok: true, detail: msg }
 }
@@ -110,6 +112,7 @@ export async function runPluginInstall(
   } catch (x) {
     return { ok: false, detail: /catalog moved|not in catalog/.test(String(x)) ? 'catalog updated — refresh and retry' : String(x).slice(0, 300) }
   }
+  await captureSnapshot('install', entry.name)
   const run = await runPluginAdd(spec, signal)
   if (!run.ok) return run
   try {
