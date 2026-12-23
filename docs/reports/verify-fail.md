@@ -1,23 +1,24 @@
-# 装测失败日报 — 2026-12-22
+# 装测失败日报 — 2026-12-23
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
 
 ## 汇总
-- 当前装测失败条目：**1**
-- 按阶段：**load** 1
-- AI 判过但装不上：**124**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- 当前装测失败条目：**0**
+- 按阶段：无
+- AI 判过但装不上：**120**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
 |---|---|---|---|
-| carlos-flow | 3.19.0 | load | 插件模块无法被宿主加载（初始化抛错或导出不符契约——常见于未适配当前 opencode 版本） — failed to load plugin — Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id |
+| _暂无_ | | | |
 
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
-| @cgartlab/men | 0.5.0 |
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
+| @magpie-community/opencode-minimax-auth | 0.2.27 |
+| @yusuf.ameri/opencode-commandcode-provider | 0.1.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 441777523/magpie-deveco-auth | — |
@@ -54,7 +55,6 @@
 | AndyYJF/magpie-google-ai-ultra-pi | — |
 | angeloper86/opencode-context-usage | — |
 | anggaralabshq/tempa | — |
-| anton1615/magpie-argonaut | — |
 | anton1615/magpie-ashna | — |
 | anton1615/magpie-river-pilot | — |
 | Apeironics/prompt-refine-skill | — |
@@ -82,7 +82,6 @@
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
-| dangooddd/.dotfiles | — |
 | Datum-Collective/RIFT-coding-agent | — |
 | denggui-ai/shy-cameo-skill | — |
 | dengkaile22/clustercode | — |
@@ -90,14 +89,12 @@
 | Dr-SoloDev/Lab-solocorp-os2.4 | — |
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
-| forcedotcom/salesforcedx-vscode | — |
 | GamingNowEdward/opencode-usage-limits | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
 | ilahomesick/opencode-true-mem-v2 | — |
-| itsmeadarsh2008/opencode-senses | — |
 | jn-s3s/opencode-tui-quota-usage | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
@@ -109,8 +106,8 @@
 | MeanLesss/opencode-file-browser | — |
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
-| NulledNah/DeepSeekPanel | — |
 | NulledNah/FreelancerSync | — |
+| opencode-simple-notify | 1.0.0 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
 | Parsifa1/magpie-zen | — |
@@ -136,7 +133,6 @@
 | UiPath/coder_eval | — |
 | uncscode/particula | — |
 | YonCZ/OpenCode-Presence | — |
-| yuhp/opencode-models-discovery | — |
 | zademy/opencode-context-mode | — |
 | Zproger/ConceptLoom | — |
 | zylc369/OpenSecurity | — |
