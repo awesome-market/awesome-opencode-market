@@ -81,6 +81,23 @@ const inv = () => {
   }
   return out
 }
+
+/** Installed entries with a newer approved version available — the exact
+ *  predicate the row's update button uses, counted. Drives the titlebar
+ *  pill: zero must mean "nothing actionable", never "data not here yet"
+ *  (an unloaded index/inventory hides the pill rather than lie). */
+function updatableCount(): number {
+  const idx = S.index
+  if (!idx || !S.inventory) return 0
+  const installed = inv()
+  let n = 0
+  for (const e of idx.plugins) {
+    const hs = halfState(e, installed)
+    const sync = halvesToSync(e, hs)
+    if (hs.anyOn && (sync.plugin || sync.skill)) n++
+  }
+  return n
+}
 let g0: G | null = null
 
 // ── filtering pipeline ─────────────────────────────────────────────────
@@ -1066,6 +1083,7 @@ module.exports = plugin.defineWindow((ctx: {
   AddCommand: (spec: Record<string, unknown>) => unknown
   AddWindow: (spec: Record<string, unknown>) => unknown
   AddSlot: (spec: Record<string, unknown>) => unknown
+  AddTitlebarItem: (spec: Record<string, unknown>) => unknown
   Disposing: { Connect: (fn: () => void) => void }
 }) => {
   const changed = ctx.CreateSignal()
@@ -1159,6 +1177,32 @@ module.exports = plugin.defineWindow((ctx: {
   // anywhere, including Home and the draft. The panel stays as the docked
   // in-session alternative; both render the same tree off the same state.
   const openMarket = () => Windows.Open('main')
+
+  // update indicator in the host's own idiom: the titlebar pill is the one
+  // dynamic chrome surface — show() re-runs on every signal the plugin
+  // fires, and the data layer fires on each index/inventory landing. Hidden
+  // while nothing is actionable (AGENTS: 常态安静); the host renders its
+  // calm attention ring when it appears. Clicking is the user's explicit
+  // ask, so it routes straight to the installed tab where updates live.
+  ctx.AddTitlebarItem({
+    id: 'updates',
+    // app-global state belongs in the titlebar even in Side-Tabs layout —
+    // a session-scoped footer pill would hide it exactly where the user
+    // spends their time (contract 1.22 field; the plugin targets 1.22)
+    alwaysInTitlebar: true,
+    show: () => {
+      const n = updatableCount()
+      if (!n) return null
+      // resting anatomy is icon-only (the label springs out on hover) —
+      // the download-arrow default IS the update idiom, no icon override
+      return { label: tf('updatesAvailable', { n }), title: `${t('market')} — ${tf('updatesAvailable', { n })}` }
+    },
+    run: () => {
+      S.tab = 'installed'
+      openMarket()
+      changed.Fire()
+    },
+  })
 
   ctx.AddWindow({
     id: 'main',

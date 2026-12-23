@@ -41,7 +41,10 @@ const MANAGED = { name: 'a10managed-harness-x', slug: 'a10managed-harness-x', ty
 // 四象限给 DUAL 加库存曾把 dev-pick 测试静默打破）
 const CATINST = { name: 'a10catinst-harness-x', slug: 'a10catinst-harness-x', type: 'plugin', contains: ['plugin'],
   approval: 'approved', latestVersion: '1.0.0', integrity: 'sha512-x', description: 'installed catalog fixture', category: [] }
-index.plugins = [DUAL, PUREP, PURES, PHANTOM, MANAGED, CATINST, ...(index.plugins ?? [])]
+// 过期夹具：目录批 2.0.0、库存装 1.0.0 —— titlebar pill 计数器的确定性正样本
+const OUTDATED = { name: 'a10outdated-harness-x', slug: 'a10outdated-harness-x', type: 'plugin', contains: ['plugin'],
+  approval: 'approved', latestVersion: '2.0.0', integrity: 'sha512-x', description: 'outdated installed fixture', category: [] }
+index.plugins = [DUAL, PUREP, PURES, PHANTOM, MANAGED, CATINST, OUTDATED, ...(index.plugins ?? [])]
 console.log(`· 目录数据: ${index.plugins?.length ?? 0} 条`)
 
 // ── mock 宿主 ────────────────────────────────────────────────────────
@@ -78,6 +81,7 @@ async function rpcAnswer(method, input) {
     case 'installed': return out({
       versions: {
         [CATINST.name]: '1.0.0',
+        [OUTDATED.name]: '1.0.0',
         'opencode-market': 'local',
         // 幽灵碰撞：目录条目的技能 id 被用户自己的外国技能撞上——但它在
         // foreignSkills 里，guiv2 必须把它从已安装匹配中剔除
@@ -104,6 +108,7 @@ async function rpcAnswer(method, input) {
   }
 }
 
+const windowsOpened = []
 const services = {
   Server: {
     RpcAsync: (id, method, input) => rpcAnswer(method, input),
@@ -118,14 +123,14 @@ const services = {
     SelectAsync: async () => dialogScript.selectAnswer,
   },
   Layout: { OpenSettings: () => {}, TogglePanel: () => {}, OpenPanel: () => {} },
-  Windows: { Open: () => {}, Close: () => {}, IsOpen: () => false, List: () => [] },
+  Windows: { Open: id => windowsOpened.push(id), Close: () => {}, IsOpen: () => false, List: () => [] },
   System: { OpenExternal: () => {}, CopyText: () => {} },
   I18n: { Locale: () => ({ id: 'zh', tag: 'zh-CN', name: '中文', direction: 'ltr' }), Changed: { Connect: () => {} } },
 }
 
 const storesByName = new Map()
 const dialogScript = { selectAnswer: null }
-const contribs = { panels: new Map(), dialogs: new Map(), windows: new Map(), slots: new Map(), settings: new Map(), commands: new Map() }
+const contribs = { panels: new Map(), dialogs: new Map(), windows: new Map(), slots: new Map(), settings: new Map(), commands: new Map(), titlebar: new Map() }
 let setupFn = null
 
 const pluginMock = { defineWindow: setup => { setupFn = setup; return {} } }
@@ -180,6 +185,7 @@ const ctx = {
   AddSlot: spec => contribs.slots.set(spec.id, spec),
   AddSettingsPage: spec => contribs.settings.set(spec.id, spec),
   AddCommand: spec => contribs.commands.set(spec.id, spec),
+  AddTitlebarItem: spec => contribs.titlebar.set(spec.id, spec),
   Disposing: { Connect: () => {} },
 }
 
@@ -191,6 +197,17 @@ try {
   process.exit(1)
 }
 console.log(`· setup 完成 — panel:${[...contribs.panels.keys()]} window:${[...contribs.windows.keys()]} dialog:${[...contribs.dialogs.keys()]} slot:${[...contribs.slots.keys()]} settings:${[...contribs.settings.keys()]} command:${[...contribs.commands.keys()]}`)
+
+// titlebar pill 空态契约：数据未落地时必须隐藏 —— 零可行动 ≠ 数据没来，
+//  unloaded 状态下显形就是撒谎。setup 同步完成后 boot 还没落地，此时求值 deterministic
+const pillSpecEarly = contribs.titlebar.get('updates')
+if (!pillSpecEarly) {
+  errors.push('没有 titlebar updates 贡献 —— AddTitlebarItem 未注册')
+} else {
+  const early = pillSpecEarly.show()
+  if (early !== null && early !== undefined) errors.push(`pill 在数据未落地时显形了: ${JSON.stringify(early)} —— 违反空态隐藏契约`)
+  else console.log('  ✓ pill 空态隐藏（boot 前）')
+}
 
 // 等 boot 的异步 RPC 全部落地
 for (let i = 0; i < 200 && pending.length; i++) {
@@ -287,6 +304,22 @@ check('settings page render (fixed-height viewport)', () => {
   let hasVl = false
   walk(t3, n => { if (n.__node === 'virtualList') hasVl = true })
   if (!hasVl) throw new Error('设置页里没有 virtualList')
+})
+
+// titlebar pill 落地态：OUTDATED 夹具（目录 2.0.0 / 库存 1.0.0）是唯一正样本 ——
+// 库存里其余条目要么版本对齐（CATINST）、要么 'local' 不可比、要么外国技能被剔除
+check('titlebar pill 计数与点击路由', () => {
+  const spec = contribs.titlebar.get('updates')
+  if (!spec) throw new Error('没有 titlebar updates 贡献')
+  const v = spec.show()
+  if (!v) throw new Error('有过期条目时 pill 仍隐藏')
+  if (!String(v.label).includes('1')) throw new Error(`pill 计数不含 1: ${JSON.stringify(v)}`)
+  // 恰好 1：CATINST 已当前、'local' 版本不可比 —— 多算一个都是谓词泄漏
+  const num = parseInt(String(v.label).match(/\d+/)?.[0] ?? '0', 10)
+  if (num !== 1) throw new Error(`pill 计数应为 1，实为 ${num}: ${v.label}`)
+  windowsOpened.length = 0
+  spec.run()
+  if (!windowsOpened.includes('main')) throw new Error(`run() 没开市场窗口: ${JSON.stringify(windowsOpened)}`)
 })
 check('sidebar slot render', () => contribs.slots.get('sidebar-entry')?.render(view, {}))
 check('settings tab render', () => {
