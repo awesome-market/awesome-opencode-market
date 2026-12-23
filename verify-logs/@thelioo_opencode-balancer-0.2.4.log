@@ -1,0 +1,48 @@
+spec: @thelioo/opencode-balancer@0.2.4
+apiNames: @thelioo/opencode-balancer, opencode-balancer
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-uElPKP/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38175
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T10:13:39.871Z level=INFO run=3c06a1b7 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@thelioo/opencode-balancer@0.2.4\"]" role=cli
+timestamp=2026-12-23T10:13:45.223Z level=INFO run=c6776e41 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38175\"]" role=cli
+timestamp=2026-12-23T10:13:45.415Z level=INFO run=c6776e41 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:13:45.426Z level=INFO run=c6776e41 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T10:13:45.432Z level=INFO run=c6776e41 message="database schema bootstrap completed" migrations=80 durationMs=17 role=server
+timestamp=2026-12-23T10:13:45.754Z level=INFO run=c6776e41 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-23T10:13:45.755Z level=INFO run=c6776e41 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-23T10:13:45.755Z level=INFO run=c6776e41 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-23T10:13:45.755Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-23T10:13:45.755Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-23T10:13:45.774Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/.config/opencode type=directory backend=inotify ignores=6 http.span=84 role=server
+timestamp=2026-12-23T10:13:45.783Z level=INFO run=c6776e41 message="location services booted" directory=/tmp/verify-uElPKP/u workspaceID=undefined durationMs=54 http.span=93 role=server
+timestamp=2026-12-23T10:13:45.792Z level=INFO run=c6776e41 msg="loading plugin" id=@thelioo/opencode-balancer@0.2.4 entrypoint=file:///tmp/verify-uElPKP/u/cache/opencode/npm/@thelioo/opencode-balancer@0.2.4/1798020825047/node_modules/@thelioo/opencode-balancer/dist/index.js http.span=102 role=server
+timestamp=2026-12-23T10:13:45.822Z level=WARN run=c6776e41 message="failed to load plugin" target=@thelioo/opencode-balancer@0.2.4 ref=err_0be97d2e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=132 role=server
+timestamp=2026-12-23T10:13:46.343Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T10:13:46.344Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T10:13:46.344Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T10:13:46.369Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T10:13:46.371Z level=INFO run=c6776e41 message="watcher started" path=/tmp/verify-uElPKP/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T10:13:46.389Z level=INFO run=c6776e41 message=event event.id=evt_2a2648514001ZICXtObHN01Ujn event.created=1798020826388 event.type=provider.updated event.location.directory=/tmp/verify-uElPKP/u event.location.workspaceID=undefined event.data={} http.span=699 role=server
+timestamp=2026-12-23T10:13:46.403Z level=INFO run=c6776e41 message=event event.id=evt_2a2648523001Pdgpg6JmpTRszp event.created=1798020826403 event.type=model.updated event.location.directory=/tmp/verify-uElPKP/u event.location.workspaceID=undefined event.data={} http.span=713 role=server
+timestamp=2026-12-23T10:13:46.406Z level=INFO run=c6776e41 message=event event.id=evt_2a2648526001bshrw0IcGiQIGp event.created=1798020826406 event.type=agent.updated event.location.directory=/tmp/verify-uElPKP/u event.location.workspaceID=undefined event.data={} http.span=716 role=server
+timestamp=2026-12-23T10:13:46.407Z level=INFO run=c6776e41 message=event event.id=evt_2a26485270014jAIM1jI54dKYl event.created=1798020826407 event.type=command.updated event.location.directory=/tmp/verify-uElPKP/u event.location.workspaceID=undefined event.data={} http.span=717 role=server
+timestamp=2026-12-23T10:13:46.621Z level=ERROR run=c6776e41 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=931 role=server
+timestamp=2026-12-23T10:13:46.806Z level=INFO run=c6776e41 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T10:13:46.806Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T10:13:46.807Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T10:13:46.809Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T10:13:46.809Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T10:13:46.809Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T10:13:46.823Z level=INFO run=c6776e41 message="watcher stopped" path=/etc type=entries http.span=1133 role=server
+timestamp=2026-12-23T10:13:46.823Z level=INFO run=c6776e41 message="watcher stopped" path=/ type=entries http.span=1133 role=server
+timestamp=2026-12-23T10:13:46.824Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp type=entries http.span=1134 role=server
+timestamp=2026-12-23T10:13:46.824Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP type=entries http.span=1134 role=server
+timestamp=2026-12-23T10:13:46.824Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u type=entries http.span=1134 role=server
+timestamp=2026-12-23T10:13:46.828Z level=INFO run=c6776e41 message="watcher stopped" path=/tmp/verify-uElPKP/u/.config/opencode type=directory http.span=1138 role=server

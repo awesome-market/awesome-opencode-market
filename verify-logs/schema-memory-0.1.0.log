@@ -3,9 +3,19 @@ apiNames: schema-memory
 verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:33345
+server listening on http://127.0.0.1:39133
 error: too many arguments for 'ui'. Expected 0 arguments but got 1.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-22T08:59:33.516Z level=INFO run=5d8d58a9 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"schema-memory@0.1.0\"]" role=cli
+timestamp=2026-12-23T10:13:33.019Z level=INFO run=dde20b27 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"schema-memory@0.1.0\"]" role=cli
+timestamp=2026-12-23T10:13:33.762Z level=INFO run=08de30ff message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"39133\"]" role=cli
+timestamp=2026-12-23T10:13:34.456Z level=INFO run=08de30ff message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:13:34.590Z level=INFO run=08de30ff message="database schema bootstrap completed" migrations=80 durationMs=133 role=server
+timestamp=2026-12-23T10:13:34.756Z level=INFO run=08de30ff message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=86 role=server
+timestamp=2026-12-23T10:13:34.757Z level=INFO run=08de30ff message="watcher started" path=/ type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-23T10:13:34.758Z level=INFO run=08de30ff message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T10:13:34.758Z level=INFO run=08de30ff message="watcher started" path=/tmp/verify-J2zd4y type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T10:13:34.758Z level=INFO run=08de30ff message="watcher started" path=/tmp/verify-J2zd4y/u type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T10:13:34.791Z level=INFO run=08de30ff message="watcher started" path=/tmp/verify-J2zd4y/u/.config/opencode type=directory backend=inotify ignores=6 http.span=121 role=server
+timestamp=2026-12-23T10:13:34.800Z level=INFO run=08de30ff message="location services booted" directory=/tmp/verify-J2zd4y/u workspaceID=undefined durationMs=67 http.span=130 role=server
