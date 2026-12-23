@@ -1,0 +1,47 @@
+spec: @yueby/opencode-subagent-sidebar@0.1.3
+apiNames: @yueby/opencode-subagent-sidebar, opencode-subagent-sidebar
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-PVcdop/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38195
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T00:04:32.053Z level=INFO run=7655aae3 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@yueby/opencode-subagent-sidebar@0.1.3\"]" role=cli
+timestamp=2026-12-23T00:04:40.767Z level=INFO run=2fe0da6b message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"38195\"]" role=cli
+timestamp=2026-12-23T00:04:41.131Z level=INFO run=2fe0da6b message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-23T00:04:41.283Z level=INFO run=2fe0da6b message="database schema bootstrap completed" migrations=79 durationMs=152 role=server
+timestamp=2026-12-23T00:04:41.535Z level=INFO run=2fe0da6b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=186 role=server
+timestamp=2026-12-23T00:04:41.536Z level=INFO run=2fe0da6b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=187 role=server
+timestamp=2026-12-23T00:04:41.536Z level=INFO run=2fe0da6b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=187 role=server
+timestamp=2026-12-23T00:04:41.537Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop type=entries backend=node ignores=0 http.span=188 role=server
+timestamp=2026-12-23T00:04:41.537Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u type=entries backend=node ignores=0 http.span=188 role=server
+timestamp=2026-12-23T00:04:41.555Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/.config/opencode type=directory backend=inotify ignores=6 http.span=206 role=server
+timestamp=2026-12-23T00:04:41.564Z level=INFO run=2fe0da6b message="location services booted" directory=/tmp/verify-PVcdop/u workspaceID=undefined durationMs=179 http.span=215 role=server
+timestamp=2026-12-23T00:04:41.574Z level=INFO run=2fe0da6b msg="loading plugin" id=@yueby/opencode-subagent-sidebar@0.1.3 entrypoint=file:///tmp/verify-PVcdop/u/cache/opencode/npm/@yueby/opencode-subagent-sidebar@0.1.3/1797984280575/node_modules/@yueby/opencode-subagent-sidebar/dist/index.js http.span=225 role=server
+timestamp=2026-12-23T00:04:41.612Z level=WARN run=2fe0da6b message="failed to load plugin" target=@yueby/opencode-subagent-sidebar@0.1.3 ref=err_97c9f671 cause="Cause([Die(Error: Environment variable \"OPENTUI_FORCE_WCWIDTH\" is already registered with different configuration. Existing: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations when the variable is present\",\"type\":\"string\",\"required\":false}, New: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations\",\"type\":\"boolean\",\"default\":false})])" http.span=263 role=server
+timestamp=2026-12-23T00:04:42.083Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T00:04:42.085Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T00:04:42.085Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T00:04:42.114Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T00:04:42.116Z level=INFO run=2fe0da6b message="watcher started" path=/tmp/verify-PVcdop/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T00:04:42.136Z level=INFO run=2fe0da6b message=event event.id=evt_2a036e618001mlIdmg1oFMPN30 event.created=1797984282136 event.type=provider.updated event.location.directory=/tmp/verify-PVcdop/u event.location.workspaceID=undefined event.data={} http.span=787 role=server
+timestamp=2026-12-23T00:04:42.157Z level=INFO run=2fe0da6b message=event event.id=evt_2a036e62c001ChitVZMu93NUuL event.created=1797984282156 event.type=model.updated event.location.directory=/tmp/verify-PVcdop/u event.location.workspaceID=undefined event.data={} http.span=808 role=server
+timestamp=2026-12-23T00:04:42.165Z level=INFO run=2fe0da6b message=event event.id=evt_2a036e635001oJqRnZAc57qKp5 event.created=1797984282165 event.type=agent.updated event.location.directory=/tmp/verify-PVcdop/u event.location.workspaceID=undefined event.data={} http.span=816 role=server
+timestamp=2026-12-23T00:04:42.165Z level=INFO run=2fe0da6b message=event event.id=evt_2a036e635002INwP0pLRV1nIA0 event.created=1797984282165 event.type=command.updated event.location.directory=/tmp/verify-PVcdop/u event.location.workspaceID=undefined event.data={} http.span=816 role=server
+timestamp=2026-12-23T00:04:42.351Z level=ERROR run=2fe0da6b message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1002 role=server
+timestamp=2026-12-23T00:04:42.547Z level=INFO run=2fe0da6b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T00:04:42.547Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T00:04:42.547Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T00:04:42.554Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T00:04:42.556Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T00:04:42.558Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/etc type=entries http.span=1240 role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/ type=entries http.span=1240 role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp type=entries http.span=1240 role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop type=entries http.span=1240 role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u type=entries http.span=1240 role=server
+timestamp=2026-12-23T00:04:42.589Z level=INFO run=2fe0da6b message="watcher stopped" path=/tmp/verify-PVcdop/u/.config/opencode type=directory http.span=1240 role=server
