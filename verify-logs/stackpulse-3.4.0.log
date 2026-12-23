@@ -3,9 +3,19 @@ apiNames: stackpulse
 verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:37025
+server listening on http://127.0.0.1:43389
 error: unknown option '--port'
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T21:18:53.897Z level=INFO run=213b5583 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"stackpulse@3.4.0\"]" role=cli
+timestamp=2026-12-23T09:59:46.941Z level=INFO run=c2d8f644 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"stackpulse@3.4.0\"]" role=cli
+timestamp=2026-12-23T09:59:51.807Z level=INFO run=f544871d message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"43389\"]" role=cli
+timestamp=2026-12-23T09:59:52.244Z level=INFO run=f544871d message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:59:52.300Z level=INFO run=f544871d message="database schema bootstrap completed" migrations=80 durationMs=56 role=server
+timestamp=2026-12-23T09:59:52.729Z level=INFO run=f544871d message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=221 role=server
+timestamp=2026-12-23T09:59:52.731Z level=INFO run=f544871d message="watcher started" path=/ type=entries backend=node ignores=0 http.span=223 role=server
+timestamp=2026-12-23T09:59:52.733Z level=INFO run=f544871d message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=225 role=server
+timestamp=2026-12-23T09:59:52.733Z level=INFO run=f544871d message="watcher started" path=/tmp/verify-H9VtDO type=entries backend=node ignores=0 http.span=225 role=server
+timestamp=2026-12-23T09:59:52.735Z level=INFO run=f544871d message="watcher started" path=/tmp/verify-H9VtDO/u type=entries backend=node ignores=0 http.span=227 role=server
+timestamp=2026-12-23T09:59:52.780Z level=INFO run=f544871d message="watcher started" path=/tmp/verify-H9VtDO/u/.config/opencode type=directory backend=inotify ignores=6 http.span=272 role=server
+timestamp=2026-12-23T09:59:52.801Z level=INFO run=f544871d message="location services booted" directory=/tmp/verify-H9VtDO/u workspaceID=undefined durationMs=171 http.span=293 role=server

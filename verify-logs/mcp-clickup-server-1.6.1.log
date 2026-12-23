@@ -3,10 +3,14 @@ apiNames: mcp-clickup-server
 verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:33225
+server listening on http://127.0.0.1:33257
 ❌ CLICKUP_API_KEY no encontrada.
    Ejecutá: npx mcp-clickup-server setup
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T21:18:57.777Z level=INFO run=b8dc8255 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"mcp-clickup-server@1.6.1\"]" role=cli
+timestamp=2026-12-23T09:59:21.111Z level=INFO run=ca5708a0 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"mcp-clickup-server@1.6.1\"]" role=cli
+timestamp=2026-12-23T09:59:25.588Z level=INFO run=c86b698d message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"33257\"]" role=cli
+timestamp=2026-12-23T09:59:26.257Z level=INFO run=c86b698d message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:59:26.362Z level=INFO run=c86b698d message="database schema bootstrap completed" migrations=80 durationMs=105 role=server
+timestamp=2026-12-23T09:59:26.376Z level=INFO run=c86b698d message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503

@@ -3,47 +3,48 @@ apiNames: @konuamah/context-bank, context-bank
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-cM4IY7/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-F06QO2/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:38397
+server listening on http://127.0.0.1:45205
 received SIGTERM again during shutdown; exiting. Still pending:
   nothing tracked; the stuck finalizer is outside any LayerNode layer
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:46:55.875Z level=INFO run=f2dbd1e7 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@konuamah/context-bank@1.0.0\"]" role=cli
-timestamp=2026-12-21T16:47:04.060Z level=INFO run=d77af4c8 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"38397\"]" role=cli
-timestamp=2026-12-21T16:47:04.375Z level=INFO run=d77af4c8 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-21T16:47:04.410Z level=INFO run=d77af4c8 message="database schema bootstrap completed" migrations=79 durationMs=35 role=server
-timestamp=2026-12-21T16:47:04.646Z level=INFO run=d77af4c8 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=113 role=server
-timestamp=2026-12-21T16:47:04.647Z level=INFO run=d77af4c8 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=114 role=server
-timestamp=2026-12-21T16:47:04.648Z level=INFO run=d77af4c8 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=115 role=server
-timestamp=2026-12-21T16:47:04.648Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7 type=entries backend=node ignores=0 http.span=115 role=server
-timestamp=2026-12-21T16:47:04.649Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u type=entries backend=node ignores=0 http.span=116 role=server
-timestamp=2026-12-21T16:47:04.674Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=141 role=server
-timestamp=2026-12-21T16:47:04.691Z level=INFO run=d77af4c8 message="location services booted" directory=/tmp/verify-cM4IY7/u workspaceID=undefined durationMs=90 http.span=158 role=server
-timestamp=2026-12-21T16:47:04.698Z level=INFO run=d77af4c8 msg="loading plugin" id=@konuamah/context-bank@1.0.0 entrypoint=file:///tmp/verify-cM4IY7/u/cache/opencode/npm/@konuamah/context-bank@1.0.0/1797871623828/node_modules/@konuamah/context-bank/dist/index.js http.span=165 role=server
-timestamp=2026-12-21T16:47:04.922Z level=WARN run=d77af4c8 message="failed to load plugin" target=@konuamah/context-bank@1.0.0 ref=err_861a6dc8 cause="Cause([Die(Error: \nSomething went wrong installing the \"sharp\" module\n\nCannot find module '../build/Release/sharp-linux-x64.node'\nRequire stack:\n- /tmp/verify-cM4IY7/u/cache/opencode/npm/@konuamah/context-bank@1.0.0/1797871623828/node_modules/sharp/lib/sharp.js\n\nPossible solutions:\n- Install with verbose logging and look for errors: \"npm install --ignore-scripts=false --foreground-scripts --verbose sharp\"\n- Install for the current linux-x64 runtime: \"npm install --platform=linux --arch=x64 sharp\"\n- Consult the installation documentation: https://sharp.pixelplumbing.com/install)])" http.span=389 role=server
-timestamp=2026-12-21T16:47:05.598Z level=ERROR run=d77af4c8 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1065 role=server
-timestamp=2026-12-21T16:47:05.937Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:05.938Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:05.939Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:06.025Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:06.032Z level=INFO run=d77af4c8 message="watcher started" path=/tmp/verify-cM4IY7/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:06.083Z level=INFO run=d77af4c8 message=event event.id=evt_2997fe763001fyCSdsxX2u48Vj event.created=1797871626083 event.type=provider.updated event.location.directory=/tmp/verify-cM4IY7/u event.location.workspaceID=undefined event.data={} http.span=1550 role=server
-timestamp=2026-12-21T16:47:06.139Z level=INFO run=d77af4c8 message=event event.id=evt_2997fe79b001OaXU6mRa5xGCyR event.created=1797871626139 event.type=model.updated event.location.directory=/tmp/verify-cM4IY7/u event.location.workspaceID=undefined event.data={} http.span=1606 role=server
-timestamp=2026-12-21T16:47:06.167Z level=INFO run=d77af4c8 message=event event.id=evt_2997fe7b7001WVyDuRnD73uaqp event.created=1797871626167 event.type=agent.updated event.location.directory=/tmp/verify-cM4IY7/u event.location.workspaceID=undefined event.data={} http.span=1634 role=server
-timestamp=2026-12-21T16:47:06.168Z level=INFO run=d77af4c8 message=event event.id=evt_2997fe7b8001dM2bt42Pq3hKQb event.created=1797871626168 event.type=command.updated event.location.directory=/tmp/verify-cM4IY7/u event.location.workspaceID=undefined event.data={} http.span=1635 role=server
-timestamp=2026-12-21T16:47:06.386Z level=INFO run=d77af4c8 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T16:47:06.386Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T16:47:06.386Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T16:47:06.395Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T16:47:06.395Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:06.395Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:06.454Z level=INFO run=d77af4c8 message="watcher stopped" path=/etc type=entries http.span=1921 role=server
-timestamp=2026-12-21T16:47:06.454Z level=INFO run=d77af4c8 message="watcher stopped" path=/ type=entries http.span=1921 role=server
-timestamp=2026-12-21T16:47:06.454Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp type=entries http.span=1921 role=server
-timestamp=2026-12-21T16:47:06.454Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7 type=entries http.span=1921 role=server
-timestamp=2026-12-21T16:47:06.455Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u type=entries http.span=1922 role=server
-timestamp=2026-12-21T16:47:06.456Z level=INFO run=d77af4c8 message="watcher stopped" path=/tmp/verify-cM4IY7/u/.config/opencode type=directory http.span=1923 role=server
+timestamp=2026-12-23T09:59:41.736Z level=INFO run=03e01b05 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@konuamah/context-bank@1.0.0\"]" role=cli
+timestamp=2026-12-23T09:59:50.245Z level=INFO run=bf46064e message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"45205\"]" role=cli
+timestamp=2026-12-23T09:59:50.822Z level=INFO run=bf46064e message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:59:50.844Z level=INFO run=bf46064e message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T09:59:50.943Z level=INFO run=bf46064e message="database schema bootstrap completed" migrations=80 durationMs=121 role=server
+timestamp=2026-12-23T09:59:51.258Z level=INFO run=bf46064e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=118 role=server
+timestamp=2026-12-23T09:59:51.259Z level=INFO run=bf46064e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-23T09:59:51.259Z level=INFO run=bf46064e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-23T09:59:51.259Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2 type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-23T09:59:51.260Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u type=entries backend=node ignores=0 http.span=120 role=server
+timestamp=2026-12-23T09:59:51.305Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/.config/opencode type=directory backend=inotify ignores=6 http.span=165 role=server
+timestamp=2026-12-23T09:59:51.331Z level=INFO run=bf46064e msg="loading plugin" id=@konuamah/context-bank@1.0.0 entrypoint=file:///tmp/verify-F06QO2/u/cache/opencode/npm/@konuamah/context-bank@1.0.0/1798019989877/node_modules/@konuamah/context-bank/dist/index.js http.span=191 role=server
+timestamp=2026-12-23T09:59:51.565Z level=WARN run=bf46064e message="failed to load plugin" target=@konuamah/context-bank@1.0.0 ref=err_4b336768 cause="Cause([Die(Error: \nSomething went wrong installing the \"sharp\" module\n\nCannot find module '../build/Release/sharp-linux-x64.node'\nRequire stack:\n- /tmp/verify-F06QO2/u/cache/opencode/npm/@konuamah/context-bank@1.0.0/1798019989877/node_modules/sharp/lib/sharp.js\n\nPossible solutions:\n- Install with verbose logging and look for errors: \"npm install --ignore-scripts=false --foreground-scripts --verbose sharp\"\n- Install for the current linux-x64 runtime: \"npm install --platform=linux --arch=x64 sharp\"\n- Consult the installation documentation: https://sharp.pixelplumbing.com/install)])" http.span=425 role=server
+timestamp=2026-12-23T09:59:51.597Z level=INFO run=bf46064e message="location services booted" directory=/tmp/verify-F06QO2/u workspaceID=undefined durationMs=395 http.span=457 role=server
+timestamp=2026-12-23T09:59:52.297Z level=ERROR run=bf46064e message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1157 role=server
+timestamp=2026-12-23T09:59:52.814Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T09:59:52.817Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T09:59:52.817Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T09:59:52.875Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T09:59:52.880Z level=INFO run=bf46064e message="watcher started" path=/tmp/verify-F06QO2/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T09:59:52.970Z level=INFO run=bf46064e message=event event.id=evt_2a257cd8a001uL3mlZI093e39x event.created=1798019992970 event.type=provider.updated event.location.directory=/tmp/verify-F06QO2/u event.location.workspaceID=undefined event.data={} http.span=1830 role=server
+timestamp=2026-12-23T09:59:53.003Z level=INFO run=bf46064e message=event event.id=evt_2a257cdab0019RF5suAc30F5Ud event.created=1798019993003 event.type=model.updated event.location.directory=/tmp/verify-F06QO2/u event.location.workspaceID=undefined event.data={} http.span=1863 role=server
+timestamp=2026-12-23T09:59:53.011Z level=INFO run=bf46064e message=event event.id=evt_2a257cdb3001Gt5TkKp1SAUFFB event.created=1798019993011 event.type=agent.updated event.location.directory=/tmp/verify-F06QO2/u event.location.workspaceID=undefined event.data={} http.span=1871 role=server
+timestamp=2026-12-23T09:59:53.011Z level=INFO run=bf46064e message=event event.id=evt_2a257cdb3002RpPDxuqr2ylexk event.created=1798019993011 event.type=command.updated event.location.directory=/tmp/verify-F06QO2/u event.location.workspaceID=undefined event.data={} http.span=1871 role=server
+timestamp=2026-12-23T09:59:53.347Z level=INFO run=bf46064e message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T09:59:53.347Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T09:59:53.347Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T09:59:53.361Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T09:59:53.361Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T09:59:53.362Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T09:59:53.387Z level=INFO run=bf46064e message="watcher stopped" path=/etc type=entries http.span=2247 role=server
+timestamp=2026-12-23T09:59:53.387Z level=INFO run=bf46064e message="watcher stopped" path=/ type=entries http.span=2247 role=server
+timestamp=2026-12-23T09:59:53.388Z level=INFO run=bf46064e message="watcher stopped" path=/tmp type=entries http.span=2248 role=server
+timestamp=2026-12-23T09:59:53.388Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2 type=entries http.span=2248 role=server
+timestamp=2026-12-23T09:59:53.388Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u type=entries http.span=2248 role=server
+timestamp=2026-12-23T09:59:53.394Z level=INFO run=bf46064e message="watcher stopped" path=/tmp/verify-F06QO2/u/.config/opencode type=directory http.span=2254 role=server

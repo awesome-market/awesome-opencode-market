@@ -3,45 +3,23 @@ apiNames: opencode-ollama-qwen-thinking
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-GQfYg9/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-vvTxbq/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:34553
+server listening on http://127.0.0.1:38561
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:47:40.938Z level=INFO run=0241ffd8 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-ollama-qwen-thinking@0.1.3\"]" role=cli
-timestamp=2026-12-21T16:47:41.943Z level=INFO run=601800d0 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"34553\"]" role=cli
-timestamp=2026-12-21T16:47:42.345Z level=INFO run=601800d0 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-21T16:47:42.398Z level=INFO run=601800d0 message="database schema bootstrap completed" migrations=79 durationMs=53 role=server
-timestamp=2026-12-21T16:47:42.730Z level=INFO run=601800d0 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=186 role=server
-timestamp=2026-12-21T16:47:42.732Z level=INFO run=601800d0 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=188 role=server
-timestamp=2026-12-21T16:47:42.732Z level=INFO run=601800d0 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=188 role=server
-timestamp=2026-12-21T16:47:42.734Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9 type=entries backend=node ignores=0 http.span=190 role=server
-timestamp=2026-12-21T16:47:42.734Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u type=entries backend=node ignores=0 http.span=190 role=server
-timestamp=2026-12-21T16:47:42.799Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/.config/opencode type=directory backend=inotify ignores=6 http.span=255 role=server
-timestamp=2026-12-21T16:47:42.827Z level=INFO run=601800d0 message="location services booted" directory=/tmp/verify-GQfYg9/u workspaceID=undefined durationMs=174 http.span=283 role=server
-timestamp=2026-12-21T16:47:42.838Z level=INFO run=601800d0 msg="loading plugin" id=opencode-ollama-qwen-thinking@0.1.3 entrypoint=file:///tmp/verify-GQfYg9/u/cache/opencode/npm/opencode-ollama-qwen-thinking@0.1.3/1797871661221/node_modules/opencode-ollama-qwen-thinking/src/index.ts http.span=294 role=server
-timestamp=2026-12-21T16:47:42.840Z level=WARN run=601800d0 message="failed to load plugin" target=opencode-ollama-qwen-thinking@0.1.3 ref=err_2b3264f0 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=296 role=server
-timestamp=2026-12-21T16:47:43.458Z level=ERROR run=601800d0 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=914 role=server
-timestamp=2026-12-21T16:47:43.757Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:43.760Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:43.761Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:43.804Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:43.807Z level=INFO run=601800d0 message="watcher started" path=/tmp/verify-GQfYg9/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:43.862Z level=INFO run=601800d0 message=event event.id=evt_299807af6001OPgOPWRdbW5n0Y event.created=1797871663862 event.type=provider.updated event.location.directory=/tmp/verify-GQfYg9/u event.location.workspaceID=undefined event.data={} http.span=1318 role=server
-timestamp=2026-12-21T16:47:43.905Z level=INFO run=601800d0 message=event event.id=evt_299807b20001nVOIO7Zl8cVunG event.created=1797871663904 event.type=model.updated event.location.directory=/tmp/verify-GQfYg9/u event.location.workspaceID=undefined event.data={} http.span=1361 role=server
-timestamp=2026-12-21T16:47:43.928Z level=INFO run=601800d0 message=event event.id=evt_299807b380014Jqx1bwjK1xKHb event.created=1797871663928 event.type=agent.updated event.location.directory=/tmp/verify-GQfYg9/u event.location.workspaceID=undefined event.data={} http.span=1384 role=server
-timestamp=2026-12-21T16:47:43.928Z level=INFO run=601800d0 message=event event.id=evt_299807b38002nsXvUme5ySuQ6A event.created=1797871663928 event.type=command.updated event.location.directory=/tmp/verify-GQfYg9/u event.location.workspaceID=undefined event.data={} http.span=1384 role=server
-timestamp=2026-12-21T16:47:44.213Z level=INFO run=601800d0 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T16:47:44.213Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T16:47:44.213Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T16:47:44.225Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T16:47:44.225Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:44.226Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:44.358Z level=INFO run=601800d0 message="watcher stopped" path=/etc type=entries http.span=1814 role=server
-timestamp=2026-12-21T16:47:44.358Z level=INFO run=601800d0 message="watcher stopped" path=/ type=entries http.span=1814 role=server
-timestamp=2026-12-21T16:47:44.359Z level=INFO run=601800d0 message="watcher stopped" path=/tmp type=entries http.span=1815 role=server
-timestamp=2026-12-21T16:47:44.359Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9 type=entries http.span=1815 role=server
-timestamp=2026-12-21T16:47:44.359Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u type=entries http.span=1815 role=server
-timestamp=2026-12-21T16:47:44.366Z level=INFO run=601800d0 message="watcher stopped" path=/tmp/verify-GQfYg9/u/.config/opencode type=directory http.span=1822 role=server
+timestamp=2026-12-23T09:59:29.743Z level=INFO run=dc76273e message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-ollama-qwen-thinking@0.1.3\"]" role=cli
+timestamp=2026-12-23T09:59:30.534Z level=INFO run=ac72da29 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38561\"]" role=cli
+timestamp=2026-12-23T09:59:31.031Z level=INFO run=ac72da29 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:59:31.059Z level=INFO run=ac72da29 message="database schema bootstrap completed" migrations=80 durationMs=28 role=server
+timestamp=2026-12-23T09:59:31.305Z level=INFO run=ac72da29 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-23T09:59:31.307Z level=INFO run=ac72da29 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=121 role=server
+timestamp=2026-12-23T09:59:31.308Z level=INFO run=ac72da29 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-23T09:59:31.308Z level=INFO run=ac72da29 message="watcher started" path=/tmp/verify-vvTxbq type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-23T09:59:31.311Z level=INFO run=ac72da29 message="watcher started" path=/tmp/verify-vvTxbq/u type=entries backend=node ignores=0 http.span=125 role=server
+timestamp=2026-12-23T09:59:31.340Z level=INFO run=ac72da29 message="watcher started" path=/tmp/verify-vvTxbq/u/.config/opencode type=directory backend=inotify ignores=6 http.span=154 role=server
+timestamp=2026-12-23T09:59:31.348Z level=INFO run=ac72da29 message="location services booted" directory=/tmp/verify-vvTxbq/u workspaceID=undefined durationMs=83 http.span=162 role=server
+timestamp=2026-12-23T09:59:31.359Z level=INFO run=ac72da29 msg="loading plugin" id=opencode-ollama-qwen-thinking@0.1.3 entrypoint=file:///tmp/verify-vvTxbq/u/cache/opencode/npm/opencode-ollama-qwen-thinking@0.1.3/1798019969984/node_modules/opencode-ollama-qwen-thinking/src/index.ts http.span=173 role=server
+timestamp=2026-12-23T09:59:31.360Z level=WARN run=ac72da29 message="failed to load plugin" target=opencode-ollama-qwen-thinking@0.1.3 ref=err_14c0b43d cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=174 role=server

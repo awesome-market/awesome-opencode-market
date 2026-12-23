@@ -3,47 +3,23 @@ apiNames: opentmux
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-d0jBkO/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-d2wIoD/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:41501
-received SIGTERM again during shutdown; exiting. Still pending:
-  nothing tracked; the stuck finalizer is outside any LayerNode layer
+server listening on http://127.0.0.1:38577
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:47:37.817Z level=INFO run=b37fb97e message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opentmux@1.5.7\"]" role=cli
-timestamp=2026-12-21T16:47:39.351Z level=INFO run=2912b4f6 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"41501\"]" role=cli
-timestamp=2026-12-21T16:47:39.616Z level=INFO run=2912b4f6 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-21T16:47:39.643Z level=INFO run=2912b4f6 message="database schema bootstrap completed" migrations=79 durationMs=27 role=server
-timestamp=2026-12-21T16:47:39.816Z level=INFO run=2912b4f6 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=79 role=server
-timestamp=2026-12-21T16:47:39.817Z level=INFO run=2912b4f6 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=80 role=server
-timestamp=2026-12-21T16:47:39.817Z level=INFO run=2912b4f6 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=80 role=server
-timestamp=2026-12-21T16:47:39.818Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO type=entries backend=node ignores=0 http.span=81 role=server
-timestamp=2026-12-21T16:47:39.818Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u type=entries backend=node ignores=0 http.span=81 role=server
-timestamp=2026-12-21T16:47:39.848Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/.config/opencode type=directory backend=inotify ignores=6 http.span=111 role=server
-timestamp=2026-12-21T16:47:39.866Z level=INFO run=2912b4f6 message="location services booted" directory=/tmp/verify-d0jBkO/u workspaceID=undefined durationMs=84 http.span=129 role=server
-timestamp=2026-12-21T16:47:39.881Z level=INFO run=2912b4f6 msg="loading plugin" id=opentmux@1.5.7 entrypoint=file:///tmp/verify-d0jBkO/u/cache/opencode/npm/opentmux@1.5.7/1797871658971/node_modules/opentmux/dist/index.js http.span=144 role=server
-timestamp=2026-12-21T16:47:39.911Z level=WARN run=2912b4f6 message="failed to load plugin" target=opentmux@1.5.7 ref=err_7fdefdd8 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=174 role=server
-timestamp=2026-12-21T16:47:41.059Z level=ERROR run=2912b4f6 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1322 role=server
-timestamp=2026-12-21T16:47:41.188Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:41.196Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:41.196Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:41.248Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:41.250Z level=INFO run=2912b4f6 message="watcher started" path=/tmp/verify-d0jBkO/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:47:41.306Z level=INFO run=2912b4f6 message=event event.id=evt_2998070f9001yHWLJUvetJ3rfe event.created=1797871661305 event.type=provider.updated event.location.directory=/tmp/verify-d0jBkO/u event.location.workspaceID=undefined event.data={} http.span=1569 role=server
-timestamp=2026-12-21T16:47:41.368Z level=INFO run=2912b4f6 message=event event.id=evt_299807138001x9c3i5RX7oHSKm event.created=1797871661368 event.type=model.updated event.location.directory=/tmp/verify-d0jBkO/u event.location.workspaceID=undefined event.data={} http.span=1631 role=server
-timestamp=2026-12-21T16:47:41.385Z level=INFO run=2912b4f6 message=event event.id=evt_2998071490018qhLhz3I7fIAKh event.created=1797871661385 event.type=agent.updated event.location.directory=/tmp/verify-d0jBkO/u event.location.workspaceID=undefined event.data={} http.span=1648 role=server
-timestamp=2026-12-21T16:47:41.386Z level=INFO run=2912b4f6 message=event event.id=evt_29980714a001PmGee0YZ6Vo65I event.created=1797871661386 event.type=command.updated event.location.directory=/tmp/verify-d0jBkO/u event.location.workspaceID=undefined event.data={} http.span=1649 role=server
-timestamp=2026-12-21T16:47:41.608Z level=INFO run=2912b4f6 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T16:47:41.608Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T16:47:41.609Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T16:47:41.617Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T16:47:41.617Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:41.617Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:47:41.639Z level=INFO run=2912b4f6 message="watcher stopped" path=/etc type=entries http.span=1902 role=server
-timestamp=2026-12-21T16:47:41.639Z level=INFO run=2912b4f6 message="watcher stopped" path=/ type=entries http.span=1902 role=server
-timestamp=2026-12-21T16:47:41.640Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp type=entries http.span=1903 role=server
-timestamp=2026-12-21T16:47:41.640Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO type=entries http.span=1903 role=server
-timestamp=2026-12-21T16:47:41.640Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u type=entries http.span=1903 role=server
-timestamp=2026-12-21T16:47:41.642Z level=INFO run=2912b4f6 message="watcher stopped" path=/tmp/verify-d0jBkO/u/.config/opencode type=directory http.span=1905 role=server
+timestamp=2026-12-23T09:59:21.065Z level=INFO run=eee79f95 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"opentmux@1.5.7\"]" role=cli
+timestamp=2026-12-23T09:59:22.355Z level=INFO run=5e7cbe37 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38577\"]" role=cli
+timestamp=2026-12-23T09:59:22.900Z level=INFO run=5e7cbe37 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:59:22.923Z level=INFO run=5e7cbe37 message="database schema bootstrap completed" migrations=80 durationMs=24 role=server
+timestamp=2026-12-23T09:59:23.085Z level=INFO run=5e7cbe37 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=89 role=server
+timestamp=2026-12-23T09:59:23.086Z level=INFO run=5e7cbe37 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=90 role=server
+timestamp=2026-12-23T09:59:23.087Z level=INFO run=5e7cbe37 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=91 role=server
+timestamp=2026-12-23T09:59:23.087Z level=INFO run=5e7cbe37 message="watcher started" path=/tmp/verify-d2wIoD type=entries backend=node ignores=0 http.span=91 role=server
+timestamp=2026-12-23T09:59:23.088Z level=INFO run=5e7cbe37 message="watcher started" path=/tmp/verify-d2wIoD/u type=entries backend=node ignores=0 http.span=92 role=server
+timestamp=2026-12-23T09:59:23.118Z level=INFO run=5e7cbe37 message="watcher started" path=/tmp/verify-d2wIoD/u/.config/opencode type=directory backend=inotify ignores=6 http.span=122 role=server
+timestamp=2026-12-23T09:59:23.133Z level=INFO run=5e7cbe37 message="location services booted" directory=/tmp/verify-d2wIoD/u workspaceID=undefined durationMs=89 http.span=137 role=server
+timestamp=2026-12-23T09:59:23.143Z level=INFO run=5e7cbe37 msg="loading plugin" id=opentmux@1.5.7 entrypoint=file:///tmp/verify-d2wIoD/u/cache/opencode/npm/opentmux@1.5.7/1798019962106/node_modules/opentmux/dist/index.js http.span=147 role=server
+timestamp=2026-12-23T09:59:23.160Z level=WARN run=5e7cbe37 message="failed to load plugin" target=opentmux@1.5.7 ref=err_08616874 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=164 role=server
