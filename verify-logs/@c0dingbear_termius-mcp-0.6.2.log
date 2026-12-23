@@ -3,45 +3,26 @@ apiNames: @c0dingbear/termius-mcp, termius-mcp
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-rfeDkm/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-c6tBII/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:42347
+server listening on http://127.0.0.1:36813
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:42:39.034Z level=INFO run=fee06015 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@c0dingbear/termius-mcp@0.6.2\"]" role=cli
-timestamp=2026-12-21T16:42:42.549Z level=INFO run=e2506932 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"42347\"]" role=cli
-timestamp=2026-12-21T16:42:42.762Z level=INFO run=e2506932 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-21T16:42:42.795Z level=INFO run=e2506932 message="database schema bootstrap completed" migrations=79 durationMs=33 role=server
-timestamp=2026-12-21T16:42:42.929Z level=INFO run=e2506932 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=71 role=server
-timestamp=2026-12-21T16:42:42.930Z level=INFO run=e2506932 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=72 role=server
-timestamp=2026-12-21T16:42:42.930Z level=INFO run=e2506932 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=72 role=server
-timestamp=2026-12-21T16:42:42.931Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm type=entries backend=node ignores=0 http.span=73 role=server
-timestamp=2026-12-21T16:42:42.931Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u type=entries backend=node ignores=0 http.span=73 role=server
-timestamp=2026-12-21T16:42:42.950Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/.config/opencode type=directory backend=inotify ignores=6 http.span=92 role=server
-timestamp=2026-12-21T16:42:42.967Z level=INFO run=e2506932 message="location services booted" directory=/tmp/verify-rfeDkm/u workspaceID=undefined durationMs=68 http.span=109 role=server
-timestamp=2026-12-21T16:42:42.972Z level=INFO run=e2506932 msg="loading plugin" id=@c0dingbear/termius-mcp@0.6.2 entrypoint=file:///tmp/verify-rfeDkm/u/cache/opencode/npm/@c0dingbear/termius-mcp@0.6.2/1797871362328/node_modules/@c0dingbear/termius-mcp/termius-mcp.js http.span=114 role=server
-timestamp=2026-12-21T16:42:43.244Z level=WARN run=e2506932 message="failed to load plugin" target=@c0dingbear/termius-mcp@0.6.2 ref=err_f556c6a5 cause="Cause([Die(ResolveMessage: Cannot find module '../build/Release/keytar.node'\nRequire stack:\n- /tmp/verify-rfeDkm/u/cache/opencode/npm/@c0dingbear/termius-mcp@0.6.2/1797871362328/node_modules/keytar/lib/keytar.js)])" http.span=386 role=server
-timestamp=2026-12-21T16:42:43.703Z level=ERROR run=e2506932 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=845 role=server
-timestamp=2026-12-21T16:42:43.971Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:42:43.972Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:42:43.973Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:42:44.002Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:42:44.003Z level=INFO run=e2506932 message="watcher started" path=/tmp/verify-rfeDkm/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:42:44.039Z level=INFO run=e2506932 message=event event.id=evt_2997be7c7001xbNx3gT16T3bmo event.created=1797871364039 event.type=provider.updated event.location.directory=/tmp/verify-rfeDkm/u event.location.workspaceID=undefined event.data={} http.span=1181 role=server
-timestamp=2026-12-21T16:42:44.078Z level=INFO run=e2506932 message=event event.id=evt_2997be7ee001FUiYtfQqnhPtY6 event.created=1797871364078 event.type=model.updated event.location.directory=/tmp/verify-rfeDkm/u event.location.workspaceID=undefined event.data={} http.span=1220 role=server
-timestamp=2026-12-21T16:42:44.086Z level=INFO run=e2506932 message=event event.id=evt_2997be7f6001P1lWF0zZjPx7kd event.created=1797871364086 event.type=agent.updated event.location.directory=/tmp/verify-rfeDkm/u event.location.workspaceID=undefined event.data={} http.span=1228 role=server
-timestamp=2026-12-21T16:42:44.089Z level=INFO run=e2506932 message=event event.id=evt_2997be7f9001Zjmg8mwwZb3G0I event.created=1797871364089 event.type=command.updated event.location.directory=/tmp/verify-rfeDkm/u event.location.workspaceID=undefined event.data={} http.span=1231 role=server
-timestamp=2026-12-21T16:42:44.638Z level=INFO run=e2506932 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T16:42:44.638Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T16:42:44.638Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T16:42:44.642Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T16:42:44.642Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:42:44.643Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:42:44.674Z level=INFO run=e2506932 message="watcher stopped" path=/etc type=entries http.span=1816 role=server
-timestamp=2026-12-21T16:42:44.677Z level=INFO run=e2506932 message="watcher stopped" path=/ type=entries http.span=1819 role=server
-timestamp=2026-12-21T16:42:44.677Z level=INFO run=e2506932 message="watcher stopped" path=/tmp type=entries http.span=1819 role=server
-timestamp=2026-12-21T16:42:44.677Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm type=entries http.span=1819 role=server
-timestamp=2026-12-21T16:42:44.677Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u type=entries http.span=1819 role=server
-timestamp=2026-12-21T16:42:44.679Z level=INFO run=e2506932 message="watcher stopped" path=/tmp/verify-rfeDkm/u/.config/opencode type=directory http.span=1821 role=server
+timestamp=2026-12-23T09:55:49.140Z level=INFO run=b261e723 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@c0dingbear/termius-mcp@0.6.2\"]" role=cli
+timestamp=2026-12-23T09:55:54.111Z level=INFO run=510cb11f message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"36813\"]" role=cli
+timestamp=2026-12-23T09:55:54.528Z level=INFO run=510cb11f message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T09:55:54.547Z level=INFO run=510cb11f message="database schema bootstrap completed" migrations=80 durationMs=19 role=server
+timestamp=2026-12-23T09:55:54.560Z level=INFO run=510cb11f message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T09:55:54.891Z level=INFO run=510cb11f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=68 role=server
+timestamp=2026-12-23T09:55:54.892Z level=INFO run=510cb11f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-23T09:55:54.892Z level=INFO run=510cb11f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-23T09:55:54.892Z level=INFO run=510cb11f message="watcher started" path=/tmp/verify-c6tBII type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-23T09:55:54.893Z level=INFO run=510cb11f message="watcher started" path=/tmp/verify-c6tBII/u type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-23T09:55:54.914Z level=INFO run=510cb11f message="watcher started" path=/tmp/verify-c6tBII/u/.config/opencode type=directory backend=inotify ignores=6 http.span=91 role=server
+timestamp=2026-12-23T09:55:54.924Z level=INFO run=510cb11f message="location services booted" directory=/tmp/verify-c6tBII/u workspaceID=undefined durationMs=68 http.span=101 role=server
+timestamp=2026-12-23T09:55:54.933Z level=INFO run=510cb11f msg="loading plugin" id=@c0dingbear/termius-mcp@0.6.2 entrypoint=file:///tmp/verify-c6tBII/u/cache/opencode/npm/@c0dingbear/termius-mcp@0.6.2/1798019753893/node_modules/@c0dingbear/termius-mcp/termius-mcp.js http.span=110 role=server
+timestamp=2026-12-23T09:55:55.165Z level=WARN run=510cb11f message="failed to load plugin" target=@c0dingbear/termius-mcp@0.6.2 ref=err_6537f21f cause="Cause([Die(ResolveMessage: Cannot find module '../build/Release/keytar.node'\nRequire stack:\n- /tmp/verify-c6tBII/u/cache/opencode/npm/@c0dingbear/termius-mcp@0.6.2/1798019753893/node_modules/keytar/lib/keytar.js)])" http.span=342 role=server
