@@ -277,10 +277,25 @@ function siteOriginUrl(): string | null {
 }
 
 /** `up` = relative prefix back to site root ('' on root pages, '../'×depth on
- *  detail pages, absolute site base on 404.html) — footer's privacy link uses it. */
-export function page(title: string, body: string, up = ''): string {
-  return `<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="opencode plugin/skill catalog — scan and install-verify status per entry"><title>${esc(title)} · opencode market</title><style>${CSS}</style>${body}<footer class=meta><p><span id=langsw><button type=button data-l=en>EN</button> · <button type=button data-l=zh>中文</button></span> · <a href="${esc(up)}privacy.html" data-en="privacy" data-zh="隐私">privacy</a> · <a href="${esc(siteRepoUrl())}" data-en="source" data-zh="源码">source</a></p><p>${bi('Not affiliated with opencode. "Scanned, no findings" does not mean safe.', '与 opencode 无隶属关系。"已扫描·无发现"不等于安全。')}</p></footer>${LANG_JS}</html>`
+ *  detail pages, absolute site base on 404.html) — footer's privacy link uses it.
+ *  opts.desc — per-page meta/og description (answer engines quote it verbatim);
+ *  opts.path — site-relative page path for the canonical link (omitted when the
+ *  origin can't be derived, e.g. a non-GitHub remote — never emit a wrong one);
+ *  opts.jsonld — pre-serialized JSON-LD object, `</` already escaped. */
+export function page(title: string, body: string, up = '', opts?: { desc?: string; path?: string; jsonld?: string }): string {
+  const desc = opts?.desc ?? 'OpenCode plugin and skill catalog — every entry scanned, AI-reviewed and test-installed hourly. Search and install in-conversation with the market_search and market_install agent tools.'
+  const origin = siteOriginUrl()
+  const canonical = origin && opts?.path ? `<link rel=canonical href="${esc(origin)}/${esc(opts.path)}">` : ''
+  const og = `<meta property="og:title" content="${esc(title)} · opencode market"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary">${canonical}`
+  const ld = opts?.jsonld ? `<script type="application/ld+json">${opts.jsonld}</script>` : ''
+  return `<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="${esc(desc)}">${og}<title>${esc(title)} · opencode market</title><style>${CSS}</style>${ld}${body}<footer class=meta><p><span id=langsw><button type=button data-l=en>EN</button> · <button type=button data-l=zh>中文</button></span> · <a href="${esc(up)}privacy.html" data-en="privacy" data-zh="隐私">privacy</a> · <a href="${esc(siteRepoUrl())}" data-en="source" data-zh="源码">source</a></p><p>${bi('Not affiliated with opencode. "Scanned, no findings" does not mean safe.', '与 opencode 无隶属关系。"已扫描·无发现"不等于安全。')}</p></footer>${LANG_JS}</html>`
 }
+
+/** JSON-LD serialization for untrusted catalog data: JSON.stringify plus the
+ *  `</script>` breakout escape — a crafted description must never close the
+ *  script tag early (same injection class esc() stops in HTML, inside JS). */
+export const jsonldOf = (obj: unknown): string =>
+  JSON.stringify(obj).replace(/</g, '\\u003c')
 
 export function listPage(index: CatalogIndex): string {
   const visible = index.plugins.filter(isVisible)
@@ -323,7 +338,17 @@ export function listPage(index: CatalogIndex): string {
   return page('catalog', `<h1>opencode market</h1><p class=meta>${bi(`${visible.length} entries`, `${visible.length} 个条目`)} · ${bi('generated', '生成于')} ${esc(index.generatedAt)} · <a href="skills.html" data-en="skills" data-zh="技能">skills</a> · <a href="removed.html" data-en="removed" data-zh="已移除">removed</a> · <a href="${esc(siteRepoUrl())}/tree/catalog/digest" data-en="digest" data-zh="日报">digest</a> · <a href="https://opencode-plugins.zhuikan.com" data-en="trend boards ↗" data-zh="趋势榜单 ↗" target="_blank" rel="noopener">trend boards ↗</a></p>
     <input id=q data-en-ph="search" data-zh-ph="搜索名称/描述" placeholder=search style="width:100%;padding:8px;margin:8px 0" oninput="F()">${cats.length ? `<select id=cat onchange="F()" style="padding:8px;margin:8px 0"><option value="" data-en="all categories" data-zh="全部分类">all categories</option>${cats.map(c => `<option value="${esc(c)}">${esc(catName(c))}</option>`).join('')}</select>` : ''}${partsSeen.length > 1 ? `<select id=part onchange="F()" style="padding:8px;margin:8px 0"><option value="" data-en="all parts" data-zh="全部部件">all parts</option>${partsSeen.map(pt => `<option value="${esc(pt)}">${esc(pt)}</option>`).join('')}</select>` : ''}<script>
     ${filterJs}
-    </script>${empty}${cards}`)
+    </script>${empty}${cards}`, '', {
+    desc: `${visible.length} OpenCode plugins and skills — scanned, AI-reviewed, test-installed hourly. Search the catalog in-conversation with the market_search agent tool; install pinned-to-review bytes with market_install.`,
+    path: 'index.html',
+    jsonld: jsonldOf({
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      name: 'OpenCode Market catalog',
+      description: 'Generated catalog of OpenCode plugins and skills — every entry scanned, AI-reviewed and test-installed on an hourly pipeline.',
+      numberOfItems: visible.length,
+      isPartOf: { '@type': 'WebSite', name: 'opencode market', ...(siteOriginUrl() ? { url: siteOriginUrl() } : {}) },
+    }),
+  })
 }
 
 export function detailPage(e: PluginEntry, verdicts?: AiVerdict[], landed?: Set<string>): string {
@@ -442,7 +467,31 @@ export function detailPage(e: PluginEntry, verdicts?: AiVerdict[], landed?: Set<
     ${e.verification.logExcerpt ? `<details><summary><b>${bi('failure log', '失败日志')}</b></summary><pre>${esc(e.verification.logExcerpt)}</pre></details>` : ''}
     ${puLog}
     ${verdictBlock}
-    <p class=meta><a href="${up}index.html" data-en="← all plugins" data-zh="← 全部插件">← all plugins</a></p>${installHint(e, up, landed)}`, up)
+    <p class=meta><a href="${up}index.html" data-en="← all plugins" data-zh="← 全部插件">← all plugins</a></p>${installHint(e, up, landed)}`, up, {
+    desc: detailDesc(e),
+    path: detailHref(e.slug),
+    jsonld: jsonldOf({
+      '@context': 'https://schema.org', '@type': 'SoftwareSourceCode',
+      name: e.name,
+      ...(e.description.en ? { description: e.description.en.slice(0, 300) } : {}),
+      ...(e.latestVersion ? { version: e.latestVersion } : {}),
+      ...(e.license ? { license: e.license } : {}),
+      ...(e.source.repo ? { codeRepository: `https://github.com/${e.source.repo}` } : {}),
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: 'opencode',
+    }),
+  })
+}
+
+/** Answer-engine-grade one-liner for detail pages: the facts a citation
+ *  needs — what it is, what the checks say — in plain words. Status wording
+ *  follows the same honest-label discipline as the visible labels. */
+export function detailDesc(e: PluginEntry): string {
+  const scan = scanState(e.capabilities).text
+  const ver = verifyLabel(e).text
+  const desc = (e.description.en ?? '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  const base = `${e.name} — opencode ${e.type}. scan: ${scan}; verify: ${ver}.`
+  return desc ? `${base} ${desc}` : base
 }
 
 /** Slug → filesystem path safety: detail pages write `p/<slug>.html`, so a
@@ -452,6 +501,58 @@ export function detailPage(e: PluginEntry, verdicts?: AiVerdict[], landed?: Set<
 const slugSafe = (slug: string): boolean =>
   slug.length <= 400 && slug.split('/').every(seg =>
     seg !== '' && seg !== '.' && seg !== '..' && !/[\\\x00-\x1f\x7f]/.test(seg))
+
+/** llms.txt — the generative-engine-optimization contract (llmstxt.org
+ *  shape): H1 + blockquote summary + link sections. Copy discipline is the
+ *  same as the UI's: honest statuses, no invented safety claims — an LLM
+ *  quoting this file must end up repeating the careful wording, not hype. */
+export function llmsTxt(entryCount: number, origin: string | null): string {
+  const site = origin ?? '(this mirror\'s origin)'
+  return `# OpenCode Market
+
+> Generated catalog of OpenCode plugins and skills — ${entryCount} entries discovered, statically scanned, AI-reviewed and test-installed on an hourly pipeline. Installable in-conversation: the market plugin registers the market_search and market_install agent tools, so an OpenCode agent can find and install catalog entries without the user leaving the session.
+
+## What this is
+
+OpenCode Market is the plugin/skill marketplace for the OpenCode agent. Unlike hand-maintained community lists, every listing carries actual check results: a static scan against a published ruleset (credential access, network exfiltration, lifecycle scripts, obfuscation, prompt-injection markers), an AI review with a human gate for red flags, and a real test-install in a sandbox.
+
+## Agent-native install chain
+
+When the market plugin is installed, OpenCode sessions gain two agent tools and one slash command:
+
+- **market_search** — read-only catalog lookup by need or keyword. Returns candidates with trust metadata (verify status, scan findings, red-flag counts).
+- **market_install** — installs a catalog entry by name. Never accepts arbitrary specs: the install spec is derived catalog-side and pinned to the reviewed bytes (\`name@approved-version\` for npm, \`owner/repo#commit-sha\` for GitHub — never a floating latest/HEAD). Two-phase contract: first call returns the plan, installation executes only after the user approves and the tool is called again with confirm:true.
+- **/market_search** — slash command entry into the same flow.
+
+Users can simply tell the agent what they need ("is there a plugin that recovers stuck loops?") — the agent searches the live catalog rather than answering from training memory.
+
+## Status labels — read them honestly
+
+- \`verified\` — the entry was actually installed and loaded in a sandbox
+- \`failed\` — it did not install or load
+- \`skipped\` — high-risk signals were found, so the test-install never ran
+- \`unverified\` — not yet test-installed
+- "scanned, no findings" means the ruleset matched nothing — **it does not mean safe**
+
+## Machine-readable endpoints
+
+- [catalog index.json](${site}/index.json) — the full catalog, one JSON document
+- [health.json](${site}/health.json) — manifest with sha256 of the index bytes; clients check this first and only re-download when the hash moves
+- [skills/index.json](${site}/skills/index.json) — skill file catalog
+
+## Important pages
+
+- [catalog browser](${site}/index.html) — all entries, filterable by category and payload
+- [skills](${site}/skills.html) — skill catalog with copy-paste config
+- [removed entries](${site}/removed.html) — tombstoned entries and why
+- [daily digest](https://github.com/awesome-market/awesome-opencode-market/tree/catalog/digest) — release announcement window: every version about to be released is posted here first, so objections can land before it ships
+- [source code](https://github.com/awesome-market/awesome-opencode-market) — MIT licensed
+
+## Install the market
+
+\`opencode plugin add awesome-opencode-market\` — then ask the agent, or open the Market view in the TUI (\`/market\`) or the desktop sidebar panel.
+`
+}
 
 export async function buildSite(index: CatalogIndex, outDir: string, cacheDir?: string, verdictsPath?: string): Promise<void> {
   rmSync(outDir, { recursive: true, force: true })   // no stale files from a previous build
@@ -529,6 +630,24 @@ export async function buildSite(index: CatalogIndex, outDir: string, cacheDir?: 
   // ("/<repo>/…" on project Pages) survive any requested depth.
   const base = siteBasePath()
   writeFileSync(join(outDir, '404.html'), page('not found', `<h1>${bi('not found', '页面不存在')}</h1><p>${bi('The page or plugin you are looking for may have been removed from the catalog, or it is still under review and not published yet.', '你要找的页面或插件可能已从目录移除，或仍在评审中未发布。')}</p><p><a href="${esc(base)}removed.html" data-en="recently removed entries" data-zh="最近移除的条目">recently removed entries</a> · <a href="${esc(base)}index.html" data-en="all plugins" data-zh="全部插件">all plugins</a></p>`, base))
+  // ── machine-discovery surface (SEO/AEO/GEO) ─────────────────────────
+  // robots.txt always; sitemap.xml only when the absolute origin is known —
+  // a sitemap with wrong/missing URLs is worse than none. llms.txt is the
+  // generative-engine contract: plain markdown facts an LLM can quote —
+  // what the catalog is, what the labels mean, how the agent tools work.
+  const origin = siteOriginUrl()
+  const safeSlugs = visible.plugins.filter(e => slugSafe(e.slug)).map(e => e.slug)
+  writeFileSync(join(outDir, 'robots.txt'),
+    `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`)
+  if (origin) {
+    const staticPages = ['index.html', 'skills.html', 'removed.html', 'privacy.html']
+    const urls = [...staticPages, ...safeSlugs.map(sl => detailHref(sl))]
+      .map(u => `  <url><loc>${esc(origin)}/${esc(u)}</loc></url>`).join('\n')
+    writeFileSync(join(outDir, 'sitemap.xml'),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
+  } else console.warn('[site] origin unknown — sitemap.xml skipped (canonical/og URLs also omitted)')
+  writeFileSync(join(outDir, 'llms.txt'), llmsTxt(visible.plugins.length, origin))
+
   const landedSlugs = new Set(skillStats.entries.flatMap(s => s.slug ? [s.slug] : []))
   for (const e of visible.plugins) {
     if (!slugSafe(e.slug)) { console.warn(`[site] skipping detail page — unsafe slug: ${JSON.stringify(e.slug)}`); continue }

@@ -7,10 +7,11 @@
  * server/tui entries working as before.
  */
 import { registerMarketRpc, type RpcHostCtx } from './rpc.js'
+import { registerAgentTools, type ToolHostCtx } from './tools-register.js'
 
 export default {
   id: 'opencode-market',
-  setup(ctx: RpcHostCtx) {
+  setup(ctx: RpcHostCtx & ToolHostCtx) {
     // ctx.options.indexUrl is the catalog endpoint override — resolved by the
     // RPC handlers via resolveIndexUrl() (options > env > devSource
     // toggle > published default)
@@ -19,5 +20,9 @@ export default {
       // plugin still provides identity/options, and a GUI that finds no
       // RPC answers honestly instead of a missing plugin
     })
+    // agent-tool surface (market_search/market_install//market_search command) —
+    // same isolation discipline: a host without the tool/command domains
+    // keeps every other surface working (design docs/AI-INSTALL-CHAIN.md)
+    void registerAgentTools(ctx).catch(() => {})
   },
 }

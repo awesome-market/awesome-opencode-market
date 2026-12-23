@@ -17,6 +17,7 @@ import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSp
 import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, readBodyBounded, assertFetchFinalUrl, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, scanSkillKeys, t, type MarketIndex } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
 import { assertUninstallRef, assertSpecForName, assertSkillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory, stampInstallTime, dropInstallTime, readInstallTimes } from './hostx.js'
+import { setDevlogOn } from './devlog.js'
 
 /** Permissive object schema — inputs are validated for real inside the
  *  handlers by the same assert* gates the Electron main half used. The RPC
@@ -657,7 +658,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       await appendBounded(await marketLogPath(), `${new Date().toLocaleString('sv-SE')} ${String(p?.line ?? '').slice(0, 2000)}\n`)
       return 'ok'
     },
-    setDevlog: async (p: { on?: unknown }) => { devlogOn = p?.on === true; return 'ok' },
+    setDevlog: async (p: { on?: unknown }) => { devlogOn = p?.on === true; setDevlogOn(devlogOn); return 'ok' },
     // self-confirm: isolated serve + API hit → real "did it load" verdict.
     // input is the pinned spec (name@approvedVersion) — a bare name would
     // resolve dist-tags.latest and test a version the user never got.
