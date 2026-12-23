@@ -1,0 +1,48 @@
+spec: @kl-c/matrixos@0.3.56
+apiNames: @kl-c/matrixos, matrixos
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-kMOn8P/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36875
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T20:32:58.488Z level=INFO run=5363e487 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@kl-c/matrixos@0.3.56\"]" role=cli
+timestamp=2026-12-23T20:33:12.906Z level=INFO run=40cfcee7 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"36875\"]" role=cli
+timestamp=2026-12-23T20:33:13.058Z level=INFO run=40cfcee7 message="Sent HTTP response" http.span=3 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T20:33:13.069Z level=INFO run=40cfcee7 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T20:33:13.101Z level=INFO run=40cfcee7 message="database schema bootstrap completed" migrations=80 durationMs=32 role=server
+timestamp=2026-12-23T20:33:13.408Z level=INFO run=40cfcee7 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-23T20:33:13.408Z level=INFO run=40cfcee7 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=87 role=server
+timestamp=2026-12-23T20:33:13.409Z level=INFO run=40cfcee7 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T20:33:13.409Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T20:33:13.409Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u type=entries backend=node ignores=0 http.span=88 role=server
+timestamp=2026-12-23T20:33:13.427Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/.config/opencode type=directory backend=inotify ignores=6 http.span=106 role=server
+timestamp=2026-12-23T20:33:13.433Z level=INFO run=40cfcee7 message="location services booted" directory=/tmp/verify-kMOn8P/u workspaceID=undefined durationMs=80 http.span=112 role=server
+timestamp=2026-12-23T20:33:13.443Z level=INFO run=40cfcee7 msg="loading plugin" id=@kl-c/matrixos@0.3.56 entrypoint=file:///tmp/verify-kMOn8P/u/cache/opencode/npm/@kl-c/matrixos@0.3.56/1798057992684/node_modules/@kl-c/matrixos/dist/index.js http.span=122 role=server
+timestamp=2026-12-23T20:33:13.959Z level=WARN run=40cfcee7 message="failed to load plugin" target=@kl-c/matrixos@0.3.56 ref=err_ed75b359 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=638 role=server
+timestamp=2026-12-23T20:33:14.388Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T20:33:14.389Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T20:33:14.390Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T20:33:14.404Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T20:33:14.405Z level=INFO run=40cfcee7 message="watcher started" path=/tmp/verify-kMOn8P/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T20:33:14.423Z level=INFO run=40cfcee7 message=event event.id=evt_2a49ba8b7001UXfBD1HKMFZf2p event.created=1798057994423 event.type=provider.updated event.location.directory=/tmp/verify-kMOn8P/u event.location.workspaceID=undefined event.data={} http.span=1102 role=server
+timestamp=2026-12-23T20:33:14.439Z level=INFO run=40cfcee7 message=event event.id=evt_2a49ba8c7001anmRs7kDGIQr9R event.created=1798057994439 event.type=model.updated event.location.directory=/tmp/verify-kMOn8P/u event.location.workspaceID=undefined event.data={} http.span=1118 role=server
+timestamp=2026-12-23T20:33:14.445Z level=INFO run=40cfcee7 message=event event.id=evt_2a49ba8cd001hQvFd2ZtPTET5w event.created=1798057994445 event.type=agent.updated event.location.directory=/tmp/verify-kMOn8P/u event.location.workspaceID=undefined event.data={} http.span=1124 role=server
+timestamp=2026-12-23T20:33:14.446Z level=INFO run=40cfcee7 message=event event.id=evt_2a49ba8ce001rsvnuGZ4xIJG5q event.created=1798057994446 event.type=command.updated event.location.directory=/tmp/verify-kMOn8P/u event.location.workspaceID=undefined event.data={} http.span=1125 role=server
+timestamp=2026-12-23T20:33:14.510Z level=ERROR run=40cfcee7 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1189 role=server
+timestamp=2026-12-23T20:33:14.947Z level=INFO run=40cfcee7 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T20:33:14.947Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T20:33:14.947Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T20:33:14.956Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T20:33:14.956Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T20:33:14.957Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T20:33:14.984Z level=INFO run=40cfcee7 message="watcher stopped" path=/etc type=entries http.span=1663 role=server
+timestamp=2026-12-23T20:33:14.984Z level=INFO run=40cfcee7 message="watcher stopped" path=/ type=entries http.span=1663 role=server
+timestamp=2026-12-23T20:33:14.984Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp type=entries http.span=1663 role=server
+timestamp=2026-12-23T20:33:14.984Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P type=entries http.span=1663 role=server
+timestamp=2026-12-23T20:33:14.984Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u type=entries http.span=1663 role=server
+timestamp=2026-12-23T20:33:14.986Z level=INFO run=40cfcee7 message="watcher stopped" path=/tmp/verify-kMOn8P/u/.config/opencode type=directory http.span=1665 role=server
