@@ -57,13 +57,29 @@ import { OPENCODE_VERSION } from '../pipeline/publish/merge.ts'
  *  verdicts: opencode-loop-recover@0.2.4 verified (level: load) and
  *  opencode-skills-autocomplete@1.0.1 verified (level: interactive — the
  *  tmux TUI check is unchanged; the terminal TUI is the continuous
- *  TypeScript client, not the rewritten desktop). */
+ *  TypeScript client, not the rewritten desktop).
+ *
+ *  2.6.7 audit (2026-12-23): release notes v2.6.7 reviewed — plugin-adjacent
+ *  changes are GUI-plugin scoping/reload and builtin-plugin precompilation on
+ *  the desktop/web side; nothing touches the headless serve contract the
+ *  harness depends on. Live 2.6.7 probe (isolated HOME, runner-chosen port):
+ *  OPENCODE_PASSWORD honored (401 unauth / 401 wrong / 200 correct);
+ *  /api/plugin keeps the {location.directory, data[]} envelope and populates
+ *  asynchronously exactly as polling assumes — 0 entries right after boot,
+ *  then after the session-create nudge the rehearsal install
+ *  (opencode plugin add opencode-loop-recover@0.2.4) surfaces within ~8s as
+ *  {id:'loop-recover', source:{type:'package', target:'opencode-loop-recover@0.2.4',
+ *  version:'0.2.4'}, state:{status:'active'}} — the forge-resistant canary
+ *  shape apiPluginState parses, target spelled name@version as the matcher
+ *  expects. A file://-spec control install surfaces under source.type:'local'
+ *  instead — install-spec-dependent shapes confirmed unchanged, git targets
+ *  keep the [fullName, basename] candidate treatment. */
 it('OPENCODE_VERSION stays pinned to the version the serve contract was audited under', () => {
   expect(OPENCODE_VERSION,
     'host bumped — re-audit the verify serve contract in pipeline/verify/verify.ts: ' +
     'async/background plugin loading must remain compatible with polling, /api/plugin must keep ' +
     'the parsed package-entry shape, and OPENCODE_PASSWORD must still be honored.')
-    .toBe('2.6.6')
+    .toBe('2.6.7')
 })
 
 const spawnOf = (out: string): SpawnFn => (() => ({
