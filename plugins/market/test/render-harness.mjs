@@ -103,16 +103,28 @@ async function rpcAnswer(method, input) {
     case 'skillSource': return out({ enabled: false })
     case 'verifyActivation': return out('not-loaded')
     case 'readDevlog': return out('')
+    case 'snapshots': return out([
+      { id: '2026-01-15T08-00-00-000Z-ab12-install', at: '2026-01-15T08:00:00.000Z', op: 'install', name: CATINST.name, configExisted: true },
+      { id: '2026-01-14T08-00-00-000Z-cd34-uninstall', at: '2026-01-14T08:00:00.000Z', op: 'uninstall', name: 'old-pkg', configExisted: true },
+    ])
+    case 'rollback': return out({ status: 'restored' })
     case 'pkgVersions': return out({ versions: [{ ver: '9.9.9', at: '2026-01-02T00:00:00Z' }, { ver: '2.0.0', at: '2026-01-01T00:00:00Z' }] })
     default: return out('ok')
   }
 }
 
 const windowsOpened = []
+// 事件总线捕获 —— data layer 与 main.ts 各自订阅的前缀都在这里登记，
+// 测试用 fireMarketEvent 驱动「server 推事件 → 客户端状态」全链
+const eventHandlers = {}
+const fireMarketEvent = (type, data) => {
+  for (const fn of eventHandlers['rpc.opencode-market'] ?? []) fn({ type, data })
+  for (const fn of eventHandlers[type] ?? []) fn({ type, data })
+}
 const services = {
   Server: {
     RpcAsync: (id, method, input) => rpcAnswer(method, input),
-    OnEvent: () => ({ Connect: () => {} }),
+    OnEvent: prefix => ({ Connect: fn => { (eventHandlers[prefix] ??= []).push(fn) } }),
     Version: () => '2.6.7',
   },
   Store: { Value: (n, d) => { const s = storesByName.get(n) ?? makeStoreVal(d); storesByName.set(n, s); return s } },
@@ -220,6 +232,16 @@ for (let i = 0; i < 200 && pending.length; i++) {
 await new Promise(r => setTimeout(r, 200))
 console.log(`· boot 落地 (${Date.now() - t0}ms), rpc 调用: ${[...new Set(rpcLog.map(([m]) => m))].join(',')}`)
 
+// 中段异步链排水 —— 按钮按下后 task.spawn 的 RPC/状态链在树外推进，
+// 迭代几轮事件循环让其落地（mock RPC 即解，链长有限）
+async function drain() {
+  for (let i = 0; i < 30; i++) {
+    await Promise.race([Promise.allSettled([...pending]), new Promise(r => setTimeout(r, 20))])
+    await new Promise(r => setTimeout(r, 10))
+    if (i > 8) break
+  }
+}
+
 // ── 渲染体操 ────────────────────────────────────────────────────────
 const view = { dark: false, reducedMotion: false, Memo: (k, v, build) => build(), Handler: cb => cb }
 
@@ -321,6 +343,50 @@ check('titlebar pill 计数与点击路由', () => {
   spec.run()
   if (!windowsOpened.includes('main')) throw new Error(`run() 没开市场窗口: ${JSON.stringify(windowsOpened)}`)
 })
+// F1 全链：server 后台重验证推 index 事件 → 数据层换装 → pill 计数跟随。
+// 场景：CATINST 目录版本原地升到 2.0.0（库存仍 1.0.0）——计数应从 1 涨到 2
+check('index 事件驱动 pill 计数更新（后台更新发现链）', () => {
+  const bumped = JSON.parse(JSON.stringify(index))
+  bumped.plugins = bumped.plugins.map(e => e.name === CATINST.name ? { ...e, latestVersion: '2.0.0' } : e)
+  fireMarketEvent('rpc.opencode-market.index', bumped)
+  const spec = contribs.titlebar.get('updates')
+  const v = spec.show()
+  if (!v) throw new Error('index 事件后 pill 隐藏了')
+  const num = parseInt(String(v.label).match(/\d+/)?.[0] ?? '0', 10)
+  if (num !== 2) throw new Error(`事件后计数应为 2，实为 ${num}: ${v.label}`)
+  // 回滚验证：目录回落后计数应回到 1 —— 证明不是静态残留
+  fireMarketEvent('rpc.opencode-market.index', index)
+  const v2 = spec.show()
+  const num2 = parseInt(String(v2.label).match(/\d+/)?.[0] ?? '0', 10)
+  if (num2 !== 1) throw new Error(`目录回落后计数应为 1，实为 ${num2}`)
+})
+
+check('回滚对话框渲染+快照列表进树', () => {
+  const dlg = contribs.dialogs.get('snapshots')
+  if (!dlg) throw new Error('没有 snapshots 对话框贡献')
+  // 走真实路径：settings 行按钮 → loadSnapshots → RPC 回包进模块态 → 再行渲染。
+  // 按钮在 settings tab 的树里，先切过去渲染出来
+  let tabsNode = null
+  walk(tree, n => { if (n.__node === 'tabs' && !tabsNode) tabsNode = n })
+  tabsNode.args[0].onChange({ value: 'settings' })
+  const wspec = contribs.windows.get('main')
+  const stree = wspec.render(view, { width: 880, height: 640, focused: true, id: 'main', title: 'x' })
+  let btn = null
+  walk(stree, n => { if (n.args?.[0]?.key === 's-rollback') btn = n })
+  if (!btn) throw new Error('settings 树里没有 s-rollback 按钮 —— 行注册丢了')
+  btn.args[0].onPress()
+  tabsNode.args[0].onChange({ value: 'discover' })
+})
+// onPress 的 task.spawn 异步链出树外 —— 等它落地再断言对话框内容
+await drain()
+check('回滚对话框快照行真实落地', () => {
+  const dlg = contribs.dialogs.get('snapshots')
+  const t = dlg.render(view, {})
+  let hasRow = false
+  walk(t, n => { if (String(n.args?.[0]?.key ?? '').startsWith('snap-')) hasRow = true })
+  if (!hasRow) throw new Error('快照行没进对话框树 —— snapshots RPC 数据没接上')
+})
+
 check('sidebar slot render', () => contribs.slots.get('sidebar-entry')?.render(view, {}))
 check('settings tab render', () => {
   // 从渲染树里挖出 tabs 的 onChange 并真实触发 —— 测的是切换接线本身
@@ -466,5 +532,5 @@ if (errors.length) {
   console.log('\n✗ 错误明细:')
   errors.forEach(e => console.log(`  ${e}\n`))
 }
-console.log(fail || errors.length ? `\n✗ ${fail + errors.length} 处失败` : `\n✓ 渲染测试台全过 (${pass} 项)`)
+console.log(fail || errors.length ? `\n✗ ${fail} 处失败` : `\n✓ 渲染测试台全过 (${pass} 项)`)
 process.exit(fail || errors.length ? 1 : 0)

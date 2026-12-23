@@ -16,8 +16,10 @@
 import { cleanSpec, dedupeToSpec, removeSpec, featuresMap, buildExtras, pluginSpec } from './spec.js'
 import { fetchIndexCached, indexSnapshot, warmIndexCache, fetchOutcome, assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, fetchPkgVersions, integrityMatches, skillTarget, readBodyBounded, assertFetchFinalUrl, resolveIndexUrl, isIndexUrl, isSkillsUrl, skillsUrl, scanSkillKeys, t, type MarketIndex } from './catalog.js'
 import { installSkillTar, uninstallSkillDir, MAX_SKILL_TGZ } from './skill-install.js'
-import { assertUninstallRef, assertSpecForName, assertSkillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory, stampInstallTime, dropInstallTime, readInstallTimes } from './hostx.js'
+import { assertUninstallRef, assertSpecForName, assertSkillId, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, skillsRoot, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory, stampInstallTime, dropInstallTime, readInstallTimes } from './hostx.js'
 import { setDevlogOn } from './devlog.js'
+import { captureSnapshot, listSnapshots, rollbackSnapshot } from './snapshots.js'
+import { ensureNpmRoute, registryEnvOverlay } from './netx.js'
 
 /** Permissive object schema — inputs are validated for real inside the
  *  handlers by the same assert* gates the Electron main half used. The RPC
@@ -51,6 +53,8 @@ export const MarketRpcDef = {
     setDevlog: { input: OBJ, output: STR },
     readDevlog: { input: OBJ, output: STR },
     clearDevlog: { input: OBJ, output: STR },
+    snapshots: { input: OBJ, output: OBJ },
+    rollback: { input: OBJ, output: OBJ },
   },
   events: {
     progress: { schema: { type: 'object' } },   // { name, line, done?, ok?, cancelled? }
@@ -120,6 +124,37 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
   // start the disk→memIdx warm at registration — the read overlaps plugin
   // load so the first index() call finds the snapshot already in memory
   void warmIndexCache()
+
+  // ── background update discovery ─────────────────────────────────────
+  // The market's update indicator is only as fresh as the catalog copy it
+  // reads — and before this loop, revalidation happened solely when a
+  // client called index()/refreshIndex(), i.e. the user had to OPEN the
+  // market to ever learn an update exists (the trust chain dead-ended at
+  // "user remembers to look"). The server plugin is the always-on home:
+  // it lives as long as opencode serve does, independent of any window.
+  // Cost is deliberate: the health-sha gate means a no-change tick is a
+  // single ~1KB probe; the multi-MB index only moves when the publication
+  // really changed. A real change pushes the same `index` event the GUI
+  // data layer already repaints on — zero client work needed.
+  const revalidate = async () => {
+    const u = lastIndexUrl
+    const before = indexSnapshot(u)?.index
+    try {
+      await fetchIndexCached(u, true)
+    } catch { return }   // snapshot fallback already happened inside; a total outage just means no news
+    if (u !== lastIndexUrl) return   // source switched mid-flight — don't clobber the new view
+    const now = indexSnapshot(u)?.index
+    if (now && now !== before) void emit('index', now as unknown as Record<string, unknown>).catch(() => {})
+  }
+  // first tick shortly after boot (startup traffic settles first), then a
+  // half-hour cadence — update availability is a hours-scale fact, not a
+  // seconds-scale one. unref() is load-bearing: verifyActivation spawns
+  // throwaway `opencode serve` probes that must exit when their work is
+  // done; a referenced interval would pin every probe process alive.
+  const bootTick = setTimeout(() => { void revalidate() }, 45_000)
+  bootTick.unref?.()
+  const beat = setInterval(() => { void revalidate() }, 30 * 60_000)
+  beat.unref?.()
 
   // emit wrappers are filled in once registration lands — handlers only run
   // after that, so the closure is never read unset
@@ -333,9 +368,16 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       try {
         if (pac.signal.aborted) throw new Error('cancelled')
         push(p.name, `install ${spec}`)
+        await captureSnapshot('install', p.name)   // pre-state captured before the first byte moves; never throws and costs a ms-scale file copy
         cancelled.delete(p.name)   // clear a stale mark from a prior op
+        // reachability: if direct npm already died this process, the child
+        // must not reproduce the same failure — route it through the mirror
+        // (only when the user has no registry config of their own; netx
+        // decides). Transparency: the progress stream says when it happens
+        if (await ensureNpmRoute() === 'mirror') push(p.name, 'npm registry unreachable — using mirror npmmirror.com')
+        const overlay = registryEnvOverlay()
         await new Promise<void>((res, rej) => {
-          const child = spawn('opencode', ['plugin', 'add', spec], { env: restrictedEnv() })
+          const child = spawn('opencode', ['plugin', 'add', spec], { env: restrictedEnv(overlay) })
           jobs.set(p.name, child)
           child.stdout?.on('data', (d: Buffer) => push(p.name, String(d).trim()))
           child.stderr?.on('data', (d: Buffer) => push(p.name, String(d).trim()))
@@ -408,9 +450,12 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       try {
         if (pac.signal.aborted) throw new Error('cancelled')
         push(p.name, `install ${pin}`)
+        await captureSnapshot('update', p.name)
         cancelled.delete(p.name)   // clear a stale mark from a prior op
+        if (await ensureNpmRoute() === 'mirror') push(p.name, 'npm registry unreachable — using mirror npmmirror.com')
+        const overlay = registryEnvOverlay()
         await new Promise<void>((res, rej) => {
-          const child = spawn('opencode', ['plugin', 'add', pin], { env: restrictedEnv() })
+          const child = spawn('opencode', ['plugin', 'add', pin], { env: restrictedEnv(overlay) })
           jobs.set(p.name, child)
           child.stdout?.on('data', (d: Buffer) => push(p.name, String(d).trim()))
           child.stderr?.on('data', (d: Buffer) => push(p.name, String(d).trim()))
@@ -493,6 +538,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           return { status: 'not-found' }
         }
         d.plugins = keep
+        await captureSnapshot('uninstall', name)   // inside the lock: the snapshot is exactly pre-write
         await writeJsonAtomic(cfg, d)
         lg(`uninstall ${name}: removed ${list.length - keep.length} spec(s)`)
         void dropInstallTime(name)
@@ -539,6 +585,7 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
           url = meta.tarball
           integrity = skillTarget(entry.latestVersion, entry.integrity, meta.integrity, p.ver).integrity
         } else throw new Error('no skill part to install')
+        await captureSnapshot('writeSkill', p.name, skillId(p.name))
         const ac = new AbortController()
         skillJobs.set(p.name, ac)
         let bytes: Uint8Array
@@ -575,7 +622,14 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
       // owns this dest dir; deleting under it would orphan its manifest
       if (pendingSkill.has(p.name) || skillJobs.has(p.name)) throw new Error(t('installRunning'))
       try {
-        await uninstallSkillDir(p.name, await skillsRoot())
+        const sroot = await skillsRoot()
+        const { existsSync } = await import('node:fs')
+        const { join } = await import('node:path')
+        // back up the dir that actually exists — legacy installs may sit at
+        // the bare-name id instead of the namespaced one
+        const tid = existsSync(join(sroot, skillId(p.name))) ? skillId(p.name) : p.name.split('/').pop()!
+        await captureSnapshot('uninstallSkill', p.name, tid)
+        await uninstallSkillDir(p.name, sroot)
         return { status: 'removed' }
       } catch (x) {
         // coded failures route the client instead of dying in the host's
@@ -639,6 +693,25 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
         return Object.fromEntries(perms.filter(r => r.action === 'skill').map(r => [r.resource, r.effect]))
       }
       return withConfigLock(() => writeSkillPermission(cfg, p.id, p.mode ?? null))
+    },
+    // lifecycle undo — read-only listing; the rollback itself is a config+
+    // disk mutation and refuses to run while any install lane is in flight
+    // (restoring pre-state underneath a half-written install is how both
+    // copies end up wrong)
+    snapshots: async () => listSnapshots(),
+    rollback: async (p: { id?: unknown }) => {
+      const id = typeof p?.id === 'string' ? p.id : ''
+      if (!id) throw new Error('missing snapshot id')
+      if (jobs.size || pendingInstall.size || pendingSkill.size || skillJobs.size) throw new Error(t('installRunning'))
+      lg(`rollback ${id}: called`)
+      // a rollback is itself a mutation — capture the pre-rollback state so
+      // "undo the undo" exists and nothing is ever unrecoverable. AWAITED,
+      // unlike the install-lane captures: the mutation below starts in
+      // microseconds, a fire-and-forget snapshot would race it
+      await captureSnapshot('rollback', id)
+      const r = await rollbackSnapshot(id)
+      lg(`rollback ${id}: ${r.status}`)
+      return r
     },
     readDevlog: async () => {
       try {

@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process'
 import { assertApprovedPin, installPlan, gitPinRef, fetchPkgVersionMeta, skillTarget, readBodyBounded, assertFetchFinalUrl, type MarketEntry, type MarketIndex } from './catalog.js'
 import { installSkillTar, MAX_SKILL_TGZ } from './skill-install.js'
 import { restrictedEnv, configPath, readJson, writeJsonAtomic, pluginEntries, withConfigLock, skillsRoot } from './hostx.js'
+import { ensureNpmRoute, registryEnvOverlay } from './netx.js'
 import { dedupeToSpec } from './spec.js'
 
 export interface ExecOutcome {
@@ -19,14 +20,18 @@ export interface ExecOutcome {
   detail: string
 }
 
-/** `opencode plugin add <spec>` — pinned bytes only, ambient-proxy-stripped
- *  env, 90s watchdog. Returns failure detail instead of throwing so the
- *  tool can compose partial-outcome reporting for dual-payload entries. */
-export function runPluginAdd(spec: string, signal?: AbortSignal): Promise<ExecOutcome> {
+/** `opencode plugin add <spec>` — pinned bytes only, restricted env
+ *  (ambient secrets stripped; proxy variables DO pass through — users
+ *  behind a proxy need them, and byte integrity is content-anchored),
+ *  mirror-routed when direct npm is unreachable, 90s watchdog. Returns
+ *  failure detail instead of throwing so the tool can compose partial-
+ *  outcome reporting for dual-payload entries. */
+export async function runPluginAdd(spec: string, signal?: AbortSignal): Promise<ExecOutcome> {
+  await ensureNpmRoute()
   return new Promise(res => {
     let child: ReturnType<typeof spawn>
     try {
-      child = spawn('opencode', ['plugin', 'add', spec], { env: restrictedEnv() })
+      child = spawn('opencode', ['plugin', 'add', spec], { env: restrictedEnv(registryEnvOverlay()) })
     } catch (x) { res({ ok: false, detail: `spawn failed: ${String(x).slice(0, 200)}` }); return }
     const lines: string[] = []
     const cap = (d: Buffer) => { if (lines.length < 40) lines.push(String(d).trim().slice(0, 300)) }
