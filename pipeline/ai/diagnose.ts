@@ -56,7 +56,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { t as tarList } from 'tar'
 import { CatalogIndex, AiVerdict, type PluginEntry } from '../../src/schema.ts'
-import { candidateVer, candidateSlot, latestVerdicts, latestHumanVerdicts, loadVerdicts, vkey, atCmp, brakeFor, tombEpochs, epochGoverning, rankable, humanPassCovers, VERIFY_FAIL_LOOK_RE } from '../verdicts.ts'
+import { candidateVer, candidateSlot, latestVerdicts, latestHumanVerdicts, loadVerdicts, vkey, atCmp, brakeFor, githubSlotBrake, tombEpochs, epochGoverning, rankable, humanPassCovers, VERIFY_FAIL_LOOK_RE } from '../verdicts.ts'
 import { fetchPackument, fetchTarball, readJsonCapped, type Packument } from '../fetch/npm.ts'
 import { retryable } from '../verify/retryable.ts'
 import { harnessFailAmnesty } from '../verify/verify.ts'
@@ -1365,6 +1365,13 @@ export function unreviewedTargets(
     // apply; reviewing anyway burns tokens AND §⑤ would count the slot as
     // actionable backlog. Same predicate the release gate uses.
     if (brakeFor(human, e.name, ver, tomb)) return false
+    // github-kind slots (ver null) own the null key itself — a brake-layer
+    // concern there is the standing slot decision, and brakeFor's package
+    // semantics deliberately opt out for null versions. Without this check
+    // the exception re-queues above (flagBlockedPass on a flagged slot,
+    // blind/staleL05 retries) keep re-reviewing entries whose fresh AI
+    // verdicts can never apply — production burned 2546 such verdicts.
+    if (ver === null && githubSlotBrake(human, e.name)) return false
     // 'unverified' entries review IMMEDIATELY — AI judgment and install
     // verification are parallel tracks, and the release gate still requires
     // `verified` before anything ships, so an early verdict can never sneak
@@ -1550,6 +1557,11 @@ export async function main(
       // the same slot and newest `at` governs, npm re-tag's equivalent.
       const ghPin = e.source?.kind === 'github' ? e.source.version ?? null : null
       if (!ghPin) return
+      // braked github slots can't apply any AI verdict either — the brake
+      // lives on the same null key the drift re-review would write to, so
+      // the fresh pass is inapplicable by construction (R-4). Same skip as
+      // the npm branch below; --force is the explicit human override.
+      if (!force && githubSlotBrake(human, e.name)) return
       const rec = seen.get(vkey(e.name, null))
       if (rec?.sha && rec.sha !== ghPin) {
         console.log(`[diagnose] ${e.name} commit moved (${rec.sha.slice(0, 12)}… → ${ghPin.slice(0, 12)}…) — re-reviewing${rec.source === 'human' ? ' on a HUMAN-verdicted key' : ''}`)
