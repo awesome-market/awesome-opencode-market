@@ -45,6 +45,27 @@ plugin capability); the TUI view keeps working on older 2.x hosts. If the
 Market view never appears after installing, check your OpenCode version first,
 then look at the plugin log in **Market → settings**.
 
+## Or just ask the agent
+
+You don't have to browse at all. In any OpenCode session, describe what you
+need — "is there a plugin that recovers stuck loops?", "something to compact
+long sessions" — and the agent can search the catalog right there in the
+conversation, show you candidates with their check results, and install your
+pick once you approve it. Typing `/market_search` plus your need does the
+same thing on demand.
+
+This works through two tools the plugin registers with the host:
+`market_search` (read-only catalog lookup) and `market_install` (installs a
+catalog entry — pinned to the reviewed version exactly like a manual
+install, and only after showing you the plan first; nothing installs that
+you haven't seen and approved). Answers come from the live catalog, not the
+model's memory — the agent can tell you an entry is test-installed and
+clean-scanned because the pipeline checked, not because it sounds plausible.
+
+The tools need a recent OpenCode (verified on 2.6.6). On older hosts they
+simply don't register — the Market view, TUI and everything else keep
+working, and the plugin log says why.
+
 ## What you get
 
 - **Browse and search** the catalog — filter by category and by which OpenCode
