@@ -113,7 +113,7 @@ const services = {
   Server: {
     RpcAsync: (id, method, input) => rpcAnswer(method, input),
     OnEvent: () => ({ Connect: () => {} }),
-    Version: () => '2.6.6',
+    Version: () => '2.6.7',
   },
   Store: { Value: (n, d) => { const s = storesByName.get(n) ?? makeStoreVal(d); storesByName.set(n, s); return s } },
   Toast: { Success: () => {}, Error: () => {}, Info: () => {}, Show: () => {} },
