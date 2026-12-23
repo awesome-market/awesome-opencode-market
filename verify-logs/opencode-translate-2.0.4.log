@@ -1,0 +1,48 @@
+spec: opencode-translate@2.0.4
+apiNames: opencode-translate
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-BX2bVI/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:42975
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T11:23:51.573Z level=INFO run=a145a785 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-translate@2.0.4\"]" role=cli
+timestamp=2026-12-23T11:24:05.490Z level=INFO run=fbeaa45a message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"42975\"]" role=cli
+timestamp=2026-12-23T11:24:05.836Z level=INFO run=fbeaa45a message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T11:24:05.919Z level=INFO run=fbeaa45a message="database schema bootstrap completed" migrations=80 durationMs=83 role=server
+timestamp=2026-12-23T11:24:05.934Z level=INFO run=fbeaa45a message="Sent HTTP response" http.span=3 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T11:24:06.368Z level=INFO run=fbeaa45a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=166 role=server
+timestamp=2026-12-23T11:24:06.369Z level=INFO run=fbeaa45a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=167 role=server
+timestamp=2026-12-23T11:24:06.369Z level=INFO run=fbeaa45a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=167 role=server
+timestamp=2026-12-23T11:24:06.370Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI type=entries backend=node ignores=0 http.span=168 role=server
+timestamp=2026-12-23T11:24:06.370Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u type=entries backend=node ignores=0 http.span=168 role=server
+timestamp=2026-12-23T11:24:06.411Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/.config/opencode type=directory backend=inotify ignores=6 http.span=209 role=server
+timestamp=2026-12-23T11:24:06.424Z level=INFO run=fbeaa45a message="location services booted" directory=/tmp/verify-BX2bVI/u workspaceID=undefined durationMs=129 http.span=222 role=server
+timestamp=2026-12-23T11:24:06.427Z level=INFO run=fbeaa45a msg="loading plugin" id=opencode-translate@2.0.4 entrypoint=file:///tmp/verify-BX2bVI/u/cache/opencode/npm/opencode-translate@2.0.4/1798025045074/node_modules/opencode-translate/dist/index.js http.span=225 role=server
+timestamp=2026-12-23T11:24:07.407Z level=WARN run=fbeaa45a message="failed to load plugin" plugin.id=opencode-translate cause="Cause([Die(Error: [opencode-translate:INVALID_OPTIONS] options.model is required. Set it to the translator model, e.g. \"anthropic/claude-haiku-4-5\".)])" http.span=1205 role=server
+timestamp=2026-12-23T11:24:07.408Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T11:24:07.410Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T11:24:07.410Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T11:24:07.428Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T11:24:07.430Z level=INFO run=fbeaa45a message="watcher started" path=/tmp/verify-BX2bVI/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T11:24:07.456Z level=INFO run=fbeaa45a message=event event.id=evt_2a2a4eda00019629wbkGI0sT4G event.created=1798025047456 event.type=provider.updated event.location.directory=/tmp/verify-BX2bVI/u event.location.workspaceID=undefined event.data={} http.span=1254 role=server
+timestamp=2026-12-23T11:24:07.487Z level=INFO run=fbeaa45a message=event event.id=evt_2a2a4edbf001NbbI4NKWzvdzm7 event.created=1798025047487 event.type=model.updated event.location.directory=/tmp/verify-BX2bVI/u event.location.workspaceID=undefined event.data={} http.span=1285 role=server
+timestamp=2026-12-23T11:24:07.494Z level=INFO run=fbeaa45a message=event event.id=evt_2a2a4edc6001wl0yyVDCupW8xL event.created=1798025047494 event.type=agent.updated event.location.directory=/tmp/verify-BX2bVI/u event.location.workspaceID=undefined event.data={} http.span=1292 role=server
+timestamp=2026-12-23T11:24:07.494Z level=INFO run=fbeaa45a message=event event.id=evt_2a2a4edc60029COixhbeGpCx98 event.created=1798025047494 event.type=command.updated event.location.directory=/tmp/verify-BX2bVI/u event.location.workspaceID=undefined event.data={} http.span=1292 role=server
+timestamp=2026-12-23T11:24:07.591Z level=ERROR run=fbeaa45a message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1389 role=server
+timestamp=2026-12-23T11:24:09.088Z level=INFO run=fbeaa45a message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T11:24:09.088Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T11:24:09.088Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T11:24:09.094Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T11:24:09.094Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T11:24:09.099Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T11:24:09.154Z level=INFO run=fbeaa45a message="watcher stopped" path=/etc type=entries http.span=2952 role=server
+timestamp=2026-12-23T11:24:09.154Z level=INFO run=fbeaa45a message="watcher stopped" path=/ type=entries http.span=2952 role=server
+timestamp=2026-12-23T11:24:09.154Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp type=entries http.span=2952 role=server
+timestamp=2026-12-23T11:24:09.154Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI type=entries http.span=2952 role=server
+timestamp=2026-12-23T11:24:09.155Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u type=entries http.span=2953 role=server
+timestamp=2026-12-23T11:24:09.159Z level=INFO run=fbeaa45a message="watcher stopped" path=/tmp/verify-BX2bVI/u/.config/opencode type=directory http.span=2957 role=server

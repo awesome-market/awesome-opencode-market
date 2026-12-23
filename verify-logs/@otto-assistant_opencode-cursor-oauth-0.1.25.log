@@ -1,0 +1,28 @@
+spec: @otto-assistant/opencode-cursor-oauth@0.1.25
+apiNames: @otto-assistant/opencode-cursor-oauth, opencode-cursor-oauth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ZkMjqj/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:32941
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T11:23:43.118Z level=INFO run=ff178ea3 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@otto-assistant/opencode-cursor-oauth@0.1.25\"]" role=cli
+timestamp=2026-12-23T11:23:48.271Z level=INFO run=6a99cbb0 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"32941\"]" role=cli
+timestamp=2026-12-23T11:23:48.450Z level=INFO run=6a99cbb0 message="Sent HTTP response" http.span=7 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T11:23:48.485Z level=INFO run=6a99cbb0 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T11:23:48.519Z level=INFO run=6a99cbb0 message="database schema bootstrap completed" migrations=80 durationMs=34 role=server
+timestamp=2026-12-23T11:23:48.797Z level=INFO run=6a99cbb0 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-23T11:23:48.797Z level=INFO run=6a99cbb0 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-23T11:23:48.797Z level=INFO run=6a99cbb0 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=80 role=server
+timestamp=2026-12-23T11:23:48.798Z level=INFO run=6a99cbb0 message="watcher started" path=/tmp/verify-ZkMjqj type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-23T11:23:48.798Z level=INFO run=6a99cbb0 message="watcher started" path=/tmp/verify-ZkMjqj/u type=entries backend=node ignores=0 http.span=81 role=server
+timestamp=2026-12-23T11:23:48.816Z level=INFO run=6a99cbb0 message="watcher started" path=/tmp/verify-ZkMjqj/u/.config/opencode type=directory backend=inotify ignores=6 http.span=99 role=server
+timestamp=2026-12-23T11:23:48.823Z level=INFO run=6a99cbb0 message="location services booted" directory=/tmp/verify-ZkMjqj/u workspaceID=undefined durationMs=72 http.span=106 role=server
+timestamp=2026-12-23T11:23:48.836Z level=INFO run=6a99cbb0 msg="loading plugin" id=@otto-assistant/opencode-cursor-oauth@0.1.25 entrypoint=file:///tmp/verify-ZkMjqj/u/cache/opencode/npm/@otto-assistant/opencode-cursor-oauth@0.1.25/1798025028043/node_modules/@otto-assistant/opencode-cursor-oauth/dist/index.js http.span=119 role=server
+timestamp=2026-12-23T11:23:48.929Z level=WARN run=6a99cbb0 message="failed to load plugin" target=@otto-assistant/opencode-cursor-oauth@0.1.25 ref=err_88983259 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=212 role=server
