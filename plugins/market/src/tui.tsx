@@ -15,6 +15,7 @@ import { installSkillTar, uninstallSkillDir, globalSkillsRoot, MAX_SKILL_TGZ } f
 import { assertSpecForName, skillId, readJson, strArrayField, pluginEntries, writeJsonAtomic, marketLogPath, appendBounded, restrictedEnv, configPath, writeSkillPermission, withConfigLock, probeActivation, reconcileConfigInventory } from './hostx.js'
 import { PKG_VERSION } from './version.js'
 import { captureSnapshot, listSnapshots, rollbackSnapshot } from './snapshots.js'
+import { listPresets, savePreset, applyPreset, deletePreset } from './presets.js'
 
 type Tab = 'discover' | 'plugins' | 'skills' | 'favorites' | 'installed' | 'mySkills' | 'settings'
 // labels go through t() — must be functions, not module consts, or they'd
@@ -719,6 +720,38 @@ export default Plugin.define({
         })))
       }
 
+      // composition presets — save/apply/delete. Apply reconciles ONLY market
+      // territory (foreign entries never move) and snapshots itself first
+      const oracleNames = () => new Set((idx()?.plugins ?? []).map(e => e.name))
+      const openPresetActions = (name: string) => {
+        openMenu(name, [
+          { label: t('presetApply'), run: () => void (async () => {
+            const r = await applyPreset(name, oracleNames())
+            if (r.status === 'applied') {
+              await refreshInstalled()
+              setStatus(t('presetApplied') + (r.missingSkills?.length ? ` · ${tf('presetMissing', { names: r.missingSkills.join(', ') })}` : ''))
+            } else setStatus(`${r.status} — ${t('retry')}`)
+          })() },
+          { label: t('presetDel'), run: () => void (async () => {
+            await deletePreset(name)
+            setStatus(t('presetDeleted'))
+          })() },
+        ])
+      }
+      const openPresets = async () => {
+        const list = await listPresets()
+        openMenu(t('presets'), [
+          { label: `+ ${t('presetSave')}`, run: () => openPrompt(t('presetNamePh'), '', v => void (async () => {
+            const r = await savePreset(v.trim())
+            setStatus(r.status === 'saved' ? t('presetSaved') : t('presetInvalidName'))
+          })()) },
+          ...list.map(p => ({
+            label: `${p.name} · ${p.at.slice(0, 16).replace('T', ' ')}`,
+            run: () => openPresetActions(p.name),
+          })),
+        ])
+      }
+
       const settingsItems = createMemo<{ label: string; run: () => void }[]>(() => [
         { label: `${t('lang')}: [${langLabel()}]`, run: () => openMenu(t('lang'), [
           { label: t('langAuto'), run: () => setLang('auto') },
@@ -726,6 +759,7 @@ export default Plugin.define({
           { label: t('langEn'), run: () => setLang('en') },
         ]) },
         { label: t('rollbackOps'), run: () => void openRollback() },
+        { label: t('presets'), run: () => void openPresets() },
         { label: t('exportBackupTui'), run: () => void (async () => {
           const { homedir } = await import('node:os')
           const { join } = await import('node:path')

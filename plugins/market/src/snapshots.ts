@@ -19,7 +19,7 @@
  */
 import { configPath, withConfigLock, skillsRoot } from './hostx.js'
 
-export type SnapshotOp = 'install' | 'update' | 'uninstall' | 'writeSkill' | 'uninstallSkill' | 'rollback'
+export type SnapshotOp = 'install' | 'update' | 'uninstall' | 'writeSkill' | 'uninstallSkill' | 'rollback' | 'preset'
 
 export interface SnapshotMeta {
   id: string

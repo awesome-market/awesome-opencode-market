@@ -108,6 +108,13 @@ async function rpcAnswer(method, input) {
       { id: '2026-01-14T08-00-00-000Z-cd34-uninstall', at: '2026-01-14T08:00:00.000Z', op: 'uninstall', name: 'old-pkg', configExisted: true },
     ])
     case 'rollback': return out({ status: 'restored' })
+    case 'presets': return out([
+      { name: 'work', at: '2026-01-15T08:00:00.000Z', plugins: ['pkg-a@1.0.0'], skills: ['skill-one'] },
+      { name: 'demo', at: '2026-01-14T08:00:00.000Z', plugins: [], skills: [] },
+    ])
+    case 'savePreset': return out({ status: 'saved' })
+    case 'applyPreset': return out({ status: 'applied', missingSkills: [] })
+    case 'deletePreset': return out({ status: 'deleted' })
     case 'pkgVersions': return out({ versions: [{ ver: '9.9.9', at: '2026-01-02T00:00:00Z' }, { ver: '2.0.0', at: '2026-01-01T00:00:00Z' }] })
     default: return out('ok')
   }
@@ -385,6 +392,34 @@ check('回滚对话框快照行真实落地', () => {
   let hasRow = false
   walk(t, n => { if (String(n.args?.[0]?.key ?? '').startsWith('snap-')) hasRow = true })
   if (!hasRow) throw new Error('快照行没进对话框树 —— snapshots RPC 数据没接上')
+})
+
+check('预设对话框行注册+按钮路径', () => {
+  const dlg = contribs.dialogs.get('presets')
+  if (!dlg) throw new Error('没有 presets 对话框贡献')
+  // 同回滚——走真实路径：settings tab → s-presets 按钮 → loadPresets → RPC
+  let tabsNode = null
+  walk(tree, n => { if (n.__node === 'tabs' && !tabsNode) tabsNode = n })
+  tabsNode.args[0].onChange({ value: 'settings' })
+  const wspec = contribs.windows.get('main')
+  const stree = wspec.render(view, { width: 880, height: 640, focused: true, id: 'main', title: 'x' })
+  let btn = null
+  walk(stree, n => { if (n.args?.[0]?.key === 's-presets') btn = n })
+  if (!btn) throw new Error('settings 树里没有 s-presets 按钮 —— 预设行注册丢了')
+  btn.args[0].onPress()
+  tabsNode.args[0].onChange({ value: 'discover' })
+})
+await drain()
+check('预设对话框数据真实落地+保存输入行在树里', () => {
+  const dlg = contribs.dialogs.get('presets')
+  const t = dlg.render(view, {})
+  let rows = 0, hasSaveInput = false
+  walk(t, n => {
+    if (String(n.args?.[0]?.key ?? '').startsWith('preset-work')) rows++
+    if (n.args?.[0]?.key === 'preset-name') hasSaveInput = true
+  })
+  if (!rows) throw new Error('预设行没进对话框树 —— presets RPC 数据没接上')
+  if (!hasSaveInput) throw new Error('保存输入行不在树里 —— presetEd 接线丢了')
 })
 
 check('sidebar slot render', () => contribs.slots.get('sidebar-entry')?.render(view, {}))
