@@ -3,9 +3,13 @@ apiNames: @redfoxxo/leap, leap
 verdict: plugin load terminates the opencode host process (exit code 1) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:45811
+server listening on http://127.0.0.1:33701
 leap: unknown command "serve". Usage: leap (MCP server on stdio) | leap pair [code]
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T21:19:06.168Z level=INFO run=bdee6fee message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@redfoxxo/leap@1.1.0\"]" role=cli
+timestamp=2026-12-23T10:04:06.744Z level=INFO run=9b02bb8b message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@redfoxxo/leap@1.1.0\"]" role=cli
+timestamp=2026-12-23T10:04:11.633Z level=INFO run=34319d8f message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"33701\"]" role=cli
+timestamp=2026-12-23T10:04:12.483Z level=INFO run=34319d8f message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:04:12.673Z level=INFO run=34319d8f message="database schema bootstrap completed" migrations=80 durationMs=190 role=server
+timestamp=2026-12-23T10:04:12.701Z level=INFO run=34319d8f message="Sent HTTP response" http.span=8 role=server http.method=GET http.url=/api/plugin http.status=503

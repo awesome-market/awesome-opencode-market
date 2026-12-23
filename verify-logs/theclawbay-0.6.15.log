@@ -3,12 +3,25 @@ apiNames: theclawbay
 verdict: plugin absent from /api/plugin after the load window
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-MTWMRf/u"},"data":[]}
+{"location":{"directory":"/tmp/verify-cnYcv7/u"},"data":[]}
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:33145
+server listening on http://127.0.0.1:38875
  ›   Error: command serve not found
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:53:14.187Z level=INFO run=7356f742 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"theclawbay@0.6.15\"]" role=cli
+timestamp=2026-12-23T10:04:19.157Z level=INFO run=f08ef997 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"theclawbay@0.6.15\"]" role=cli
+timestamp=2026-12-23T10:04:21.353Z level=INFO run=4283cd8a message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38875\"]" role=cli
+timestamp=2026-12-23T10:04:22.314Z level=INFO run=4283cd8a message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:04:22.565Z level=INFO run=4283cd8a message="database schema bootstrap completed" migrations=80 durationMs=252 role=server
+timestamp=2026-12-23T10:04:22.890Z level=INFO run=4283cd8a message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=103 role=server
+timestamp=2026-12-23T10:04:22.891Z level=INFO run=4283cd8a message="watcher started" path=/ type=entries backend=node ignores=0 http.span=104 role=server
+timestamp=2026-12-23T10:04:22.891Z level=INFO run=4283cd8a message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=104 role=server
+timestamp=2026-12-23T10:04:22.891Z level=INFO run=4283cd8a message="watcher started" path=/tmp/verify-cnYcv7 type=entries backend=node ignores=0 http.span=104 role=server
+timestamp=2026-12-23T10:04:22.892Z level=INFO run=4283cd8a message="watcher started" path=/tmp/verify-cnYcv7/u type=entries backend=node ignores=0 http.span=105 role=server
+timestamp=2026-12-23T10:04:22.910Z level=INFO run=4283cd8a message="watcher started" path=/tmp/verify-cnYcv7/u/.config/opencode type=directory backend=inotify ignores=6 http.span=123 role=server
+timestamp=2026-12-23T10:04:22.915Z level=INFO run=4283cd8a message="location services booted" directory=/tmp/verify-cnYcv7/u workspaceID=undefined durationMs=86 http.span=128 role=server
+timestamp=2026-12-23T10:04:22.928Z level=INFO run=4283cd8a msg="loading plugin" id=theclawbay@0.6.15 entrypoint=file:///tmp/verify-cnYcv7/u/cache/opencode/npm/theclawbay@0.6.15/1798020260985/node_modules/theclawbay/dist/index.js http.span=141 role=server
+timestamp=2026-12-23T10:04:23.091Z level=WARN run=4283cd8a message="failed to load plugin" target=theclawbay@0.6.15 ref=err_e46c252b cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=304 role=server
+timestamp=2026-12-23T10:04:23.789Z level=ERROR run=4283cd8a message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1002 role=server

@@ -3,10 +3,21 @@ apiNames: @valorbrain/connect, connect
 verdict: plugin load terminates the opencode host process (exit code 2) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:43675
+server listening on http://127.0.0.1:34767
 ! warning: ignoring unknown flag(s): --port — this is @valorbrain/connect 0.13.0; see --help
 No token, and nobody here to approve in a browser (CI or piped output). Pass --token vbm_… (Settings → MCP Tokens), set VALORBRAIN_MCP_TOKEN, run `npx -y @valorbrain/cli init --agent` first, or add --no-browser to print the approval link anyway.
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T21:22:45.923Z level=INFO run=c09c670e message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@valorbrain/connect@0.13.0\"]" role=cli
+timestamp=2026-12-23T10:04:20.769Z level=INFO run=e2d17778 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@valorbrain/connect@0.13.0\"]" role=cli
+timestamp=2026-12-23T10:04:21.578Z level=INFO run=3f59cf36 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"34767\"]" role=cli
+timestamp=2026-12-23T10:04:21.927Z level=INFO run=3f59cf36 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:04:22.024Z level=INFO run=3f59cf36 message="database schema bootstrap completed" migrations=80 durationMs=97 role=server
+timestamp=2026-12-23T10:04:22.060Z level=INFO run=3f59cf36 message="Sent HTTP response" http.span=4 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-23T10:04:22.556Z level=INFO run=3f59cf36 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=226 role=server
+timestamp=2026-12-23T10:04:22.557Z level=INFO run=3f59cf36 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=227 role=server
+timestamp=2026-12-23T10:04:22.557Z level=INFO run=3f59cf36 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=227 role=server
+timestamp=2026-12-23T10:04:22.561Z level=INFO run=3f59cf36 message="watcher started" path=/tmp/verify-s1BeyB type=entries backend=node ignores=0 http.span=231 role=server
+timestamp=2026-12-23T10:04:22.561Z level=INFO run=3f59cf36 message="watcher started" path=/tmp/verify-s1BeyB/u type=entries backend=node ignores=0 http.span=231 role=server
+timestamp=2026-12-23T10:04:22.598Z level=INFO run=3f59cf36 message="watcher started" path=/tmp/verify-s1BeyB/u/.config/opencode type=directory backend=inotify ignores=6 http.span=268 role=server
+timestamp=2026-12-23T10:04:22.613Z level=INFO run=3f59cf36 message="location services booted" directory=/tmp/verify-s1BeyB/u workspaceID=undefined durationMs=172 http.span=283 role=server

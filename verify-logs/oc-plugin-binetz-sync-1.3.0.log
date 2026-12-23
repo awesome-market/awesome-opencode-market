@@ -3,45 +3,23 @@ apiNames: oc-plugin-binetz-sync
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-WEJu2S/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-hsYgOJ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:44861
+server listening on http://127.0.0.1:46527
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:51:39.639Z level=INFO run=6c9199cb message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"oc-plugin-binetz-sync@1.3.0\"]" role=cli
-timestamp=2026-12-21T16:51:42.234Z level=INFO run=2415fd64 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"44861\"]" role=cli
-timestamp=2026-12-21T16:51:43.009Z level=INFO run=2415fd64 message="database schema bootstrap started" migrations=79 role=server
-timestamp=2026-12-21T16:51:43.208Z level=INFO run=2415fd64 message="database schema bootstrap completed" migrations=79 durationMs=199 role=server
-timestamp=2026-12-21T16:51:43.415Z level=INFO run=2415fd64 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=112 role=server
-timestamp=2026-12-21T16:51:43.416Z level=INFO run=2415fd64 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=113 role=server
-timestamp=2026-12-21T16:51:43.416Z level=INFO run=2415fd64 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=113 role=server
-timestamp=2026-12-21T16:51:43.417Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S type=entries backend=node ignores=0 http.span=114 role=server
-timestamp=2026-12-21T16:51:43.417Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u type=entries backend=node ignores=0 http.span=114 role=server
-timestamp=2026-12-21T16:51:43.445Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/.config/opencode type=directory backend=inotify ignores=6 http.span=142 role=server
-timestamp=2026-12-21T16:51:43.454Z level=INFO run=2415fd64 message="location services booted" directory=/tmp/verify-WEJu2S/u workspaceID=undefined durationMs=87 http.span=151 role=server
-timestamp=2026-12-21T16:51:43.472Z level=INFO run=2415fd64 msg="loading plugin" id=oc-plugin-binetz-sync@1.3.0 entrypoint=file:///tmp/verify-WEJu2S/u/cache/opencode/npm/oc-plugin-binetz-sync@1.3.0/1797871901841/node_modules/oc-plugin-binetz-sync/server.ts http.span=169 role=server
-timestamp=2026-12-21T16:51:43.577Z level=WARN run=2415fd64 message="failed to load plugin" target=oc-plugin-binetz-sync@1.3.0 ref=err_e9130e6f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=274 role=server
-timestamp=2026-12-21T16:51:44.350Z level=ERROR run=2415fd64 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1047 role=server
-timestamp=2026-12-21T16:51:44.532Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:51:44.533Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:51:44.533Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:51:44.553Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:51:44.555Z level=INFO run=2415fd64 message="watcher started" path=/tmp/verify-WEJu2S/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-21T16:51:44.587Z level=INFO run=2415fd64 message=event event.id=evt_29984274b001jIAjdPZHnsM4SB event.created=1797871904587 event.type=provider.updated event.location.directory=/tmp/verify-WEJu2S/u event.location.workspaceID=undefined event.data={} http.span=1284 role=server
-timestamp=2026-12-21T16:51:44.612Z level=INFO run=2415fd64 message=event event.id=evt_299842764001Ao66Sd9I2x28MI event.created=1797871904612 event.type=model.updated event.location.directory=/tmp/verify-WEJu2S/u event.location.workspaceID=undefined event.data={} http.span=1309 role=server
-timestamp=2026-12-21T16:51:44.624Z level=INFO run=2415fd64 message=event event.id=evt_299842770001ahfuCPRquSTKvM event.created=1797871904624 event.type=agent.updated event.location.directory=/tmp/verify-WEJu2S/u event.location.workspaceID=undefined event.data={} http.span=1321 role=server
-timestamp=2026-12-21T16:51:44.625Z level=INFO run=2415fd64 message=event event.id=evt_2998427710013fLJ6dsIl0LFne event.created=1797871904625 event.type=command.updated event.location.directory=/tmp/verify-WEJu2S/u event.location.workspaceID=undefined event.data={} http.span=1322 role=server
-timestamp=2026-12-21T16:51:44.880Z level=INFO run=2415fd64 message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-21T16:51:44.880Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-21T16:51:44.881Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-21T16:51:44.885Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/CLAUDE.md type=file role=server
-timestamp=2026-12-21T16:51:44.885Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:51:44.886Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-21T16:51:44.913Z level=INFO run=2415fd64 message="watcher stopped" path=/etc type=entries http.span=1610 role=server
-timestamp=2026-12-21T16:51:44.913Z level=INFO run=2415fd64 message="watcher stopped" path=/ type=entries http.span=1610 role=server
-timestamp=2026-12-21T16:51:44.913Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp type=entries http.span=1610 role=server
-timestamp=2026-12-21T16:51:44.914Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S type=entries http.span=1611 role=server
-timestamp=2026-12-21T16:51:44.914Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u type=entries http.span=1611 role=server
-timestamp=2026-12-21T16:51:44.915Z level=INFO run=2415fd64 message="watcher stopped" path=/tmp/verify-WEJu2S/u/.config/opencode type=directory http.span=1612 role=server
+timestamp=2026-12-23T10:04:06.451Z level=INFO run=d3c98df9 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"oc-plugin-binetz-sync@1.3.0\"]" role=cli
+timestamp=2026-12-23T10:04:08.900Z level=INFO run=178e61a2 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"46527\"]" role=cli
+timestamp=2026-12-23T10:04:09.039Z level=INFO run=178e61a2 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-23T10:04:09.065Z level=INFO run=178e61a2 message="database schema bootstrap completed" migrations=80 durationMs=26 role=server
+timestamp=2026-12-23T10:04:09.262Z level=INFO run=178e61a2 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=110 role=server
+timestamp=2026-12-23T10:04:09.263Z level=INFO run=178e61a2 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=111 role=server
+timestamp=2026-12-23T10:04:09.263Z level=INFO run=178e61a2 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=111 role=server
+timestamp=2026-12-23T10:04:09.264Z level=INFO run=178e61a2 message="watcher started" path=/tmp/verify-hsYgOJ type=entries backend=node ignores=0 http.span=112 role=server
+timestamp=2026-12-23T10:04:09.264Z level=INFO run=178e61a2 message="watcher started" path=/tmp/verify-hsYgOJ/u type=entries backend=node ignores=0 http.span=112 role=server
+timestamp=2026-12-23T10:04:09.291Z level=INFO run=178e61a2 message="watcher started" path=/tmp/verify-hsYgOJ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=139 role=server
+timestamp=2026-12-23T10:04:09.308Z level=INFO run=178e61a2 msg="loading plugin" id=oc-plugin-binetz-sync@1.3.0 entrypoint=file:///tmp/verify-hsYgOJ/u/cache/opencode/npm/oc-plugin-binetz-sync@1.3.0/1798020248682/node_modules/oc-plugin-binetz-sync/server.ts http.span=156 role=server
+timestamp=2026-12-23T10:04:09.312Z level=WARN run=178e61a2 message="failed to load plugin" target=oc-plugin-binetz-sync@1.3.0 ref=err_9ff1b98a cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"id\"]\nMissing key\n  at [\"default\"][\"id\"])))])" http.span=160 role=server
+timestamp=2026-12-23T10:04:09.325Z level=INFO run=178e61a2 message="location services booted" directory=/tmp/verify-hsYgOJ/u workspaceID=undefined durationMs=101 http.span=173 role=server

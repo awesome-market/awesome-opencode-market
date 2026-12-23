@@ -1,12 +1,9 @@
 spec: subway-context@1.3.3
 apiNames: subway-context
-verdict: plugin absent from /api/plugin after the load window
-
---- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-yuI5ta/u"},"data":[]}
+verdict: plugin load terminates the opencode host process (exit code 2) — a control serve without the plugin stayed healthy in the same environment: the kill is the package's doing, not the verification environment's
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:35459
+server listening on http://127.0.0.1:41749
 Subway Context v1.3.3
 
   subway-context                     Run as an MCP server over stdio
@@ -27,4 +24,4 @@ Subway Context v1.3.3
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-21T16:52:01.137Z level=INFO run=cf4641b4 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"subway-context@1.3.3\"]" role=cli
+timestamp=2026-12-23T10:05:36.480Z level=INFO run=c4becb16 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"subway-context@1.3.3\"]" role=cli
