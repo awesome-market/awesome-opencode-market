@@ -1,0 +1,46 @@
+spec: @yueby/opencode-subagent-sidebar@0.1.2
+apiNames: @yueby/opencode-subagent-sidebar, opencode-subagent-sidebar
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-DTPywm/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:42147
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T04:09:46.142Z level=INFO run=757f5fb4 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"@yueby/opencode-subagent-sidebar@0.1.2\"]" role=cli
+timestamp=2026-12-23T04:09:51.492Z level=INFO run=af04b5c8 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"42147\"]" role=cli
+timestamp=2026-12-23T04:09:51.648Z level=INFO run=af04b5c8 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-23T04:09:51.665Z level=INFO run=af04b5c8 message="database schema bootstrap completed" migrations=79 durationMs=17 role=server
+timestamp=2026-12-23T04:09:51.767Z level=INFO run=af04b5c8 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-23T04:09:51.768Z level=INFO run=af04b5c8 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-23T04:09:51.768Z level=INFO run=af04b5c8 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-23T04:09:51.768Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-23T04:09:51.769Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-23T04:09:51.782Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/.config/opencode type=directory backend=inotify ignores=6 http.span=75 role=server
+timestamp=2026-12-23T04:09:51.787Z level=INFO run=af04b5c8 message="location services booted" directory=/tmp/verify-DTPywm/u workspaceID=undefined durationMs=42 http.span=80 role=server
+timestamp=2026-12-23T04:09:51.797Z level=INFO run=af04b5c8 msg="loading plugin" id=@yueby/opencode-subagent-sidebar@0.1.2 entrypoint=file:///tmp/verify-DTPywm/u/cache/opencode/npm/@yueby/opencode-subagent-sidebar@0.1.2/1797998991362/node_modules/@yueby/opencode-subagent-sidebar/dist/index.js http.span=90 role=server
+timestamp=2026-12-23T04:09:51.830Z level=WARN run=af04b5c8 message="failed to load plugin" target=@yueby/opencode-subagent-sidebar@0.1.2 ref=err_e192d861 cause="Cause([Die(Error: Environment variable \"OPENTUI_FORCE_WCWIDTH\" is already registered with different configuration. Existing: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations when the variable is present\",\"type\":\"string\",\"required\":false}, New: {\"name\":\"OPENTUI_FORCE_WCWIDTH\",\"description\":\"Use wcwidth for character width calculations\",\"type\":\"boolean\",\"default\":false})])" http.span=123 role=server
+timestamp=2026-12-23T04:09:52.167Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:52.168Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:52.168Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:52.181Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:52.181Z level=INFO run=af04b5c8 message="watcher started" path=/tmp/verify-DTPywm/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:52.196Z level=INFO run=af04b5c8 message=event event.id=evt_2a1175b44001Shu2hhWOTLxixt event.created=1797998992196 event.type=provider.updated event.location.directory=/tmp/verify-DTPywm/u event.location.workspaceID=undefined event.data={} http.span=489 role=server
+timestamp=2026-12-23T04:09:52.210Z level=INFO run=af04b5c8 message=event event.id=evt_2a1175b52001vHH1nwgZRTAUoZ event.created=1797998992210 event.type=model.updated event.location.directory=/tmp/verify-DTPywm/u event.location.workspaceID=undefined event.data={} http.span=503 role=server
+timestamp=2026-12-23T04:09:52.217Z level=INFO run=af04b5c8 message=event event.id=evt_2a1175b59001Z0C7n9vbEJURha event.created=1797998992217 event.type=agent.updated event.location.directory=/tmp/verify-DTPywm/u event.location.workspaceID=undefined event.data={} http.span=510 role=server
+timestamp=2026-12-23T04:09:52.218Z level=INFO run=af04b5c8 message=event event.id=evt_2a1175b5a001WkrkFe7H3kv1K4 event.created=1797998992218 event.type=command.updated event.location.directory=/tmp/verify-DTPywm/u event.location.workspaceID=undefined event.data={} http.span=511 role=server
+timestamp=2026-12-23T04:09:52.426Z level=INFO run=af04b5c8 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T04:09:52.426Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T04:09:52.426Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T04:09:52.429Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T04:09:52.429Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T04:09:52.429Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T04:09:52.446Z level=INFO run=af04b5c8 message="watcher stopped" path=/etc type=entries http.span=739 role=server
+timestamp=2026-12-23T04:09:52.446Z level=INFO run=af04b5c8 message="watcher stopped" path=/ type=entries http.span=739 role=server
+timestamp=2026-12-23T04:09:52.446Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp type=entries http.span=739 role=server
+timestamp=2026-12-23T04:09:52.446Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm type=entries http.span=739 role=server
+timestamp=2026-12-23T04:09:52.446Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u type=entries http.span=739 role=server
+timestamp=2026-12-23T04:09:52.453Z level=INFO run=af04b5c8 message="watcher stopped" path=/tmp/verify-DTPywm/u/.config/opencode type=directory http.span=746 role=server

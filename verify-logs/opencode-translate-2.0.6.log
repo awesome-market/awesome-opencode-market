@@ -1,0 +1,26 @@
+spec: opencode-translate@2.0.6
+apiNames: opencode-translate
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-IGLGlG/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34289
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T04:09:29.808Z level=INFO run=4a69964c message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-translate@2.0.6\"]" role=cli
+timestamp=2026-12-23T04:09:42.057Z level=INFO run=1fe80ee4 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"34289\"]" role=cli
+timestamp=2026-12-23T04:09:42.528Z level=INFO run=1fe80ee4 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-23T04:09:42.693Z level=INFO run=1fe80ee4 message="database schema bootstrap completed" migrations=79 durationMs=165 role=server
+timestamp=2026-12-23T04:09:42.798Z level=INFO run=1fe80ee4 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=56 role=server
+timestamp=2026-12-23T04:09:42.799Z level=INFO run=1fe80ee4 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-23T04:09:42.799Z level=INFO run=1fe80ee4 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-23T04:09:42.799Z level=INFO run=1fe80ee4 message="watcher started" path=/tmp/verify-IGLGlG type=entries backend=node ignores=0 http.span=57 role=server
+timestamp=2026-12-23T04:09:42.800Z level=INFO run=1fe80ee4 message="watcher started" path=/tmp/verify-IGLGlG/u type=entries backend=node ignores=0 http.span=58 role=server
+timestamp=2026-12-23T04:09:42.816Z level=INFO run=1fe80ee4 message="watcher started" path=/tmp/verify-IGLGlG/u/.config/opencode type=directory backend=inotify ignores=6 http.span=74 role=server
+timestamp=2026-12-23T04:09:42.821Z level=INFO run=1fe80ee4 message="location services booted" directory=/tmp/verify-IGLGlG/u workspaceID=undefined durationMs=47 http.span=79 role=server
+timestamp=2026-12-23T04:09:42.829Z level=INFO run=1fe80ee4 msg="loading plugin" id=opencode-translate@2.0.6 entrypoint=file:///tmp/verify-IGLGlG/u/cache/opencode/npm/opencode-translate@2.0.6/1797998981783/node_modules/opencode-translate/dist/index.js http.span=87 role=server

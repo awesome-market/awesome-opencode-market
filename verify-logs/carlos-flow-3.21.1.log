@@ -1,0 +1,48 @@
+spec: carlos-flow@3.21.1
+apiNames: carlos-flow
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ztge59/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33883
+carlos-flow MCP server ready (stdio)
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-23T04:09:34.398Z level=INFO run=84145b86 message="cli starting" version=2.6.6 channel=latest local=false args="[\"plugin\",\"add\",\"carlos-flow@3.21.1\"]" role=cli
+timestamp=2026-12-23T04:09:34.949Z level=INFO run=c08a3881 message="cli starting" version=2.6.6 channel=latest local=false args="[\"serve\",\"--port\",\"33883\"]" role=cli
+timestamp=2026-12-23T04:09:35.220Z level=INFO run=c08a3881 message="database schema bootstrap started" migrations=79 role=server
+timestamp=2026-12-23T04:09:35.266Z level=INFO run=c08a3881 message="database schema bootstrap completed" migrations=79 durationMs=46 role=server
+timestamp=2026-12-23T04:09:35.463Z level=INFO run=c08a3881 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=105 role=server
+timestamp=2026-12-23T04:09:35.464Z level=INFO run=c08a3881 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=106 role=server
+timestamp=2026-12-23T04:09:35.464Z level=INFO run=c08a3881 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=106 role=server
+timestamp=2026-12-23T04:09:35.465Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59 type=entries backend=node ignores=0 http.span=107 role=server
+timestamp=2026-12-23T04:09:35.465Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u type=entries backend=node ignores=0 http.span=107 role=server
+timestamp=2026-12-23T04:09:35.492Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/.config/opencode type=directory backend=inotify ignores=6 http.span=134 role=server
+timestamp=2026-12-23T04:09:35.499Z level=INFO run=c08a3881 message="location services booted" directory=/tmp/verify-ztge59/u workspaceID=undefined durationMs=74 http.span=141 role=server
+timestamp=2026-12-23T04:09:35.524Z level=INFO run=c08a3881 msg="loading plugin" id=carlos-flow@3.21.1 entrypoint=file:///tmp/verify-ztge59/u/cache/opencode/npm/carlos-flow@3.21.1/1797998974695/node_modules/carlos-flow/src/index.js http.span=166 role=server
+timestamp=2026-12-23T04:09:35.635Z level=WARN run=c08a3881 message="failed to load plugin" target=carlos-flow@3.21.1 ref=err_90aa4c17 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=277 role=server
+timestamp=2026-12-23T04:09:36.169Z level=ERROR run=c08a3881 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=811 role=server
+timestamp=2026-12-23T04:09:36.481Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:36.482Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:36.482Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:36.535Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:36.542Z level=INFO run=c08a3881 message="watcher started" path=/tmp/verify-ztge59/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-23T04:09:36.578Z level=INFO run=c08a3881 message=event event.id=evt_2a1171e4200198G7YRn5GhgctY event.created=1797998976578 event.type=provider.updated event.location.directory=/tmp/verify-ztge59/u event.location.workspaceID=undefined event.data={} http.span=1220 role=server
+timestamp=2026-12-23T04:09:36.604Z level=INFO run=c08a3881 message=event event.id=evt_2a1171e5c001YYiYKqNPaMXKSj event.created=1797998976604 event.type=model.updated event.location.directory=/tmp/verify-ztge59/u event.location.workspaceID=undefined event.data={} http.span=1246 role=server
+timestamp=2026-12-23T04:09:36.614Z level=INFO run=c08a3881 message=event event.id=evt_2a1171e6600163btPmgEc61svp event.created=1797998976614 event.type=agent.updated event.location.directory=/tmp/verify-ztge59/u event.location.workspaceID=undefined event.data={} http.span=1256 role=server
+timestamp=2026-12-23T04:09:36.615Z level=INFO run=c08a3881 message=event event.id=evt_2a1171e670011YDu6FCz57FHkm event.created=1797998976615 event.type=command.updated event.location.directory=/tmp/verify-ztge59/u event.location.workspaceID=undefined event.data={} http.span=1257 role=server
+timestamp=2026-12-23T04:09:37.963Z level=INFO run=c08a3881 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-23T04:09:37.963Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-23T04:09:37.963Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-23T04:09:37.971Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/CLAUDE.md type=file role=server
+timestamp=2026-12-23T04:09:37.971Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/AGENTS.md type=file role=server
+timestamp=2026-12-23T04:09:37.971Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-23T04:09:38.008Z level=INFO run=c08a3881 message="watcher stopped" path=/etc type=entries http.span=2650 role=server
+timestamp=2026-12-23T04:09:38.008Z level=INFO run=c08a3881 message="watcher stopped" path=/ type=entries http.span=2650 role=server
+timestamp=2026-12-23T04:09:38.009Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp type=entries http.span=2651 role=server
+timestamp=2026-12-23T04:09:38.009Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59 type=entries http.span=2651 role=server
+timestamp=2026-12-23T04:09:38.009Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u type=entries http.span=2651 role=server
+timestamp=2026-12-23T04:09:38.013Z level=INFO run=c08a3881 message="watcher stopped" path=/tmp/verify-ztge59/u/.config/opencode type=directory http.span=2655 role=server
