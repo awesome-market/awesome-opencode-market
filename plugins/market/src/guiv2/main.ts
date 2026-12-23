@@ -908,6 +908,30 @@ function detailBodyInner(G: G, view: ViewT, name: string, e: MarketEntry | undef
 
 let devlogLines: string[] = []
 
+interface SnapMeta { id: string; at: string; op: string; name: string; skill?: { id: string; existed: boolean; backedUp: boolean; bytes: number } }
+let snapList: SnapMeta[] = []
+
+function loadSnapshots(G: G): void {
+  task.spawn(async () => {
+    try {
+      const list = await G.dl.rpc<SnapMeta[]>('snapshots')
+      snapList = Array.isArray(list) ? list : []
+    } catch { snapList = [] }
+    G.changed.Fire()
+  })
+}
+
+/** per-op display verbs — snapshot rows read as 「更新 pkg-x · 3 小时前」 */
+function opVerb(op: string): string {
+  if (op === 'install') return t('add')
+  if (op === 'update') return t('update')
+  if (op === 'uninstall') return t('uninstall')
+  if (op === 'writeSkill') return t('installSkill')
+  if (op === 'uninstallSkill') return t('uninstallSkillOp')
+  if (op === 'rollback') return t('rollbackOpVerb')
+  return op
+}
+
 function loadDevlog(G: G): void {
   task.spawn(async () => {
     try {
@@ -982,6 +1006,13 @@ function settingsRender(G: G, view: ViewT): Nd {
     ])))
 
     rows.push(ui.settingsRow({
+      id: 'market-rollback', title: t('rollbackOps'), description: t('rollbackOpsDesc'),
+    }, ui.button({
+      key: 's-rollback', text: t('viewOps'), size: 'small', variant: 'ghost',
+      onPress: view.Handler(() => { loadSnapshots(G); G.Dialog.Open('snapshots') }),
+    })))
+
+    rows.push(ui.settingsRow({
       id: 'market-backup', title: t('backupRestore'),
       description: t('backupDesc'),
     }, ui.row({ gap: 6, align: 'center' }, [
@@ -1032,6 +1063,49 @@ function settingsRender(G: G, view: ViewT): Nd {
 
     return ui.col({ w: 'full', pad: 4, gap: 4 }, [
       ui.settingsList({}, rows),
+    ])
+  })
+}
+
+// ── snapshots (rollback) dialog ────────────────────────────────────────
+
+function snapshotsRender(G: G, view: ViewT): Nd {
+  return view.Memo('snapshots', `${G.changed.Version()}:${snapList.length}`, () => {
+    const rows: Nd[] = []
+    for (const m of snapList.slice(0, 30)) {
+      const when = m.at.slice(0, 16).replace('T', ' ')
+      rows.push(ui.row({ key: `snap-${m.id}`, gap: 8, align: 'center', w: 'full' }, [
+        ui.col({ grow: 1, gap: 1 }, [
+          ui.text(`${opVerb(m.op)} ${m.name}`, { size: 12, weight: 'medium' }),
+          ui.text(when, { size: 10, color: 'text-weak' }),
+        ]),
+        ui.button({
+          key: `rb-${m.id}`, text: t('rollbackThis'), size: 'small',
+          onPress: view.Handler(() => {
+            task.spawn(async () => {
+              try {
+                const r = await G.dl.rpc<{ status?: string; skillNote?: string }>('rollback', { id: m.id })
+                if (r?.status === 'restored') {
+                  G.Toast.Success(t('rollbackOps'), r.skillNote ? t('skillBackupMissing') : t('rolledBack'))
+                  void G.dl.pullInventory()
+                } else {
+                  G.Toast.Error(t('rollbackOps'), tf('rollbackFailed', { err: r?.status ?? 'unknown' }))
+                }
+              } catch (x) {
+                G.Toast.Error(t('rollbackOps'), tf('rollbackFailed', { err: x instanceof Error ? x.message : String(x) }))
+              }
+              loadSnapshots(G)
+              G.changed.Fire()
+            })
+          }),
+        }),
+      ]))
+    }
+    return ui.col({ w: 'full', h: 'full', gap: 0 }, [
+      ui.dialogHeader({ title: t('rollbackOps') }),
+      ui.col({ pad: 12, gap: 6, grow: 1, shrink: true, minH: 0, scrollY: true }, [
+        rows.length ? ui.col({ gap: 6, w: 'full' }, rows) : ui.text(t('noSnapshots'), { color: 'text-weak', size: 12 }),
+      ]),
     ])
   })
 }
@@ -1272,6 +1346,15 @@ module.exports = plugin.defineWindow((ctx: {
     render: (view: ViewT) => {
       G.view = view
       return devlogRender(G, view)
+    },
+  })
+
+  ctx.AddDialog({
+    id: 'snapshots',
+    size: 'large',
+    render: (view: ViewT) => {
+      G.view = view
+      return snapshotsRender(G, view)
     },
   })
 
