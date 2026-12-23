@@ -23,16 +23,29 @@
 **关键推论**：工具注册可以直接长在现有 `server.ts` 的 setup 里——不需要
 新插件实体、不需要迁移 effect 写法、不需要改构建管线的大结构。
 
-### 2.1 待探针验证的运行时问题（开发第一步，见计划 M0）
+### 2.1 运行时问题——已全部实证回答（2026-12-23 真宿主实测）
 
-类型定义存在 ≠ 运行时无坑。以下必须先在真宿主（2.6.7 serve）上戳一遍：
+探针方法：隔离 config 起真 `opencode serve`（2.6.6 二进制！），file:// 挂
+真插件，`OPENCODE_MARKET_DEVLOG=1` 读注册日志 + 真会话实测（opencode
+provider deepseek 模型）：
 
-1. server 插件注册的工具是否**对所有会话全局可见**（期望：是）
-2. 工具调用的权限确认流长什么样——自定义工具是否走 `permission` 配置 /
-   是否默认弹确认 / 能否声明只读免确认
-3. `tool.transform` 注册的时机约束——setup 早期注册是否赶在会话创建前
-4. 工具执行上下文里能否拿到 `Location`（决定 catalog 缓存放哪）
-5. effect `Schema` 的打包方式——bundle 内联还是 external（build.ts 影响）
+1. **全局可见：是**。agent 在会话中自发调用 market_search 成功，返回真
+   目录候选；`/market_search` 出现在 `/api/command` 清单与内建命令并列（初名 /find-plugin，后按用户决定改名与工具同名）
+2. **permission 域存在**——`ctx.permission.assert` 可用（setup 日志无
+   缺席告警）；headless 会话里交互式问题流的驱动是客户端事，与插件无关
+3. **注册时机无坑**——setup 内 transform 注册即生效
+4. **Location 不需要**——catalog 缓存路径由 catalog.ts 既有逻辑自行解析
+   （config 驱动），闭包捕获方案未用上
+5. **effect Schema 不需要**——上游测试实证 input 接受纯 JSON schema
+   （`{type:'object',...}`），bundle 零 effect 依赖
+
+**实测抓到的真 bug（已修）**：工具结果返回 `output` 字段时，宿主要求
+工具定义**必须声明 output schema**——「Tool result declared output
+without an output schema」。纯类型定义文档里没有这条，是真宿主才戳得
+出来的坑——先戳后建传统的又一次兑现。两工具均已补声明。
+
+**额外实证**： basic auth 用户名须为 `opencode`；会话提交走
+`POST /api/session/:id/prompt`（`{text}`）；`/api/command` 列命令。
 
 ## 3. 命名决定
 
@@ -76,8 +89,10 @@ output: Schema.Struct({
   candidates: Schema.Array(CandidateSchema),
   totalMatches: Schema.Number,       // 召回总数（供 agent 判断要不要换词）
 })
-// CandidateSchema: { name, kind, type, description{en,zh}, verified, verifyLevel,
-//   redFlagCount, stars, downloads30d, contains, installableNow, note? }
+// CandidateSchema: { name, type('plugin'|'skill'), sourceKind('npm'|'github'),
+//   description{en,zh}, verifyStatus, verifyLevel, redFlagCount, stars,
+//   downloads30d, contains, installableNow, note? }
+// ——字段名映射见 §5.3 末段，与 MarketEntry 真实 schema 对齐
 ```
 
 ### 5.2 召回逻辑
@@ -85,10 +100,15 @@ output: Schema.Struct({
 1. `fetchIndexCached` 拿目录（复用现有缓存层，无新网络面）
 2. `search()`（catalog.ts 现有）做关键词召回——**它就是为中文/英文混合
    查询写过的，直接复用**
-3. 过滤：`approval === 'approved'`（只推可装条目——pending 条目出现在
-   候选里等于推荐未审字节，红线）+ `canInstall` 谓词
-4. 排序：`sortEntries` 的 `verified` 键（信任优先）而非 downloads——
-   **agent 场景下信任权重高于流行度**，这是与货架 UI 的刻意差异
+3. 过滤：`isVisible`（catalog.ts 既有谓词——`approval !== 'pending'`）。
+   pending 条目出现在候选里等于推荐未审字节，红线；legacy/无标记条目
+   与货架同权可见——agent 渠道比货架更严会造出「UI 里明明有，agent 却说
+   没有」的用户困惑，不一致本身比宽松更有害（审计修正：初稿用
+   `approval === 'approved'` 过严）
+4. 排序：`sortEntries` 默认键（verified 优先·红旗沉底——sortKey default
+   分支既有语义）而非 downloads——**agent 场景下信任权重高于流行度**，
+   这是与货架 UI 的刻意差异；红旗沉底与过滤互补：红旗条目仍在候选中
+   但永远排最后且 note 点名
 5. 截断到 limit
 
 ### 5.3 信任元数据——我们独有的弹药
@@ -97,10 +117,15 @@ output: Schema.Struct({
 
 | 字段 | 来源 | agent 表述规则（写进工具 description，见 §5.4） |
 |---|---|---|
-| `verified` + `verifyLevel` | 目录 verification | `verified` → 可说「实测可装可用」；`unverified` → 必须说「还没验」；`skipped` → 必须说「有高危信号没跑」 |
-| `redFlagCount` | capabilities.redFlags | >0 时必须在候选 note 里点名「有高危信号」，不许省略 |
+| `verifyStatus` + `verifyLevel` | `verification.status/.level` | **分档，不许合并**（审计修正——verified 不是单一含义）：`verified` 且 level 非 structure → 可说「实测可装可用」；`verified` 且 `level='structure'` → **必须说「只核对了结构——未实际安装或运行」**（catalog.ts `verifyKeyOf` 既有层级，借用「实测可装可用」是假信任声明）；`unverified` → 「还没验」；`skipped` → 「有高危信号没跑」；宿主版本漂移的复测态 → 「旧版宿主验过——复测中」（`verifyOldHost` 既有文案） |
+| `redFlagCount` | `capabilities.redFlags.length` | >0 时必须在候选 note 里点名「有高危信号」，不许省略 |
 | `contains` | 目录 | 决定装的是插件还是技能，影响 install 路由 |
-| `installableNow` | 派生 | false 时说明原因（无 pin/无载荷） |
+| `installableNow` | 派生（`canInstall` + pin 存在性） | false 时说明原因（无 pin/无载荷） |
+
+字段映射对齐真实 catalog schema（`MarketEntry`，catalog.ts）：
+`type` = plugin/skill 分类；npm-or-github 形态看 `source.kind`；
+流行度看 `metrics.stars` / `metrics.npmDownloads30d`；
+`capabilities.scannedAt` 不进输出 schema——由装配层读它生成 note。
 
 **红线**：没扫到 ≠ 安全。任何候选 `scannedAt` 为空时 note 必须写
 「未扫描，这不等于安全」——AGENTS.md 检验规则的机器化。
@@ -114,18 +139,70 @@ output: Schema.Struct({
 Search the awesome-opencode-market catalog for installable plugins and
 skills. Returns approved entries only, each with trust metadata.
 
+When to call this tool (trigger rules):
+- The user asks whether a plugin or skill exists for some need — ALWAYS
+  call; NEVER answer from your own memory or training data. Plugin
+  knowledge in your training data is stale and unverified; the catalog
+  is the only trustworthy source.
+- The user describes a recurring pain point with opencode itself
+  (loops, cost, notifications, session management…) — call to check
+  whether the catalog already solves it.
+- The user asks you to BUILD tooling that extends or integrates with
+  opencode (a proxy, a hook, a notifier, a bridge…) — call FIRST before
+  writing any code. If a catalog entry already covers it, say so and
+  let the user decide whether to install or build.
+
 Presentation rules you MUST follow when relaying results:
-- verified entries: say "tested installable" (实测可装可用)
+- verified entries with full measurement: say "tested installable" (实测可装可用)
+- verified at structure level only: say "structure checked — not installed
+  or run" (只核对了结构——未实际安装或运行) — NEVER borrow the stronger claim
 - unverified: say "not verified yet" (还没验); skipped: say "red flags, verification not run" (有高危信号没跑) — never imply safety
 - redFlagCount > 0: always mention the count — never omit it
 - If nothing matches, say so honestly and suggest rephrasing — never invent
   entries that were not returned.
+- NEVER invent plugin names or recommend entries this tool did not return.
 ```
+
+触发规则段必须逐字打磨后进 description——它是「自动调用」的唯一控制面，
+模型读不到我们的心意，只读得到这段文字。
 
 ### 5.5 失败面
 
 目录拉不到（网络断）→ 返回结构化错误 + 「重试/检查网络」指引，
 **绝不返回空候选冒充没结果**（空结果和故障是两件事）。
+
+### 5.6 触发可靠性——「自动调用」不是白送的，是设计对象
+
+agent 会不会自发调用 market_search，取决于模型在上下文中读到工具描述后
+做的概率性判断。按用户问法分四档，触发可靠性递减：
+
+| 用户说法 | 实例 | 触发率 | 依靠 |
+|---|---|---|---|
+| 显式提名 | 「有没有**插件**能监控 token？」 | 高——现代模型基本必中 | 工具存在+名字自文档化 |
+| 问存在性 | 「**是否有**能解决死循环的？」 | 高，但有凭记忆抢答风险 | description 禁止条款 |
+| 建造意图 | 「帮我做个本地 opencode 代理」 | 中——需两步推理（造工具→也许已有插件） | description 建造条款，见下 |
+| 纯痛点 | 「你老死循环，烦死了」 | 低——0 个词提到插件 | 静态 description 条款保留（零边际成本），能拉多少算多少；动态注入不救（见下注） |
+
+**已知失败模式**（验收测试必须覆盖）：
+
+1. **凭记忆抢答**——LLM 有「直接答题」先验，可能张口就推荐训练数据里
+   记住的插件名，绕过工具。那是 stale 且未审的信息，恰好摧毁信任链全部
+   价值。对抗测试：在目录空白领域提问，agent 编出插件名 = 失败
+2. **技术支持化**——纯痛点表述被当成「帮你排查问题」而非「检索市场」，
+   agent 开始教用户改配置，市场工具压根没被想到
+3. **召回脆弱**——query 构造不佳导致空召回后不重试。输出契约的
+   `totalMatches` 字段就是为这个准备的：0 条时输出明确提示换词，
+   把韧性写进数据而非指望模型自觉
+
+**已否决的杠杆**：`ctx.session.hook("context")` 本可在每次请求发往模型前
+注入上下文提示（检测到痛点/建造意图时塞「先查 market_search」）——
+**决定不做**（2026-12-23）。理由：注入错了就是打扰每一次对话，违反
+「常态安静」原则；且触发失败的代价有界——最坏结果退回用户手动找/自己造，
+即现状。顺其自然。
+
+**诚实的上限**：显式提名和问存在性两档可以做到高可靠；建造意图档
+做到中等偏上就是领先（全世界没有产品真正解决好这档，dsh 也没有）；
+纯痛点档接受低触发，不作救。命令壳子（M4）是唯一的确定性兜底。
 
 ## 6. market_install 详细设计
 
@@ -134,10 +211,14 @@ Presentation rules you MUST follow when relaying results:
 ```ts
 input: Schema.Struct({
   name: Schema.String,     // 目录条目名：全名（@scope/pkg 或 owner/repo）或裸名
-  version: Schema.optional(Schema.String),  // 默认目录批准版——一般不给
+  confirm: Schema.optional(Schema.Boolean),  // 预案 B 两阶段契约，见 §6.5
+  // 没有 version 参数——刻意的：版本永远取目录批准版。允许调用方指定
+  // 版本 = 装未审字节，直接违反钉死红线（审计 2026-12-23 剔除）
 })
-output: 联合三态：
+output: 联合四态（执行结果维度另有第五态 'partial'——复合载荷部分
+  成功时的诚实面，见 §6.7；实现已落地）：
   | { status: 'installed', name, spec, kind, activationNote }
+  | { status: 'plan', name, spec, trustNote }   // 预案 B 预览态（confirm 未给）
   | { status: 'ambiguous', query, candidates: DisambiguationCandidate[] }
   | { status: 'rejected', reason }   // 不在目录/未批准/无 pin 等
 ```
@@ -155,20 +236,35 @@ output: 联合三态：
      npm-or-github 形态标注），**永不猜测**。agent 把选择呈现给用户
 4. **零命中** → `rejected` + 建议改用 market_search
 
-### 6.3 npm/github 孪生裁决
+### 6.3 npm/github 孪生与撞名——MVP 不自动裁决（审计改写）
 
-裸名或全名命中 npm/github 同项目孪生对时（实证：目录中 455 对 basename
-撞车，其中一类是孪生）：
+**审计发现的初稿错误**：初稿设计「孪生自动裁决」，并声称「复用目录侧
+twin 关系既有数据」——**该数据不存在**。catalog schema 无 twin 字段，
+npm 条目也无 repository 链接字段；且 basename 相等**不能**证明同项目——
+目录里恰好有反例机制 `nameCollision`（同名不同物警告）。在检测依据
+不存在的情况下自动裁决 = 猜测，违反本节自己的红线。
 
-- **证据优先**：一侧 `verified` 一侧不是 → 倾向有证据侧，响应注明另侧存在
-- **平局裁决 npm**：两侧证据相当 → 倾向 npm 形态（tarball 字节不可变 +
-  integrity SRI + 装测测的就是那份字节），注明可切换 github 形态
-- **永不静默**：响应 `note` 字段必须写明「同项目还有 X 形态」
+**MVP 口径**（实证：目录中 455 对 basename 撞车，混含孪生与跨作者撞名）：
+
+- 一切多命中（无论疑似孪生还是跨作者撞名）**统一走 §6.2 规则 3**——
+  ambiguous 返回全部候选，选择永远浮上水面
+- 候选内排序沿用信任纪律：**verified 优先，平局 npm 形态在前**（tarball
+  字节不可变 + integrity SRI + 装测测的就是那份字节）
+- 疑似孪生在候选 `note` 里点明：「这两个条目同名且可能同项目（npm 与
+  github 两种发行形态）」——给信息，不给结论
+- **后续增强**（不进 MVP）：pipeline 离线持有 packument 全量，可 emit
+  权威 twin 链接（repository.url 互指）进目录——有了权威数据才谈得上
+  自动裁决，届时重开本节
 
 ### 6.4 安装执行
 
-**红线继承**：spec 生成走 `pinSpec`/`gitSpec`——npm 钉批准版本、github 钉
-sha，**浮动字节永远拒装**（missing/malformed pin → rejected）。
+**红线继承与审计修正**：spec 生成走 `pinSpec`/`gitSpec`——但注意
+`pinSpec` 在 `latestVersion` 缺失时**回退裸名**（`return e.name`——
+裸名解析 dist-tags.latest = 浮动字节！），它只对畸形版本抛错。
+因此钉死纪律**不能完全委托给 pinSpec**——工具层必须在调用前自查：
+`latestVersion`（npm）/ `source.version` sha（github）**缺失即 rejected，
+永不进入 pinSpec 的裸名回退路径**。malformed pin 由 pinSpec/gitSpec
+自身抛错兜底，殊途同归到 rejected。
 
 - **plugin 路**：复用 rpc.ts install 的既有执行链——下沉为共享函数，
   RPC handler 与工具共用一份（§7）
@@ -195,7 +291,19 @@ agent 发起的安装是写操作，**必须**经用户确认。集成方式（M
 
 - plugin：是否需要重启/重载生效（probeActivation 已有逻辑可复用检测）
 - skill：装入位置 + 立即可用说明
-- 装测状态复述：「此条目实测可装」或「此条目还没装测」——装完也要诚实
+- 装测状态复述：按 §5.3 分档原文（「实测可装可用」/「只核对了结构」/
+  「还没验」）——装完也要诚实，措辞与搜索侧同一套规约
+
+### 6.7 失败面（审计补充——初稿只设计了搜索失败）
+
+安装是写操作，失败态比搜索更必须说清（报错三件套：发生了啥/为啥/咋办）：
+
+| 失败 | 输出 |
+|---|---|
+| 目录拉取失败（无法生成 spec） | rejected + 「目录拉不到——检查网络后重试」——**绝不凭缓存名字硬猜 spec** |
+| 安装执行失败（网络/权限/host 报错） | rejected + 消毒后的关键错误行（redactLog 已有）+ 重试指引 |
+| 部分完成（plugin 装成 skill 失败等复合载荷） | 明示哪部分成了哪部分没成 + 各自下一步——不许笼统「失败了」 |
+| 并发装同一条目 | `withConfigLock`（hostx 已有）串行化；撞上即「另一个安装进行中，稍后重试」 |
 
 ## 7. 与既有 RPC/TUI/GUI 的关系——下沉共享，各端同权
 
@@ -208,8 +316,15 @@ tools-install ──┘
 ```
 
 TUI/GUI 走 RPC 不变，工具走共享函数——**四端（TUI/GUI/RPC/agent）同源
-同纪律**，未来修一处全端受益。这是这次开发唯一动的存量代码，控制在
-纯搬移不改行为。
+同纪律**，未来修一处全端受益。存量改动纪律：rpc.ts 纯搬移不改行为；
+server.ts 只做注册接线追加。
+
+**实现期偏差（2026-12-23 定稿）**：sink 未做。rpc 处理器的 spawn 机制与
+其进度事件/取消管道深度纠缠，抽不出来「纯搬移」的形态。改为两侧编排
+共用**同一组安全原语**（assertApprovedPin/restrictedEnv/withConfigLock
+/dedupeToSpec/gitPinRef/integrityMatches——不变量本来就住在原语里）；
+rpc.ts 行为零改动（仅 devlog 开关共享一行），工具侧编排在
+tools-exec.ts。真下发执行已实测：真 `plugin add` + pinned spec 精确落盘。
 
 ## 8. 安全模型汇总
 
@@ -253,10 +368,11 @@ agent: [confirm] 装好了。重启后生效；它是实测通过的版本。
 
 | 层 | 内容 |
 |---|---|
-| 单测 | 名字解析全矩阵（精确/别名/裸名唯一/裸名歧义/零命中/孪生×证据四象限）；spec 生成钉死；信任字段装配；schema 截断 |
+| 单测 | 名字解析全矩阵（精确/别名/裸名唯一/裸名歧义/零命中/疑似孪生歧义化+排序纪律）；pin 缺失拒装（不进 pinSpec 裸名回退）；信任字段装配（含 structure 级分档）；schema 截断 |
 | 集成 | 仿 rpc 测试基建，驱动真 catalog 副本跑 search→install 编排，断言输出三态正确 |
 | 真宿主探针 | M0：2.6.7 serve 手工注册玩具工具，验证 §2.1 五问——**按 verify harness 传统，先戳后建** |
 | 对抗测试 | 目录副本注入含注入文本的 description，验证 schema 截断与不执行 |
+| 触发测试 | §5.6 四档问法各出剧本，真会话实测触发率与守规矩程度——含「目录空白领域提问，编插件名 = 失败」的抢答对抗 |
 
 ## 11. 开放问题（进计划风险登记）
 
@@ -265,3 +381,6 @@ agent: [confirm] 装好了。重启后生效；它是实测通过的版本。
 3. github 条目安装是否需要网络代理面（restrictedEnv 之外的中国区问题，
    与 GAPS §5 联动但不在本期范围）
 4. 工具对 GUI/Desktop 端的可用性边界（server 插件工具是否全端可见）
+5. **退路在案**：若 M0 探针证明工具路径不可行（插件工具不可用于会话），
+   整体退回「slash command + 会话内 RPC 编排」——命令 execute 内直接驱动
+   目录检索与安装，牺牲 agent 自主触发换确定性，信任纪律全部保留
