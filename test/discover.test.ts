@@ -310,19 +310,33 @@ describe('discovery: rate-limit & window handling', () => {
 
   it('searchTopic: oversized leaf sweeps BOTH ends — asc window recovers the tail', async () => {
     const calls: string[] = []
+    // 外科手术式场景：只有含 TARGET 的切片继续分裂，其余切片全部安静——二分
+    // 退化为单一路径，成本与「距 2008 的年数」解耦。全树场景的叶数随时间线性
+    // 增长（~128 叶 × ~21 请求 ≈ 2700 串行 fetch），CI 覆盖插桩下撞过 5s 超时；
+    // 覆盖断言不依赖叶数——单一超载叶即可证明 asc 端补尾。
+    const TARGET = Date.parse('2012-06-15')
     const f = async (input: RequestInfo | URL) => {
       const url = new URL(String(input)); calls.push(String(input))
       const q = url.searchParams.get('q') ?? ''
       const page = Number(url.searchParams.get('page') ?? '1')
       const order = url.searchParams.get('order') ?? 'desc'
       const m = q.match(/created:(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})/)
-      const width = m ? (Date.parse(m[2]!) - Date.parse(m[1]!)) / 86_400_000 : 1e9
-      if (!m || width > 60) {
-        // keep the tree splitting until slices narrow to ~weeks
+      if (!m) {
+        // root probe — force the first split
         return mkRes({ total_count: 2500, items: [{ full_name: 'o/root' }] })
       }
-      // narrow leaf: 1500 > the 1000 window — desc and asc each serve full
-      // 100-item pages of DISTINCT names so the union proves coverage
+      const lo = Date.parse(m[1]!), hi = Date.parse(m[2]!)
+      const width = (hi - lo) / 86_400_000
+      if (TARGET < lo || TARGET > hi) {
+        // quiet slice — small total, the recursion stops here
+        return mkRes({ total_count: 2, items: [{ full_name: `o/quiet-${m[1]}` }] })
+      }
+      if (width > 14) {
+        // target-bearing slice still wide — keep the bisection descending
+        return mkRes({ total_count: 2500, items: [{ full_name: 'o/root' }] })
+      }
+      // the one oversized leaf: 1500 > the 1000 window — desc and asc each
+      // serve full 100-item pages of DISTINCT names so the union proves coverage
       const items = Array.from({ length: 100 }, (_, i) => ({ full_name: `o/${order}-${page}-${i}` }))
       return mkRes({ total_count: 1500, items })
     }
