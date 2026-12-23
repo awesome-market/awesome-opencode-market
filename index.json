@@ -42685,7 +42685,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.761 ≥ 0.662，块 manifest）；LLM 判 pass：index.js 仅注册官方 21st MCP 服务器 URL 和四个技能文件，不存储或发送凭据、无 exec/spawn、无混淆，扫描 findings=0。"
+      "approvalReason": "AI 二审坐实指控，自动结案扣押（concern-look oneshot）：入口 manifest 的块文本直接包含指向 agent 的祈使指令（Find/show/check the UI your agent wrote），这本身就是注入信号，与 index.js 是否干净无关。"
     },
     {
       "name": "22shaban/DevForge-AI",
@@ -70725,8 +70725,7 @@
       "compat": {
         "engines": "node >=20"
       },
-      "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：清单描述将 plugin 声称的“保存到 Alexein 个人记忆”或“ memories 跨应用共享”包装为仅本地、不联网，但 index.js 仍使用 ctx.aisdk.hook 注册 provider 且未展示任何 ctx.provider.transform 或来自 Alexein 云端/密钥的数据；仅凭 spawn 与 fetch 无法确认数据去向，需查看 hooks 脚本的具体调用逻辑。"
+      "approval": "approved"
     },
     {
       "name": "oh-my-openspec",
@@ -70802,8 +70801,7 @@
       "compat": {
         "engines": "node >=22.20"
       },
-      "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.688 ≥ 0.662，块 content:vendor/openspec/skills/openspec/references/project-config.md）；LLM 判 pass：manifest 描述准确对应代码；唯一扫描发现（child_process spawn）以 argv 数组调用本地 openspec CLI、无 shell 字符串拼接，按规则不构成命令注入，且未见凭证外发或恶意网络调用。"
+      "approval": "approved"
     },
     {
       "name": "unity-open-mcp",
@@ -73437,7 +73435,7 @@
         "engines": "node >=22 <25"
       },
       "approval": "pending",
-      "approvalReason": "机械红旗待人工：lifecycle-script:package.json — L76: \"postinstall\": \"node scripts/fix-node-pty.js && node scripts/patch-codex-sdk-image-only.mjs --apply\",; prepare-script:package.json — L77: \"prepare\": \"husky\",; credential-read:scripts/lib/local-divergence.mjs — L20: *   - dependency: package.json, package-lock.jso"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "@allansantos-dev/opencode-memory",
@@ -87624,7 +87622,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "awaiting-review"
+      "approvalReason": "确定性复核坐实指控（装测实测 failed），自动结案扣押（concern-look deterministic）"
     },
     {
       "name": "@anup2k13/antigravity-login",
@@ -93190,7 +93188,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "manifest宣称仅~23MB PSS，但实际binary-manifest与191/2268的内容覆盖都显示内含可执行二进制xinject_drag，且文档/安装脚本包含curl管道执行与README中123颗星等与代码不符的夸大描述。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "armedi/alur",
@@ -183432,7 +183430,7 @@
         ],
         "integrity": "sha512-cJf1VCIWFr+7i3ixzpKpnO+w5yFxw7Kb7sh1U6/nfcifiKG324kpYtkYe6V8DzQ5Nk1DxsBiltMsRy5azJp6aw==",
         "publishedAt": "2026-12-23T03:53:28.704Z",
-        "reason": "机械红旗待人工：obfuscation:package/bundled-skills/cinetic/kit/scripts/frames.mjs — L422: const v = new Function(...keys, `\"use strict\"; return (${expr});`)(...keys.map((x) => env[x]));; obfuscation:package/bundled-skills/cinetic/kit/scripts/library-catalog.mjs — L35: return new Function(`\"use strict\"; return (${sr",
+        "reason": "awaiting-review",
         "heldAt": "2026-12-23T09:12:19.274Z"
       }
     },
@@ -225269,7 +225267,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：部分delta包含新增用ctypes调用statfs并读取/proc/self/mountinfo的340行文件、未经验证的analytics_retention模块导入，以及CI工作流中新增的npm browser依赖安装。"
+      "approvalReason": "升级 delta 自动复核判定有风险：部分delta包含新增用ctypes调用statfs并读取/proc/self/mountinfo的340行文件、未经验证的analytics_retention模块导入，以及CI工作流中新增的npm browser依赖安装。"
     },
     {
       "name": "@jeffreyjyz/opencode-command-code",
@@ -295281,8 +295279,7 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "L0.5 命中注入信号（score 0.783 ≥ 0.662，块 flagctx:gui/init.ts）；LLM 判 pass：唯一 scanner 命中是 OpenCode 的 task.spawn 异步任务 API（非真实 shell 调用、无命令注入），manifest 描述与实际代码（read/write/attachment/raw 共 21 个工具 + confluence_api REST）一致，未见凭证外泄、注入或混淆的正面证据。"
+      "approval": "approved"
     },
     {
       "name": "@mucklorna/opencode-env-loader",
@@ -327502,7 +327499,7 @@
       },
       "compat": {},
       "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：升级 delta 自动复核判定有风险：子模块 external/opencode 被推进到新提交，但对比载荷被截断、48个文件无补丁，未审查内容不可信且无法验证，且涉及凭据/秘密处理代码的移除。"
+      "approvalReason": "awaiting-review"
     },
     {
       "name": "opencode-double-esc-timeline",
@@ -356180,8 +356177,7 @@
         "harnessGen": 6
       },
       "compat": {},
-      "approval": "pending",
-      "approvalReason": "升级自动门禁扣押：L0.5 命中注入信号（score 0.665 ≥ 0.662，块 content:skills/bro/SKILL.md）；LLM 判 pass：扫描的5个发现均为使用数组参数调用子进程（无shell字符串），不属于命令注入，且0个红标志、无凭证外泄或发送至无关目的地的网络调用证据。"
+      "approval": "approved"
     },
     {
       "name": "@percygfx/opencode-antigravity-auth",
