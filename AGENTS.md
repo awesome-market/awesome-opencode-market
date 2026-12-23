@@ -16,3 +16,7 @@
 
 ## Git 提交规则
 - commit message 只写一行短标题，不写长正文；squash merge 时不要把 PR body 或提交列表塞进 commit message。
+
+## 工作流规则
+- 开发在 fork（terry2010）的分支上进行；测试与验证全部通过后，才向 upstream（awesome-market）发 PR。
+- upstream（awesome-market/awesome-opencode-market）是真正的目标仓库——一切改动经 PR 落地，禁止直推 main（服务端 ruleset 强制）。
