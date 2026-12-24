@@ -697,35 +697,95 @@ async function fetchIndexCachedRun(url: string, force: boolean): Promise<MarketI
     setCatDict(cached.index.categories)
     return cached.index
   }
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) })
-    if (!res.ok) throw new Error(`catalog fetch failed: ${res.status}`)
-    assertFetchFinalUrl(res, 'catalog index')
-    const bytes = await readBodyBounded(res, MAX_INDEX_BYTES, 'catalog index')
-    let sha: string | undefined
-    if (healthSha) {
+  // ── transport chain ─────────────────────────────────────────────────
+  // The production catalog is signature-verified, so transports are
+  // availability-only: github.io first, then first-party release assets,
+  // then jsdelivr's gz mirror for the all-github-poisoned case. ANY failure
+  // (network, http, hash pin, signature, monotonicity) cascades to the next
+  // source. Custom indexUrls keep the legacy single-source behavior — they
+  // are the user's own trust domain and carry no sig logic.
+  const prod = isProdCatalogUrl(url)
+  const sources: CatalogSource[] = prod
+    ? [{ index: url, sig: (() => { try { return new URL('index.sig', url).href } catch { return '' } })(), gz: false, primary: true }, ...PROD_MIRROR_SOURCES]
+    : [{ index: url, sig: '', gz: false, primary: true }]
+  let lastErr: unknown = null
+  let contentErr: Error | null = null
+  let sigPassedForError = false
+  let mismatchSeen = false
+  for (const src of sources) {
+    try {
+      const res = await fetch(src.index, { signal: AbortSignal.timeout(30_000) })
+      if (!res.ok) throw new Error(`catalog fetch failed: ${res.status}`)
+      assertFetchFinalUrl(res, 'catalog index')
+      let bytes = await readBodyBounded(res, MAX_INDEX_BYTES, 'catalog index')
+      if (src.gz) bytes = await gunzip(bytes)
+      // health-pinning is a PRIMARY-only consistency check — mirrors legitimately
+      // lag the announced manifest, so pinning them would false-reject. Their
+      // anchor is the signature + monotonicity instead.
+      let sha: string | undefined
       const got = await sha256HexBytes(bytes)
-      if (got && got !== healthSha) {
-        // the edge node served bytes older/newer than the announced manifest —
-        // refuse to cache a pair we can't prove belongs together
-        markOutcome(url, 'mismatch')
-        if (cached) { setCatDict(cached.index.categories); return cached.index }
-        throw new Error('catalog hash mismatch — published manifest and index disagree; retry shortly')
+      if (src.primary && healthSha) {
+        if (got && got !== healthSha) {
+          // the edge node served bytes older/newer than the announced manifest —
+          // refuse to cache a pair we can't prove belongs together
+          mismatchSeen = true
+          throw new Error('catalog hash mismatch — published manifest and index disagree; retry shortly')
+        }
+        // subtle crypto unavailable → can't verify, don't pin the pair either
+        sha = got ?? undefined
+      } else if (healthSha && got && got === healthSha) {
+        // a mirror serving the SAME bytes the manifest announces earns the pin
+        // too — the next revalidation re-gains the cheap sha gate instead of
+        // costing a full fetch forever because the bytes happened to arrive
+        // over a fallback transport
+        sha = got
       }
-      // subtle crypto unavailable → can't verify, don't pin the pair either
-      sha = got ?? undefined
+      sigPassedForError = false
+      if (prod) {
+        // signature verification is MANDATORY on every prod transport — this
+        // is what makes the mirror chain trustless. A missing/invalid sig is
+        // not a soft signal: the source is rejected outright.
+        if (!src.sig) throw new Error('catalog signature url missing')
+        const sigRes = await fetch(src.sig, { signal: AbortSignal.timeout(10_000) })
+        if (!sigRes.ok) throw new Error(`catalog signature fetch failed: ${sigRes.status}`)
+        const sigText = new TextDecoder().decode(await readBodyBounded(sigRes, 4096, 'catalog signature'))
+        if (!(await verifyCatalogSig(bytes, sigText)))
+          throw new Error('catalog signature invalid — refusing bytes regardless of source')
+        sigPassedForError = true
+      }
+      const idx = sanitizeIndex(JSON.parse(new TextDecoder().decode(bytes)) as MarketIndex)
+      if (prod) {
+        // replay defenses (sigverify.ts module doc has the honest scope):
+        // floor — with no cache at all, a month-old catalog is a replay or a
+        // broken pipeline; a clear error beats silent stale installs.
+        const age = Date.now() - Date.parse(idx.generatedAt)
+        if (!cached && Number.isFinite(age) && age > CATALOG_MAX_AGE_MS)
+          throw new Error('catalog is over 30 days old — treating as replayed/stale and refusing')
+        // no-regress — mirrors must not move the client backwards vs what it
+        // already holds. The primary stays authoritative (legit republication
+        // of older bytes during corruption recovery must not brick updates).
+        if (!src.primary && cached?.index.generatedAt && idx.generatedAt < cached.index.generatedAt)
+          throw new Error('mirror serves an older catalog than the local cache — skipping')
+      }
+      const out = { ...idx, plugins: idx.plugins.filter(isVisible) }
+      setCatDict(out.categories)
+      writeIdxCache({ at: Date.now(), index: out, url, ...(sha ? { sha } : {}) })
+      markOutcome(url, cached ? 'updated' : 'first')
+      return out
+    } catch (e) {
+      // a failure AFTER signature verification (floor / no-regress / parse) is
+      // more informative than any transport error — the bytes were authentic,
+      // the rejection is about their CONTENT. Prefer it when the chain
+      // exhausts so the user hears 「30 天前的回放」rather than a trailing 404.
+      if (sigPassedForError && e instanceof Error && !contentErr) contentErr = e
+      lastErr = e   // cascade to the next transport
     }
-    const idx = sanitizeIndex(JSON.parse(new TextDecoder().decode(bytes)) as MarketIndex)
-    const out = { ...idx, plugins: idx.plugins.filter(isVisible) }
-    setCatDict(out.categories)
-    writeIdxCache({ at: Date.now(), index: out, url, ...(sha ? { sha } : {}) })
-    markOutcome(url, cached ? 'updated' : 'first')
-    return out
-  } catch (e) {
-    if (lastOutcomes.get(url) !== 'mismatch') markOutcome(url, cached ? 'stale' : lastOutcomes.get(url) ?? 'first')
-    if (cached) { setCatDict(cached.index.categories); return cached.index }   // snapshot fallback beats failure
-    throw e
   }
+  if (mismatchSeen) markOutcome(url, 'mismatch')
+  else markOutcome(url, cached ? 'stale' : lastOutcomes.get(url) ?? 'first')
+  if (cached) { setCatDict(cached.index.categories); return cached.index }   // snapshot fallback beats failure
+  const finalErr = contentErr ?? lastErr
+  throw finalErr instanceof Error ? finalErr : new Error('catalog fetch failed on all transports')
 }
 
 /** Re-confirm a pinned spec still matches the catalog-approved version
@@ -861,6 +921,7 @@ export function indexAge(idx: MarketIndex | null): string {
 /** Minimal i18n — zh/en user-facing strings. */
 import { langMode, setLangMode } from './langsig.js'
 import type { LangMode } from './langsig.js'
+import { verifyCatalogSig, gunzip, PROD_MIRROR_SOURCES, isProdCatalogUrl, CATALOG_MAX_AGE_MS, type CatalogSource } from './sigverify.js'
 
 export type { LangMode } from './langsig.js'
 export { langMode, setLangMode }

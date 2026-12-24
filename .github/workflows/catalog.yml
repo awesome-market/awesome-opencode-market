@@ -169,6 +169,7 @@ jobs:
             registry.npmjs.org:443
             api.github.com:443
             github.com:443
+            uploads.github.com:443
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
@@ -254,6 +255,22 @@ jobs:
               echo "::warning::release.ts failed during publish attempt $i — verdict apply skipped (next catalog run re-derives)"
             fi
             cp /tmp/index.json /tmp/cat/index.json
+            # detached ed25519 signature — the primitive that makes mirrors
+            # trustless. MUST be inside the retry loop: a race re-merge changes
+            # the bytes, and a stale sig over old bytes is worse than none
+            # (clients would reject the catalog outright). Key absent (dev
+            # forks) → sign.ts exits 2 and any stale sig is removed: serving
+            # a mismatched signature bricks verification for every client.
+            if npx tsx pipeline/publish/sign.ts /tmp/index.json /tmp/cat/index.sig; then
+              :
+            elif [ $? = 2 ]; then
+              rm -f /tmp/cat/index.sig
+            else
+              echo "signing failed unexpectedly — refusing to publish" >&2; exit 1
+            fi
+            # gzip twin for size-capped mirrors (jsdelivr's 20MB ceiling — the
+            # plaintext index is already near it). -n: no name/mtime embedded.
+            gzip -9n -c /tmp/index.json > /tmp/cat/index.json.gz
             # metrics history sidecar — written by generate whenever the flag is
             # passed; absent on cold bootstrap only until the first run writes it
             [ -f /tmp/metrics-history.json ] && cp /tmp/metrics-history.json /tmp/cat/metrics-history.json || true
@@ -266,6 +283,9 @@ jobs:
               --verdicts /tmp/cat/ai-verdicts.jsonl --outdir /tmp/cat/material --limit 500 \
               || echo "::warning::material bundle build failed — daemon falls back to live tarball collection"
             git -C /tmp/cat add index.json
+            git -C /tmp/cat add index.json.gz
+            # sig is conditional — `git add` of a missing path fails the step
+            if [ -f /tmp/cat/index.sig ]; then git -C /tmp/cat add index.sig; else git -C /tmp/cat rm --cached index.sig 2>/dev/null || true; fi
             [ -f /tmp/cat/metrics-history.json ] && git -C /tmp/cat add metrics-history.json || true
             [ -d /tmp/cat/material ] && git -C /tmp/cat add -A material || true
             # staged-diff precheck: distinguish "nothing to commit" (remote head
@@ -280,6 +300,31 @@ jobs:
             echo "push rejected (attempt $i) — re-fetching remote head and re-merging"
           done
           [ "$ok" = 1 ] || { echo "catalog publish failed after retries"; exit 1; }
+          # rolling release mirror — first-party transport diversity for the
+          # client fallback chain (github.io dead ≠ objects.githubusercontent.com
+          # dead). Assets ride the SAME bytes+sig just pushed, so verification
+          # is source-independent. Best-effort with retry: a failed mirror
+          # sync degrades freshness of the fallback path, never correctness —
+          # worst case the mirror lags one cycle and clients' monotonicity
+          # logic simply prefers whatever is newer.
+          # mirror sync runs unconditionally (even on no-change cycles): last
+          # cycle's upload may have failed — gating on a real-change flag would
+          # strand the mirror until the next catalog edit. --clobber is idempotent.
+          gh release view catalog-mirror --repo "$GH_REPO" >/dev/null 2>&1 \
+            || gh release create catalog-mirror --repo "$GH_REPO" --title "catalog mirror" --notes "rolling catalog mirror — assets are clobbered each publish; consume index.json + index.sig together" --latest=false 2>/dev/null || true
+          mirrorUp=0
+          for i in 1 2 3; do
+            assets="/tmp/cat/index.json /tmp/cat/index.json.gz"
+            [ -f /tmp/cat/index.sig ] && assets="$assets /tmp/cat/index.sig"
+            if gh release upload catalog-mirror $assets --repo "$GH_REPO" --clobber 2>/tmp/mirror-up.log; then
+              mirrorUp=1
+              break
+            fi
+            echo "mirror upload attempt $i failed — retrying"
+            sleep 5
+          done
+          [ "$mirrorUp" = 1 ] || echo "::warning::release mirror sync failed — fallback transport lags this cycle (self-heals next publish)"
+
           # surface the release fold's outcome — "what released this run" is
           # the single most-asked question and today it sits inside a megabyte
           # of discovery logs (the run.ts line is in the generate job; this is
