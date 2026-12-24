@@ -1,0 +1,26 @@
+spec: antick/skills#ac311c43588fde97dfa90e3ef5cc104d24fc7fa1
+apiNames: antick/skills, skills
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-pcTEcY/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:38705
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-24T06:31:34.937Z level=INFO run=eb4fe2e8 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"antick/skills#ac311c43588fde97dfa90e3ef5cc104d24fc7fa1\"]" role=cli
+timestamp=2026-12-24T06:31:36.798Z level=INFO run=20dedbd0 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"38705\"]" role=cli
+timestamp=2026-12-24T06:31:36.979Z level=INFO run=20dedbd0 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-24T06:31:36.991Z level=INFO run=20dedbd0 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-24T06:31:36.997Z level=INFO run=20dedbd0 message="database schema bootstrap completed" migrations=80 durationMs=18 role=server
+timestamp=2026-12-24T06:31:37.387Z level=INFO run=20dedbd0 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=140 role=server
+timestamp=2026-12-24T06:31:37.387Z level=INFO run=20dedbd0 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=140 role=server
+timestamp=2026-12-24T06:31:37.388Z level=INFO run=20dedbd0 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-24T06:31:37.388Z level=INFO run=20dedbd0 message="watcher started" path=/tmp/verify-pcTEcY type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-24T06:31:37.388Z level=INFO run=20dedbd0 message="watcher started" path=/tmp/verify-pcTEcY/u type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-24T06:31:37.408Z level=INFO run=20dedbd0 message="watcher started" path=/tmp/verify-pcTEcY/u/.config/opencode type=directory backend=inotify ignores=6 http.span=161 role=server
+timestamp=2026-12-24T06:31:37.413Z level=INFO run=20dedbd0 message="location services booted" directory=/tmp/verify-pcTEcY/u workspaceID=undefined durationMs=137 http.span=166 role=server
+timestamp=2026-12-24T06:31:37.421Z level=INFO run=20dedbd0 msg="loading plugin" id=antick/skills#ac311c43588fde97dfa90e3ef5cc104d24fc7fa1 entrypoint=file:///tmp/verify-pcTEcY/u/cache/opencode/npm/git-skills-7e2f7f7ba9d8/1798093896647/node_modules/@antick/skills/.opencode/plugins/skills.mjs http.span=174 role=server
+timestamp=2026-12-24T06:31:37.422Z level=WARN run=20dedbd0 message="failed to load plugin" target=antick/skills#ac311c43588fde97dfa90e3ef5cc104d24fc7fa1 ref=err_bb6c524a cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=175 role=server
