@@ -127,10 +127,18 @@ dsh-market 有完整 ENTERPRISE.md 体系（且全部可选，不配置时行为
 | **npmmirror 双路** | `src/client/download-stats.ts` | 下载量统计分 npm/npmmirror 两路采集——发行通道即镜像 |
 | **离线模式处理** | `src/offline.ts` | 离线 bundle 导入是唯一解包外部归档的路径，规则严格 |
 
-**本项目现状**：客户端直连 npm registry + codeload.github.com，无镜像、无
-代理路由、无离线面。证据就在我们自己身上——AI 审查 daemon 在本机都要配
-SOCKS5 代理才能稳定跑通 git/HTTPS。普通中国用户的目录拉取和安装体验只会
-更差。**这是 v0.2 走向真实用户前绕不开的一课。**
+**本项目现状（0.5.0+ 两轮落地后）**：
+
+- **npm 路**：直连网络级死亡自动回退 npmmirror，用户 registry 配置优先——
+  安全性零降级（完整性锚是内容哈希不是来源）
+- **目录本体**：ed25519 签名链落地——流水线逐发布签名（私钥仅存 org secrets），
+  客户端 embedded pubkey 对 prod 目录强制验签；三维传输链 github.io →
+  release assets → jsdelivr gz 级联回退。**镜像不需要可信，只需要可用**——
+  这是签名换来的根本性质变。反回放：镜像不得回退于本地缓存、无缓存 30 天地板
+- **github 路技能 tarball（codeload）**：仍无可信镜像——诚实答案是用户自备
+  代理（环境 proxy 变量本来就转发）；除非流水线把扫描过的字节转存自有分发面，
+  这是未来项
+- **离线面**：仍无——离线 bundle 导入不在当前视野
 
 ---
 

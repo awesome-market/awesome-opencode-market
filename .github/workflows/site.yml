@@ -102,8 +102,11 @@ jobs:
             echo "SITE_URL=https://$OWNER.github.io/$NAME" >> "$GITHUB_ENV"
             echo "SITE_BASE=/$NAME/" >> "$GITHUB_ENV"
           fi
-      - run: npx tsx pipeline/site/build.ts index.json /tmp/site ai-verdicts.jsonl
-      - run: cp index.sig /tmp/site/index.sig 2>/dev/null || true
+      - run: |
+          npx tsx pipeline/site/build.ts index.json /tmp/site ai-verdicts.jsonl
+          # detached catalog signature rides the deploy next to the index —
+          # absent on unsigned dev catalogs (the cp simply no-ops there)
+          cp index.sig /tmp/site/index.sig 2>/dev/null || true
         env:
           SKILL_CACHE: .skill-cache
           SKIP_SKILLS: ${{ inputs.skip_skills }}
