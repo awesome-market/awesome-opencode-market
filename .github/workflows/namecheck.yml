@@ -19,6 +19,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: patch nameCollision on catalog branch (retry on writer race)
+        env:
+          # signing key — same posture as catalog.yml: absent on forks →
+          # sign.ts exits 2, index publishes unsigned, stale sig removed
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
         run: |
           git config user.email "market-bot@users.noreply.github.com"
           git config user.name "market-bot"
@@ -35,7 +39,22 @@ jobs:
             # replay cached decisions on the fresh base — pin-mismatched slots
             # (re-pinned by a concurrent verify merge) skip; next run judges them
             npx tsx pipeline/namecheck.ts /tmp/cat/index.json --apply /tmp/nc-cache.json
+            # detached ed25519 sig + gzip twin — keep in sync with catalog.yml's
+            # publish loop. EVERY writer of index.json must re-sign and re-gzip
+            # inside its retry loop: a stale sig is worse than none — verification
+            # fails closed, so every prod client would reject the catalog outright.
+            if npx tsx pipeline/publish/sign.ts /tmp/cat/index.json /tmp/cat/index.sig; then
+              :
+            elif [ $? = 2 ]; then
+              rm -f /tmp/cat/index.sig
+            else
+              echo "signing failed unexpectedly — refusing to publish" >&2; exit 1
+            fi
+            gzip -9n -c /tmp/cat/index.json > /tmp/cat/index.json.gz
             git -C /tmp/cat add index.json
+            git -C /tmp/cat add index.json.gz
+            # sig is conditional — `git add` of a missing path fails the step
+            if [ -f /tmp/cat/index.sig ]; then git -C /tmp/cat add index.sig; else git -C /tmp/cat rm --cached index.sig 2>/dev/null || true; fi
             git -C /tmp/cat commit -m "namecheck: npm name-collision patch (run ${GITHUB_RUN_ID})" || { ok=1; break; }
             git -C /tmp/cat push origin HEAD:catalog && { ok=1; break; }
             echo "push rejected (attempt $i) — retrying on fresh remote head"

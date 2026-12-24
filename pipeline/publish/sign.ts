@@ -16,6 +16,15 @@
  * CATALOG_SIGNING_KEY actions secret (base64 pkcs8). Forks without the
  * secret produce unsigned dev catalogs — sign.ts exits 2 (distinct from
  * failure) so the workflow can skip gracefully.
+ *
+ * WRITER CONTRACT — this bit the pipeline once already (verify merges
+ * re-wrote index.json unsigned, bricking verification for every prod
+ * client within minutes of each catalog publish): ANY workflow that
+ * commits a modified index.json to the catalog branch MUST re-sign AND
+ * re-gzip in the same commit, inside its race-retry loop (a re-merge on
+ * a lost race changes the bytes). Verification fails closed — a stale
+ * sig is strictly worse than no sig. The catalog.yml publish loop is
+ * the reference implementation; verify/namecheck/re-features mirror it.
  */
 import { createPrivateKey, sign as edSign, createPublicKey, verify as edVerify } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
