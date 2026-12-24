@@ -181,6 +181,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          # signing key for the detached ed25519 catalog signature — absent on
+          # forks (they don't carry the secret) → sign.ts exits 2 and the
+          # catalog publishes unsigned, exactly the dev posture clients expect
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
         run: |
           git config user.email "market-bot@users.noreply.github.com"
           git config user.name "market-bot"
