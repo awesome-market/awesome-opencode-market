@@ -1,24 +1,22 @@
-# 装测失败日报 — 2026-12-23
+# 装测失败日报 — 2026-12-24
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
 
 ## 汇总
-- 当前装测失败条目：**0**
-- 按阶段：无
-- AI 判过但装不上：**120**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- 当前装测失败条目：**1**
+- 按阶段：**structure** 1
+- AI 判过但装不上：**117**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
 |---|---|---|---|
-| _暂无_ | | | |
+| marcusquinn/aidevops | — | structure | (无日志摘录) |
 
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
-| @magpie-community/opencode-minimax-auth | 0.2.27 |
-| @yusuf.ameri/opencode-commandcode-provider | 0.1.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 441777523/magpie-deveco-auth | — |
@@ -38,13 +36,14 @@
 | adyoi/mcp-rag-memory | — |
 | afifsohaili/opencode-artifact-publish | — |
 | afwlehmann/opencode-worktree-plugin | — |
-| agent-data/jobber | — |
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
 | aiev/opencode-cut | — |
 | aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
+| alexzzzz/opencode-plugin-wayfinder | — |
+| alexzzzz/opencode-subagents-plugin | — |
 | alv67/ocsync | — |
 | ameshkov/opencode-sdd | — |
 | AmethystLuna/embedded-workbench | — |
@@ -99,7 +98,6 @@
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
 | Khip01/opencode-rich-presence | — |
-| kriss-spy/opencode-latex | — |
 | loremipson/dotfiles | — |
 | lunchbox-labs/opencode-tool-inspector | — |
 | m3j4i/opencode-mejai-hub | — |
@@ -107,7 +105,6 @@
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
 | NulledNah/FreelancerSync | — |
-| opencode-simple-notify | 1.0.0 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
 | Parsifa1/magpie-zen | — |
@@ -124,13 +121,13 @@
 | sib-swiss/glittr | — |
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
-| slkiser/opencode-quota | — |
 | smc2315/harness-memory | — |
+| Snakeblack/ospec-workflow | — |
 | solomemory-ai/opencode-solomemory | — |
 | sthsmall/opencode-usage-desktop | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
-| UiPath/coder_eval | — |
+| terry2010/opencode-loop-recover | — |
 | uncscode/particula | — |
 | YonCZ/OpenCode-Presence | — |
 | zademy/opencode-context-mode | — |
