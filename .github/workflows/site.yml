@@ -50,6 +50,11 @@ jobs:
           # FETCH_HEAD = the ref we just fetched — immune to opportunistic
           # remote-tracking updates (origin/catalog could lag a failed fetch)
           git show FETCH_HEAD:index.json > index.json
+          # detached catalog signature — clients verify the SAME bytes regardless
+          # of transport, so the primary host must serve the sig next to the
+          # index. Absent (unsigned dev catalogs) is legitimate: the copy step
+          # below then simply has nothing to add.
+          git show FETCH_HEAD:index.sig > index.sig 2>/dev/null || rm -f index.sig
           # health.json.commit must name the CATALOG commit that produced
           # index.json — github.sha is the code ref (main HEAD on dispatch),
           # an unrelated provenance stamp on the publish manifest.
@@ -98,6 +103,7 @@ jobs:
             echo "SITE_BASE=/$NAME/" >> "$GITHUB_ENV"
           fi
       - run: npx tsx pipeline/site/build.ts index.json /tmp/site ai-verdicts.jsonl
+      - run: cp index.sig /tmp/site/index.sig 2>/dev/null || true
         env:
           SKILL_CACHE: .skill-cache
           SKIP_SKILLS: ${{ inputs.skip_skills }}

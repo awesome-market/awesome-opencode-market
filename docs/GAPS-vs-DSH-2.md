@@ -13,7 +13,7 @@
 | §2 更新指示角标 | ✅ 0.4.0 titlebar pill（有更新才显形、点击直装已装页） |
 | §2 后台定期更新检查 | ✅ server 插件 30min 重验证+index 事件推送——不再需要用户开市场 |
 | §3 快照+回滚 | ✅ 装/卸/更新/技能五操作前自动快照（config 逐字节+技能树），环形 20 份，高级页可回滚；回滚自身也先快照（撤销的撤销存在） |
-| §5 npm 镜像回退 | 🟡 npm 半面已通：直连网络级死亡自动学镜 npmmirror（内容哈希锚定安全性零损失）；目录本体与 github 技能路仍无镜像——需要目录签名基础设施，另行立项 |
+| §5 npm 镜像回退 | ✅ npm 半面已通：直连网络级死亡自动学镜 npmmirror（内容哈希锚定安全性零损失）。**目录本体签名+镜像已立项落地**：ed25519 分离签名（流水线 catalog.yml 逐发布签名、客户端 embedded pubkey 强制验证）、三维传输链（github.io → release assets → jsdelivr gz）——镜像从此不需要可信，签名伪造不可能；github 路技能 tarball 仍无镜像（诚实答案：用户自备代理） |
 | §1 AI 原生安装链 | ✅ 0.3.0 已填（market_search/market_install//market_search） |
 
 ## §0 第一轮缺口的填平状态（7 周后的复核）
