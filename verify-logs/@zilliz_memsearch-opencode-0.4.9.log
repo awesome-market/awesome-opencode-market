@@ -1,0 +1,47 @@
+spec: @zilliz/memsearch-opencode@0.4.9
+apiNames: @zilliz/memsearch-opencode, memsearch-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-wOw1S0/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44417
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-24T11:01:13.388Z level=INFO run=d5fa4fbb message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@zilliz/memsearch-opencode@0.4.9\"]" role=cli
+timestamp=2026-12-24T11:01:24.313Z level=INFO run=c9d08b51 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"44417\"]" role=cli
+timestamp=2026-12-24T11:01:24.477Z level=INFO run=c9d08b51 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-24T11:01:24.504Z level=INFO run=c9d08b51 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-24T11:01:24.526Z level=INFO run=c9d08b51 message="database schema bootstrap completed" migrations=80 durationMs=22 role=server
+timestamp=2026-12-24T11:01:24.800Z level=INFO run=c9d08b51 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-24T11:01:24.801Z level=INFO run=c9d08b51 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-24T11:01:24.802Z level=INFO run=c9d08b51 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-24T11:01:24.802Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0 type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-24T11:01:24.802Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-24T11:01:24.820Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/.config/opencode type=directory backend=inotify ignores=6 http.span=81 role=server
+timestamp=2026-12-24T11:01:24.827Z level=INFO run=c9d08b51 message="location services booted" directory=/tmp/verify-wOw1S0/u workspaceID=undefined durationMs=52 http.span=88 role=server
+timestamp=2026-12-24T11:01:24.837Z level=INFO run=c9d08b51 msg="loading plugin" id=@zilliz/memsearch-opencode@0.4.9 entrypoint=file:///tmp/verify-wOw1S0/u/cache/opencode/npm/@zilliz/memsearch-opencode@0.4.9/1798110084068/node_modules/@zilliz/memsearch-opencode/index.ts http.span=98 role=server
+timestamp=2026-12-24T11:01:25.328Z level=WARN run=c9d08b51 message="failed to load plugin" plugin.id=memsearch cause="Cause([Die(Error: MemSearch CLI unavailable. Install with uv tool install 'memsearch[onnx]'.)])" http.span=589 role=server
+timestamp=2026-12-24T11:01:25.330Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T11:01:25.331Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T11:01:25.331Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T11:01:25.348Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T11:01:25.350Z level=INFO run=c9d08b51 message="watcher started" path=/tmp/verify-wOw1S0/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T11:01:25.369Z level=INFO run=c9d08b51 message=event event.id=evt_2a7b680f9001Ek5oaYDp02TRmP event.created=1798110085369 event.type=provider.updated event.location.directory=/tmp/verify-wOw1S0/u event.location.workspaceID=undefined event.data={} http.span=630 role=server
+timestamp=2026-12-24T11:01:25.384Z level=INFO run=c9d08b51 message=event event.id=evt_2a7b68107001QD82KqFmjXp2Q4 event.created=1798110085384 event.type=model.updated event.location.directory=/tmp/verify-wOw1S0/u event.location.workspaceID=undefined event.data={} http.span=645 role=server
+timestamp=2026-12-24T11:01:25.388Z level=INFO run=c9d08b51 message=event event.id=evt_2a7b6810c001hvwsFOfUv8jkQn event.created=1798110085388 event.type=agent.updated event.location.directory=/tmp/verify-wOw1S0/u event.location.workspaceID=undefined event.data={} http.span=649 role=server
+timestamp=2026-12-24T11:01:25.388Z level=INFO run=c9d08b51 message=event event.id=evt_2a7b6810c002ra9GxBn6X1Z6UK event.created=1798110085388 event.type=command.updated event.location.directory=/tmp/verify-wOw1S0/u event.location.workspaceID=undefined event.data={} http.span=649 role=server
+timestamp=2026-12-24T11:01:25.483Z level=INFO run=c9d08b51 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-24T11:01:25.483Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-24T11:01:25.483Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-24T11:01:25.487Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/CLAUDE.md type=file role=server
+timestamp=2026-12-24T11:01:25.487Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/AGENTS.md type=file role=server
+timestamp=2026-12-24T11:01:25.487Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-24T11:01:25.505Z level=INFO run=c9d08b51 message="watcher stopped" path=/etc type=entries http.span=766 role=server
+timestamp=2026-12-24T11:01:25.505Z level=INFO run=c9d08b51 message="watcher stopped" path=/ type=entries http.span=766 role=server
+timestamp=2026-12-24T11:01:25.505Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp type=entries http.span=766 role=server
+timestamp=2026-12-24T11:01:25.505Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0 type=entries http.span=766 role=server
+timestamp=2026-12-24T11:01:25.505Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u type=entries http.span=766 role=server
+timestamp=2026-12-24T11:01:25.511Z level=INFO run=c9d08b51 message="watcher stopped" path=/tmp/verify-wOw1S0/u/.config/opencode type=directory http.span=772 role=server
