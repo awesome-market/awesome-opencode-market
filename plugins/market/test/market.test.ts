@@ -1183,6 +1183,21 @@ describe('audit10 client hardening', () => {
   }
   const envOf = () => (globalThis as { process: { env: Record<string, string | undefined> } }).process.env
 
+  it('snapshots()/presets() return object-wrapped arrays — bare arrays fail host output validation', async () => {
+    // 2.6.7 verified live: the host validates every handler result against the
+    // def's output schema, and `{type:'object'}` rejects arrays with
+    // rpc.invalid_output — a regression here silently empties the GUI dialogs
+    // (the catch in loadSnapshots/loadPresets swallows it into a blank list).
+    await withRpc(async (api) => {
+      for (const method of ['snapshots', 'presets'] as const) {
+        const out = await (api[method] as unknown as () => Promise<unknown>)()
+        expect(typeof out).toBe('object')
+        expect(Array.isArray(out)).toBe(false)
+        expect(Array.isArray((out as Record<string, unknown>)[method])).toBe(true)
+      }
+    })
+  })
+
   it('installed(): installTimes merges ledger entries and skill manifest stamps', async () => {
     const { skillsRoot, stampInstallTime, dropInstallTime } = await import('../src/hostx.ts')
     const root = await skillsRoot()
