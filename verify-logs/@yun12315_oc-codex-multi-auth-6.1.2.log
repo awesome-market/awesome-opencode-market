@@ -1,0 +1,48 @@
+spec: @yun12315/oc-codex-multi-auth@6.1.2
+apiNames: @yun12315/oc-codex-multi-auth, oc-codex-multi-auth
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ilKAS0/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44813
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-24T01:34:46.547Z level=INFO run=7081c18a message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@yun12315/oc-codex-multi-auth@6.1.2\"]" role=cli
+timestamp=2026-12-24T01:34:53.017Z level=INFO run=81d32580 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"44813\"]" role=cli
+timestamp=2026-12-24T01:34:53.166Z level=INFO run=81d32580 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-24T01:34:53.187Z level=INFO run=81d32580 message="database schema bootstrap completed" migrations=80 durationMs=21 role=server
+timestamp=2026-12-24T01:34:53.197Z level=INFO run=81d32580 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-24T01:34:53.532Z level=INFO run=81d32580 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=74 role=server
+timestamp=2026-12-24T01:34:53.533Z level=INFO run=81d32580 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-24T01:34:53.533Z level=INFO run=81d32580 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=75 role=server
+timestamp=2026-12-24T01:34:53.534Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0 type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-24T01:34:53.534Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u type=entries backend=node ignores=0 http.span=76 role=server
+timestamp=2026-12-24T01:34:53.556Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/.config/opencode type=directory backend=inotify ignores=6 http.span=98 role=server
+timestamp=2026-12-24T01:34:53.563Z level=INFO run=81d32580 message="location services booted" directory=/tmp/verify-ilKAS0/u workspaceID=undefined durationMs=65 http.span=105 role=server
+timestamp=2026-12-24T01:34:53.573Z level=INFO run=81d32580 msg="loading plugin" id=@yun12315/oc-codex-multi-auth@6.1.2 entrypoint=file:///tmp/verify-ilKAS0/u/cache/opencode/npm/@yun12315/oc-codex-multi-auth@6.1.2/1798076092826/node_modules/@yun12315/oc-codex-multi-auth/dist/index.js http.span=115 role=server
+timestamp=2026-12-24T01:34:53.760Z level=WARN run=81d32580 message="failed to load plugin" target=@yun12315/oc-codex-multi-auth@6.1.2 ref=err_d5e2b823 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=302 role=server
+timestamp=2026-12-24T01:34:54.247Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T01:34:54.248Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T01:34:54.248Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T01:34:54.264Z level=ERROR run=81d32580 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=806 role=server
+timestamp=2026-12-24T01:34:54.267Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T01:34:54.268Z level=INFO run=81d32580 message="watcher started" path=/tmp/verify-ilKAS0/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T01:34:54.290Z level=INFO run=81d32580 message=event event.id=evt_2a5afd752001cwrX7LyLyeUOEg event.created=1798076094290 event.type=provider.updated event.location.directory=/tmp/verify-ilKAS0/u event.location.workspaceID=undefined event.data={} http.span=832 role=server
+timestamp=2026-12-24T01:34:54.307Z level=INFO run=81d32580 message=event event.id=evt_2a5afd7630014PgBEjgqmEdBiw event.created=1798076094307 event.type=model.updated event.location.directory=/tmp/verify-ilKAS0/u event.location.workspaceID=undefined event.data={} http.span=849 role=server
+timestamp=2026-12-24T01:34:54.312Z level=INFO run=81d32580 message=event event.id=evt_2a5afd768001S833u1VqXLD26l event.created=1798076094312 event.type=agent.updated event.location.directory=/tmp/verify-ilKAS0/u event.location.workspaceID=undefined event.data={} http.span=854 role=server
+timestamp=2026-12-24T01:34:54.312Z level=INFO run=81d32580 message=event event.id=evt_2a5afd768002BV8KIBpZ0GwEjP event.created=1798076094312 event.type=command.updated event.location.directory=/tmp/verify-ilKAS0/u event.location.workspaceID=undefined event.data={} http.span=854 role=server
+timestamp=2026-12-24T01:34:54.429Z level=INFO run=81d32580 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-24T01:34:54.429Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-24T01:34:54.429Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-24T01:34:54.434Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/CLAUDE.md type=file role=server
+timestamp=2026-12-24T01:34:54.434Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/AGENTS.md type=file role=server
+timestamp=2026-12-24T01:34:54.434Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-24T01:34:54.473Z level=INFO run=81d32580 message="watcher stopped" path=/etc type=entries http.span=1015 role=server
+timestamp=2026-12-24T01:34:54.473Z level=INFO run=81d32580 message="watcher stopped" path=/ type=entries http.span=1015 role=server
+timestamp=2026-12-24T01:34:54.473Z level=INFO run=81d32580 message="watcher stopped" path=/tmp type=entries http.span=1015 role=server
+timestamp=2026-12-24T01:34:54.473Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0 type=entries http.span=1015 role=server
+timestamp=2026-12-24T01:34:54.474Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u type=entries http.span=1016 role=server
+timestamp=2026-12-24T01:34:54.477Z level=INFO run=81d32580 message="watcher stopped" path=/tmp/verify-ilKAS0/u/.config/opencode type=directory http.span=1019 role=server
