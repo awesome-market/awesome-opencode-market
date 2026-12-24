@@ -918,8 +918,8 @@ let presetList: PresetMeta[] = []
 function loadPresets(G: G): void {
   task.spawn(async () => {
     try {
-      const list = await G.dl.rpc<PresetMeta[]>('presets')
-      presetList = Array.isArray(list) ? list : []
+      const res = await G.dl.rpc<{ presets?: PresetMeta[] }>('presets')
+      presetList = Array.isArray(res?.presets) ? res.presets : []
     } catch { presetList = [] }
     G.changed.Fire()
   })
@@ -928,8 +928,8 @@ function loadPresets(G: G): void {
 function loadSnapshots(G: G): void {
   task.spawn(async () => {
     try {
-      const list = await G.dl.rpc<SnapMeta[]>('snapshots')
-      snapList = Array.isArray(list) ? list : []
+      const res = await G.dl.rpc<{ snapshots?: SnapMeta[] }>('snapshots')
+      snapList = Array.isArray(res?.snapshots) ? res.snapshots : []
     } catch { snapList = [] }
     G.changed.Fire()
   })

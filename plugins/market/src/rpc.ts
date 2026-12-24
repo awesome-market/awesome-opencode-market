@@ -703,8 +703,10 @@ export async function registerMarketRpc(ctx: RpcHostCtx): Promise<boolean> {
     // disk mutation and refuses to run while any install lane is in flight
     // (restoring pre-state underneath a half-written install is how both
     // copies end up wrong)
-    snapshots: async () => listSnapshots(),
-    presets: async () => listPresets(),
+    // object-wrapped: host validates output against `{type:'object'}` — a bare
+    // array fails validation with rpc.invalid_output (2.6.7 verified live)
+    snapshots: async () => ({ snapshots: await listSnapshots() }),
+    presets: async () => ({ presets: await listPresets() }),  // object-wrapped — see snapshots
     savePreset: async (p: { name?: unknown }) => {
       const name = typeof p?.name === 'string' ? p.name.trim() : ''
       lg(`savePreset ${name}: called`)

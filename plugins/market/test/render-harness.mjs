@@ -103,15 +103,15 @@ async function rpcAnswer(method, input) {
     case 'skillSource': return out({ enabled: false })
     case 'verifyActivation': return out('not-loaded')
     case 'readDevlog': return out('')
-    case 'snapshots': return out([
+    case 'snapshots': return out({ snapshots: [
       { id: '2026-01-15T08-00-00-000Z-ab12-install', at: '2026-01-15T08:00:00.000Z', op: 'install', name: CATINST.name, configExisted: true },
       { id: '2026-01-14T08-00-00-000Z-cd34-uninstall', at: '2026-01-14T08:00:00.000Z', op: 'uninstall', name: 'old-pkg', configExisted: true },
-    ])
+    ] })
     case 'rollback': return out({ status: 'restored' })
-    case 'presets': return out([
+    case 'presets': return out({ presets: [
       { name: 'work', at: '2026-01-15T08:00:00.000Z', plugins: ['pkg-a@1.0.0'], skills: ['skill-one'] },
       { name: 'demo', at: '2026-01-14T08:00:00.000Z', plugins: [], skills: [] },
-    ])
+    ] })
     case 'savePreset': return out({ status: 'saved' })
     case 'applyPreset': return out({ status: 'applied', missingSkills: [] })
     case 'deletePreset': return out({ status: 'deleted' })
