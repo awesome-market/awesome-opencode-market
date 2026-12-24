@@ -1,0 +1,47 @@
+spec: magpie-gemini-web@0.21.8
+apiNames: magpie-gemini-web
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-8MZPm8/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:45095
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-24T05:52:29.062Z level=INFO run=70ed4479 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"magpie-gemini-web@0.21.8\"]" role=cli
+timestamp=2026-12-24T05:52:29.409Z level=INFO run=406abb7b message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"45095\"]" role=cli
+timestamp=2026-12-24T05:52:29.763Z level=INFO run=406abb7b message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-24T05:52:29.779Z level=INFO run=406abb7b message="database schema bootstrap completed" migrations=80 durationMs=16 role=server
+timestamp=2026-12-24T05:52:29.786Z level=INFO run=406abb7b message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-24T05:52:30.088Z level=INFO run=406abb7b message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-24T05:52:30.088Z level=INFO run=406abb7b message="watcher started" path=/ type=entries backend=node ignores=0 http.span=43 role=server
+timestamp=2026-12-24T05:52:30.089Z level=INFO run=406abb7b message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-24T05:52:30.089Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8 type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-24T05:52:30.089Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u type=entries backend=node ignores=0 http.span=44 role=server
+timestamp=2026-12-24T05:52:30.106Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/.config/opencode type=directory backend=inotify ignores=6 http.span=61 role=server
+timestamp=2026-12-24T05:52:30.110Z level=INFO run=406abb7b message="location services booted" directory=/tmp/verify-8MZPm8/u workspaceID=undefined durationMs=41 http.span=65 role=server
+timestamp=2026-12-24T05:52:30.117Z level=INFO run=406abb7b msg="loading plugin" id=magpie-gemini-web@0.21.8 entrypoint=file:///tmp/verify-8MZPm8/u/cache/opencode/npm/magpie-gemini-web@0.21.8/1798091549198/node_modules/magpie-gemini-web/index.mjs http.span=72 role=server
+timestamp=2026-12-24T05:52:30.138Z level=WARN run=406abb7b message="failed to load plugin" target=magpie-gemini-web@0.21.8 ref=err_6eab4a66 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=93 role=server
+timestamp=2026-12-24T05:52:30.452Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T05:52:30.453Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T05:52:30.453Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T05:52:30.465Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T05:52:30.465Z level=INFO run=406abb7b message="watcher started" path=/tmp/verify-8MZPm8/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-24T05:52:30.477Z level=INFO run=406abb7b message=event event.id=evt_2a69baf0d001EMAm0V9K53OSv7 event.created=1798091550477 event.type=provider.updated event.location.directory=/tmp/verify-8MZPm8/u event.location.workspaceID=undefined event.data={} http.span=432 role=server
+timestamp=2026-12-24T05:52:30.488Z level=INFO run=406abb7b message=event event.id=evt_2a69baf18001Zb2LbXRPCKVF18 event.created=1798091550488 event.type=model.updated event.location.directory=/tmp/verify-8MZPm8/u event.location.workspaceID=undefined event.data={} http.span=443 role=server
+timestamp=2026-12-24T05:52:30.491Z level=INFO run=406abb7b message=event event.id=evt_2a69baf1b001aC0BaZqw0LhCqL event.created=1798091550491 event.type=agent.updated event.location.directory=/tmp/verify-8MZPm8/u event.location.workspaceID=undefined event.data={} http.span=446 role=server
+timestamp=2026-12-24T05:52:30.491Z level=INFO run=406abb7b message=event event.id=evt_2a69baf1b002ZgiXzPVoeAUnlZ event.created=1798091550491 event.type=command.updated event.location.directory=/tmp/verify-8MZPm8/u event.location.workspaceID=undefined event.data={} http.span=446 role=server
+timestamp=2026-12-24T05:52:30.741Z level=INFO run=406abb7b message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-24T05:52:30.741Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-24T05:52:30.742Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-24T05:52:30.744Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/CLAUDE.md type=file role=server
+timestamp=2026-12-24T05:52:30.744Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/AGENTS.md type=file role=server
+timestamp=2026-12-24T05:52:30.744Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/etc type=entries http.span=713 role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/ type=entries http.span=713 role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/tmp type=entries http.span=713 role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8 type=entries http.span=713 role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u type=entries http.span=713 role=server
+timestamp=2026-12-24T05:52:30.758Z level=INFO run=406abb7b message="watcher stopped" path=/tmp/verify-8MZPm8/u/.config/opencode type=directory http.span=713 role=server
