@@ -1,0 +1,35 @@
+spec: ABWalters/opencode-virtual-models#b7dc6c77a967d05ee72b252d94b3b30ae8c6a10c
+apiNames: ABWalters/opencode-virtual-models, opencode-virtual-models, abwalters/opencode-virtual-models
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-RRHdSs/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44479
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-25T15:47:11.725Z level=INFO run=775e3a2c message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"ABWalters/opencode-virtual-models#b7dc6c77a967d05ee72b252d94b3b30ae8c6a10c\"]" role=cli
+timestamp=2026-12-25T15:47:12.947Z level=INFO run=76db6054 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"44479\"]" role=cli
+timestamp=2026-12-25T15:47:13.726Z level=INFO run=76db6054 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-25T15:47:14.414Z level=INFO run=76db6054 message="database schema bootstrap completed" migrations=80 durationMs=688 role=server
+timestamp=2026-12-25T15:47:14.634Z level=INFO run=76db6054 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=118 role=server
+timestamp=2026-12-25T15:47:14.635Z level=INFO run=76db6054 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-25T15:47:14.635Z level=INFO run=76db6054 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-25T15:47:14.635Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2026-12-25T15:47:14.636Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u type=entries backend=node ignores=0 http.span=120 role=server
+timestamp=2026-12-25T15:47:14.669Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/.config/opencode type=directory backend=inotify ignores=6 http.span=153 role=server
+timestamp=2026-12-25T15:47:14.677Z level=INFO run=76db6054 message="location services booted" directory=/tmp/verify-RRHdSs/u workspaceID=undefined durationMs=78 http.span=161 role=server
+timestamp=2026-12-25T15:47:14.689Z level=INFO run=76db6054 msg="loading plugin" id=ABWalters/opencode-virtual-models#b7dc6c77a967d05ee72b252d94b3b30ae8c6a10c entrypoint=file:///tmp/verify-RRHdSs/u/cache/opencode/npm/git-opencode-virtual-models-1a5e4593dcd7/1798213632555/node_modules/opencode-virtual-models/src/server.ts http.span=173 role=server
+timestamp=2026-12-25T15:47:15.302Z level=WARN run=76db6054 message="failed to load plugin" plugin.id=virtual-models cause="Cause([Die(Error: virtual-models: plugin options `teams` and `rules` are required; see the README.)])" http.span=786 role=server
+timestamp=2026-12-25T15:47:15.304Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-25T15:47:15.306Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-25T15:47:15.307Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-25T15:47:15.328Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-25T15:47:15.329Z level=INFO run=76db6054 message="watcher started" path=/tmp/verify-RRHdSs/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-25T15:47:15.411Z level=INFO run=76db6054 message=event event.id=evt_2ade28d53001EQKSC00gO3SYno event.created=1798213635411 event.type=provider.updated event.location.directory=/tmp/verify-RRHdSs/u event.location.workspaceID=undefined event.data={} http.span=895 role=server
+timestamp=2026-12-25T15:47:15.444Z level=INFO run=76db6054 message=event event.id=evt_2ade28d74001kNj1HnfzQuDkAi event.created=1798213635444 event.type=model.updated event.location.directory=/tmp/verify-RRHdSs/u event.location.workspaceID=undefined event.data={} http.span=928 role=server
+timestamp=2026-12-25T15:47:15.451Z level=INFO run=76db6054 message=event event.id=evt_2ade28d7b001U0zAwzzQxJmN0L event.created=1798213635451 event.type=agent.updated event.location.directory=/tmp/verify-RRHdSs/u event.location.workspaceID=undefined event.data={} http.span=935 role=server
+timestamp=2026-12-25T15:47:15.452Z level=INFO run=76db6054 message=event event.id=evt_2ade28d7c001L4TpAT0c2KFu6v event.created=1798213635452 event.type=command.updated event.location.directory=/tmp/verify-RRHdSs/u event.location.workspaceID=undefined event.data={} http.span=936 role=server
+timestamp=2026-12-25T15:47:15.516Z level=ERROR run=76db6054 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1000 role=server
