@@ -1,0 +1,26 @@
+spec: carlos-flow@3.24.2
+apiNames: carlos-flow
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-1chCbk/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:39697
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-26T07:35:39.412Z level=INFO run=af741ec2 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"carlos-flow@3.24.2\"]" role=cli
+timestamp=2026-12-26T07:35:40.146Z level=INFO run=eefa2cff message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"39697\"]" role=cli
+timestamp=2026-12-26T07:35:40.539Z level=INFO run=eefa2cff message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-26T07:35:40.632Z level=INFO run=eefa2cff message="database schema bootstrap completed" migrations=80 durationMs=94 role=server
+timestamp=2026-12-26T07:35:40.655Z level=INFO run=eefa2cff message="Sent HTTP response" http.span=7 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-26T07:35:41.060Z level=INFO run=eefa2cff message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=121 role=server
+timestamp=2026-12-26T07:35:41.060Z level=INFO run=eefa2cff message="watcher started" path=/ type=entries backend=node ignores=0 http.span=121 role=server
+timestamp=2026-12-26T07:35:41.060Z level=INFO run=eefa2cff message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=121 role=server
+timestamp=2026-12-26T07:35:41.061Z level=INFO run=eefa2cff message="watcher started" path=/tmp/verify-1chCbk type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-26T07:35:41.061Z level=INFO run=eefa2cff message="watcher started" path=/tmp/verify-1chCbk/u type=entries backend=node ignores=0 http.span=122 role=server
+timestamp=2026-12-26T07:35:41.086Z level=INFO run=eefa2cff message="watcher started" path=/tmp/verify-1chCbk/u/.config/opencode type=directory backend=inotify ignores=6 http.span=147 role=server
+timestamp=2026-12-26T07:35:41.099Z level=INFO run=eefa2cff message="location services booted" directory=/tmp/verify-1chCbk/u workspaceID=undefined durationMs=108 http.span=160 role=server
+timestamp=2026-12-26T07:35:41.113Z level=INFO run=eefa2cff msg="loading plugin" id=carlos-flow@3.24.2 entrypoint=file:///tmp/verify-1chCbk/u/cache/opencode/npm/carlos-flow@3.24.2/1798270539789/node_modules/carlos-flow/src/index.js http.span=174 role=server
+timestamp=2026-12-26T07:35:41.258Z level=WARN run=eefa2cff message="failed to load plugin" target=carlos-flow@3.24.2 ref=err_762ab635 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=319 role=server
