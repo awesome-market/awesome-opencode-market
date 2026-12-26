@@ -1,0 +1,17 @@
+spec: BangShou1st/magpie-modelscope-hub#64660bf5d2057ab0d5167c5b049f2b0040f6481d
+apiNames: BangShou1st/magpie-modelscope-hub, magpie-modelscope-hub, bangshou1st/magpie-modelscope-hub
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-bz2Y2D/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:44955
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-26T11:48:52.699Z level=INFO run=c5327bea message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"BangShou1st/magpie-modelscope-hub#64660bf5d2057ab0d5167c5b049f2b0040f6481d\"]" role=cli
+timestamp=2026-12-26T11:48:53.626Z level=INFO run=467f9eb8 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"44955\"]" role=cli
+timestamp=2026-12-26T11:48:54.465Z level=INFO run=467f9eb8 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-26T11:48:54.479Z level=INFO run=467f9eb8 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-26T11:48:54.623Z level=INFO run=467f9eb8 message="database schema bootstrap completed" migrations=80 durationMs=158 role=server
