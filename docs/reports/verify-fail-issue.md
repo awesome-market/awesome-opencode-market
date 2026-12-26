@@ -1,6 +1,6 @@
-机械装测测量结果日报（2026-12-25 更新）——逐条 issue 已停用，全表见 https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
+机械装测测量结果日报（2026-12-26 更新）——逐条 issue 已停用，全表见 https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
 
-Mechanical install-test measurement report (updated 2026-12-25) — per-entry issues are retired; the full table lives at https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
+Mechanical install-test measurement report (updated 2026-12-26) — per-entry issues are retired; the full table lives at https://github.com/awesome-market/awesome-opencode-market/blob/main/docs/reports/verify-fail.md
 
 **当前 0 个装测失败条目 / entries failing install-test** · 无
 **110 个 AI 判过但装不上 / AI-passed but uninstallable**（判词有效、字节装不上——不再逐条开单，翻案靠重测/上游修复 / verdict valid but the bytes don't install — no more per-entry issues; overturning comes from re-verification or upstream fixes）
