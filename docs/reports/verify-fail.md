@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-26
+# 装测失败日报 — 2026-12-27
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**0**
 - 按阶段：无
-- AI 判过但装不上：**110**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**108**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -16,6 +16,7 @@
 ## AI 判过但装不上
 | 包 | 版本 |
 |---|---|
+| @alexsan-dev/san-ai-harness | 4.0.0 |
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
@@ -27,8 +28,7 @@
 | 897243839/dream-RSI-memory | — |
 | a-saeedia/bource-mcp | — |
 | aahljhljhlj-ux/opencode-session-analyzer | — |
-| Adamkadaban/opencode-package-managers-hook | — |
-| Adamkadaban/opencode-poke | — |
+| ABWalters/opencode-usage-explorer | — |
 | adamtrepka/token-fence | — |
 | adyoi/mcp-rag-memory | — |
 | afifsohaili/opencode-artifact-publish | — |
@@ -36,7 +36,6 @@
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
 | aiev/opencode-cut | — |
-| aistastudio/myc | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
 | alexzzzz/opencode-plugin-wayfinder | — |
@@ -117,7 +116,6 @@
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
 | smc2315/harness-memory | — |
-| Snakeblack/ospec-workflow | — |
 | solomemory-ai/opencode-solomemory | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
