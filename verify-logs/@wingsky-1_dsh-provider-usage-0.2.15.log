@@ -1,0 +1,48 @@
+spec: @wingsky-1/dsh-provider-usage@0.2.15
+apiNames: @wingsky-1/dsh-provider-usage, dsh-provider-usage
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-ekyqKR/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:43633
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-27T12:50:26.398Z level=INFO run=6c7f3da1 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@wingsky-1/dsh-provider-usage@0.2.15\"]" role=cli
+timestamp=2026-12-27T12:50:30.172Z level=INFO run=ed7170e2 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"43633\"]" role=cli
+timestamp=2026-12-27T12:50:30.570Z level=INFO run=ed7170e2 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-27T12:50:30.594Z level=INFO run=ed7170e2 message="database schema bootstrap completed" migrations=80 durationMs=24 role=server
+timestamp=2026-12-27T12:50:30.602Z level=INFO run=ed7170e2 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-27T12:50:30.924Z level=INFO run=ed7170e2 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-27T12:50:30.925Z level=INFO run=ed7170e2 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-27T12:50:30.926Z level=INFO run=ed7170e2 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-27T12:50:30.926Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-27T12:50:30.926Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-27T12:50:30.947Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/.config/opencode type=directory backend=inotify ignores=6 http.span=82 role=server
+timestamp=2026-12-27T12:50:30.954Z level=INFO run=ed7170e2 message="location services booted" directory=/tmp/verify-ekyqKR/u workspaceID=undefined durationMs=56 http.span=89 role=server
+timestamp=2026-12-27T12:50:30.963Z level=INFO run=ed7170e2 msg="loading plugin" id=@wingsky-1/dsh-provider-usage@0.2.15 entrypoint=file:///tmp/verify-ekyqKR/u/cache/opencode/npm/@wingsky-1/dsh-provider-usage@0.2.15/1798375829985/node_modules/@wingsky-1/dsh-provider-usage/lib/index.js http.span=98 role=server
+timestamp=2026-12-27T12:50:31.003Z level=WARN run=ed7170e2 message="failed to load plugin" target=@wingsky-1/dsh-provider-usage@0.2.15 ref=err_5b71e03f cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=138 role=server
+timestamp=2026-12-27T12:50:31.447Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T12:50:31.448Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T12:50:31.449Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T12:50:31.463Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T12:50:31.465Z level=INFO run=ed7170e2 message="watcher started" path=/tmp/verify-ekyqKR/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T12:50:31.482Z level=INFO run=ed7170e2 message=event event.id=evt_2b78d77ba0018k7WD9tce9SAQY event.created=1798375831482 event.type=provider.updated event.location.directory=/tmp/verify-ekyqKR/u event.location.workspaceID=undefined event.data={} http.span=617 role=server
+timestamp=2026-12-27T12:50:31.498Z level=INFO run=ed7170e2 message=event event.id=evt_2b78d77ca001r8c88532p37zaI event.created=1798375831498 event.type=model.updated event.location.directory=/tmp/verify-ekyqKR/u event.location.workspaceID=undefined event.data={} http.span=633 role=server
+timestamp=2026-12-27T12:50:31.503Z level=INFO run=ed7170e2 message=event event.id=evt_2b78d77cf0014esarn8dS11Mhd event.created=1798375831503 event.type=agent.updated event.location.directory=/tmp/verify-ekyqKR/u event.location.workspaceID=undefined event.data={} http.span=638 role=server
+timestamp=2026-12-27T12:50:31.504Z level=INFO run=ed7170e2 message=event event.id=evt_2b78d77cf00263GqFMCMY1avhA event.created=1798375831504 event.type=command.updated event.location.directory=/tmp/verify-ekyqKR/u event.location.workspaceID=undefined event.data={} http.span=639 role=server
+timestamp=2026-12-27T12:50:31.633Z level=ERROR run=ed7170e2 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=768 role=server
+timestamp=2026-12-27T12:50:31.805Z level=INFO run=ed7170e2 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-27T12:50:31.805Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-27T12:50:31.805Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-27T12:50:31.809Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/CLAUDE.md type=file role=server
+timestamp=2026-12-27T12:50:31.809Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/AGENTS.md type=file role=server
+timestamp=2026-12-27T12:50:31.810Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-27T12:50:31.828Z level=INFO run=ed7170e2 message="watcher stopped" path=/etc type=entries http.span=963 role=server
+timestamp=2026-12-27T12:50:31.828Z level=INFO run=ed7170e2 message="watcher stopped" path=/ type=entries http.span=963 role=server
+timestamp=2026-12-27T12:50:31.828Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp type=entries http.span=963 role=server
+timestamp=2026-12-27T12:50:31.828Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR type=entries http.span=963 role=server
+timestamp=2026-12-27T12:50:31.828Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u type=entries http.span=963 role=server
+timestamp=2026-12-27T12:50:31.832Z level=INFO run=ed7170e2 message="watcher stopped" path=/tmp/verify-ekyqKR/u/.config/opencode type=directory http.span=967 role=server
