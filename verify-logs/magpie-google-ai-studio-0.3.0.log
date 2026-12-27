@@ -1,0 +1,47 @@
+spec: magpie-google-ai-studio@0.3.0
+apiNames: magpie-google-ai-studio
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-CxhSuS/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36019
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-27T17:25:21.411Z level=INFO run=5c7a941e message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"magpie-google-ai-studio@0.3.0\"]" role=cli
+timestamp=2026-12-27T17:25:21.860Z level=INFO run=3349674c message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"36019\"]" role=cli
+timestamp=2026-12-27T17:25:21.992Z level=INFO run=3349674c message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-27T17:25:22.007Z level=INFO run=3349674c message="database schema bootstrap completed" migrations=80 durationMs=15 role=server
+timestamp=2026-12-27T17:25:22.118Z level=INFO run=3349674c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=69 role=server
+timestamp=2026-12-27T17:25:22.119Z level=INFO run=3349674c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-27T17:25:22.119Z level=INFO run=3349674c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-27T17:25:22.119Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-27T17:25:22.119Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u type=entries backend=node ignores=0 http.span=70 role=server
+timestamp=2026-12-27T17:25:22.137Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-27T17:25:22.145Z level=INFO run=3349674c message="location services booted" directory=/tmp/verify-CxhSuS/u workspaceID=undefined durationMs=52 http.span=96 role=server
+timestamp=2026-12-27T17:25:22.149Z level=INFO run=3349674c msg="loading plugin" id=magpie-google-ai-studio@0.3.0 entrypoint=file:///tmp/verify-CxhSuS/u/cache/opencode/npm/magpie-google-ai-studio@0.3.0/1798392321664/node_modules/magpie-google-ai-studio/index.ts http.span=100 role=server
+timestamp=2026-12-27T17:25:22.161Z level=WARN run=3349674c message="failed to load plugin" target=magpie-google-ai-studio@0.3.0 ref=err_8159b8af cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=112 role=server
+timestamp=2026-12-27T17:25:22.545Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T17:25:22.546Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T17:25:22.546Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T17:25:22.559Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T17:25:22.560Z level=INFO run=3349674c message="watcher started" path=/tmp/verify-CxhSuS/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-27T17:25:22.574Z level=INFO run=3349674c message=event event.id=evt_2b8891a0e0019rNUewjiYbKd8v event.created=1798392322574 event.type=provider.updated event.location.directory=/tmp/verify-CxhSuS/u event.location.workspaceID=undefined event.data={} http.span=525 role=server
+timestamp=2026-12-27T17:25:22.589Z level=INFO run=3349674c message=event event.id=evt_2b8891a1d001uatuymn5KVmcyE event.created=1798392322589 event.type=model.updated event.location.directory=/tmp/verify-CxhSuS/u event.location.workspaceID=undefined event.data={} http.span=540 role=server
+timestamp=2026-12-27T17:25:22.594Z level=INFO run=3349674c message=event event.id=evt_2b8891a22001GTBKKJ2fHrzZXj event.created=1798392322594 event.type=agent.updated event.location.directory=/tmp/verify-CxhSuS/u event.location.workspaceID=undefined event.data={} http.span=545 role=server
+timestamp=2026-12-27T17:25:22.594Z level=INFO run=3349674c message=event event.id=evt_2b8891a220027HfFRARzRfmJdd event.created=1798392322594 event.type=command.updated event.location.directory=/tmp/verify-CxhSuS/u event.location.workspaceID=undefined event.data={} http.span=545 role=server
+timestamp=2026-12-27T17:25:22.825Z level=ERROR run=3349674c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=776 role=server
+timestamp=2026-12-27T17:25:22.890Z level=INFO run=3349674c message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-27T17:25:22.890Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-27T17:25:22.890Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-27T17:25:22.892Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/CLAUDE.md type=file role=server
+timestamp=2026-12-27T17:25:22.892Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/AGENTS.md type=file role=server
+timestamp=2026-12-27T17:25:22.892Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-27T17:25:22.909Z level=INFO run=3349674c message="watcher stopped" path=/etc type=entries http.span=860 role=server
+timestamp=2026-12-27T17:25:22.909Z level=INFO run=3349674c message="watcher stopped" path=/ type=entries http.span=860 role=server
+timestamp=2026-12-27T17:25:22.909Z level=INFO run=3349674c message="watcher stopped" path=/tmp type=entries http.span=860 role=server
+timestamp=2026-12-27T17:25:22.909Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS type=entries http.span=860 role=server
+timestamp=2026-12-27T17:25:22.909Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u type=entries http.span=860 role=server
+timestamp=2026-12-27T17:25:22.912Z level=INFO run=3349674c message="watcher stopped" path=/tmp/verify-CxhSuS/u/.config/opencode type=directory http.span=863 role=server
