@@ -1,0 +1,48 @@
+spec: opencode-tui-quota-usage@0.3.2
+apiNames: opencode-tui-quota-usage
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-bYECAI/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:37941
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-28T02:11:32.254Z level=INFO run=4df86a10 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"opencode-tui-quota-usage@0.3.2\"]" role=cli
+timestamp=2026-12-28T02:11:40.323Z level=INFO run=e2dd78ea message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"37941\"]" role=cli
+timestamp=2026-12-28T02:11:40.558Z level=INFO run=e2dd78ea message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-28T02:11:40.569Z level=INFO run=e2dd78ea message="database schema bootstrap completed" migrations=80 durationMs=11 role=server
+timestamp=2026-12-28T02:11:40.575Z level=INFO run=e2dd78ea message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-28T02:11:40.873Z level=INFO run=e2dd78ea message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=38 role=server
+timestamp=2026-12-28T02:11:40.873Z level=INFO run=e2dd78ea message="watcher started" path=/ type=entries backend=node ignores=0 http.span=38 role=server
+timestamp=2026-12-28T02:11:40.874Z level=INFO run=e2dd78ea message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=39 role=server
+timestamp=2026-12-28T02:11:40.874Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI type=entries backend=node ignores=0 http.span=39 role=server
+timestamp=2026-12-28T02:11:40.874Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u type=entries backend=node ignores=0 http.span=39 role=server
+timestamp=2026-12-28T02:11:40.887Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/.config/opencode type=directory backend=inotify ignores=6 http.span=52 role=server
+timestamp=2026-12-28T02:11:40.891Z level=INFO run=e2dd78ea message="location services booted" directory=/tmp/verify-bYECAI/u workspaceID=undefined durationMs=35 http.span=56 role=server
+timestamp=2026-12-28T02:11:40.899Z level=INFO run=e2dd78ea msg="loading plugin" id=opencode-tui-quota-usage@0.3.2 entrypoint=file:///tmp/verify-bYECAI/u/cache/opencode/npm/opencode-tui-quota-usage@0.3.2/1798423900155/node_modules/opencode-tui-quota-usage/dist/tui.js http.span=64 role=server
+timestamp=2026-12-28T02:11:41.264Z level=WARN run=e2dd78ea message="failed to load plugin" plugin.id=quota-usage cause="Cause([Die(TypeError: context.storage.store is not a function. (In 'context.storage.store(\"settings\", {\n      initial: {\n        visible: !0,\n        enabled: { codex: !1, opencode: !1, antigravity: !1 },\n        collapsed: []\n      }\n    })', 'context.storage.store' is undefined))])" http.span=429 role=server
+timestamp=2026-12-28T02:11:41.265Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T02:11:41.266Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T02:11:41.266Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T02:11:41.283Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T02:11:41.283Z level=INFO run=e2dd78ea message="watcher started" path=/tmp/verify-bYECAI/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T02:11:41.297Z level=INFO run=e2dd78ea message=event event.id=evt_2ba6af4710011vzIu5xtx17NwO event.created=1798423901297 event.type=provider.updated event.location.directory=/tmp/verify-bYECAI/u event.location.workspaceID=undefined event.data={} http.span=462 role=server
+timestamp=2026-12-28T02:11:41.310Z level=INFO run=e2dd78ea message=event event.id=evt_2ba6af47e001cqy675AvpifgjV event.created=1798423901310 event.type=model.updated event.location.directory=/tmp/verify-bYECAI/u event.location.workspaceID=undefined event.data={} http.span=475 role=server
+timestamp=2026-12-28T02:11:41.313Z level=INFO run=e2dd78ea message=event event.id=evt_2ba6af481001jE0MeP1yfy8DdZ event.created=1798423901313 event.type=agent.updated event.location.directory=/tmp/verify-bYECAI/u event.location.workspaceID=undefined event.data={} http.span=478 role=server
+timestamp=2026-12-28T02:11:41.313Z level=INFO run=e2dd78ea message=event event.id=evt_2ba6af481002V7Lt3Rn090pzyn event.created=1798423901313 event.type=command.updated event.location.directory=/tmp/verify-bYECAI/u event.location.workspaceID=undefined event.data={} http.span=478 role=server
+timestamp=2026-12-28T02:11:41.575Z level=ERROR run=e2dd78ea message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=740 role=server
+timestamp=2026-12-28T02:11:41.661Z level=INFO run=e2dd78ea message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-28T02:11:41.661Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-28T02:11:41.661Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-28T02:11:41.663Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/CLAUDE.md type=file role=server
+timestamp=2026-12-28T02:11:41.663Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/AGENTS.md type=file role=server
+timestamp=2026-12-28T02:11:41.663Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-28T02:11:41.674Z level=INFO run=e2dd78ea message="watcher stopped" path=/etc type=entries http.span=839 role=server
+timestamp=2026-12-28T02:11:41.674Z level=INFO run=e2dd78ea message="watcher stopped" path=/ type=entries http.span=839 role=server
+timestamp=2026-12-28T02:11:41.674Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp type=entries http.span=839 role=server
+timestamp=2026-12-28T02:11:41.674Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI type=entries http.span=839 role=server
+timestamp=2026-12-28T02:11:41.674Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u type=entries http.span=839 role=server
+timestamp=2026-12-28T02:11:41.675Z level=INFO run=e2dd78ea message="watcher stopped" path=/tmp/verify-bYECAI/u/.config/opencode type=directory http.span=840 role=server
