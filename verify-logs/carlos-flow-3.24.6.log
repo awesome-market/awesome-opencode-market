@@ -3,46 +3,23 @@ apiNames: carlos-flow
 verdict: serve reports the plugin failed to load
 
 --- /api/plugin (head) ---
-{"location":{"directory":"/tmp/verify-redlce/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+{"location":{"directory":"/tmp/verify-YiLfCW/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
 
 --- serve output (tail 64k, password redacted) ---
-server listening on http://127.0.0.1:39723
+server listening on http://127.0.0.1:40807
 
 
 --- opencode log (tail 256k) ---
-timestamp=2026-12-28T11:41:02.427Z level=INFO run=6534653c message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"carlos-flow@3.24.6\"]" role=cli
-timestamp=2026-12-28T11:41:03.520Z level=INFO run=9105c20c message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"39723\"]" role=cli
-timestamp=2026-12-28T11:41:03.906Z level=INFO run=9105c20c message="database schema bootstrap started" migrations=80 role=server
-timestamp=2026-12-28T11:41:03.974Z level=INFO run=9105c20c message="Sent HTTP response" http.span=4 role=server http.method=GET http.url=/api/plugin http.status=503
-timestamp=2026-12-28T11:41:04.005Z level=INFO run=9105c20c message="database schema bootstrap completed" migrations=80 durationMs=99 role=server
-timestamp=2026-12-28T11:41:04.435Z level=INFO run=9105c20c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=188 role=server
-timestamp=2026-12-28T11:41:04.436Z level=INFO run=9105c20c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=189 role=server
-timestamp=2026-12-28T11:41:04.436Z level=INFO run=9105c20c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=189 role=server
-timestamp=2026-12-28T11:41:04.437Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce type=entries backend=node ignores=0 http.span=190 role=server
-timestamp=2026-12-28T11:41:04.437Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u type=entries backend=node ignores=0 http.span=190 role=server
-timestamp=2026-12-28T11:41:04.462Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/.config/opencode type=directory backend=inotify ignores=6 http.span=215 role=server
-timestamp=2026-12-28T11:41:04.472Z level=INFO run=9105c20c message="location services booted" directory=/tmp/verify-redlce/u workspaceID=undefined durationMs=122 http.span=225 role=server
-timestamp=2026-12-28T11:41:04.489Z level=INFO run=9105c20c msg="loading plugin" id=carlos-flow@3.24.6 entrypoint=file:///tmp/verify-redlce/u/cache/opencode/npm/carlos-flow@3.24.6/1798458063040/node_modules/carlos-flow/src/index.js http.span=242 role=server
-timestamp=2026-12-28T11:41:04.695Z level=WARN run=9105c20c message="failed to load plugin" target=carlos-flow@3.24.6 ref=err_f434aae2 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=448 role=server
-timestamp=2026-12-28T11:41:05.422Z level=ERROR run=9105c20c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=1175 role=server
-timestamp=2026-12-28T11:41:05.899Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-28T11:41:05.901Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/AGENTS.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-28T11:41:05.901Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/CLAUDE.md type=file backend=node ignores=0 role=server
-timestamp=2026-12-28T11:41:05.991Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/.config/opencode/skill type=file backend=node ignores=0 role=server
-timestamp=2026-12-28T11:41:05.995Z level=INFO run=9105c20c message="watcher started" path=/tmp/verify-redlce/u/.config/opencode/skills type=file backend=node ignores=0 role=server
-timestamp=2026-12-28T11:41:06.119Z level=INFO run=9105c20c message=event event.id=evt_2bc7444c60019niQR0tU5XiyW8 event.created=1798458066119 event.type=provider.updated event.location.directory=/tmp/verify-redlce/u event.location.workspaceID=undefined event.data={} http.span=1872 role=server
-timestamp=2026-12-28T11:41:06.185Z level=INFO run=9105c20c message=event event.id=evt_2bc744508001ES1kU73g51cK2e event.created=1798458066184 event.type=model.updated event.location.directory=/tmp/verify-redlce/u event.location.workspaceID=undefined event.data={} http.span=1938 role=server
-timestamp=2026-12-28T11:41:06.201Z level=INFO run=9105c20c message=event event.id=evt_2bc7445190010YQVdf4RfrQT1G event.created=1798458066201 event.type=agent.updated event.location.directory=/tmp/verify-redlce/u event.location.workspaceID=undefined event.data={} http.span=1954 role=server
-timestamp=2026-12-28T11:41:06.201Z level=INFO run=9105c20c message=event event.id=evt_2bc744519002RMuSDmJwvYfifQ event.created=1798458066201 event.type=command.updated event.location.directory=/tmp/verify-redlce/u event.location.workspaceID=undefined event.data={} http.span=1954 role=server
-timestamp=2026-12-28T11:41:06.512Z level=INFO run=9105c20c message="shutdown started" signal=SIGTERM role=cli
-timestamp=2026-12-28T11:41:06.512Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/.config/opencode/skill type=file role=server
-timestamp=2026-12-28T11:41:06.512Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/.config/opencode/skills type=file role=server
-timestamp=2026-12-28T11:41:06.519Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/CLAUDE.md type=file role=server
-timestamp=2026-12-28T11:41:06.519Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/AGENTS.md type=file role=server
-timestamp=2026-12-28T11:41:06.519Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/.config/opencode/AGENTS.md type=file role=server
-timestamp=2026-12-28T11:41:06.541Z level=INFO run=9105c20c message="watcher stopped" path=/etc type=entries http.span=2294 role=server
-timestamp=2026-12-28T11:41:06.541Z level=INFO run=9105c20c message="watcher stopped" path=/ type=entries http.span=2294 role=server
-timestamp=2026-12-28T11:41:06.542Z level=INFO run=9105c20c message="watcher stopped" path=/tmp type=entries http.span=2295 role=server
-timestamp=2026-12-28T11:41:06.542Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce type=entries http.span=2295 role=server
-timestamp=2026-12-28T11:41:06.542Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u type=entries http.span=2295 role=server
-timestamp=2026-12-28T11:41:06.542Z level=INFO run=9105c20c message="watcher stopped" path=/tmp/verify-redlce/u/.config/opencode type=directory http.span=2295 role=server
+timestamp=2026-12-28T11:43:39.543Z level=INFO run=0989a95e message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"carlos-flow@3.24.6\"]" role=cli
+timestamp=2026-12-28T11:43:40.209Z level=INFO run=2cd7082f message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"40807\"]" role=cli
+timestamp=2026-12-28T11:43:40.590Z level=INFO run=2cd7082f message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-28T11:43:40.614Z level=INFO run=2cd7082f message="database schema bootstrap completed" migrations=80 durationMs=24 role=server
+timestamp=2026-12-28T11:43:40.797Z level=INFO run=2cd7082f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=98 role=server
+timestamp=2026-12-28T11:43:40.797Z level=INFO run=2cd7082f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=98 role=server
+timestamp=2026-12-28T11:43:40.798Z level=INFO run=2cd7082f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=99 role=server
+timestamp=2026-12-28T11:43:40.798Z level=INFO run=2cd7082f message="watcher started" path=/tmp/verify-YiLfCW type=entries backend=node ignores=0 http.span=99 role=server
+timestamp=2026-12-28T11:43:40.799Z level=INFO run=2cd7082f message="watcher started" path=/tmp/verify-YiLfCW/u type=entries backend=node ignores=0 http.span=100 role=server
+timestamp=2026-12-28T11:43:40.823Z level=INFO run=2cd7082f message="watcher started" path=/tmp/verify-YiLfCW/u/.config/opencode type=directory backend=inotify ignores=6 http.span=124 role=server
+timestamp=2026-12-28T11:43:40.829Z level=INFO run=2cd7082f message="location services booted" directory=/tmp/verify-YiLfCW/u workspaceID=undefined durationMs=77 http.span=130 role=server
+timestamp=2026-12-28T11:43:40.851Z level=INFO run=2cd7082f msg="loading plugin" id=carlos-flow@3.24.6 entrypoint=file:///tmp/verify-YiLfCW/u/cache/opencode/npm/carlos-flow@3.24.6/1798458219835/node_modules/carlos-flow/src/index.js http.span=152 role=server
+timestamp=2026-12-28T11:43:41.001Z level=WARN run=2cd7082f message="failed to load plugin" target=carlos-flow@3.24.6 ref=err_09831c4b cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"])))])" http.span=302 role=server
