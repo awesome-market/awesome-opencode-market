@@ -1,0 +1,47 @@
+spec: rsshub@2026.12.28-9031.g2bd7083
+apiNames: rsshub
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-IMESkJ/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:42227
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-28T08:52:32.794Z level=INFO run=79a80ccd message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"rsshub@2026.12.28-9031.g2bd7083\"]" role=cli
+timestamp=2026-12-28T08:52:51.349Z level=INFO run=4381ba46 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"42227\"]" role=cli
+timestamp=2026-12-28T08:52:51.692Z level=INFO run=4381ba46 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-28T08:52:51.708Z level=INFO run=4381ba46 message="database schema bootstrap completed" migrations=80 durationMs=16 role=server
+timestamp=2026-12-28T08:52:51.715Z level=INFO run=4381ba46 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-28T08:52:52.020Z level=INFO run=4381ba46 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=45 role=server
+timestamp=2026-12-28T08:52:52.021Z level=INFO run=4381ba46 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-28T08:52:52.021Z level=INFO run=4381ba46 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-28T08:52:52.021Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-28T08:52:52.021Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u type=entries backend=node ignores=0 http.span=46 role=server
+timestamp=2026-12-28T08:52:52.035Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/.config/opencode type=directory backend=inotify ignores=6 http.span=60 role=server
+timestamp=2026-12-28T08:52:52.039Z level=INFO run=4381ba46 message="location services booted" directory=/tmp/verify-IMESkJ/u workspaceID=undefined durationMs=39 http.span=64 role=server
+timestamp=2026-12-28T08:52:52.049Z level=INFO run=4381ba46 msg="loading plugin" id=rsshub@2026.12.28-9031.g2bd7083 entrypoint=file:///tmp/verify-IMESkJ/u/cache/opencode/npm/rsshub@2026.12.28-9031.g2bd7083/1798447971171/node_modules/rsshub/dist-lib/magpie.mjs http.span=74 role=server
+timestamp=2026-12-28T08:52:52.102Z level=WARN run=4381ba46 message="failed to load plugin" target=rsshub@2026.12.28-9031.g2bd7083 ref=err_4fa2e111 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=127 role=server
+timestamp=2026-12-28T08:52:52.463Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:52.464Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:52.464Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:52.476Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:52.477Z level=INFO run=4381ba46 message="watcher started" path=/tmp/verify-IMESkJ/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:52.491Z level=INFO run=4381ba46 message=event event.id=evt_2bbda408b001e1nOEahl4hLfYl event.created=1798447972491 event.type=provider.updated event.location.directory=/tmp/verify-IMESkJ/u event.location.workspaceID=undefined event.data={} http.span=516 role=server
+timestamp=2026-12-28T08:52:52.505Z level=INFO run=4381ba46 message=event event.id=evt_2bbda40990011DmN9dSWaViZ4Y event.created=1798447972505 event.type=model.updated event.location.directory=/tmp/verify-IMESkJ/u event.location.workspaceID=undefined event.data={} http.span=530 role=server
+timestamp=2026-12-28T08:52:52.509Z level=INFO run=4381ba46 message=event event.id=evt_2bbda409d001H0A2PL9868TRuO event.created=1798447972509 event.type=agent.updated event.location.directory=/tmp/verify-IMESkJ/u event.location.workspaceID=undefined event.data={} http.span=534 role=server
+timestamp=2026-12-28T08:52:52.509Z level=INFO run=4381ba46 message=event event.id=evt_2bbda409d002KsxPxi8AI8L31l event.created=1798447972509 event.type=command.updated event.location.directory=/tmp/verify-IMESkJ/u event.location.workspaceID=undefined event.data={} http.span=534 role=server
+timestamp=2026-12-28T08:52:52.716Z level=INFO run=4381ba46 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-28T08:52:52.717Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-28T08:52:52.717Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-28T08:52:52.720Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/CLAUDE.md type=file role=server
+timestamp=2026-12-28T08:52:52.720Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/AGENTS.md type=file role=server
+timestamp=2026-12-28T08:52:52.720Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-28T08:52:52.734Z level=INFO run=4381ba46 message="watcher stopped" path=/etc type=entries http.span=759 role=server
+timestamp=2026-12-28T08:52:52.734Z level=INFO run=4381ba46 message="watcher stopped" path=/ type=entries http.span=759 role=server
+timestamp=2026-12-28T08:52:52.734Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp type=entries http.span=759 role=server
+timestamp=2026-12-28T08:52:52.734Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ type=entries http.span=759 role=server
+timestamp=2026-12-28T08:52:52.734Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u type=entries http.span=759 role=server
+timestamp=2026-12-28T08:52:52.735Z level=INFO run=4381ba46 message="watcher stopped" path=/tmp/verify-IMESkJ/u/.config/opencode type=directory http.span=760 role=server

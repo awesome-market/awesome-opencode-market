@@ -1,0 +1,35 @@
+spec: antick/skills#64dab7ab400077452c94b9241a6af647f9bfd110
+apiNames: antick/skills, skills
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-bMO4fM/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33473
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-28T08:52:30.202Z level=INFO run=7376fa36 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"antick/skills#64dab7ab400077452c94b9241a6af647f9bfd110\"]" role=cli
+timestamp=2026-12-28T08:52:33.530Z level=INFO run=f6527c2c message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"33473\"]" role=cli
+timestamp=2026-12-28T08:52:34.826Z level=INFO run=f6527c2c message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-28T08:52:35.169Z level=INFO run=f6527c2c message="database schema bootstrap completed" migrations=80 durationMs=343 role=server
+timestamp=2026-12-28T08:52:35.380Z level=INFO run=f6527c2c message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2026-12-28T08:52:35.382Z level=INFO run=f6527c2c message="watcher started" path=/ type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2026-12-28T08:52:35.383Z level=INFO run=f6527c2c message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2026-12-28T08:52:35.383Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2026-12-28T08:52:35.384Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u type=entries backend=node ignores=0 http.span=145 role=server
+timestamp=2026-12-28T08:52:35.407Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/.config/opencode type=directory backend=inotify ignores=6 http.span=168 role=server
+timestamp=2026-12-28T08:52:35.422Z level=INFO run=f6527c2c message="location services booted" directory=/tmp/verify-bMO4fM/u workspaceID=undefined durationMs=110 http.span=183 role=server
+timestamp=2026-12-28T08:52:35.436Z level=INFO run=f6527c2c msg="loading plugin" id=antick/skills#64dab7ab400077452c94b9241a6af647f9bfd110 entrypoint=file:///tmp/verify-bMO4fM/u/cache/opencode/npm/git-skills-1dfe95317b53/1798447953251/node_modules/@antick/skills/.opencode/plugins/skills.mjs http.span=197 role=server
+timestamp=2026-12-28T08:52:35.438Z level=WARN run=f6527c2c message="failed to load plugin" target=antick/skills#64dab7ab400077452c94b9241a6af647f9bfd110 ref=err_3a96f1c9 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=199 role=server
+timestamp=2026-12-28T08:52:36.063Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:36.064Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:36.065Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:36.082Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:36.083Z level=INFO run=f6527c2c message="watcher started" path=/tmp/verify-bMO4fM/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-28T08:52:36.108Z level=INFO run=f6527c2c message=event event.id=evt_2bbda008b001Em6SIjFQTLSezB event.created=1798447956107 event.type=provider.updated event.location.directory=/tmp/verify-bMO4fM/u event.location.workspaceID=undefined event.data={} http.span=869 role=server
+timestamp=2026-12-28T08:52:36.128Z level=INFO run=f6527c2c message=event event.id=evt_2bbda00a0001tF32y2ulVzjGXn event.created=1798447956128 event.type=model.updated event.location.directory=/tmp/verify-bMO4fM/u event.location.workspaceID=undefined event.data={} http.span=889 role=server
+timestamp=2026-12-28T08:52:36.132Z level=INFO run=f6527c2c message=event event.id=evt_2bbda00a4001UrDPM00s3G75y6 event.created=1798447956132 event.type=agent.updated event.location.directory=/tmp/verify-bMO4fM/u event.location.workspaceID=undefined event.data={} http.span=893 role=server
+timestamp=2026-12-28T08:52:36.133Z level=INFO run=f6527c2c message=event event.id=evt_2bbda00a5001Vk7FBKRw38qamy event.created=1798447956133 event.type=command.updated event.location.directory=/tmp/verify-bMO4fM/u event.location.workspaceID=undefined event.data={} http.span=894 role=server
+timestamp=2026-12-28T08:52:36.182Z level=ERROR run=f6527c2c message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=943 role=server
