@@ -1,0 +1,47 @@
+spec: rsshub@2026.12.29-9044.gdf3a2ba
+apiNames: rsshub
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Dsgp0l/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:34265
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-29T21:31:49.338Z level=INFO run=9f02b56a message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"rsshub@2026.12.29-9044.gdf3a2ba\"]" role=cli
+timestamp=2026-12-29T21:32:09.342Z level=INFO run=496c5985 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"34265\"]" role=cli
+timestamp=2026-12-29T21:32:09.554Z level=INFO run=496c5985 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-29T21:32:09.568Z level=INFO run=496c5985 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-29T21:32:09.640Z level=INFO run=496c5985 message="database schema bootstrap completed" migrations=80 durationMs=86 role=server
+timestamp=2026-12-29T21:32:09.893Z level=INFO run=496c5985 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2026-12-29T21:32:09.894Z level=INFO run=496c5985 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2026-12-29T21:32:09.895Z level=INFO run=496c5985 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-29T21:32:09.895Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-29T21:32:09.895Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u type=entries backend=node ignores=0 http.span=66 role=server
+timestamp=2026-12-29T21:32:09.917Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/.config/opencode type=directory backend=inotify ignores=6 http.span=88 role=server
+timestamp=2026-12-29T21:32:09.924Z level=INFO run=496c5985 message="location services booted" directory=/tmp/verify-Dsgp0l/u workspaceID=undefined durationMs=60 http.span=95 role=server
+timestamp=2026-12-29T21:32:09.937Z level=INFO run=496c5985 msg="loading plugin" id=rsshub@2026.12.29-9044.gdf3a2ba entrypoint=file:///tmp/verify-Dsgp0l/u/cache/opencode/npm/rsshub@2026.12.29-9044.gdf3a2ba/1798579929119/node_modules/rsshub/dist-lib/magpie.mjs http.span=108 role=server
+timestamp=2026-12-29T21:32:10.004Z level=WARN run=496c5985 message="failed to load plugin" target=rsshub@2026.12.29-9044.gdf3a2ba ref=err_79df740e cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=175 role=server
+timestamp=2026-12-29T21:32:10.539Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-29T21:32:10.540Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-29T21:32:10.540Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2026-12-29T21:32:10.558Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2026-12-29T21:32:10.559Z level=INFO run=496c5985 message="watcher started" path=/tmp/verify-Dsgp0l/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2026-12-29T21:32:10.579Z level=INFO run=496c5985 message=event event.id=evt_2c3b7c5d3001tuw45Pm3QeCjDW event.created=1798579930579 event.type=provider.updated event.location.directory=/tmp/verify-Dsgp0l/u event.location.workspaceID=undefined event.data={} http.span=750 role=server
+timestamp=2026-12-29T21:32:10.596Z level=INFO run=496c5985 message=event event.id=evt_2c3b7c5e4001SWgehmfWoRaK8t event.created=1798579930596 event.type=model.updated event.location.directory=/tmp/verify-Dsgp0l/u event.location.workspaceID=undefined event.data={} http.span=767 role=server
+timestamp=2026-12-29T21:32:10.601Z level=INFO run=496c5985 message=event event.id=evt_2c3b7c5e9001pYp0NpKhph0Eod event.created=1798579930601 event.type=agent.updated event.location.directory=/tmp/verify-Dsgp0l/u event.location.workspaceID=undefined event.data={} http.span=772 role=server
+timestamp=2026-12-29T21:32:10.601Z level=INFO run=496c5985 message=event event.id=evt_2c3b7c5e90028m1l3Vfm7O5YjZ event.created=1798579930601 event.type=command.updated event.location.directory=/tmp/verify-Dsgp0l/u event.location.workspaceID=undefined event.data={} http.span=772 role=server
+timestamp=2026-12-29T21:32:10.687Z level=INFO run=496c5985 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2026-12-29T21:32:10.687Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/.config/opencode/skill type=file role=server
+timestamp=2026-12-29T21:32:10.688Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/.config/opencode/skills type=file role=server
+timestamp=2026-12-29T21:32:10.692Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/CLAUDE.md type=file role=server
+timestamp=2026-12-29T21:32:10.692Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/AGENTS.md type=file role=server
+timestamp=2026-12-29T21:32:10.692Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2026-12-29T21:32:10.723Z level=INFO run=496c5985 message="watcher stopped" path=/etc type=entries http.span=894 role=server
+timestamp=2026-12-29T21:32:10.723Z level=INFO run=496c5985 message="watcher stopped" path=/ type=entries http.span=894 role=server
+timestamp=2026-12-29T21:32:10.724Z level=INFO run=496c5985 message="watcher stopped" path=/tmp type=entries http.span=895 role=server
+timestamp=2026-12-29T21:32:10.724Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l type=entries http.span=895 role=server
+timestamp=2026-12-29T21:32:10.724Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u type=entries http.span=895 role=server
+timestamp=2026-12-29T21:32:10.725Z level=INFO run=496c5985 message="watcher stopped" path=/tmp/verify-Dsgp0l/u/.config/opencode type=directory http.span=896 role=server
