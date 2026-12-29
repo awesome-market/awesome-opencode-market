@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-28
+# 装测失败日报 — 2026-12-29
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**0**
 - 按阶段：无
-- AI 判过但装不上：**110**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**105**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -75,7 +75,6 @@
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
 | Datum-Collective/RIFT-coding-agent | — |
-| dceoy/opencode-action | — |
 | denggui-ai/shy-cameo-skill | — |
 | dengkaile22/clustercode | — |
 | dluc/opencode-conversation-wallpaper | — |
@@ -89,7 +88,6 @@
 | hueyexe/opencode-auto-permissions | — |
 | iamironz/opencode-sessions-explorer | — |
 | ilahomesick/opencode-true-mem-v2 | — |
-| jn-s3s/opencode-tui-quota-usage | — |
 | joungwoo-lee/opencode-mirror | — |
 | K-O-T-W/opencode-deepseek-balance | — |
 | Khip01/opencode-rich-presence | — |
@@ -99,7 +97,6 @@
 | mike-zentarisystems/zentari-mac-dev-workstation | — |
 | mpsuesser/effect-oxlint | — |
 | NulledNah/FreelancerSync | — |
-| opencode-tui-quota-usage | 0.3.2 |
 | orev7s/openPI | — |
 | Ownistic/opencode-subagent-control | — |
 | Parsifa1/magpie-zen | — |
@@ -115,11 +112,9 @@
 | sib-swiss/glittr | — |
 | SimonKrenn/dotfiles | — |
 | skwid138/opencode-council | — |
-| smc2315/harness-memory | — |
 | solomemory-ai/opencode-solomemory | — |
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
-| terry2010/opencode-loop-recover | — |
 | uncscode/particula | — |
 | vTuanpham/dotfiles-with-agency | — |
 | YonCZ/OpenCode-Presence | — |
