@@ -1,0 +1,25 @@
+spec: 501NoClue/magpie-gemini-web#393b5e81c3497f5316b71de944145f04bf32eb7d
+apiNames: 501NoClue/magpie-gemini-web, magpie-gemini-web, 501noclue/magpie-gemini-web
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-kdXAK9/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:33065
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-29T05:00:09.002Z level=INFO run=ad6f5d65 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"501NoClue/magpie-gemini-web#393b5e81c3497f5316b71de944145f04bf32eb7d\"]" role=cli
+timestamp=2026-12-29T05:00:10.442Z level=INFO run=9cc03c2e message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"33065\"]" role=cli
+timestamp=2026-12-29T05:00:10.673Z level=INFO run=9cc03c2e message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-29T05:00:10.694Z level=INFO run=9cc03c2e message="database schema bootstrap completed" migrations=80 durationMs=21 role=server
+timestamp=2026-12-29T05:00:10.890Z level=INFO run=9cc03c2e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=59 role=server
+timestamp=2026-12-29T05:00:10.891Z level=INFO run=9cc03c2e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-29T05:00:10.891Z level=INFO run=9cc03c2e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-29T05:00:10.891Z level=INFO run=9cc03c2e message="watcher started" path=/tmp/verify-kdXAK9 type=entries backend=node ignores=0 http.span=60 role=server
+timestamp=2026-12-29T05:00:10.892Z level=INFO run=9cc03c2e message="watcher started" path=/tmp/verify-kdXAK9/u type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-29T05:00:10.921Z level=INFO run=9cc03c2e message="watcher started" path=/tmp/verify-kdXAK9/u/.config/opencode type=directory backend=inotify ignores=6 http.span=90 role=server
+timestamp=2026-12-29T05:00:10.927Z level=INFO run=9cc03c2e message="location services booted" directory=/tmp/verify-kdXAK9/u workspaceID=undefined durationMs=65 http.span=96 role=server
+timestamp=2026-12-29T05:00:10.938Z level=INFO run=9cc03c2e msg="loading plugin" id=501NoClue/magpie-gemini-web#393b5e81c3497f5316b71de944145f04bf32eb7d entrypoint=file:///tmp/verify-kdXAK9/u/cache/opencode/npm/git-magpie-gemini-web-bb1fd30c7c54/1798520410168/node_modules/magpie-gemini-web/index.mjs http.span=107 role=server
+timestamp=2026-12-29T05:00:10.978Z level=WARN run=9cc03c2e message="failed to load plugin" target=501NoClue/magpie-gemini-web#393b5e81c3497f5316b71de944145f04bf32eb7d ref=err_03643cb9 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=147 role=server
