@@ -1,0 +1,25 @@
+spec: magpie-gemini-web@0.21.10
+apiNames: magpie-gemini-web
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-vhTvfl/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40587
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-29T05:41:58.815Z level=INFO run=ddf934e6 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"magpie-gemini-web@0.21.10\"]" role=cli
+timestamp=2026-12-29T05:41:59.325Z level=INFO run=e9efce6f message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"40587\"]" role=cli
+timestamp=2026-12-29T05:41:59.549Z level=INFO run=e9efce6f message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-29T05:41:59.568Z level=INFO run=e9efce6f message="database schema bootstrap completed" migrations=80 durationMs=19 role=server
+timestamp=2026-12-29T05:41:59.722Z level=INFO run=e9efce6f message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=61 role=server
+timestamp=2026-12-29T05:41:59.723Z level=INFO run=e9efce6f message="watcher started" path=/ type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-29T05:41:59.723Z level=INFO run=e9efce6f message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=62 role=server
+timestamp=2026-12-29T05:41:59.724Z level=INFO run=e9efce6f message="watcher started" path=/tmp/verify-vhTvfl type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-29T05:41:59.724Z level=INFO run=e9efce6f message="watcher started" path=/tmp/verify-vhTvfl/u type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2026-12-29T05:41:59.748Z level=INFO run=e9efce6f message="watcher started" path=/tmp/verify-vhTvfl/u/.config/opencode type=directory backend=inotify ignores=6 http.span=87 role=server
+timestamp=2026-12-29T05:41:59.754Z level=INFO run=e9efce6f message="location services booted" directory=/tmp/verify-vhTvfl/u workspaceID=undefined durationMs=56 http.span=93 role=server
+timestamp=2026-12-29T05:41:59.803Z level=INFO run=e9efce6f msg="loading plugin" id=magpie-gemini-web@0.21.10 entrypoint=file:///tmp/verify-vhTvfl/u/cache/opencode/npm/magpie-gemini-web@0.21.10/1798522919016/node_modules/magpie-gemini-web/index.mjs http.span=142 role=server
+timestamp=2026-12-29T05:41:59.890Z level=WARN run=e9efce6f message="failed to load plugin" target=magpie-gemini-web@0.21.10 ref=err_8f5fbbb2 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=229 role=server

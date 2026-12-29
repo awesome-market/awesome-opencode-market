@@ -1,0 +1,25 @@
+spec: @acramsay/opencode-shield-bash@2.1.3
+apiNames: @acramsay/opencode-shield-bash, opencode-shield-bash
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-cQ1Q6d/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35535
+
+
+--- opencode log (tail 256k) ---
+timestamp=2026-12-29T05:41:52.520Z level=INFO run=b8f35a67 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@acramsay/opencode-shield-bash@2.1.3\"]" role=cli
+timestamp=2026-12-29T05:41:53.580Z level=INFO run=4d54591e message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"35535\"]" role=cli
+timestamp=2026-12-29T05:41:53.962Z level=INFO run=4d54591e message="database schema bootstrap started" migrations=80 role=server
+timestamp=2026-12-29T05:41:53.972Z level=INFO run=4d54591e message="database schema bootstrap completed" migrations=80 durationMs=10 role=server
+timestamp=2026-12-29T05:41:53.987Z level=INFO run=4d54591e message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2026-12-29T05:41:54.297Z level=INFO run=4d54591e message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=51 role=server
+timestamp=2026-12-29T05:41:54.298Z level=INFO run=4d54591e message="watcher started" path=/ type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-29T05:41:54.298Z level=INFO run=4d54591e message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-29T05:41:54.298Z level=INFO run=4d54591e message="watcher started" path=/tmp/verify-cQ1Q6d type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-29T05:41:54.298Z level=INFO run=4d54591e message="watcher started" path=/tmp/verify-cQ1Q6d/u type=entries backend=node ignores=0 http.span=52 role=server
+timestamp=2026-12-29T05:41:54.316Z level=INFO run=4d54591e message="watcher started" path=/tmp/verify-cQ1Q6d/u/.config/opencode type=directory backend=inotify ignores=6 http.span=70 role=server
+timestamp=2026-12-29T05:41:54.321Z level=INFO run=4d54591e message="location services booted" directory=/tmp/verify-cQ1Q6d/u workspaceID=undefined durationMs=48 http.span=75 role=server
+timestamp=2026-12-29T05:41:54.331Z level=INFO run=4d54591e msg="loading plugin" id=@acramsay/opencode-shield-bash@2.1.3 entrypoint=file:///tmp/verify-cQ1Q6d/u/cache/opencode/npm/@acramsay/opencode-shield-bash@2.1.3/1798522913333/node_modules/@acramsay/opencode-shield-bash/src/index.ts http.span=85 role=server
