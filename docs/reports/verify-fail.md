@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-29
+# 装测失败日报 — 2026-12-30
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -19,6 +19,7 @@
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
+| 2003321dt/magpie-creative-hub | — |
 | 4nkitd/opencode-workspace-sidebar | — |
 | 4nuva/opencode-terminal-notify | — |
 | 521ox/OpenCode-V2-zh-CN | — |
@@ -82,7 +83,6 @@
 | Echo-Smith/magpie-plugin-ai-passport | — |
 | EDMUND-RUSSELL/sidebranch | — |
 | GamingNowEdward/opencode-usage-limits | — |
-| garikipatisai-code/sdlc-lean | — |
 | hackerpug-ai/pixel-perfect | — |
 | haconglinh1990/opencode-clinepass-provider | — |
 | hueyexe/opencode-auto-permissions | — |
