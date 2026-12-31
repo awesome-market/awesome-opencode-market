@@ -1,4 +1,4 @@
-# 装测失败日报 — 2026-12-30
+# 装测失败日报 — 2026-12-31
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**0**
 - 按阶段：无
-- AI 判过但装不上：**105**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**106**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,9 +17,9 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
+| @usesketchbook/opencode-plugin | 0.7.0 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
-| 2003321dt/magpie-creative-hub | — |
 | 4nkitd/opencode-workspace-sidebar | — |
 | 4nuva/opencode-terminal-notify | — |
 | 521ox/OpenCode-V2-zh-CN | — |
@@ -28,6 +28,7 @@
 | 897243839/dream-RSI-memory | — |
 | a-saeedia/bource-mcp | — |
 | aahljhljhlj-ux/opencode-session-analyzer | — |
+| AbdelftahZowail/waseet | — |
 | adamtrepka/token-fence | — |
 | adyoi/mcp-rag-memory | — |
 | afifsohaili/opencode-artifact-publish | — |
@@ -35,8 +36,10 @@
 | agentjoey/opencode-remote-control | — |
 | ai4nucleome/BioMaster | — |
 | aiev/opencode-cut | — |
+| ailisi787/opencode-go-auth | — |
 | aleks-spv/opencode_retrypush | — |
 | alexandru/opencode-session-todo | — |
+| alexyang-novita/magpie-novita | — |
 | alexzzzz/opencode-plugin-wayfinder | — |
 | alexzzzz/opencode-subagents-plugin | — |
 | alv67/ocsync | — |
@@ -62,7 +65,6 @@
 | baixianger/snowball-cli | — |
 | BaoziCDR/Agent2agent | — |
 | belambert/opencode-trip-meter | — |
-| benbrastmckie/nvim | — |
 | best-radar/bradar-ECC | — |
 | best-radar/bradar-ponytail | — |
 | bitIO/opencode-provider-balance | — |
@@ -71,7 +73,6 @@
 | Builderstar/opencode-v1.18.21-custom-snapshot | — |
 | CanArslanDev/opencode-invalid-request-fix | — |
 | ccsert/opencode-review-gitea | — |
-| chncaesar/opencode-plugin-memory | — |
 | crisesarmiento/opencode-context-usage | — |
 | CultureDigitali/opencode-cron | — |
 | damonleelcx/heros-home | — |
