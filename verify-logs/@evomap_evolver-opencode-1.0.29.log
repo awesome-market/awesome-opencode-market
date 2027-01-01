@@ -1,0 +1,26 @@
+spec: @evomap/evolver-opencode@1.0.29
+apiNames: @evomap/evolver-opencode, evolver-opencode
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-XO4cKa/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:36931
+
+
+--- opencode log (tail 256k) ---
+timestamp=2027-01-01T01:39:55.489Z level=INFO run=711a3079 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@evomap/evolver-opencode@1.0.29\"]" role=cli
+timestamp=2027-01-01T01:39:56.460Z level=INFO run=bae4f065 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"36931\"]" role=cli
+timestamp=2027-01-01T01:39:56.699Z level=INFO run=bae4f065 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2027-01-01T01:39:56.735Z level=INFO run=bae4f065 message="database schema bootstrap completed" migrations=80 durationMs=36 role=server
+timestamp=2027-01-01T01:39:56.748Z level=INFO run=bae4f065 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2027-01-01T01:39:57.157Z level=INFO run=bae4f065 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=141 role=server
+timestamp=2027-01-01T01:39:57.158Z level=INFO run=bae4f065 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=142 role=server
+timestamp=2027-01-01T01:39:57.159Z level=INFO run=bae4f065 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=143 role=server
+timestamp=2027-01-01T01:39:57.160Z level=INFO run=bae4f065 message="watcher started" path=/tmp/verify-XO4cKa type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2027-01-01T01:39:57.160Z level=INFO run=bae4f065 message="watcher started" path=/tmp/verify-XO4cKa/u type=entries backend=node ignores=0 http.span=144 role=server
+timestamp=2027-01-01T01:39:57.193Z level=INFO run=bae4f065 message="watcher started" path=/tmp/verify-XO4cKa/u/.config/opencode type=directory backend=inotify ignores=6 http.span=177 role=server
+timestamp=2027-01-01T01:39:57.213Z level=INFO run=bae4f065 message="location services booted" directory=/tmp/verify-XO4cKa/u workspaceID=undefined durationMs=146 http.span=197 role=server
+timestamp=2027-01-01T01:39:57.222Z level=INFO run=bae4f065 msg="loading plugin" id=@evomap/evolver-opencode@1.0.29 entrypoint=file:///tmp/verify-XO4cKa/u/cache/opencode/npm/@evomap/evolver-opencode@1.0.29/1798767596005/node_modules/@evomap/evolver-opencode/server.mjs http.span=206 role=server
+timestamp=2027-01-01T01:39:57.292Z level=WARN run=bae4f065 message="failed to load plugin" target=@evomap/evolver-opencode@1.0.29 ref=err_b62f40cd cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=276 role=server

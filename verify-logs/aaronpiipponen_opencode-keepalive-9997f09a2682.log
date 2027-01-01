@@ -1,0 +1,48 @@
+spec: aaronpiipponen/opencode-keepalive#9997f09a2682736be2436dd80857d8a46c58839b
+apiNames: aaronpiipponen/opencode-keepalive, opencode-keepalive
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-YOV9Fp/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:40041
+
+
+--- opencode log (tail 256k) ---
+timestamp=2027-01-01T01:39:48.679Z level=INFO run=4d7eea64 message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"aaronpiipponen/opencode-keepalive#9997f09a2682736be2436dd80857d8a46c58839b\"]" role=cli
+timestamp=2027-01-01T01:39:49.559Z level=INFO run=880f2b02 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"40041\"]" role=cli
+timestamp=2027-01-01T01:39:49.762Z level=INFO run=880f2b02 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2027-01-01T01:39:49.783Z level=INFO run=880f2b02 message="Sent HTTP response" http.span=2 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2027-01-01T01:39:49.805Z level=INFO run=880f2b02 message="database schema bootstrap completed" migrations=80 durationMs=42 role=server
+timestamp=2027-01-01T01:39:50.164Z level=INFO run=880f2b02 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=114 role=server
+timestamp=2027-01-01T01:39:50.165Z level=INFO run=880f2b02 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=115 role=server
+timestamp=2027-01-01T01:39:50.165Z level=INFO run=880f2b02 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=115 role=server
+timestamp=2027-01-01T01:39:50.165Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp type=entries backend=node ignores=0 http.span=115 role=server
+timestamp=2027-01-01T01:39:50.166Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u type=entries backend=node ignores=0 http.span=116 role=server
+timestamp=2027-01-01T01:39:50.200Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/.config/opencode type=directory backend=inotify ignores=6 http.span=150 role=server
+timestamp=2027-01-01T01:39:50.210Z level=INFO run=880f2b02 message="location services booted" directory=/tmp/verify-YOV9Fp/u workspaceID=undefined durationMs=88 http.span=160 role=server
+timestamp=2027-01-01T01:39:50.229Z level=INFO run=880f2b02 msg="loading plugin" id=aaronpiipponen/opencode-keepalive#9997f09a2682736be2436dd80857d8a46c58839b entrypoint=file:///tmp/verify-YOV9Fp/u/cache/opencode/npm/git-opencode-keepalive-a76472c4b2ab/1798767589329/node_modules/opencode-keepalive/index.js http.span=179 role=server
+timestamp=2027-01-01T01:39:50.838Z level=ERROR run=880f2b02 message="Failed to fetch models.dev" cause="Cause([Fail(HttpClientError: Transport error (GET https://models.opencode.ai/experimental/v2.0/api.json?type=chat,decision,image,video,realtime,embedding,transcription,speech&include=openai-codex,openai-chatgpt) (cause: TypeError: ECONNREFUSED: Unable to connect. Is the computer able to access the url?))])" http.span=788 role=server
+timestamp=2027-01-01T01:39:51.063Z level=WARN run=880f2b02 message="failed to load plugin" plugin.id=keepalive cause="Cause([Die(Error: ENOENT: no such file or directory, open '/tmp/verify-YOV9Fp/u/cache/opencode/npm/git-opencode-keepalive-a76472c4b2ab/1798767589329/node_modules/opencode-keepalive/config.json')])" http.span=1013 role=server
+timestamp=2027-01-01T01:39:51.064Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/.config/opencode/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2027-01-01T01:39:51.065Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/AGENTS.md type=file backend=node ignores=0 role=server
+timestamp=2027-01-01T01:39:51.066Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/CLAUDE.md type=file backend=node ignores=0 role=server
+timestamp=2027-01-01T01:39:51.092Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/.config/opencode/skill type=file backend=node ignores=0 role=server
+timestamp=2027-01-01T01:39:51.096Z level=INFO run=880f2b02 message="watcher started" path=/tmp/verify-YOV9Fp/u/.config/opencode/skills type=file backend=node ignores=0 role=server
+timestamp=2027-01-01T01:39:51.136Z level=INFO run=880f2b02 message=event event.id=evt_2cee73ee0001lyW0k9vJ0BVx49 event.created=1798767591136 event.type=provider.updated event.location.directory=/tmp/verify-YOV9Fp/u event.location.workspaceID=undefined event.data={} http.span=1086 role=server
+timestamp=2027-01-01T01:39:51.163Z level=INFO run=880f2b02 message=event event.id=evt_2cee73efb001qjkTbh33gaJ1d3 event.created=1798767591163 event.type=model.updated event.location.directory=/tmp/verify-YOV9Fp/u event.location.workspaceID=undefined event.data={} http.span=1113 role=server
+timestamp=2027-01-01T01:39:51.169Z level=INFO run=880f2b02 message=event event.id=evt_2cee73f01001R0CNKL9zPuZJ6D event.created=1798767591169 event.type=agent.updated event.location.directory=/tmp/verify-YOV9Fp/u event.location.workspaceID=undefined event.data={} http.span=1119 role=server
+timestamp=2027-01-01T01:39:51.169Z level=INFO run=880f2b02 message=event event.id=evt_2cee73f01002PWAfxghfP7p2L4 event.created=1798767591169 event.type=command.updated event.location.directory=/tmp/verify-YOV9Fp/u event.location.workspaceID=undefined event.data={} http.span=1119 role=server
+timestamp=2027-01-01T01:39:51.311Z level=INFO run=880f2b02 message="shutdown started" signal=SIGTERM role=cli
+timestamp=2027-01-01T01:39:51.311Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/.config/opencode/skill type=file role=server
+timestamp=2027-01-01T01:39:51.311Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/.config/opencode/skills type=file role=server
+timestamp=2027-01-01T01:39:51.316Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/CLAUDE.md type=file role=server
+timestamp=2027-01-01T01:39:51.316Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/AGENTS.md type=file role=server
+timestamp=2027-01-01T01:39:51.316Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/.config/opencode/AGENTS.md type=file role=server
+timestamp=2027-01-01T01:39:51.343Z level=INFO run=880f2b02 message="watcher stopped" path=/etc type=entries http.span=1293 role=server
+timestamp=2027-01-01T01:39:51.343Z level=INFO run=880f2b02 message="watcher stopped" path=/ type=entries http.span=1293 role=server
+timestamp=2027-01-01T01:39:51.343Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp type=entries http.span=1293 role=server
+timestamp=2027-01-01T01:39:51.343Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp type=entries http.span=1293 role=server
+timestamp=2027-01-01T01:39:51.343Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u type=entries http.span=1293 role=server
+timestamp=2027-01-01T01:39:51.345Z level=INFO run=880f2b02 message="watcher stopped" path=/tmp/verify-YOV9Fp/u/.config/opencode type=directory http.span=1295 role=server
