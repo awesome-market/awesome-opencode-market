@@ -1,0 +1,28 @@
+spec: rsshub@2027.1.1-9053.gaa23dc1
+apiNames: rsshub
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-2Wx551/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:46297
+received SIGTERM again during shutdown; exiting. Still pending:
+  nothing tracked; the stuck finalizer is outside any LayerNode layer
+
+
+--- opencode log (tail 256k) ---
+timestamp=2027-01-01T06:33:04.690Z level=INFO run=c7a7bedd message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"rsshub@2027.1.1-9053.gaa23dc1\"]" role=cli
+timestamp=2027-01-01T06:33:24.631Z level=INFO run=f63a9fb9 message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"46297\"]" role=cli
+timestamp=2027-01-01T06:33:24.895Z level=INFO run=f63a9fb9 message="database schema bootstrap started" migrations=80 role=server
+timestamp=2027-01-01T06:33:24.910Z level=INFO run=f63a9fb9 message="database schema bootstrap completed" migrations=80 durationMs=15 role=server
+timestamp=2027-01-01T06:33:24.916Z level=INFO run=f63a9fb9 message="Sent HTTP response" http.span=1 role=server http.method=GET http.url=/api/plugin http.status=503
+timestamp=2027-01-01T06:33:25.296Z level=INFO run=f63a9fb9 message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=118 role=server
+timestamp=2027-01-01T06:33:25.297Z level=INFO run=f63a9fb9 message="watcher started" path=/ type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2027-01-01T06:33:25.297Z level=INFO run=f63a9fb9 message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2027-01-01T06:33:25.297Z level=INFO run=f63a9fb9 message="watcher started" path=/tmp/verify-2Wx551 type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2027-01-01T06:33:25.297Z level=INFO run=f63a9fb9 message="watcher started" path=/tmp/verify-2Wx551/u type=entries backend=node ignores=0 http.span=119 role=server
+timestamp=2027-01-01T06:33:25.311Z level=INFO run=f63a9fb9 message="watcher started" path=/tmp/verify-2Wx551/u/.config/opencode type=directory backend=inotify ignores=6 http.span=133 role=server
+timestamp=2027-01-01T06:33:25.315Z level=INFO run=f63a9fb9 message="location services booted" directory=/tmp/verify-2Wx551/u workspaceID=undefined durationMs=109 http.span=137 role=server
+timestamp=2027-01-01T06:33:25.330Z level=INFO run=f63a9fb9 msg="loading plugin" id=rsshub@2027.1.1-9053.gaa23dc1 entrypoint=file:///tmp/verify-2Wx551/u/cache/opencode/npm/rsshub@2027.1.1-9053.gaa23dc1/1798785204452/node_modules/rsshub/dist-lib/magpie.mjs http.span=152 role=server
+timestamp=2027-01-01T06:33:25.388Z level=WARN run=f63a9fb9 message="failed to load plugin" target=rsshub@2027.1.1-9053.gaa23dc1 ref=err_d3559424 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Missing key\n  at [\"default\"][\"effect\"]\nMissing key\n  at [\"default\"][\"setup\"])))])" http.span=210 role=server
