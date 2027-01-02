@@ -1,0 +1,25 @@
+spec: @isning/magpie-gemini-web@0.21.13
+apiNames: @isning/magpie-gemini-web, magpie-gemini-web
+verdict: serve reports the plugin failed to load
+
+--- /api/plugin (head) ---
+{"location":{"directory":"/tmp/verify-Xic1u8/u"},"data":[{"id":"opencode.tool.input.repair","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.worktree","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.config.mcp","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.mcp.codemode.defaults","source":{"type":"builtin"},"features":{"server":true},"state":{"status":"active"}},{"id":"opencode.wellknown","source":{"type":"builtin"},"features":{"serv…
+
+--- serve output (tail 64k, password redacted) ---
+server listening on http://127.0.0.1:35571
+
+
+--- opencode log (tail 256k) ---
+timestamp=2027-01-02T08:57:20.220Z level=INFO run=a7c5b4da message="cli starting" version=2.6.7 channel=latest local=false args="[\"plugin\",\"add\",\"@isning/magpie-gemini-web@0.21.13\"]" role=cli
+timestamp=2027-01-02T08:57:20.613Z level=INFO run=8d1ac1eb message="cli starting" version=2.6.7 channel=latest local=false args="[\"serve\",\"--port\",\"35571\"]" role=cli
+timestamp=2027-01-02T08:57:20.891Z level=INFO run=8d1ac1eb message="database schema bootstrap started" migrations=80 role=server
+timestamp=2027-01-02T08:57:20.908Z level=INFO run=8d1ac1eb message="database schema bootstrap completed" migrations=80 durationMs=17 role=server
+timestamp=2027-01-02T08:57:21.083Z level=INFO run=8d1ac1eb message="watcher started" path=/etc type=entries backend=node ignores=0 http.span=63 role=server
+timestamp=2027-01-02T08:57:21.084Z level=INFO run=8d1ac1eb message="watcher started" path=/ type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2027-01-02T08:57:21.084Z level=INFO run=8d1ac1eb message="watcher started" path=/tmp type=entries backend=node ignores=0 http.span=64 role=server
+timestamp=2027-01-02T08:57:21.085Z level=INFO run=8d1ac1eb message="watcher started" path=/tmp/verify-Xic1u8 type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2027-01-02T08:57:21.085Z level=INFO run=8d1ac1eb message="watcher started" path=/tmp/verify-Xic1u8/u type=entries backend=node ignores=0 http.span=65 role=server
+timestamp=2027-01-02T08:57:21.109Z level=INFO run=8d1ac1eb message="watcher started" path=/tmp/verify-Xic1u8/u/.config/opencode type=directory backend=inotify ignores=6 http.span=89 role=server
+timestamp=2027-01-02T08:57:21.115Z level=INFO run=8d1ac1eb message="location services booted" directory=/tmp/verify-Xic1u8/u workspaceID=undefined durationMs=59 http.span=95 role=server
+timestamp=2027-01-02T08:57:21.124Z level=INFO run=8d1ac1eb msg="loading plugin" id=@isning/magpie-gemini-web@0.21.13 entrypoint=file:///tmp/verify-Xic1u8/u/cache/opencode/npm/@isning/magpie-gemini-web@0.21.13/1798880240402/node_modules/@isning/magpie-gemini-web/index.mjs http.span=104 role=server
+timestamp=2027-01-02T08:57:21.171Z level=WARN run=8d1ac1eb message="failed to load plugin" target=@isning/magpie-gemini-web@0.21.13 ref=err_aac87b66 cause="Cause([Fail(PluginModule.LoadError: Plugin must export a default definition with an id and an effect or setup function. (cause: SchemaError(Expected object\n  at [\"default\"])))])" http.span=151 role=server
