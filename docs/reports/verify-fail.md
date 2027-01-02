@@ -1,4 +1,4 @@
-# 装测失败日报 — 2027-01-01
+# 装测失败日报 — 2027-01-02
 
 > 机械装测测量结果，**不是安全判定**：verify 管线实测"装不上/加载失败"的条目。
 > 这些条目不再逐条开 issue——翻案靠重测转 verified 或人工 verdict；条目离开本表即翻案成功。
@@ -6,7 +6,7 @@
 ## 汇总
 - 当前装测失败条目：**0**
 - 按阶段：无
-- AI 判过但装不上：**106**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
+- AI 判过但装不上：**104**（判词有效、字节装不上——同样等重测/上游修复翻案，见第二表）
 
 ## 明细
 | 包 | 版本 | 阶段 | 原因摘要 |
@@ -17,7 +17,6 @@
 | 包 | 版本 |
 |---|---|
 | @darknesskiller/opencode-cliproxyapi | 0.4.0 |
-| @evomap/evolver-opencode | 1.0.29 |
 | 050121lxk/billion-opencode-adapter | — |
 | 10wnekomikoreimu/opencode-idle-poke | — |
 | 4nkitd/opencode-workspace-sidebar | — |
@@ -117,7 +116,6 @@
 | superfly/sprites-opencode-plugin | — |
 | szsnzz/opencode-recall | — |
 | uncscode/particula | — |
-| vTuanpham/dotfiles-with-agency | — |
 | YonCZ/OpenCode-Presence | — |
 | zademy/opencode-context-mode | — |
 | Zproger/ConceptLoom | — |
